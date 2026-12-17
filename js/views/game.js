@@ -7,12 +7,57 @@ import { icon } from '../icons.js';
 import { GAME_PAID_RUNS_PER_DAY, GAME_RUN_COINS, GAME_SECONDS, RIFF_LEVELS, getExtras, recordGameRun, riffLevel } from '../extras.js';
 import { playGameEnd, playGameHit, playGameMiss, playGameStart } from '../sound.js';
 
-const LANES = [
-  { name: 'E', c1: '#ff7a2f', c2: '#ffd447', glow: 'rgba(255, 170, 60, 0.9)' },
-  { name: 'A', c1: '#ffd447', c2: '#fff0a6', glow: 'rgba(255, 220, 90, 0.85)' },
-  { name: 'D', c1: '#ff4a5f', c2: '#ff9552', glow: 'rgba(255, 100, 100, 0.85)' },
-  { name: 'G', c1: '#ff8645', c2: '#ffc15e', glow: 'rgba(255, 140, 70, 0.85)' }
-];
+function cssVar(name, fallback) {
+  if (typeof document === 'undefined' || !document.documentElement) return fallback;
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+}
+
+function toRgba(color, alpha) {
+  const value = String(color || '').trim();
+  if (/^#[0-9a-f]{3}$/i.test(value)) {
+    const r = parseInt(value[1] + value[1], 16);
+    const g = parseInt(value[2] + value[2], 16);
+    const b = parseInt(value[3] + value[3], 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+  if (/^#[0-9a-f]{6}$/i.test(value)) {
+    const r = parseInt(value.slice(1, 3), 16);
+    const g = parseInt(value.slice(3, 5), 16);
+    const b = parseInt(value.slice(5, 7), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+  const match = value.match(/^rgba?\(([^)]+)\)$/i);
+  if (match) {
+    const parts = match[1].split(',').map((part) => part.trim());
+    return `rgba(${parts[0]}, ${parts[1]}, ${parts[2]}, ${alpha})`;
+  }
+  return value || `rgba(255, 122, 47, ${alpha})`;
+}
+
+function themeCanvasColors() {
+  const orange = cssVar('--orange', '#ff7a2f');
+  const orangeHot = cssVar('--orange-hot', '#ffd447');
+  const yellow = cssVar('--yellow', '#ffd447');
+  const red = cssVar('--red', '#ff4a5f');
+  const pink = cssVar('--pink', '#ff4a7d');
+  const ink = cssVar('--ink', '#fff3e8');
+  const accentInk = cssVar('--accent-ink', '#140a08');
+  const bg = cssVar('--bg', '#100b11');
+  const bgDeep = cssVar('--bg-deep', '#070609');
+  const card2 = cssVar('--card-2', '#1c1114');
+  return {
+    orange, orangeHot, yellow, red, pink, ink, accentInk, bg, bgDeep, card2,
+    lanes: [
+      { name: 'E', c1: orange, c2: orangeHot, glow: toRgba(orange, 0.9) },
+      { name: 'A', c1: yellow, c2: ink, glow: toRgba(yellow, 0.85) },
+      { name: 'D', c1: pink, c2: orange, glow: toRgba(pink, 0.85) },
+      { name: 'G', c1: red, c2: yellow, glow: toRgba(red, 0.85) }
+    ]
+  };
+}
+
+let COLORS = themeCanvasColors();
+let LANES = COLORS.lanes;
 const KEY_LANES = { '1': 0, '2': 1, '3': 2, '4': 3 };
 const TOTAL_MS = GAME_SECONDS * 1000;
 
@@ -37,6 +82,8 @@ function roundRect(ctx, x, y, w, h, r) {
 }
 
 export function renderGame(view) {
+  COLORS = themeCanvasColors();
+  LANES = COLORS.lanes;
   const libraryReady = Array.isArray(SONGS) && SONGS.length > 0;
   if (!libraryReady) {
     view.innerHTML = `
@@ -202,23 +249,23 @@ export function renderGame(view) {
     const hy = strikeY();
     const laneW = W / 4;
     const bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#1c1114');
-    bg.addColorStop(0.52, '#100b11');
-    bg.addColorStop(1, '#070609');
+    bg.addColorStop(0, COLORS.card2);
+    bg.addColorStop(0.52, COLORS.bg);
+    bg.addColorStop(1, COLORS.bgDeep);
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
     const light = ctx.createRadialGradient(W * 0.18, 0, 4, W * 0.18, 0, W * 0.95);
-    light.addColorStop(0, 'rgba(255, 120, 50, 0.3)');
-    light.addColorStop(0.55, 'rgba(255, 74, 125, 0.08)');
-    light.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    light.addColorStop(0, toRgba(COLORS.orange, 0.3));
+    light.addColorStop(0.55, toRgba(COLORS.pink, 0.08));
+    light.addColorStop(1, toRgba(COLORS.bgDeep, 0));
     ctx.fillStyle = light;
     ctx.fillRect(0, 0, W, H);
 
     // Little equalizer lights at the top.
     ctx.save();
     ctx.globalAlpha = 0.15;
-    ctx.fillStyle = '#ffb066';
+    ctx.fillStyle = COLORS.orange;
     for (let i = 0; i < 16; i += 1) {
       const bw = W / 16;
       const bh = 8 + Math.abs(Math.sin(t * 0.0013 + i * 0.9)) * 20;
@@ -229,17 +276,17 @@ export function renderGame(view) {
     for (let i = 0; i < 4; i += 1) {
       const x = i * laneW;
       const lg = ctx.createLinearGradient(0, 0, 0, H);
-      lg.addColorStop(0, 'rgba(255, 255, 255, 0.015)');
-      lg.addColorStop(1, i % 2 ? 'rgba(255, 255, 255, 0.045)' : 'rgba(255, 255, 255, 0.025)');
+      lg.addColorStop(0, toRgba(COLORS.ink, 0.015));
+      lg.addColorStop(1, toRgba(COLORS.ink, i % 2 ? 0.05 : 0.028));
       ctx.fillStyle = lg;
       ctx.fillRect(x, 0, laneW, H);
       if (i) {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.fillStyle = toRgba(COLORS.ink, 0.09);
         ctx.fillRect(x - 0.5, 0, 1, H);
       }
     }
 
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
+    ctx.strokeStyle = toRgba(COLORS.ink, 0.055);
     ctx.lineWidth = 1;
     for (let y = 34; y < hy - 24; y += 34) {
       ctx.beginPath();
@@ -249,12 +296,12 @@ export function renderGame(view) {
     }
 
     ctx.save();
-    ctx.shadowColor = 'rgba(255, 120, 50, 0.75)';
+    ctx.shadowColor = toRgba(COLORS.orange, 0.75);
     ctx.shadowBlur = 14;
     const line = ctx.createLinearGradient(0, 0, W, 0);
-    line.addColorStop(0, 'rgba(255, 90, 31, 0.25)');
-    line.addColorStop(0.5, 'rgba(255, 212, 71, 0.95)');
-    line.addColorStop(1, 'rgba(255, 74, 125, 0.25)');
+    line.addColorStop(0, toRgba(COLORS.orange, 0.25));
+    line.addColorStop(0.5, toRgba(COLORS.yellow, 0.95));
+    line.addColorStop(1, toRgba(COLORS.pink, 0.25));
     ctx.fillStyle = line;
     ctx.fillRect(0, hy - 1.5, W, 3);
     ctx.restore();
@@ -265,13 +312,13 @@ export function renderGame(view) {
       const flash = laneFlash[i];
       ctx.save();
       roundRect(ctx, cx - lw / 2, hy - 15, lw, 30, 13);
-      ctx.fillStyle = flash > 0 ? `rgba(255, 212, 71, ${0.18 + flash * 0.32})` : 'rgba(255, 212, 71, 0.07)';
+      ctx.fillStyle = toRgba(COLORS.yellow, flash > 0 ? 0.2 + flash * 0.32 : 0.09);
       ctx.fill();
-      ctx.strokeStyle = flash > 0 ? 'rgba(255, 224, 150, 0.95)' : 'rgba(255, 180, 90, 0.38)';
+      ctx.strokeStyle = flash > 0 ? toRgba(COLORS.yellow, 0.95) : toRgba(COLORS.orange, 0.48);
       ctx.lineWidth = 2;
       ctx.stroke();
       if (flash > 0) {
-        ctx.shadowColor = 'rgba(255, 212, 71, 0.9)';
+        ctx.shadowColor = toRgba(COLORS.yellow, 0.9);
         ctx.shadowBlur = 18 * flash;
         ctx.stroke();
       }
@@ -297,13 +344,13 @@ export function renderGame(view) {
     ctx.fillStyle = grad;
     ctx.fill();
     ctx.shadowBlur = 0;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.strokeStyle = toRgba(COLORS.ink, 0.5);
     ctx.lineWidth = 1.5;
     ctx.stroke();
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+    ctx.fillStyle = toRgba(COLORS.ink, 0.32);
     roundRect(ctx, cx - w / 2 + 7, y - h / 2 + 5, w - 14, 5, 3);
     ctx.fill();
-    ctx.fillStyle = 'rgba(20, 10, 8, 0.55)';
+    ctx.fillStyle = toRgba(COLORS.accentInk, 0.8);
     ctx.beginPath();
     ctx.arc(cx, y + 2, 5, 0, Math.PI * 2);
     ctx.fill();
@@ -325,11 +372,11 @@ export function renderGame(view) {
     if (alpha <= 0) return;
     ctx.save();
     ctx.globalAlpha = alpha;
-    ctx.fillStyle = '#ffd447';
+    ctx.fillStyle = COLORS.yellow;
     ctx.font = '800 58px "Barlow Condensed", "Arial Narrow", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.shadowColor = 'rgba(255, 90, 31, 0.85)';
+    ctx.shadowColor = toRgba(COLORS.orange, 0.85);
     ctx.shadowBlur = 18;
     ctx.fillText('GO!', W / 2, H * 0.35);
     ctx.restore();
@@ -339,7 +386,7 @@ export function renderGame(view) {
     const cx = laneCenter(lane);
     const cy = strikeY();
     const count = reduceMotion() ? 4 : 10;
-    const colors = [LANES[lane].c1, LANES[lane].c2, '#fff3c4'];
+    const colors = [LANES[lane].c1, LANES[lane].c2, COLORS.ink];
     for (let i = 0; i < count; i += 1) {
       const angle = (Math.PI * 2 * i) / count + Math.random() * 0.5;
       const speed = 90 + Math.random() * 170;
@@ -391,7 +438,7 @@ export function renderGame(view) {
     for (const p of popups) {
       ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.3));
       ctx.fillStyle = p.color;
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.7)';
+      ctx.shadowColor = toRgba(COLORS.bgDeep, 0.85);
       ctx.shadowBlur = 6;
       ctx.fillText(p.text, p.x, p.y);
     }

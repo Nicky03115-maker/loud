@@ -7,7 +7,7 @@ import { icon } from '../icons.js';
 import { showToast } from '../toast.js';
 import { playShred, playStep } from '../sound.js';
 import { GAME_PAID_RUNS_PER_DAY, GAME_RUN_COINS, SHRED_COINS, SHRED_PAID_PER_DAY, getBadges, getExtras, getPracticeCalendar, recordShredPress } from '../extras.js';
-import { avatarBadgeMarkup, getUnlockedThemePacks } from '../shop.js';
+import { avatarBadgeMarkup, getUnlockedThemePacks, themePreviewMarkup, themeSwatchMarkup } from '../shop.js';
 
 const SHRED_MOVES = [
   { riff: 'CHUGGA CHUGGA!', move: 'Palm-mute chug', tip: 'Chug four times like a tiny angry train. Then stop.' },
@@ -32,11 +32,12 @@ function lookMarkup(look, unlockedPacks = []) {
           <h2 id="look-title">Make LOUD yours</h2>
         </div>
       </div>
-      <p class="section-copy">Pick a color theme. It changes every tab and saves on this phone. More colors and avatar items are in the Shop.</p>
+      <p class="section-copy">Pick a color theme. It changes every tab and the tuner, and saves on this phone. ${unlockedPacks.length} extra ${unlockedPacks.length === 1 ? 'color pack' : 'color packs'} unlocked. More colors and avatar items are in the Shop.</p>
+      ${themePreviewMarkup(themes.find((theme) => theme.id === look.theme) || themes[0])}
       <div class="theme-grid" role="group" aria-label="Color theme">
         ${themes.map((theme) => `
-          <button type="button" class="theme-pick${theme.id === look.theme ? ' is-active' : ''}" data-theme-pick="${theme.id}" aria-pressed="${theme.id === look.theme ? 'true' : 'false'}">
-            <span class="theme-swatch theme-swatch-${theme.id}" aria-hidden="true"><i></i><i></i><i></i></span>
+          <button type="button" class="theme-pick${theme.id === look.theme ? ' is-active' : ''}" data-theme-pick="${theme.id}" aria-pressed="${theme.id === look.theme ? 'true' : 'false'}" title="${esc(theme.note)}" aria-label="${esc(theme.name)}. ${esc(theme.note)}">
+            ${themeSwatchMarkup(theme)}
             <span class="theme-pick-copy"><strong>${esc(theme.name)}</strong><small>${esc(theme.note)}</small></span>
             <span class="theme-tick" data-theme-tick aria-hidden="true">${theme.id === look.theme ? icon('check') : ''}</span>
           </button>`).join('')}
@@ -355,6 +356,10 @@ export function renderMe(view) {
         if (tick) tick.innerHTML = on ? icon('check') : '';
       });
       const picked = [...LOOK_THEMES, ...unlockedPacks].find((theme) => theme.id === id);
+      const preview = view.querySelector('[data-theme-preview]');
+      const previewName = view.querySelector('[data-theme-preview-name]');
+      if (preview && picked) preview.setAttribute('aria-label', `Live preview of ${picked.name}`);
+      if (previewName && picked) previewName.textContent = picked.name;
       showToast(`Theme: ${picked ? picked.name : 'Dark'}.${saved ? '' : ' This browser did not save it.'}`, saved ? 'ok' : 'info');
     });
   });

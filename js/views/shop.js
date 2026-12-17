@@ -1,6 +1,6 @@
 // Shop page: coins, rock avatar items, task unlocks and app color packs.
 
-import { SHOP_THEMES, store } from '../store.js';
+import { LOOK_THEMES, SHOP_THEMES, store } from '../store.js';
 import {
   GAME_PAID_RUNS_PER_DAY,
   GAME_RUN_COINS,
@@ -19,7 +19,9 @@ import {
   equipThemePack,
   getAvatar,
   getTaskInfo,
-  isItemOwned
+  isItemOwned,
+  themePreviewMarkup,
+  themeSwatchMarkup
 } from '../shop.js';
 
 function coinWord(count) {
@@ -88,21 +90,17 @@ function themeItemMarkup(theme, coins, currentTheme) {
   const task = theme.task ? getTaskInfo(theme.task) : null;
   const canAfford = coins >= theme.price;
   const status = equipped ? 'equipped' : owned ? 'owned' : 'locked';
-  return `<article class="shop-item shop-theme-item${equipped ? ' is-equipped' : ''}${owned ? ' is-owned' : ' is-locked'}" data-shop-item="${esc(theme.id)}" data-shop-state="${status}">
-    <div class="shop-theme-art" aria-hidden="true">
-      <span class="theme-swatch theme-swatch-${esc(theme.id)} shop-theme-swatch"><i></i><i></i><i></i></span>
+  return `<article class="shop-theme-tile${equipped ? ' is-equipped' : ''}${owned ? ' is-owned' : ' is-locked'}" data-shop-item="${esc(theme.id)}" data-shop-state="${status}">
+    <div class="shop-theme-tile-top">
+      ${themeSwatchMarkup(theme)}
+      ${stateTag(equipped, owned)}
     </div>
-    <div class="shop-item-main">
-      <div class="shop-item-top">
-        <h3>${esc(theme.name)}</h3>
-        ${stateTag(equipped, owned)}
-      </div>
-      <p class="shop-theme-note">${esc(theme.note)}</p>
-      ${priceMarkup(theme.price)}
-      ${taskMarkup(task)}
-      ${needMarkup(owned, canAfford, theme.price, coins, task)}
-      <div class="shop-item-action">${actionMarkup({ equipped, owned, canAfford, price: theme.price, action: 'equip', id: theme.id, category: '', kind: 'theme' })}</div>
-    </div>
+    <h3>${esc(theme.name)}</h3>
+    <p class="shop-theme-note">${esc(theme.note)}</p>
+    ${priceMarkup(theme.price)}
+    ${taskMarkup(task)}
+    ${needMarkup(owned, canAfford, theme.price, coins, task)}
+    <div class="shop-item-action">${actionMarkup({ equipped, owned, canAfford, price: theme.price, action: 'equip', id: theme.id, category: '', kind: 'theme' })}</div>
   </article>`;
 }
 
@@ -169,11 +167,17 @@ export function renderShop(view) {
             <p class="eyebrow">App colors</p>
             <h2 id="shop-themes-title">Background colors</h2>
           </div>
-          <span class="tag tag-ghost">${SHOP_THEMES.length} color packs</span>
+          <span class="tag tag-ghost">${SHOP_THEMES.length} shop packs</span>
         </div>
-        <p class="section-copy">New color packs reskin every tab. Dark, Hot orange, Blue and High contrast stay free and selectable in Me.</p>
-        <div class="shop-grid">
-          ${SHOP_THEMES.map((theme) => themeItemMarkup(theme, coins, currentTheme)).join('')}
+        <p class="section-copy">${SHOP_THEMES.length} color packs in the Shop reskin every tab and the tuner. Dark, Hot orange, Blue and High contrast stay free and selectable in Me.</p>
+        ${themePreviewMarkup([...LOOK_THEMES, ...SHOP_THEMES].find((item) => item.id === currentTheme))}
+        <h3 class="shop-theme-group-title">Solid colors</h3>
+        <div class="shop-theme-grid" data-shop-theme-grid="solid">
+          ${SHOP_THEMES.filter((theme) => !theme.duo).map((theme) => themeItemMarkup(theme, coins, currentTheme)).join('')}
+        </div>
+        <h3 class="shop-theme-group-title">Two-tone packs</h3>
+        <div class="shop-theme-grid" data-shop-theme-grid="duo">
+          ${SHOP_THEMES.filter((theme) => theme.duo).map((theme) => themeItemMarkup(theme, coins, currentTheme)).join('')}
         </div>
         <p class="fineprint">Unlocked color packs also show in Me under Look and feel. <a class="inline-link" href="#/me" data-shop-me-link>Open Me</a></p>
       </section>`;

@@ -58,9 +58,35 @@ export const SHOP_THEMES = [
   { id: 'toxic', name: 'Toxic green', note: 'Neon green and black. Bright and loud.', price: 50, task: null },
   { id: 'sunset', name: 'Sunset purple', note: 'Purple and pink stage glow.', price: 60, task: 'days3' },
   { id: 'ocean', name: 'Ocean teal', note: 'Deep sea teal and bright aqua.', price: 60, task: 'game1' },
-  { id: 'gold', name: 'Royal gold', note: 'Black and gold stage lights.', price: 70, task: 'rhythm90' }
+  { id: 'gold', name: 'Royal gold', note: 'Black and gold stage lights.', price: 70, task: 'rhythm90' },
+  { id: 'red', name: 'Red', note: 'Classic red on deep black.', price: 35, task: null },
+  { id: 'crimson', name: 'Crimson', note: 'Deep crimson and midnight.', price: 50, task: 'game1' },
+  { id: 'pink', name: 'Pink', note: 'Bright pink and plum.', price: 40, task: null },
+  { id: 'magenta', name: 'Magenta', note: 'Loud magenta and dark violet.', price: 55, task: 'lessons5' },
+  { id: 'purple', name: 'Purple', note: 'Royal purple and night.', price: 45, task: null },
+  { id: 'violet', name: 'Violet', note: 'Soft violet and deep indigo.', price: 55, task: 'rhythm90' },
+  { id: 'indigo', name: 'Indigo', note: 'Indigo blue and midnight.', price: 65, task: 'days3' },
+  { id: 'sky', name: 'Sky blue', note: 'Light sky blue and deep blue.', price: 45, task: null },
+  { id: 'cyan', name: 'Cyan', note: 'Bright cyan and deep teal.', price: 55, task: 'game1' },
+  { id: 'teal', name: 'Teal', note: 'Sea teal and dark water.', price: 65, task: 'rhythm90' },
+  { id: 'mint', name: 'Mint', note: 'Fresh mint and forest shade.', price: 45, task: 'lessons5' },
+  { id: 'green', name: 'Green', note: 'Strong green and dark moss.', price: 50, task: null },
+  { id: 'lime', name: 'Lime', note: 'Electric lime and deep green.', price: 60, task: 'game1' },
+  { id: 'yellow', name: 'Yellow', note: 'Sunny yellow and warm black.', price: 45, task: null },
+  { id: 'amber', name: 'Warm amber', note: 'Warm amber and dark brown.', price: 60, task: 'lessons5' },
+  { id: 'orange', name: 'Orange', note: 'Bright orange and burnt black.', price: 40, task: null },
+  { id: 'redorange', name: 'Red-orange', note: 'Hot red-orange and dark ember.', price: 55, task: 'days3' },
+  { id: 'charcoal', name: 'Charcoal', note: 'Charcoal grey with bright white accents.', price: 35, task: null },
+  { id: 'purplegold', name: 'Purple + gold', note: 'Two-tone purple with warm gold.', price: 90, task: 'rhythm90', duo: true },
+  { id: 'blueorange', name: 'Blue + orange', note: 'Two-tone blue with sunset orange.', price: 85, task: 'days3', duo: true },
+  { id: 'greenblack', name: 'Green + black', note: 'Neon green on pure black.', price: 70, task: 'lessons5', duo: true },
+  { id: 'redblack', name: 'Red + black', note: 'Hot red on pure black.', price: 70, task: 'game1', duo: true },
+  { id: 'pinkcyan', name: 'Pink + cyan', note: 'Two-tone pink with bright cyan.', price: 85, task: 'lessons5', duo: true },
+  { id: 'light', name: 'Light gray', note: 'Soft white and light gray with strong dark text.', price: 80, task: 'rhythm90' },
 ];
 const ALL_LOOK_THEMES = [...LOOK_THEMES, ...SHOP_THEMES];
+const CORE_THEME_IDS = new Set(LOOK_THEMES.map((item) => item.id));
+const LEGACY_PACK_IDS = new Set(['toxic', 'sunset', 'ocean', 'gold']);
 export const BIG_TEXT_SCALE = 1.12;
 
 function read(key) {
@@ -578,11 +604,45 @@ function applyLook() {
   if (typeof document === 'undefined' || !document.documentElement) return;
   const root = document.documentElement;
   root.dataset.theme = look.theme;
+  root.dataset.themeKind = CORE_THEME_IDS.has(look.theme) ? 'core' : LEGACY_PACK_IDS.has(look.theme) ? 'shop' : 'new';
   root.dataset.bigText = look.bigText ? 'on' : 'off';
-  root.style.colorScheme = look.theme === 'contrast' ? 'light' : 'dark';
+  root.style.colorScheme = look.theme === 'contrast' || look.theme === 'light' ? 'light' : 'dark';
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    const colors = { dark: '#09090c', hot: '#0b0402', blue: '#040915', contrast: '#ffffff', toxic: '#07110b', sunset: '#120817', ocean: '#031212', gold: '#0d0b05' };
+    const colors = {
+    dark: '#09090c',
+    hot: '#0b0402',
+    blue: '#040915',
+    contrast: '#ffffff',
+    toxic: '#07110b',
+    sunset: '#120817',
+    ocean: '#031212',
+    gold: '#0d0b05',
+    red: '#080404',
+    crimson: '#080405',
+    pink: '#080406',
+    magenta: '#080407',
+    purple: '#060408',
+    violet: '#050408',
+    indigo: '#040408',
+    sky: '#040608',
+    cyan: '#040708',
+    teal: '#040807',
+    mint: '#040706',
+    green: '#040705',
+    lime: '#060704',
+    yellow: '#070704',
+    amber: '#070604',
+    orange: '#080504',
+    redorange: '#080504',
+    charcoal: '#0a0b0d',
+    purplegold: '#060407',
+    blueorange: '#040607',
+    greenblack: '#020302',
+    redblack: '#040202',
+    pinkcyan: '#070406',
+    light: '#f3f4f6'
+    };
     meta.setAttribute('content', colors[look.theme] || colors.dark);
   }
 }
