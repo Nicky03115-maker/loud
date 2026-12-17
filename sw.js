@@ -1,6 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-const CACHE_VERSION = 'loud-shell-v117';
+const CACHE_VERSION = 'loud-shell-v118';
+// Batch 21 shell (expansion21).
 const APP_SHELL = [
   './',
   './index.html',
@@ -97,6 +98,8 @@ const APP_SHELL = [
   './js/song-expansion19-charts.js',
   './js/song-expansion20-defs.js',
   './js/song-expansion20-charts.js',
+  './js/song-expansion21-defs.js',
+  './js/song-expansion21-charts.js',
   './js/song-full-charts.js',
   './js/song-library.js',
   './js/recent-songs.js',
