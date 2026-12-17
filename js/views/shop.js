@@ -2,10 +2,9 @@
 
 import { LOOK_THEMES, SHOP_THEMES, store } from '../store.js';
 import {
-  GAME_PAID_RUNS_PER_DAY,
-  GAME_RUN_COINS,
+  GAME_HIT_COINS,
   SHRED_COINS,
-  SHRED_PAID_PER_DAY,
+  SHRED_POINTS,
   getExtras
 } from '../extras.js';
 import { detailTopbar, esc } from '../ui.js';
@@ -144,10 +143,10 @@ export function renderShop(view) {
         </div>
         <p class="shop-wallet-note">Coins are already saved on this phone. Task unlocks are free and never take coins. Items you unlock stay unlocked.</p>
         <div class="shop-wallet-actions">
-          <a class="btn btn-secondary" href="#/me/game" data-shop-game-link>${icon('game')} Riff Rush <small>+${GAME_RUN_COINS} a full run</small></a>
-          <a class="btn btn-secondary" href="#/me" data-shop-shred-link>${icon('bolt')} Shred Button <small>+${SHRED_COINS} a press</small></a>
+          <a class="btn btn-secondary" href="#/me/game" data-shop-game-link>${icon('game')} Riff Rush <small>+${GAME_HIT_COINS} coin a hit</small></a>
+          <a class="btn btn-secondary" href="#/me" data-shop-shred-link>${icon('bolt')} Shred Button <small>+${SHRED_COINS} coin a press</small></a>
         </div>
-        <p class="fineprint">Riff Rush pays +${GAME_RUN_COINS} coins for a full run, up to ${GAME_PAID_RUNS_PER_DAY} paid runs a day. The Shred Button pays +${SHRED_COINS} coin a press, up to ${SHRED_PAID_PER_DAY} a day.</p>
+        <p class="fineprint">Riff Rush pays +${GAME_HIT_COINS} coin for every hit. No daily cap. The Shred Button pays +${SHRED_COINS} coin and +${SHRED_POINTS} point a press. No daily cap.</p>
       </section>
 
       <section class="sheet shop-avatar-card" aria-labelledby="shop-avatar-title" data-shop-avatar-card>

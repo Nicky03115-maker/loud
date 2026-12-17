@@ -15,10 +15,10 @@ export const LANE_COINS = 4;
 export const LANE_PAID_PER_DAY = 2;
 export const DAY_COINS = 5;
 export const GAME_COST = 0;
-export const GAME_RUN_COINS = 2;
-export const GAME_PAID_RUNS_PER_DAY = 3;
+export const GAME_HIT_COINS = 1;
+export const GAME_HIT_POINTS = 1;
 export const SHRED_COINS = 1;
-export const SHRED_PAID_PER_DAY = 3;
+export const SHRED_POINTS = 1;
 export const GAME_SECONDS = 45;
 export const DAILY_COINS = 3;
 export const RIFF_COINS = 3;
@@ -36,9 +36,9 @@ export const TODAY_COINS = 5;
 export const GOAL_COINS = 5;
 
 export const RIFF_LEVELS = [
-  { id: 'warmup', name: 'Warm-up', short: 'Slow and steady', target: 600, travelMs: 1120, gapBase: 850, gapDrop: 200, doubleChance: 0.04, hitWindowMs: 220, note: 'Slow notes. Good for your first run.' },
-  { id: 'garage', name: 'Garage', short: 'A bit faster', target: 1200, travelMs: 930, gapBase: 690, gapDrop: 230, doubleChance: 0.15, hitWindowMs: 195, note: 'Faster notes and some two-lane pairs.' },
-  { id: 'main', name: 'Main stage', short: 'Fast and loud', target: 2000, travelMs: 760, gapBase: 560, gapDrop: 190, doubleChance: 0.25, hitWindowMs: 175, note: 'Fast notes and lots of two-lane pairs.' }
+  { id: 'warmup', name: 'Warm-up', short: 'Slow and steady', target: 6, travelMs: 1120, gapBase: 850, gapDrop: 200, doubleChance: 0.04, hitWindowMs: 220, note: 'Slow notes. Good for your first run.' },
+  { id: 'garage', name: 'Garage', short: 'A bit faster', target: 12, travelMs: 930, gapBase: 690, gapDrop: 230, doubleChance: 0.15, hitWindowMs: 195, note: 'Faster notes and some two-lane pairs.' },
+  { id: 'main', name: 'Main stage', short: 'Fast and loud', target: 20, travelMs: 760, gapBase: 560, gapDrop: 190, doubleChance: 0.25, hitWindowMs: 175, note: 'Fast notes and lots of two-lane pairs.' }
 ];
 
 export const DAILY_CHALLENGES = [
@@ -638,7 +638,7 @@ export function recordGameRun({ score, levelId, stopped = false, now = new Date(
   const value = int(score);
   const previousBest = state.game.best;
   const level = levelId ? riffLevel(levelId) : null;
-  const day = dayKey(now);
+  void now;
   state.game.plays += 1;
   state.game.lastScore = value;
   state.game.totalScore += value;
@@ -648,13 +648,8 @@ export function recordGameRun({ score, levelId, stopped = false, now = new Date(
     levelPassedNow = !state.game.levels[level.id];
     state.game.levels[level.id] = true;
   }
-  const paidBefore = int(state.gamePaidByDay[day]);
-  let coinsAwarded = 0;
-  if (!stopped && paidBefore < GAME_PAID_RUNS_PER_DAY) {
-    coinsAwarded = addCoins(GAME_RUN_COINS);
-    state.gamePaidByDay[day] = paidBefore + 1;
-  }
-  const paidToday = int(state.gamePaidByDay[day]);
+  // Every hit is worth 1 point and 1 coin. There is no daily run cap.
+  const coinsAwarded = addCoins(value);
   save();
   return {
     newBest: value > previousBest,
@@ -666,9 +661,9 @@ export function recordGameRun({ score, levelId, stopped = false, now = new Date(
     levelTarget: level ? level.target : 0,
     coinsAwarded,
     coins: state.coins,
-    paidToday,
-    paidLimit: GAME_PAID_RUNS_PER_DAY,
-    dailyLimitReached: paidToday >= GAME_PAID_RUNS_PER_DAY,
+    hits: value,
+    points: value,
+    dailyLimitReached: false,
     stopped
   };
 }
@@ -733,23 +728,18 @@ export function getPracticeCalendar(now = new Date()) {
 }
 
 export function recordShredPress(now = new Date()) {
-  const day = dayKey(now);
+  void now;
+  // Every press is worth 1 coin and 1 point. There is no daily press cap.
   state.shredUses += 1;
-  const paidBefore = int(state.shredPaidByDay[day]);
-  let coins = 0;
-  if (paidBefore < SHRED_PAID_PER_DAY) {
-    coins = addCoins(SHRED_COINS);
-    state.shredPaidByDay[day] = paidBefore + 1;
-  }
-  const paidToday = int(state.shredPaidByDay[day]);
+  const coins = addCoins(SHRED_COINS);
   save();
   return {
     coins,
+    points: SHRED_POINTS,
     uses: state.shredUses,
-    paidToday,
-    paidLimit: SHRED_PAID_PER_DAY,
-    dailyLimitReached: paidToday >= SHRED_PAID_PER_DAY,
-    balance: state.coins
+    shredPoints: state.shredUses * SHRED_POINTS,
+    balance: state.coins,
+    dailyLimitReached: false
   };
 }
 
@@ -763,9 +753,6 @@ export function recordShredUse() {
 
 export function getExtras(now = new Date()) {
   const streak = computeStreak(now);
-  const today = dayKey(now);
-  const gamePaidToday = int(state.gamePaidByDay[today]);
-  const shredPaidToday = int(state.shredPaidByDay[today]);
   return {
     coins: state.coins,
     coinsEarned: state.coinsEarned,
@@ -783,14 +770,12 @@ export function getExtras(now = new Date()) {
       bestScore: state.lanes.bestScore,
       perfect: state.lanes.perfect
     },
-    gamePaidToday,
-    gamePaidLimit: GAME_PAID_RUNS_PER_DAY,
-    gameRunCoins: GAME_RUN_COINS,
-    gameDailyCoins: GAME_RUN_COINS * GAME_PAID_RUNS_PER_DAY,
-    shredPaidToday,
-    shredPaidLimit: SHRED_PAID_PER_DAY,
+    gameHitCoins: GAME_HIT_COINS,
+    gameHitPoints: GAME_HIT_POINTS,
+    shredUses: state.shredUses,
+    shredPoints: state.shredUses * SHRED_POINTS,
     shredCoins: SHRED_COINS,
-    shredDailyCoins: SHRED_COINS * SHRED_PAID_PER_DAY,
+    shredPointsPerPress: SHRED_POINTS,
     gameCost: GAME_COST,
     gameSeconds: GAME_SECONDS
   };
@@ -874,7 +859,7 @@ export function getBadges() {
     { id: 'sing-10', name: 'Ten Clean Notes', how: 'Sing 10 clean notes.', icon: 'sing', current: state.cleanNotes, target: 10 },
     { id: 'sing-scream', name: 'Quiet Riot', how: 'Try a quiet fry squeak and log it in Sing.', icon: 'bolt', current: state.screamTried ? 1 : 0, target: 1 },
     { id: 'game-first', name: 'Arcade Rookie', how: 'Play one run of Riff Rush.', icon: 'game', current: state.game.plays, target: 1 },
-    { id: 'game-ace', name: 'Riff Rush Ace', how: 'Score 2,000 points in one Riff Rush run.', icon: 'trophy', current: state.game.best, target: 2000 },
+    { id: 'game-ace', name: 'Riff Rush Ace', how: 'Hit 20 notes in one Riff Rush run.', icon: 'trophy', current: state.game.best, target: 20 },
     { id: 'coins-50', name: 'Coin Collector', how: 'Earn 50 coins in total.', icon: 'coin', current: state.coinsEarned, target: 50 },
     { id: 'shred', name: 'Shred Button', how: 'Press the Shred Button in Me.', icon: 'bolt', current: state.shredUses, target: 1 }
   ];

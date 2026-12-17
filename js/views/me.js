@@ -6,7 +6,7 @@ import { esc, topbar } from '../ui.js';
 import { icon } from '../icons.js';
 import { showToast } from '../toast.js';
 import { playShred, playStep } from '../sound.js';
-import { GAME_PAID_RUNS_PER_DAY, GAME_RUN_COINS, SHRED_COINS, SHRED_PAID_PER_DAY, getBadges, getExtras, getPracticeCalendar, recordShredPress } from '../extras.js';
+import { GAME_HIT_COINS, SHRED_COINS, SHRED_POINTS, getBadges, getExtras, getPracticeCalendar, recordShredPress } from '../extras.js';
 import { avatarBadgeMarkup, getUnlockedThemePacks, themePreviewMarkup, themeSwatchMarkup } from '../shop.js';
 
 const SHRED_MOVES = [
@@ -219,7 +219,7 @@ export function renderMe(view) {
         <a class="btn btn-primary" href="#/me/game">${icon('game')} Riff Rush <small>3 levels · earn coins</small></a>
         <a class="btn btn-secondary" href="#/shop" data-me-shop-link>${icon('star')} Shop <small>Avatar & colors</small></a>
       </div>
-      <p class="fineprint">Streaks save on this phone. Coins come from steps, lanes, riffs, streaks, the daily challenge, Riff Rush and the Shred Button. Riff Rush pays +${GAME_RUN_COINS} coins for a full run, up to ${GAME_PAID_RUNS_PER_DAY} runs a day. Shred pays +${SHRED_COINS} coin a press, up to ${SHRED_PAID_PER_DAY} a day.</p>
+      <p class="fineprint">Streaks save on this phone. Coins come from steps, lanes, riffs, streaks, the daily challenge, Riff Rush and the Shred Button. Riff Rush pays +${GAME_HIT_COINS} coin for every hit. No daily cap. Shred pays +${SHRED_COINS} coin and +${SHRED_POINTS} point a press. No daily cap.</p>
     </section>
 
     <section class="sheet next-step-card">
@@ -287,14 +287,14 @@ export function renderMe(view) {
         </div>
         <span class="tag tag-yellow">No mic</span>
       </div>
-      <p class="shred-lede">Press the button for a random air-guitar move. Each press pays +${SHRED_COINS} coin, up to ${SHRED_PAID_PER_DAY} a day. It is just for fun.</p>
+      <p class="shred-lede">Press the button for a random air-guitar move. Each press pays +${SHRED_COINS} coin and +${SHRED_POINTS} point. No daily cap. It is just for fun.</p>
       <div class="shred-result" data-shred-result aria-live="polite">
         <span class="shred-riff" data-shred-riff>READY?</span>
         <strong data-shred-move>Hit the button</strong>
         <p data-shred-tip>No guitar needed. No mic. Just noise in your head.</p>
       </div>
       <button type="button" class="btn btn-primary btn-block shred-btn" data-shred-btn>${icon('bolt')} Hit the shred button</button>
-      <p class="shred-coins" data-shred-coins role="status" aria-live="polite">Shred coins today: ${extras.shredPaidToday}/${extras.shredPaidLimit}. Each press earns +${SHRED_COINS} coin.</p>
+      <p class="shred-coins" data-shred-coins role="status" aria-live="polite">Shred points: ${extras.shredPoints}. Each press earns +${SHRED_COINS} coin and +${SHRED_POINTS} point. No daily cap.</p>
     </section>
 
     <section class="sheet install-card">
@@ -401,11 +401,9 @@ export function renderMe(view) {
       const reward = recordShredPress();
       if (meCoinsEl) meCoinsEl.textContent = String(reward.balance);
       if (shredCoinsEl) {
-        shredCoinsEl.textContent = reward.coins > 0
-          ? `You got +${reward.coins} coin! Shred coins today: ${reward.paidToday}/${reward.paidLimit}.`
-          : `Daily Shred coins done (${reward.paidToday}/${reward.paidLimit}). Still fun to press!`;
+        shredCoinsEl.textContent = `You got +${reward.coins} coin and +${reward.points} point! Shred points: ${reward.shredPoints}. You have ${reward.balance} ${reward.balance === 1 ? 'coin' : 'coins'}.`;
       }
-      showToast(reward.coins > 0 ? `Shred! +${reward.coins} ${reward.coins === 1 ? 'coin' : 'coins'}.` : 'Shred! Daily coins done. Still fun.', reward.coins > 0 ? 'ok' : 'info');
+      showToast(`Shred! +${reward.coins} coin, +${reward.points} point.`, 'ok');
       playShred();
     });
   }
