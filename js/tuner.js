@@ -20,8 +20,10 @@ const LOW_E_HELP = 'Low E is deep. Pluck nearer the bridge and hold the phone cl
 const PHOTO_SRC = './assets/orange-scheme.png';
 const PHOTO_W = 1205;
 const PHOTO_H = 1183;
-// Peg centres in the approved picture. string 1 (thin high E) is the bottom-left
-// E peg with the baked-in glow. Follow the guided order 1 to 6.
+// Peg centres in the approved picture. String 1 (thin high E) is the bottom-left
+// E peg. The picture has a baked-in glow and arrow on that peg and string. The
+// CSS filter dims the baked highlight, and these overlays draw the same
+// highlight and moving arrow for whichever string is selected.
 const PHOTO_PEGS = {
   1: { x: 269, y: 783 },
   2: { x: 269, y: 540 },
@@ -39,6 +41,33 @@ const PHOTO_STRINGS = {
   5: [[706, 548], [703, 562], [702, 580], [701, 600], [700, 620], [698, 640], [697, 660], [695, 680], [693, 700], [691, 720], [689, 745], [686, 770], [685, 790], [684, 815], [683, 840], [682, 860], [681, 880], [679, 900], [678, 920], [677, 940], [675, 960], [673, 980], [672, 1000], [671, 1020], [670, 1035], [669, 1069], [669, 1183]],
   6: [[707, 786], [707, 800], [707, 820], [707, 840], [708, 860], [708, 880], [709, 900], [709, 920], [710, 945], [710, 975], [710, 1000], [711, 1020], [712, 1035], [712, 1069], [712, 1183]]
 };
+// Centres of the small post circle (eyelet) where each string meets its peg.
+const PHOTO_POSTS = {
+  1: { x: 475, y: 775, r: 27 },
+  2: { x: 476, y: 532, r: 27 },
+  3: { x: 476, y: 290, r: 27 },
+  4: { x: 729, y: 290, r: 27 },
+  5: { x: 729, y: 532, r: 27 },
+  6: { x: 731, y: 775, r: 27 }
+};
+// The arrow sits just outside the selected peg and points in at it. Left-side
+// pegs (strings 1 to 3) point right; right-side pegs (strings 4 to 6) point left.
+const PHOTO_ARROW_X = {
+  1: { base: 163, tip: 197 },
+  2: { base: 161, tip: 195 },
+  3: { base: 151, tip: 185 },
+  4: { base: 1053, tip: 1019 },
+  5: { base: 1042, tip: 1008 },
+  6: { base: 1033, tip: 999 }
+};
+
+function arrowMarkup(lit) {
+  const coords = PHOTO_ARROW_X[lit];
+  const peg = PHOTO_PEGS[lit];
+  if (!coords || !peg) return '';
+  const half = 31;
+  return `<polygon class="tuner-photo-arrow-mark" data-tuner-arrow="${lit}" points="${coords.base},${peg.y - half} ${coords.base},${peg.y + half} ${coords.tip},${peg.y}" />`;
+}
 
 function smoothPath(points) {
   if (!points || !points.length) return '';
@@ -215,11 +244,12 @@ export function createTuner(root) {
 
   // -----------------------------------------------------------------------
   // Approved headstock image with a light highlight overlay.
-  // The exact photo stays untouched. The string being tuned gets an orange
-  // glow along its line and a soft glow on its peg. A soft cover hides the
-  // baked-in glow on the bottom-left E peg when another string is selected.
+  // The exact photo stays untouched. A CSS filter removes the baked-in white
+  // glow and tints every line in the theme colours. The selected string gets
+  // a glow along its line, around its post circle and on its peg, plus a
+  // moving arrow. The cover hides the baked-in arrow in the picture.
   // Left-handed mode mirrors the photo and overlays together, keeping the
-  // highlight in place.
+  // highlight and arrow in place.
   // -----------------------------------------------------------------------
 
   function setTurnHint(next) {
@@ -231,10 +261,14 @@ export function createTuner(root) {
   function overlayHTML(lit) {
     if (!lit) return '';
     const path = smoothPath(PHOTO_STRINGS[lit]);
-    if (!path) return '';
+    const post = PHOTO_POSTS[lit];
+    if (!path || !post) return '';
     return [
+      `<circle class="tuner-photo-post-shot" cx="${post.x}" cy="${post.y}" r="${post.r}" />`,
+      `<circle class="tuner-photo-post-core" cx="${post.x}" cy="${post.y}" r="${post.r}" />`,
       `<path class="tuner-photo-shot" d="${path}" />`,
-      `<path class="tuner-photo-core" d="${path}" />`
+      `<path class="tuner-photo-core" d="${path}" />`,
+      arrowMarkup(lit)
     ].join('');
   }
 
@@ -266,6 +300,18 @@ export function createTuner(root) {
     if (!photo) {
       el.headstock.innerHTML = `
         <div class="tuner-photo">
+          <svg class="tuner-photo-filter-defs" width="0" height="0" aria-hidden="true" focusable="false">
+            <defs>
+              <filter id="tuner-photo-base-filter" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+                <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 -1 0 0" result="tuner-mask"></feColorMatrix>
+                <feComponentTransfer in="tuner-mask" result="tuner-boosted">
+                  <feFuncA type="table" tableValues="0 0 0.66 0.67 0.69 0.71 0.74 0.76"></feFuncA>
+                </feComponentTransfer>
+                <feFlood class="tuner-photo-flood" flood-color="#a45a3a" result="tuner-flood"></feFlood>
+                <feComposite in="tuner-flood" in2="tuner-boosted" operator="in"></feComposite>
+              </filter>
+            </defs>
+          </svg>
           <img class="tuner-photo-img" src="${PHOTO_SRC}" width="${PHOTO_W}" height="${PHOTO_H}" alt="" aria-hidden="true" draggable="false" decoding="async">
           <span class="tuner-photo-cover" data-tuner-cover aria-hidden="true"></span>
           <span class="tuner-photo-glow" data-tuner-glow aria-hidden="true"></span>
@@ -280,8 +326,8 @@ export function createTuner(root) {
     photo.setAttribute('role', 'img');
     photo.setAttribute('aria-label', label);
     photo.dataset.peg = String(lit || 0);
-    const cover = photo.querySelector('[data-tuner-cover]');
-    if (cover) cover.classList.toggle('is-on', lit !== 1);
+    photo.dataset.arrow = String(lit || 0);
+    photo.dataset.post = String(lit || 0);
     const glow = photo.querySelector('[data-tuner-glow]');
     if (glow) {
       const peg = PHOTO_PEGS[lit];
