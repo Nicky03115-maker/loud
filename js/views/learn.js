@@ -1,0 +1,728 @@
+// Learn tab: the course hub and the single lesson screen.
+
+import { LESSONS, getLesson } from '../data.js';
+import { RIFF_COURSE } from '../riff-course.js';
+import { store } from '../store.js';
+import { chordGrid, detailTopbar, esc, stringStrip, topbar } from '../ui.js';
+import { icon } from '../icons.js';
+import { createDrill, drillMarkup, formatDrillTime } from '../drill.js';
+import { showToast } from '../toast.js';
+import { playSuccess } from '../sound.js';
+import { stepListenMarkup, listenCoachMarkup, setupLessonListening } from '../lesson-listen.js';
+import { hasLaneForLesson } from '../lane-engine.js';
+import { getDailyChallenge, getExtras, recordDailyChallenge, recordLessonDone, recordTodayComplete, RIFF_COINS } from '../extras.js';
+import { getToday, todayDoneCount, todayNextStep, TODAY_STEP_LABELS, TODAY_TOTAL } from '../today.js';
+
+function pad(number) {
+  return String(number).padStart(2, '0');
+}
+
+function doneCount() {
+  return LESSONS.filter((lesson) => store.isDone(lesson.id)).length;
+}
+
+function skippedChordNames(lesson) {
+  if (!lesson || !Array.isArray(lesson.steps)) return [];
+  return store.skippedSteps(lesson.id)
+    .map((index) => lesson.steps[index] && lesson.steps[index].skip)
+    .filter(Boolean);
+}
+
+function skipSummary(names) {
+  if (!names.length) return '';
+  return names.length === 1 ? `${names[0]} waits for you` : `${names.join(', ')} wait for you`;
+}
+
+const GRADE_NOTES = {
+  1: 'Start here',
+  2: 'Chords, rhythm and riffs',
+  3: 'Rock guitar skills',
+  4: 'Barre, lead and tone',
+  5: 'Barre, lead and songs',
+  6: 'Metal, lead and full songs',
+  7: 'Advanced rock and metal skills'
+};
+
+let activeGradeFilter = 'all';
+
+function gradeOf(lesson) {
+  return Number(lesson.grade) || 1;
+}
+
+function lessonRow(lesson, nextLesson) {
+  const done = store.isDone(lesson.id);
+  const skipped = skippedChordNames(lesson);
+  const skipNote = skipped.length
+    ? `<span class="lesson-skip-note">Skipped for now: ${esc(skipSummary(skipped))}</span>`
+    : '';
+  const isNext = Boolean(nextLesson) && nextLesson.id === lesson.id;
+  const grade = gradeOf(lesson);
+  const kicker = done
+    ? `Done · Grade ${grade} · ${lesson.minutes} min`
+    : isNext
+      ? `Up next · Grade ${grade} · ${lesson.minutes} min`
+      : `Grade ${grade} · Lesson ${lesson.number} · ${lesson.minutes} min`;
+  return `
+    <li data-lesson-grade="${grade}">
+      <a class="lesson-row${done ? ' is-done' : ''}${isNext ? ' is-next' : ''}" href="#/lesson/${lesson.id}"${isNext ? ' aria-current="step"' : ''}>
+        <span class="lesson-index" aria-hidden="true">${done ? icon('check') : pad(lesson.number)}</span>
+        <span class="lesson-text">
+          <span class="lesson-kicker">${esc(kicker)}</span>
+          <span class="lesson-title">${esc(lesson.title)}</span>
+          <span class="lesson-sub">${esc(lesson.subtitle)}</span>
+          ${skipNote}
+        </span>
+        <span class="lesson-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+      </a>
+    </li>`;
+}
+
+const DAILY_IDEAS = [
+  { label: 'Tune all six strings', href: '#/tools/tuner', icon: 'wave' },
+  { label: 'Clap 4 beats at 90 BPM', href: '#/tools/metronome', icon: 'metro' },
+  { label: 'Play a ready song from your playlist', href: '#/songs', icon: 'songs' },
+  { label: 'Try a short drill in the lane', href: '#/lane', icon: 'play' },
+  { label: 'Sing a soft 5-note pitch check', href: '#/sing', icon: 'sing' },
+  { label: 'Look up an easy chord shape', href: '#/tools/chords', icon: 'grid' }
+];
+
+function todayName() {
+  try {
+    return new Intl.DateTimeFormat('en-GB', { weekday: 'long' }).format(new Date());
+  } catch {
+    return 'Today';
+  }
+}
+
+function dailyIdea() {
+  const day = Math.floor(Date.now() / 86400000);
+  return DAILY_IDEAS[((day % DAILY_IDEAS.length) + DAILY_IDEAS.length) % DAILY_IDEAS.length];
+}
+
+function riffRow(riff, nextRiff) {
+  const done = store.isRiffPassed(riff.id);
+  const isNext = Boolean(nextRiff) && nextRiff.id === riff.id;
+  const kicker = done
+    ? `Passed · Riff ${riff.number} · ${riff.minutes} min`
+    : isNext
+      ? `Up next · Riff ${riff.number} · ${riff.level}`
+      : `Riff ${riff.number} · ${riff.level} · ${riff.minutes} min`;
+  return `
+    <li>
+      <a class="lesson-row riff-row${done ? ' is-done' : ''}${isNext ? ' is-next' : ''}" href="#/riff/${riff.id}"${isNext ? ' aria-current="step"' : ''}>
+        <span class="lesson-index" aria-hidden="true">${done ? icon('check') : pad(riff.number)}</span>
+        <span class="lesson-text">
+          <span class="lesson-kicker">${esc(kicker)}</span>
+          <span class="lesson-title">${esc(riff.title)}</span>
+          <span class="lesson-sub">${esc(riff.artist)} · ${esc(riff.tagline)}</span>
+        </span>
+        <span class="lesson-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+      </a>
+    </li>`;
+}
+
+function gradeStats(grade) {
+  const list = LESSONS.filter((lesson) => gradeOf(lesson) === grade);
+  const done = list.filter((lesson) => store.isDone(lesson.id)).length;
+  return {
+    done,
+    total: list.length,
+    percent: list.length ? Math.round((done / list.length) * 100) : 0
+  };
+}
+
+export function renderLearn(view) {
+  const total = LESSONS.length;
+  const count = doneCount();
+  const percent = Math.round((count / total) * 100);
+  const nextLesson = LESSONS.find((lesson) => !store.isDone(lesson.id)) || null;
+  const allDone = !nextLesson;
+  const nextSkipped = nextLesson ? skippedChordNames(nextLesson) : [];
+  const idea = dailyIdea();
+  const day = todayName();
+  const todayHref = allDone ? '#/songs' : `#/lesson/${nextLesson.id}`;
+  const todayCta = allDone
+    ? `Pick a song ${icon('arrowRight')}`
+    : `${count === 0 ? 'Start lesson 1' : `Continue lesson ${nextLesson.number}`} ${icon('arrowRight')}`;
+  const todayEyebrow = allDone
+    ? 'Free play · Course complete'
+    : `Up next · Lesson ${nextLesson.number} · ${nextLesson.minutes} min`;
+  const todayTitle = allDone ? 'Pick a song and make it loud.' : esc(nextLesson.title);
+  const todayLine = allDone
+    ? 'You finished every lesson. Choose a ready song from your playlist and run it in the lane.'
+    : `Today: ${esc(nextLesson.subtitle)}. Do it slowly 3 times, then tick it off.`;
+  const extras = getExtras();
+  const daily = getDailyChallenge();
+  const todayPlan = getToday();
+  const todayPlanDone = todayDoneCount(todayPlan);
+  const todayPlanAllDone = todayPlanDone === TODAY_TOTAL;
+  const todayPlanNext = todayNextStep(todayPlan);
+  const todayPlanPercent = Math.round((todayPlanDone / TODAY_TOTAL) * 100);
+  if (todayPlanAllDone) recordTodayComplete();
+  const riffDone = RIFF_COURSE.filter((riff) => store.isRiffPassed(riff.id)).length;
+  const riffPercent = Math.round((riffDone / RIFF_COURSE.length) * 100);
+  const nextRiff = RIFF_COURSE.find((riff) => !store.isRiffPassed(riff.id)) || null;
+  const streakDays = `${extras.currentStreak} ${extras.currentStreak === 1 ? 'day' : 'days'}`;
+  const streakSub = extras.todayDone
+    ? 'Done today. Keep it hot.'
+    : extras.currentStreak > 0
+      ? 'Play today to keep it.'
+      : 'Play a step or a lane today.';
+  const weekDots = extras.week.map((item) => `
+    <span class="streak-day${item.done ? ' is-done' : ''}${item.today ? ' is-today' : ''}" title="${esc(item.label)}"></span>`).join('');
+
+  const grades = [...new Set(LESSONS.map(gradeOf))];
+  const courseItems = [];
+  let lastGrade = 0;
+  LESSONS.forEach((lesson) => {
+    const grade = gradeOf(lesson);
+    if (grade !== lastGrade) {
+      lastGrade = grade;
+      const stats = gradeStats(grade);
+      courseItems.push(`
+        <li class="course-grade-head" data-grade-head="${grade}">
+          <div class="grade-head-top">
+            <span class="course-grade-name">Grade ${grade}</span>
+            <span class="course-grade-note">${esc(GRADE_NOTES[grade] || 'Keep going')}</span>
+          </div>
+          <div class="grade-progress-row">
+            <div class="progress grade-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${stats.total}" aria-valuenow="${stats.done}" aria-label="Grade ${grade} progress"><span style="width:${stats.percent}%"></span></div>
+            <span class="grade-progress-count">${stats.done}/${stats.total} done</span>
+          </div>
+        </li>`);
+    }
+    courseItems.push(lessonRow(lesson, nextLesson));
+  });
+
+  view.innerHTML = `
+    ${topbar('Offline ready')}
+    <header class="page-head home-head">
+      <div class="home-intro">
+        <p class="eyebrow">Hey Nicky · ${esc(day)}</p>
+        <h1 class="hero-title">Ready to<br><span class="hero-hot">make noise?</span></h1>
+        <p class="hero-lede">${total} short lessons. Real riffs. No sign-up. No ads. Nothing to pay.</p>
+      </div>
+
+      <section class="home-streak${extras.todayDone ? ' is-hot' : ''}${extras.currentStreak === 0 ? ' is-cold' : ''}" aria-label="Practice streak: ${esc(streakDays)}. Best streak: ${extras.bestStreak} days. ${esc(streakSub)}">
+        <span class="streak-flame" aria-hidden="true">${icon('flame')}</span>
+        <span class="streak-copy">
+          <span class="streak-kicker">Practice streak</span>
+          <strong>${extras.currentStreak} <small>${extras.currentStreak === 1 ? 'day' : 'days'}</small></strong>
+          <span class="streak-sub">${esc(streakSub)}</span>
+        </span>
+        <span class="streak-week" aria-hidden="true">${weekDots}</span>
+      </section>
+
+      <section class="today-card${allDone ? ' is-complete' : ''}" aria-labelledby="today-title">
+        <div class="today-top">
+          <span class="tag tag-yellow">${icon('bolt')} Today's practice idea</span>
+          <span class="today-date">${esc(day)}</span>
+        </div>
+        <div class="today-body">
+          <div class="today-copy">
+            <p class="eyebrow">${todayEyebrow}</p>
+            <h2 id="today-title">${todayTitle}</h2>
+            <p class="today-line">${todayLine}</p>
+            ${nextSkipped.length ? `<p class="next-skip-note">Skipped for now: ${esc(skipSummary(nextSkipped))}</p>` : ''}
+          </div>
+          <div class="ring" style="--p:${percent}%" role="img" aria-label="${count} of ${total} lessons done, ${percent} percent">
+            <div class="ring-inner"><strong>${percent}%</strong><span>${count}/${total}</span></div>
+          </div>
+        </div>
+        <a class="btn btn-primary btn-block hero-start-btn" href="${todayHref}">${todayCta}</a>
+        ${allDone ? `<a class="btn btn-ghost btn-block today-review" href="#/lesson/parts">Review from lesson 1</a>` : ''}
+        <div class="today-quick">
+          <span class="today-quick-label">Warm-up</span>
+          <a href="${idea.href}">${icon(idea.icon)} ${esc(idea.label)} ${icon('arrowRight')}</a>
+        </div>
+      </section>
+
+      <div class="hero-progress">
+        <div class="hero-progress-label"><span>Course progress</span><strong>${count} / ${total} lessons</strong></div>
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${count}" aria-label="Lessons done"><span style="width:${percent}%"></span></div>
+      </div>
+    </header>
+
+    <section class="learn-lane-card learn-today-card${todayPlanAllDone ? ' is-done' : ''}" aria-labelledby="learn-today-title" data-learn-today-card>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Today · ${esc(day)}</p>
+          <h2 id="learn-today-title">Today's practice</h2>
+        </div>
+        <span class="tag tag-yellow">${todayPlanAllDone ? `${icon('check')} All done` : `${todayPlanDone} of ${TODAY_TOTAL} done`}</span>
+      </div>
+      <p class="learn-today-line">${todayPlanAllDone ? `You finished all ${TODAY_TOTAL} steps today. Great job.` : todayPlanNext ? `Next: ${esc(TODAY_STEP_LABELS[todayPlanNext])}. Four small steps: tune, warm up, learn and play.` : 'Four small steps to get you playing today.'}</p>
+      <div class="progress learn-today-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${TODAY_TOTAL}" aria-valuenow="${todayPlanDone}" aria-label="Today's practice progress"><span style="width:${todayPlanPercent}%"></span></div>
+      <a class="btn btn-primary btn-block" href="#/today" data-learn-today-open>Open Today ${icon('arrowRight')}</a>
+    </section>
+
+    <section class="sheet daily-card${daily.done ? ' is-done' : ''}" data-daily-challenge aria-labelledby="daily-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Daily challenge · ${daily.done ? 'Done today' : 'One small win'}</p>
+          <h2 id="daily-title">${esc(daily.title)}</h2>
+        </div>
+        <span class="tag tag-yellow">${icon('bolt')} +${daily.coins} coins</span>
+      </div>
+      <p class="daily-how">${esc(daily.how)}</p>
+      <div class="daily-meta">
+        <span class="daily-tag">${icon('wave')} ${esc(daily.tag)}</span>
+        <span class="daily-status" data-daily-status role="status" aria-live="polite">${daily.done ? 'Done today. Come back tomorrow for a new one.' : 'Optional. Do it in a few minutes.'}</span>
+      </div>
+      <button type="button" class="btn ${daily.done ? 'btn-done' : 'btn-primary'} btn-block" data-daily-done${daily.done ? ' disabled' : ''}>${daily.done ? `${icon('check')} Done today` : `I did it · +${daily.coins} coins`}</button>
+      <p class="fineprint">A new challenge comes each day. It never blocks a lesson. No microphone needed.</p>
+    </section>
+
+    <section class="learn-lane-card learn-trainer-card" aria-labelledby="learn-trainer-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">New · Chord Change Trainer</p>
+          <h2 id="learn-trainer-title">Switch chords on the beat</h2>
+        </div>
+        <span class="tag tag-yellow">${icon('metro')} 60 sec</span>
+      </div>
+      <p>Pick two chords. Hold one, then change on the click. Keep going for 60 seconds. No microphone needed.</p>
+      <div class="trainer-learn-facts" aria-hidden="true">
+        <span>Em → C</span>
+        <span>Slow · Medium · Fast</span>
+        <span>Best scores saved</span>
+      </div>
+      <a class="btn btn-primary btn-block" href="#/chord-trainer">Open Chord Change Trainer ${icon('arrowRight')}</a>
+    </section>
+
+    <section class="learn-lane-card learn-trainer-card learn-quiz-card" aria-labelledby="learn-quiz-title" data-learn-quiz-card>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">New · Chord Quiz</p>
+          <h2 id="learn-quiz-title">Name it. Find it.</h2>
+        </div>
+        <span class="tag tag-yellow">${icon('star')} 10 questions</span>
+      </div>
+      <p>See a chord shape or a chord name. Tap the right answer. Start with easy chords. No microphone needed.</p>
+      <div class="trainer-learn-facts" aria-hidden="true">
+        <span>Em · C · Am · G</span>
+        <span>Name or find</span>
+        <span>Best score saved</span>
+      </div>
+      <a class="btn btn-primary btn-block" href="#/chord-quiz" data-learn-quiz-open>Open Chord Quiz ${icon('arrowRight')}</a>
+    </section>
+
+    <section class="learn-lane-card learn-trainer-card learn-strum-card" aria-labelledby="learn-strum-title" data-learn-strum-card>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">New · Strumming Patterns</p>
+          <h2 id="learn-strum-title">Strum on the beat.</h2>
+        </div>
+        <span class="tag tag-yellow">${icon('bolt')} 12 patterns</span>
+      </div>
+      <p>See the arrows on beats 1 2 3 4. Play along with the click. Made for left-handed players. No guitar or microphone needed.</p>
+      <div class="trainer-learn-facts" aria-hidden="true">
+        <span>↓ down · ↑ up · × chug</span>
+        <span>4 clicks count in</span>
+        <span>3 songs to try</span>
+      </div>
+      <a class="btn btn-primary btn-block" href="#/strumming" data-learn-strum-open>Open Strumming Patterns ${icon('arrowRight')}</a>
+    </section>
+
+    <section class="learn-lane-card learn-trainer-card learn-rhythm-card" aria-labelledby="learn-rhythm-title" data-learn-rhythm-card>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">New · Rhythm Tap</p>
+          <h2 id="learn-rhythm-title">Tap the strum.</h2>
+        </div>
+        <span class="tag tag-yellow">${icon('metro')} 8 bars</span>
+      </div>
+      <p>Pick a strumming pattern and a speed. Tap the big pad on each D or U. A drum bar counts you in. No guitar or microphone needed.</p>
+      <div class="trainer-learn-facts" aria-hidden="true">
+        <span>D down · U up</span>
+        <span>50 to 120 BPM</span>
+        <span>Best scores saved</span>
+      </div>
+      <a class="btn btn-primary btn-block" href="#/rhythm-tap" data-learn-rhythm-open>Open Rhythm Tap ${icon('arrowRight')}</a>
+    </section>
+
+    <section class="learn-lane-card learn-trainer-card learn-ear-card" aria-labelledby="learn-ear-title" data-learn-ear-card>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">New · Ear Training</p>
+          <h2 id="learn-ear-title">Train your ears.</h2>
+        </div>
+        <span class="tag tag-yellow">${icon('wave')} 2 games</span>
+      </div>
+      <p>Hear two notes or a chord. Tap the right answer. No guitar or microphone needed.</p>
+      <div class="trainer-learn-facts" aria-hidden="true">
+        <span>Higher or Lower · 12 turns</span>
+        <span>Hear the chord · 10 turns</span>
+        <span>Best scores saved</span>
+      </div>
+      <a class="btn btn-primary btn-block" href="#/ear-training" data-learn-ear-open>Open Ear Training ${icon('arrowRight')}</a>
+    </section>
+
+    <section class="learn-lane-card learn-trainer-card learn-cbe-card" aria-labelledby="learn-cbe-title" data-learn-cbe-card>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">New · Chords by Ear</p>
+          <h2 id="learn-cbe-title">Hear the chord.</h2>
+        </div>
+        <span class="tag tag-yellow">${icon('wave')} 5 levels</span>
+      </div>
+      <p>Listen to one chord and tap the name you hear. Start with Em or Am. Then try open chords, power chords and up or down.</p>
+      <div class="trainer-learn-facts" aria-hidden="true">
+        <span>Em or Am · Major or minor</span>
+        <span>Open and power chords</span>
+        <span>Best scores saved</span>
+      </div>
+      <a class="btn btn-primary btn-block" href="#/chords-by-ear" data-learn-cbe-open>Open Chords by Ear ${icon('arrowRight')}</a>
+    </section>
+
+    <section class="learn-lane-card learn-trainer-card learn-prog-card" aria-labelledby="learn-prog-title" data-learn-prog-card>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">New · Rock Progressions</p>
+          <h2 id="learn-prog-title">Play real chord loops.</h2>
+        </div>
+        <span class="tag tag-yellow">${icon('bolt')} 10 progressions</span>
+      </div>
+      <p>Ten famous chord loops from easy to harder. Pick one, see four chord diagrams, then tap Play. Four clicks count you in. No guitar or microphone needed.</p>
+      <div class="trainer-learn-facts" aria-hidden="true">
+        <span>4 chords · 1 bar each</span>
+        <span>4 clicks count in</span>
+        <span>3 strum patterns</span>
+      </div>
+      <a class="btn btn-primary btn-block" href="#/progressions" data-learn-prog-open>Open Rock Progressions ${icon('arrowRight')}</a>
+    </section>
+
+    <section class="learn-lane-card learn-trainer-card learn-timer-card" aria-labelledby="learn-timer-title" data-learn-timer-card>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">New · Practice Timer</p>
+          <h2 id="learn-timer-title">Focus for a few minutes.</h2>
+        </div>
+        <span class="tag tag-yellow">${icon('clock')} 5 to 20 min</span>
+      </div>
+      <p>Pick a short timer and practise. The timer keeps going if your phone locks. See your real practice minutes add up. No microphone needed.</p>
+      <div class="trainer-learn-facts" aria-hidden="true">
+        <span>5, 10, 15 or 20 min</span>
+        <span>Open timer counts up</span>
+        <span>Saved minutes</span>
+      </div>
+      <a class="btn btn-primary btn-block" href="#/practice-timer" data-learn-timer-open>Open Practice Timer ${icon('arrowRight')}</a>
+    </section>
+
+    <section class="riff-course-section" aria-labelledby="riff-course-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">New · 10 short riffs</p>
+          <h2 id="riff-course-title">Riff Course</h2>
+        </div>
+        <span class="section-meta">${riffDone}/${RIFF_COURSE.length} passed</span>
+      </div>
+      <p class="riff-course-lede">Famous riffs from easy to hard. Start on one string, then try two-note power chords. Pass a riff to earn ${RIFF_COINS} coins.</p>
+      <div class="riff-course-progress-row">
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${RIFF_COURSE.length}" aria-valuenow="${riffDone}" aria-label="Riff Course progress"><span style="width:${riffPercent}%"></span></div>
+        <span class="riff-course-count">${riffDone}/${RIFF_COURSE.length}</span>
+      </div>
+      <ol class="lesson-list riff-list">
+        ${RIFF_COURSE.map((riff) => riffRow(riff, nextRiff)).join('')}
+      </ol>
+      <p class="page-note">Pass 5 riffs for the Riff Player badge. Pass all 10 for Riff Master. Progress saves on this phone.</p>
+    </section>
+
+    <details class="songs-help learn-help" data-learn-help>
+      <summary>
+        <span class="songs-help-title">${icon('info')} Help: lessons, Mic checks and the lane</span>
+        <span class="songs-help-chev" aria-hidden="true">${icon('arrowRight')}</span>
+      </summary>
+      <div class="songs-help-body">
+        <dl>
+          <div><dt>Lessons</dt><dd>Each lesson has short steps and one practice drill. Do the drill, then tap Mark lesson done when it feels ready.</dd></div>
+          <div><dt>Grade filter</dt><dd>Use the grade buttons above the course list to show one grade at a time. Tap All to see every lesson from Grade 1 to Grade 7.</dd></div>
+          <div><dt>Mic checks</dt><dd>These are optional. Use the mic to tick a step, or tap "I played it, tick it" instead. No microphone is needed.</dd></div>
+          <div><dt>Today plan</dt><dd>Four small steps: tune up, warm up, learn and play. Tap Done on each one. Finishing all four gives 5 coins once a day.</dd></div>
+          <div><dt>Daily challenge</dt><dd>One small task each day. It takes a few minutes and gives 3 coins. It is optional.</dd></div>
+          <div><dt>Riff Course</dt><dd>10 short riffs from easy to hard. Each riff has big string and fret numbers, a slow and faster speed, an optional mic check and a pass check. Passing a riff gives 3 coins. Pass 5 for Riff Player and all 10 for Riff Master.</dd></div>
+          <div><dt>Chord Change Trainer</dt><dd>Pick two chords and change between them on the click for 60 seconds. Choose Slow, Medium or Fast and 1, 2 or 4 beats for each chord. It saves your best score for each pair, gives 3 coins on your first finished round each day, and unlocks the Chord Switcher badge at 5 rounds. No microphone is needed.</dd></div>
+          <div><dt>Chord Quiz</dt><dd>Tap the chord name or chord shape for 10 quick questions. Start with easy chords, or turn on All chords. A finished quiz gives 3 coins once a day, and the Chord Sharp badge unlocks with 10 out of 10 once or 5 finished quizzes. No microphone is needed.</dd></div>
+          <div><dt>Strumming Patterns</dt><dd>Pick one of 12 patterns and watch the arrows on beats 1 to 4. Set the speed, tap Play for a 4-click count in, and play along. Use Tap tempo to set the speed by tapping. Each pattern has 3 songs to try. No guitar or microphone is needed.</dd></div>
+          <div><dt>Rhythm Tap</dt><dd>Pick a strumming pattern and a speed from 50 to 120 BPM. Tap the big pad on each D or U for 8 bars. A drum bar counts you in. The app scores each tap as on time, close, early or late and saves your best score for each pattern and speed. The first finished run each day gives 3 coins. No guitar or microphone is needed.</dd></div>
+          <div><dt>Ear Training</dt><dd>Two short listening games. Higher or Lower plays two notes for 12 turns. Hear the chord plays one chord for 10 turns, with an Easy set or All chords switch. Tap Replay to hear the sound again. Best scores save on this phone, the first finished round each day gives 3 coins, and a perfect round unlocks the Golden Ears badge. No guitar or microphone is needed.</dd></div>
+          <div><dt>Chords by Ear</dt><dd>Five short listening levels to help you spot chords in songs. Start with Em or Am, then try major or minor, open chords, power chords and up or down. Each round has 10 questions. Tap Replay to hear the chord again. After a wrong answer, tap Play both to compare the chords. Best scores save for every level on this phone. The first finished round each day gives 3 coins. No guitar or microphone is needed.</dd></div>
+          <div><dt>Rock Progressions</dt><dd>Ten famous chord loops from easy to harder. Pick one to see four chord diagrams and play along. Set the speed, pick a strum pattern, and tap Play for a 4-click count in. One chord lasts one bar. Some progressions link to real songs in the app. Left-handed diagrams follow your setting in Me. No guitar or microphone is needed.</dd></div>
+          <div><dt>Practice Timer</dt><dd>Pick 5, 10, 15 or 20 minutes, or pick Open to count up. Tap Start, Pause, Resume or Finish. The timer keeps counting if your phone locks or the tab is hidden. Finish saves the session on this phone, rounded to the nearest minute. A session under 1 minute is not saved. The first saved session of 10 minutes or more each day gives 3 coins. Save 5 sessions to unlock the Focused badge. No microphone is needed.</dd></div>
+          <div><dt>Scrolling lane</dt><dd>Notes roll down to the line. Tap a lane or use the keys. Turn mic scoring off for silent practice.</dd></div>
+        </dl>
+      </div>
+    </details>
+
+    <section class="course-section" aria-labelledby="course-title">
+      <div class="section-head">
+        <h2 id="course-title">The course</h2>
+        <span class="section-meta">In order · ${total} lessons</span>
+      </div>
+      <div class="grade-filter-row" role="group" aria-label="Filter lessons by grade" data-grade-filter-row>
+        <button type="button" class="grade-filter-btn${activeGradeFilter === 'all' ? ' is-active' : ''}" data-grade-filter="all" aria-pressed="${activeGradeFilter === 'all' ? 'true' : 'false'}">All</button>
+        ${grades.map((grade) => {
+          const on = activeGradeFilter === String(grade);
+          return `<button type="button" class="grade-filter-btn${on ? ' is-active' : ''}" data-grade-filter="${grade}" aria-pressed="${on ? 'true' : 'false'}">Grade ${grade}</button>`;
+        }).join('')}
+      </div>
+      <p class="grade-filter-note" data-grade-filter-note role="status" aria-live="polite">${activeGradeFilter === 'all' ? `Showing all grades · ${total} lessons` : `Showing Grade ${activeGradeFilter} · ${gradeStats(Number(activeGradeFilter)).total} lessons`}</p>
+      <ol class="lesson-list" data-course-list>
+        ${courseItems.join('')}
+      </ol>
+      <p class="page-note">Progress saves on this phone. Tap any lesson to open it again.</p>
+    </section>
+
+    <section class="learn-lane-card" aria-labelledby="learn-lane-title">
+      <p class="eyebrow">New · Scrolling lane</p>
+      <h2 id="learn-lane-title">Play in time with the scrolling lane</h2>
+      <p>Notes and chords roll to the orange line. Use it on lesson drills and easy songs. The mic can score your hits, or switch scoring off for silent practice.</p>
+      <a class="btn btn-secondary btn-block" href="#/lane">Open the scrolling lane ${icon('arrowRight')}</a>
+    </section>`;
+
+  const gradeButtons = Array.from(view.querySelectorAll('[data-grade-filter]'));
+  const gradeNote = view.querySelector('[data-grade-filter-note]');
+  const gradeHeads = Array.from(view.querySelectorAll('[data-grade-head]'));
+  const gradeLessons = Array.from(view.querySelectorAll('[data-lesson-grade]'));
+
+  function paintGradeFilter() {
+    const selected = activeGradeFilter;
+    const all = selected === 'all';
+    gradeHeads.forEach((item) => {
+      item.hidden = !all && item.dataset.gradeHead !== selected;
+    });
+    gradeLessons.forEach((item) => {
+      item.hidden = !all && item.dataset.lessonGrade !== selected;
+    });
+    gradeButtons.forEach((btn) => {
+      const on = btn.dataset.gradeFilter === selected;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (gradeNote) {
+      gradeNote.textContent = all
+        ? `Showing all grades · ${total} lessons`
+        : `Showing Grade ${selected} · ${gradeStats(Number(selected)).total} lessons`;
+    }
+  }
+
+  gradeButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeGradeFilter = btn.dataset.gradeFilter === 'all' ? 'all' : btn.dataset.gradeFilter;
+      paintGradeFilter();
+    });
+  });
+  paintGradeFilter();
+
+  const dailyBtn = view.querySelector('[data-daily-done]');
+  const dailyCard = view.querySelector('[data-daily-challenge]');
+  const dailyStatus = view.querySelector('[data-daily-status]');
+  if (dailyBtn) {
+    dailyBtn.addEventListener('click', () => {
+      const result = recordDailyChallenge();
+      if (result.already) return;
+      dailyBtn.disabled = true;
+      dailyBtn.className = 'btn btn-done btn-block';
+      dailyBtn.innerHTML = `${icon('check')} Done today`;
+      if (dailyCard) dailyCard.classList.add('is-done');
+      if (dailyStatus) dailyStatus.textContent = `Done! +${result.challengeCoins} coins saved. Come back tomorrow for a new one.`;
+      showToast(`Daily challenge done! +${result.challengeCoins} coins.`, 'ok');
+    });
+  }
+}
+
+export function renderLesson(view, lesson) {
+  const index = LESSONS.findIndex((item) => item.id === lesson.id);
+  const prev = index > 0 ? LESSONS[index - 1] : null;
+  const next = index < LESSONS.length - 1 ? LESSONS[index + 1] : null;
+  const total = LESSONS.length;
+  const done = store.isDone(lesson.id);
+  const count = doneCount();
+  const { drill } = lesson;
+
+  const steps = lesson.steps.map((step, stepIndex) => {
+    const skipped = step.skip ? store.isSkipped(lesson.id, stepIndex) : false;
+    const pattern = step.pattern ? `
+        <div class="step-pattern" role="group" aria-label="${esc(step.pattern.label || 'Practice pattern')}">
+          <span class="step-pattern-label">${esc(step.pattern.label || 'Pattern')}</span>
+          <div class="step-pattern-items">${(step.pattern.items || []).map((item) => `<span class="step-pattern-item">${esc(item)}</span>`).join('')}</div>
+        </div>` : '';
+    const tab = step.tab ? `
+        <div class="step-pattern step-tab" role="group" aria-label="${esc(step.tab.label || 'TAB example')}">
+          <span class="step-pattern-label">${esc(step.tab.label || 'TAB example')}</span>
+          <pre class="step-tab-lines">${esc((step.tab.lines || []).join('\n'))}</pre>
+        </div>` : '';
+    const tips = step.smallHands || step.lefty || step.ifHard ? `
+        <div class="step-tips">
+          ${step.smallHands ? `<p class="step-tip"><strong>Small hands:</strong> ${esc(step.smallHands)}</p>` : ''}
+          ${step.lefty ? `<p class="step-tip"><strong>Left-handed:</strong> ${esc(step.lefty)}</p>` : ''}
+          ${step.ifHard ? `<p class="step-tip"><strong>If it feels hard:</strong> ${esc(step.ifHard)}</p>` : ''}
+        </div>` : '';
+    const skip = step.skip ? `
+      <div class="step-skip-row">
+        <button type="button" class="step-skip-btn" data-skip-step="${stepIndex}" aria-pressed="${skipped ? 'true' : 'false'}">${skipped ? 'Bring it back' : 'Skip for now'}</button>
+        <span class="step-skip-status" data-skip-status="${stepIndex}"${skipped ? '' : ' hidden'}>Skipped for now. ${esc(step.skip)} waits for you on the lesson card.</span>
+      </div>` : '';
+    return `
+    <li class="step${skipped ? ' is-skipped' : ''}" data-step-index="${stepIndex}">
+      <span class="step-n" aria-hidden="true">${stepIndex + 1}</span>
+      <div class="step-main">
+        <h3>${esc(step.title)}</h3>
+        <p>${esc(step.text)}</p>
+        ${pattern}
+        ${tab}
+        ${tips}
+        ${step.link ? `<a class="inline-link" href="${esc(step.link.href)}">${esc(step.link.label)} ${icon('arrowRight')}</a>` : ''}
+        ${step.strip ? stringStrip(step.strip) : ''}
+        ${step.listen ? stepListenMarkup(step.listen, stepIndex) : ''}
+      </div>
+      ${step.diagrams ? `<div class="step-diagrams">${chordGrid(step.diagrams, { compact: true, hideTip: true })}</div>` : ''}
+      ${skip}
+    </li>`;
+  }).join('');
+
+  view.innerHTML = `
+    ${detailTopbar('#/learn', 'All lessons', `<span class="top-chip"><span class="top-chip-dot" aria-hidden="true"></span><span data-top-done>${count}/${total} done</span></span>`)}
+    <article class="lesson-view">
+      <header class="lesson-hero">
+        <span class="lesson-watermark" aria-hidden="true">${pad(lesson.number)}</span>
+        <p class="eyebrow">Lesson ${lesson.number} of ${total} · ${lesson.minutes} min · ${esc(lesson.kicker)}</p>
+        <h1>${esc(lesson.title)}</h1>
+        <p class="lesson-intro">${esc(lesson.intro)}</p>
+      </header>
+
+      ${listenCoachMarkup(lesson)}
+
+      <ol class="steps-card">
+        ${steps}
+      </ol>
+
+      <section class="drill-card" aria-labelledby="drill-title">
+        <div class="drill-top">
+          <span class="tag tag-yellow">Practice drill</span>
+          <span class="drill-limit">${icon('clock')} ${formatDrillTime(drill.seconds)}</span>
+        </div>
+        <h2 id="drill-title">${esc(drill.title)}</h2>
+        <p class="drill-goal">${esc(drill.goal)}</p>
+        ${drill.bpm ? `<p class="drill-goal drill-bpm" data-drill-bpm><strong>BPM targets:</strong> ${esc(drill.bpm)}</p>` : ''}
+        ${drill.diagrams ? `<div class="drill-chords">${chordGrid(drill.diagrams, { compact: true, hideTip: true })}</div>` : ''}
+        ${drillMarkup(drill)}
+        ${hasLaneForLesson(lesson.id) ? `<a class="btn btn-secondary btn-block drill-lane-link" href="#/lane/lesson/${lesson.id}" data-drill-lane-link>${icon('play')} Open this drill in the scrolling lane</a>` : ''}
+        <p class="drill-tip"><strong>Tip:</strong> ${esc(drill.tip)}</p>
+      </section>
+
+      <section class="finish-card${done ? ' is-done' : ''}" data-finish-card aria-labelledby="finish-title">
+        <span class="finish-check" aria-hidden="true">${icon('check')}</span>
+        <div class="finish-copy">
+          <p class="eyebrow" data-finish-eyebrow>${done ? 'Nice work' : 'Ready to tick it off?'}</p>
+          <h2 id="finish-title" data-finish-title>${done ? 'Lesson complete!' : 'Finished the drill?'}</h2>
+          <p data-finish-text>${done ? 'This lesson is saved on this phone.' : 'If you can do the drill, mark this lesson as done. It saves on this phone.'}</p>
+        </div>
+        <button type="button" class="btn ${done ? 'btn-done' : 'btn-primary'} btn-block" data-finish-btn${done ? ' disabled' : ''}>
+          ${done ? `${icon('check')} Lesson done` : 'Mark lesson done'}
+        </button>
+        <button type="button" class="btn-text finish-undo" data-undo-btn${done ? '' : ' hidden'}>Undo</button>
+      </section>
+
+      <nav class="lesson-nav" aria-label="Lesson navigation">
+        ${prev
+          ? `<a class="btn btn-ghost" href="#/lesson/${prev.id}">${icon('arrowLeft')} Lesson ${prev.number}</a>`
+          : `<a class="btn btn-ghost" href="#/learn">${icon('arrowLeft')} Course</a>`}
+        ${next
+          ? `<a class="btn btn-secondary btn-next" href="#/lesson/${next.id}">Next: ${esc(next.title)} ${icon('arrowRight')}</a>`
+          : `<a class="btn btn-secondary btn-next" href="#/songs">Try a song ${icon('arrowRight')}</a>`}
+      </nav>
+    </article>`;
+
+  const drillController = createDrill(view, drill, { lessonId: lesson.id });
+  const card = view.querySelector('[data-finish-card]');
+  const finishBtn = view.querySelector('[data-finish-btn]');
+  const undoBtn = view.querySelector('[data-undo-btn]');
+  const topDone = view.querySelector('[data-top-done]');
+  const eyebrow = view.querySelector('[data-finish-eyebrow]');
+  const title = view.querySelector('[data-finish-title]');
+  const text = view.querySelector('[data-finish-text]');
+
+  function paintFinish(isDone) {
+    card.classList.toggle('is-done', isDone);
+    eyebrow.textContent = isDone ? 'Nice work' : 'Ready to tick it off?';
+    title.textContent = isDone ? 'Lesson complete!' : 'Finished the drill?';
+    text.textContent = isDone
+      ? 'This lesson is saved on this phone.'
+      : 'If you can do the drill, mark this lesson as done. It saves on this phone.';
+    finishBtn.className = `btn ${isDone ? 'btn-done' : 'btn-primary'} btn-block`;
+    finishBtn.innerHTML = isDone ? `${icon('check')} Lesson done` : 'Mark lesson done';
+    finishBtn.disabled = isDone;
+    undoBtn.hidden = !isDone;
+    topDone.textContent = `${doneCount()}/${total} done`;
+  }
+
+  function onFinish() {
+    if (store.isDone(lesson.id)) return;
+    const saved = store.markDone(lesson.id);
+    recordLessonDone(lesson.id);
+    paintFinish(true);
+    playSuccess();
+    showToast(saved ? 'Lesson saved on this phone. Nice work!' : 'Lesson ticked off. This browser did not let the app save it.');
+  }
+
+  function onUndo() {
+    store.unmarkDone(lesson.id);
+    paintFinish(false);
+    showToast('Lesson marked as not done.');
+  }
+
+  finishBtn.addEventListener('click', onFinish);
+  undoBtn.addEventListener('click', onUndo);
+
+  function onSkipClick(event) {
+    const btn = event.currentTarget;
+    const stepIndex = Number(btn.dataset.skipStep);
+    const step = lesson.steps[stepIndex];
+    if (!step || !step.skip) return;
+    const willSkip = !store.isSkipped(lesson.id, stepIndex);
+    const saved = willSkip ? store.skipStep(lesson.id, stepIndex) : store.unskipStep(lesson.id, stepIndex);
+    btn.textContent = willSkip ? 'Bring it back' : 'Skip for now';
+    btn.setAttribute('aria-pressed', willSkip ? 'true' : 'false');
+    const li = btn.closest('.step');
+    if (li) li.classList.toggle('is-skipped', willSkip);
+    const status = view.querySelector(`[data-skip-status="${stepIndex}"]`);
+    if (status) status.hidden = !willSkip;
+    if (!saved) {
+      showToast('This browser did not let the app save it.');
+      return;
+    }
+    showToast(willSkip
+      ? `${step.skip} skipped for now. It waits for you on the lesson card.`
+      : `${step.skip} is back in this lesson.`);
+  }
+
+  const skipButtons = Array.from(view.querySelectorAll('[data-skip-step]'));
+  skipButtons.forEach((btn) => btn.addEventListener('click', onSkipClick));
+
+  const listenController = setupLessonListening({
+    view,
+    lesson,
+    onAllDone() {
+      if (!store.isDone(lesson.id)) {
+        const saved = store.markDone(lesson.id);
+        recordLessonDone(lesson.id);
+        paintFinish(true);
+        playSuccess();
+        showToast(saved
+          ? 'All Mic checks ticked. Lesson saved on this phone!'
+          : 'All Mic checks ticked. This browser did not let the app save it.', 'ok');
+      } else {
+        paintFinish(true);
+      }
+    }
+  });
+
+  return () => {
+    listenController.destroy();
+    drillController.destroy();
+    finishBtn.removeEventListener('click', onFinish);
+    undoBtn.removeEventListener('click', onUndo);
+    skipButtons.forEach((btn) => btn.removeEventListener('click', onSkipClick));
+  };
+}

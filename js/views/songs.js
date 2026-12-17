@@ -1,0 +1,1566 @@
+// Songs tab: a searchable browser with My playlist, Bands and All songs views,
+// plus one song page with chords, easy acoustic version, practice chart and lane.
+
+import { resolveChord, RIFF_NOTE, SONGS } from '../data.js';
+import { PLAYLIST, normalizeName, songKey } from '../playlist.js';
+import { store } from '../store.js';
+import { chordGrid, detailTopbar, difficultyPips, esc, topbar } from '../ui.js';
+import { CHORD_LIBRARY } from '../chord-library.js';
+import { chordDiagram } from '../diagrams.js';
+import { icon } from '../icons.js';
+import { hasLaneForSong } from '../lane-engine.js';
+import { sectionLoopMarkup, bindSectionLoop } from '../song-loop.js';
+import { bindSongToolkit, songToolkitMarkup } from '../song-toolkit.js';
+import { buildPracticeSections } from '../song-practice.js';
+import { showToast } from '../toast.js';
+import { recordRecentSong } from '../recent-songs.js';
+import {
+  capoFinderFor,
+  difficultyInfo,
+  keyInfo,
+  normalizeChordName,
+  simpleKeyLabel,
+  transposedChordsForSong,
+  transposedEasyChordsForSong,
+  transposedEasyNames,
+  transposeChordName,
+  transposeWords
+} from '../song-tools.js';
+
+// Left-handed mode flips the tab lines so the thick low string is on top.
+function mirrorTab(tab) {
+  return String(tab)
+    .split('\n\n')
+    .map((system) => system.split('\n').reverse().join('\n'))
+    .join('\n\n');
+}
+
+// Swap "Top line = ..." and "Bottom line = ..." in legends that name the lines.
+function mirrorLegend(legend) {
+  const top = legend.match(/Top line = [^.]+\./);
+  const bottom = legend.match(/Bottom line = [^.]+\./);
+  if (!top || !bottom) return legend;
+  const flippedTop = bottom[0].replace(/^Bottom line/, 'Top line');
+  const flippedBottom = top[0].replace(/^Top line/, 'Bottom line');
+  return legend
+    .replace(top[0], '__TOP_LINE__')
+    .replace(bottom[0], '__BOTTOM_LINE__')
+    .replace('__TOP_LINE__', flippedTop)
+    .replace('__BOTTOM_LINE__', flippedBottom);
+}
+
+const BROWSER = {
+  view: 'playlist',
+  query: '',
+  filters: { artist: '', difficulty: '', tuning: '', key: '', playlist: false, learned: false, favourite: false, new: false }
+};
+const MAX_KEY_STEPS = 6;
+const CHART_BY_KEY = new Map();
+SONGS.forEach((song) => { CHART_BY_KEY.set(songKey(song.artist, song.title), song); });
+const LIB_BY_NAME = new Map(CHORD_LIBRARY.map((chord) => [chord.name, chord]));
+
+function bucketFor(song) {
+  if (song.difficulty.bucket) return song.difficulty.bucket;
+  const level = song.difficulty.level;
+  return level <= 2 ? 'Easy' : level === 3 ? 'Medium' : 'Hard';
+}
+
+function chartChords(song) {
+  return [...new Set(song.chords.map((chord) => chord.name))];
+}
+
+function formatDuration(seconds) {
+  const total = Math.max(0, Math.round(Number(seconds) || 0));
+  const mins = Math.floor(total / 60);
+  const secs = total % 60;
+  return `${mins}:${String(secs).padStart(2, '0')}`;
+}
+
+function pairKey(artist, title) {
+  return songKey(artist, title);
+}
+
+function allSongEntries() {
+  const entries = [];
+  const seen = new Set();
+  for (const item of PLAYLIST) {
+    if (seen.has(item.key)) continue;
+    seen.add(item.key);
+    const chart = CHART_BY_KEY.get(item.key) || null;
+    entries.push({
+      key: item.key,
+      title: chart ? chart.title : item.title,
+      artist: chart ? chart.artist : item.artist,
+      chart,
+      playlistIndex: item.index
+    });
+  }
+  for (const song of SONGS) {
+    const key = songKey(song.artist, song.title);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    entries.push({ key, title: song.title, artist: song.artist, chart: song, playlistIndex: -1 });
+  }
+  return entries;
+}
+
+function bandGroups(entries) {
+  const map = new Map();
+  for (const entry of entries) {
+    const key = normalizeName(entry.artist).replace(/^the /, '');
+    if (!map.has(key)) {
+      map.set(key, { key, name: entry.chart ? entry.chart.artist : entry.artist, entries: [] });
+    }
+    const group = map.get(key);
+    if (entry.chart) group.name = entry.chart.artist;
+    group.entries.push(entry);
+  }
+  return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function searchText(entry) {
+  return normalizeName([
+    entry.title,
+    entry.artist,
+    entry.chart ? entry.chart.title : '',
+    entry.chart ? entry.chart.artist : ''
+  ].join(' '));
+}
+
+function matchesQuery(entry, query) {
+  const words = normalizeName(query).split(' ').filter(Boolean);
+  if (!words.length) return true;
+  const haystack = searchText(entry);
+  return words.every((word) => haystack.includes(word));
+}
+
+function emptyFilters() {
+  return { artist: '', difficulty: '', tuning: '', key: '', playlist: false, learned: false, favourite: false, new: false };
+}
+
+let ENTRY_CACHE = null;
+function songEntries() {
+  if (!ENTRY_CACHE) ENTRY_CACHE = allSongEntries();
+  return ENTRY_CACHE;
+}
+
+function markIdForEntry(entry) {
+  return entry.chart ? entry.chart.id : entry.key;
+}
+
+function isFavouriteEntry(entry) {
+  return store.isSongMarked(markIdForEntry(entry), 'favourite');
+}
+
+function isLearnedEntry(entry) {
+  return store.isSongMarked(markIdForEntry(entry), 'learned');
+}
+
+function hasActiveFilters() {
+  const filter = BROWSER.filters;
+  return Boolean(filter.artist || filter.difficulty || filter.tuning || filter.key || filter.playlist || filter.learned || filter.favourite || filter.new);
+}
+
+function filterStateActive() {
+  return Boolean(BROWSER.query.trim()) || hasActiveFilters();
+}
+
+function activeFilterCount() {
+  const filter = BROWSER.filters;
+  let count = BROWSER.query.trim() ? 1 : 0;
+  ['artist', 'difficulty', 'tuning', 'key'].forEach((key) => { if (filter[key]) count += 1; });
+  ['playlist', 'learned', 'favourite', 'new'].forEach((key) => { if (filter[key]) count += 1; });
+  return count;
+}
+
+function matchesFilters(entry, filter) {
+  const chart = entry.chart;
+  if (filter.artist) {
+    const artist = chart ? chart.artist : entry.artist;
+    if (artist !== filter.artist) return false;
+  }
+  if (filter.difficulty) {
+    if (!chart || bucketFor(chart) !== filter.difficulty) return false;
+  }
+  if (filter.tuning) {
+    if (!chart) return false;
+    const standard = chart.tuning.name === 'Standard';
+    if (filter.tuning === 'standard' && !standard) return false;
+    if (filter.tuning === 'other' && standard) return false;
+  }
+  if (filter.key) {
+    if (!chart) return false;
+    if (filter.key === '__none__') {
+      if (chart.key) return false;
+    } else if ((chart.key || '') !== filter.key) {
+      return false;
+    }
+  }
+  if (filter.playlist && entry.playlistIndex < 0) return false;
+  if (filter.learned && !isLearnedEntry(entry)) return false;
+  if (filter.favourite && !isFavouriteEntry(entry)) return false;
+  if (filter.new && !(chart && chart.isNew && !store.isSongOpened(chart.id))) return false;
+  return true;
+}
+
+function matchesEntry(entry) {
+  return matchesQuery(entry, BROWSER.query) && matchesFilters(entry, BROWSER.filters);
+}
+
+function artistValues() {
+  return [...new Set(songEntries().map((entry) => (entry.chart ? entry.chart.artist : entry.artist)))].sort((a, b) => a.localeCompare(b));
+}
+
+function keyValues() {
+  const values = new Set();
+  songEntries().forEach((entry) => {
+    if (entry.chart && entry.chart.key) values.add(entry.chart.key);
+  });
+  return [...values].sort((a, b) => simpleKeyLabel(a).localeCompare(simpleKeyLabel(b)));
+}
+
+function noMatchHTML(message = 'Try another song title or band, or tap Clear all filters.') {
+  return `<div class="song-empty"><strong>No songs match.</strong><p>${esc(message)}</p></div>`;
+}
+
+function favouriteButtonHTML(markId, title, on) {
+  return `<button type="button" class="song-fav-btn${on ? ' is-on' : ''}" data-song-fav="${esc(markId)}" data-song-title="${esc(title)}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${on ? 'Remove' : 'Add'} ${esc(title)} ${on ? 'from' : 'to'} favourites" title="${on ? 'Favourite saved' : 'Add to favourites'}">${icon('heart')}</button>`;
+}
+
+function entryRowHTML(entry, options = {}) {
+  const chart = entry.chart;
+  const markId = markIdForEntry(entry);
+  const favourite = store.isSongMarked(markId, 'favourite');
+  const learned = store.isSongMarked(markId, 'learned');
+  const isNew = Boolean(chart.isNew && !store.isSongOpened(chart.id));
+  const num = options.showNumber && entry.playlistIndex >= 0
+    ? `<span class="song-row-num" aria-hidden="true">${entry.playlistIndex + 1}</span>`
+    : '';
+  const artist = options.keepPlaylistText ? entry.artist : (chart ? chart.artist : entry.artist);
+  const title = options.keepPlaylistText ? entry.title : (chart ? chart.title : entry.title);
+  if (!chart) {
+    return `
+      <div class="song-row-wrap" data-song-row="${esc(markId)}">
+        <article class="song-row is-soon" data-song-key="${esc(entry.key)}" data-ready="false">
+          ${num}
+          <div class="song-row-main">
+            <span class="song-row-artist">${esc(artist)}</span>
+            <strong class="song-row-title">${esc(title)}</strong>
+            <div class="song-row-meta">
+              <span class="song-soon">Coming soon</span>
+              <span class="song-chip is-soon">Chords TBC</span>
+            </div>
+          </div>
+        </article>
+        ${favouriteButtonHTML(markId, title, favourite)}
+      </div>`;
+  }
+  const diff = difficultyInfo(chart);
+  const bucket = diff.label;
+  const chords = chartChords(chart);
+  const lengthLabel = chart.fullSong
+    ? `Full song · ${chart.sectionCount} sections`
+    : `Short chart · ${(chart.progression || []).length || 4} bars`;
+  return `
+    <div class="song-row-wrap" data-song-row="${esc(markId)}">
+      <a class="song-row is-ready theme-${chart.theme}" href="#/songs/${esc(chart.id)}" data-song-key="${esc(entry.key)}" data-ready="true" data-chart-id="${esc(chart.id)}">
+        ${num}
+        <div class="song-row-main">
+          <span class="song-row-artist">${esc(chart.artist)}</span>
+          <strong class="song-row-title">${esc(chart.title)}</strong>
+          <div class="song-row-meta">
+            <span class="song-diff" data-diff="${bucket.toLowerCase()}" data-song-diff>${esc(diff.text)}</span>
+            ${isNew ? '<span class="song-new-flag">New</span>' : ''}
+            ${learned ? `<span class="song-mark-flag">${icon('check')} Learned</span>` : ''}
+            <span class="song-length${chart.fullSong ? ' is-full' : ''}">${esc(lengthLabel)}</span>
+            <span class="song-chips">${chords.map((name) => `<span class="song-chip">${esc(name)}</span>`).join('')}</span>
+            <span class="song-ready">${icon('check')} Ready</span>
+          </div>
+        </div>
+        <span class="song-row-go" aria-hidden="true">${icon('arrowRight')}</span>
+      </a>
+      ${favouriteButtonHTML(markId, title, favourite)}
+    </div>`;
+}
+
+function playlistEntries() {
+  return PLAYLIST.map((item) => {
+    const chart = CHART_BY_KEY.get(item.key) || null;
+    return { key: item.key, title: item.title, artist: item.artist, chart, playlistIndex: item.index };
+  });
+}
+
+function playlistHTML() {
+  const all = playlistEntries();
+  const rows = all.filter((entry) => matchesEntry(entry));
+  const ready = rows.filter((entry) => entry.chart).length;
+  const active = filterStateActive();
+  const html = rows.length
+    ? rows.map((entry) => entryRowHTML(entry, { showNumber: true, keepPlaylistText: true })).join('')
+    : noMatchHTML();
+  const count = active
+    ? `${rows.length} of ${all.length} songs match · ${ready} ready`
+    : `${all.length} songs · ${all.filter((entry) => entry.chart).length} ready`;
+  return { html, count, countLabel: 'My playlist' };
+}
+
+function favouritesHTML() {
+  const all = songEntries();
+  const favourites = all.filter(isFavouriteEntry);
+  const rows = favourites.filter((entry) => matchesEntry(entry));
+  const ready = rows.filter((entry) => entry.chart).length;
+  const active = filterStateActive();
+  let html;
+  if (!favourites.length) {
+    html = `<div class="song-empty"><strong>No favourites yet.</strong><p>Tap the heart on any song to save it here. It stays on this phone and works offline.</p></div>`;
+  } else if (!rows.length) {
+    html = noMatchHTML('No favourite song matches these filters. Tap Clear all filters to see all favourites.');
+  } else {
+    html = rows.map((entry) => entryRowHTML(entry)).join('');
+  }
+  const count = !favourites.length
+    ? '0 favourites'
+    : active
+      ? `${rows.length} of ${favourites.length} favourite songs match · ${ready} ready`
+      : `${favourites.length} favourites · ${favourites.filter((entry) => entry.chart).length} ready`;
+  return { html, count, countLabel: 'Favourites' };
+}
+
+function allSongsHTML() {
+  const all = songEntries();
+  const rows = all.filter((entry) => matchesEntry(entry));
+  const ready = rows.filter((entry) => entry.chart).length;
+  const active = filterStateActive();
+  const sorted = rows.slice().sort((a, b) => a.artist.localeCompare(b.artist) || a.title.localeCompare(b.title));
+  const html = sorted.length ? sorted.map((entry) => entryRowHTML(entry)).join('') : noMatchHTML();
+  const count = active
+    ? `${rows.length} of ${all.length} songs match · ${ready} ready`
+    : `${all.length} songs · ${ready} ready`;
+  return { html, count, countLabel: 'All songs' };
+}
+
+function bandsHTML() {
+  const all = songEntries();
+  const matching = all.filter((entry) => matchesEntry(entry));
+  const groups = bandGroups(matching).map((group) => ({ ...group, songs: group.entries }));
+  const ready = matching.filter((entry) => entry.chart).length;
+  const active = filterStateActive();
+  const html = groups.length
+    ? groups.map((group) => {
+      const groupReady = group.songs.filter((entry) => entry.chart).length;
+      const groupPct = group.songs.length ? Math.round((groupReady / group.songs.length) * 100) : 0;
+      return `
+        <details class="band-group" data-band-group="${esc(group.key)}"${active ? ' open' : ''}>
+          <summary>
+            <span class="band-group-name">${esc(group.name)}</span>
+            <span class="band-group-meta">${groupReady} ready · ${group.songs.length} ${group.songs.length === 1 ? 'song' : 'songs'}</span>
+            <span class="band-meter" aria-hidden="true"><span style="width:${groupPct}%"></span></span>
+            <span class="band-group-chevron" aria-hidden="true">${icon('arrowRight')}</span>
+          </summary>
+          <div class="band-group-songs">
+            ${group.songs.map((entry) => entryRowHTML(entry)).join('')}
+          </div>
+        </details>`;
+    }).join('')
+    : noMatchHTML();
+  const count = active
+    ? `${matching.length} ${matching.length === 1 ? 'song matches' : 'songs match'} in ${groups.length} ${groups.length === 1 ? 'band' : 'bands'} · ${ready} ready`
+    : `${groups.length} bands · ${all.length} songs · ${all.filter((entry) => entry.chart).length} ready`;
+  return { html, count, countLabel: 'Bands' };
+}
+
+function browserParts() {
+  if (BROWSER.view === 'favourites') return favouritesHTML();
+  if (BROWSER.view === 'all') return allSongsHTML();
+  if (BROWSER.view === 'bands') return bandsHTML();
+  return playlistHTML();
+}
+
+function browserProgress() {
+  if (BROWSER.view === 'playlist') {
+    const all = playlistEntries();
+    const ready = all.filter((entry) => entry.chart).length;
+    return {
+      label: 'Playlist charts ready',
+      text: `${ready} / ${all.length}`,
+      pct: Math.round((ready / Math.max(1, all.length)) * 100)
+    };
+  }
+  if (BROWSER.view === 'favourites') {
+    const favourites = songEntries().filter(isFavouriteEntry);
+    const ready = favourites.filter((entry) => entry.chart).length;
+    return {
+      label: 'Favourites with charts',
+      text: `${ready} / ${favourites.length}`,
+      pct: favourites.length ? Math.round((ready / favourites.length) * 100) : 0
+    };
+  }
+  const all = songEntries();
+  const ready = all.filter((entry) => entry.chart).length;
+  return {
+    label: 'All songs with charts',
+    text: `${ready} / ${all.length}`,
+    pct: Math.round((ready / Math.max(1, all.length)) * 100)
+  };
+}
+
+function optionsHTML(options, current) {
+  return options.map(({ value, label }) => (
+    `<option value="${esc(value)}"${value === current ? ' selected' : ''}>${esc(label)}</option>`
+  )).join('');
+}
+
+function videoFrameHTML(song) {
+  const online = navigator.onLine !== false;
+  if (!online) {
+    return `
+      <div class="video-offline">
+        <span class="video-offline-icon">${icon('play')}</span>
+        <strong>Video needs internet</strong>
+        <span>You are offline. The chords and riff on this page still work.</span>
+      </div>`;
+  }
+  const src = `https://www.youtube-nocookie.com/embed/${song.video.id}?rel=0&playsinline=1`;
+  return `
+    <div class="video-embed">
+      <iframe
+        src="${src}"
+        title="${esc(song.video.title)}"
+        loading="lazy"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen></iframe>
+    </div>`;
+}
+
+function bindVideo(view, song) {
+  const holder = view.querySelector('[data-video-holder]');
+  if (!holder) return () => {};
+  const update = () => { holder.innerHTML = videoFrameHTML(song); };
+  window.addEventListener('online', update);
+  window.addEventListener('offline', update);
+  return () => {
+    window.removeEventListener('online', update);
+    window.removeEventListener('offline', update);
+  };
+}
+
+function chordLinesFor(song) {
+  if (song.fullSong && Array.isArray(song.sections) && song.sections.length) {
+    const lines = [];
+    song.sections.forEach((section, sectionIndex) => {
+      const repeat = Math.max(1, Number(section.repeat) || 1);
+      for (let repeatIndex = 0; repeatIndex < repeat; repeatIndex += 1) {
+        section.bars.forEach((bar, barIndex) => {
+          lines.push({
+            chords: bar.slice(),
+            bars: 1,
+            bpm: section.bpm || song.bpm || 90,
+            sectionIndex,
+            sectionName: section.name,
+            repeat,
+            repeatIndex,
+            barIndex,
+            sectionBarCount: section.bars.length,
+            isSectionStart: repeatIndex === 0 && barIndex === 0
+          });
+        });
+      }
+    });
+    return lines;
+  }
+  const progression = (song.progression || [song.chords.map((chord) => chord.name)])
+    .filter((bar) => bar && bar.length);
+  const bars = progression.length ? progression : [song.chords.map((chord) => chord.name)];
+  const total = bars.length >= 4 ? bars.length : 4;
+  return Array.from({ length: total }, (_, index) => ({
+    chords: bars[index % bars.length].slice(),
+    bars: 2
+  }));
+}
+
+function chordsInOrderMarkup(song) {
+  const lines = chordLinesFor(song);
+  const full = Boolean(song.fullSong && Array.isArray(song.sections) && song.sections.length);
+  const sections = full ? song.sections : [];
+  const settings = store.getChordsSettings(song.id);
+  const practisedSections = new Set(
+    sections.filter((section) => store.isSectionPracticeDone(song.id, section.name)).map((section) => section.name)
+  );
+  const jumpsMarkup = full ? `
+      <div class="wc-jumps" role="group" aria-label="Jump to a section">
+        ${sections.map((section, index) => {
+          const done = practisedSections.has(section.name);
+          const label = `${section.name}${section.repeat > 1 ? ` x${section.repeat}` : ''}${done ? ', practised' : ''}`;
+          return `<button type="button" class="wc-jump${done ? ' is-practised' : ''}" data-wc-jump="${index}" aria-pressed="false" aria-label="${esc(label)}">${esc(section.name)}${section.repeat > 1 ? ` x${section.repeat}` : ''}${done ? `<span class="wc-jump-tick" aria-hidden="true">${icon('check')}</span>` : ''}</button>`;
+        }).join('')}
+      </div>` : '';
+  const linesMarkup = lines.map((line, index) => {
+    const done = line.isSectionStart && practisedSections.has(line.sectionName);
+    const heading = full && line.isSectionStart ? `
+      <div class="wc-section-head${done ? ' is-practised' : ''}" data-wc-section-head="${line.sectionIndex}">
+        <span class="wc-section-name">${esc(line.sectionName)}</span>
+        ${done ? `<span class="wc-section-tick" role="img" aria-label="Practised in practice mode">${icon('check')}</span>` : ''}
+        ${line.repeat > 1 ? `<span class="wc-section-repeat">x${line.repeat}</span>` : ''}
+        <span class="wc-section-meta">${line.sectionBarCount} ${line.sectionBarCount === 1 ? 'bar' : 'bars'}</span>
+      </div>` : '';
+    return `${heading}
+    <button type="button" class="wc-line${index === 0 ? ' is-active' : ''}" data-wc-line="${index}" aria-current="${index === 0 ? 'true' : 'false'}">
+      <span class="wc-chords">${line.chords.map((name) => `<span class="wc-chord" data-orig-chord="${esc(name)}">${esc(name)}</span>`).join('')}</span>
+    </button>`;
+  }).join('');
+  const tagText = full ? `Full song · ${sections.length} sections` : `${lines.length} chord bars`;
+  const copy = full
+    ? 'Full chord chart for the whole song. Tap a section to jump to it. Turn chords on or off with the switch below. Auto-scroll moves through every section at the song tempo.'
+    : 'Chord changes in order. Turn chords on or off with the switch below. Auto-scroll moves to the next chord bar at the song tempo.';
+  const autoCopy = full
+    ? 'Move through the whole song. Slows or speeds up for each section.'
+    : 'Move to the next chord bar at the song tempo.';
+  const fineprint = full
+    ? 'Auto-scroll follows the full chart at each section tempo. It is a guide, not synced to a recording.'
+    : 'Auto-scroll is a guide at the song tempo, not synced to a recording.';
+  return `
+    <section class="sheet song-section song-wc-section" id="chords-in-order" aria-labelledby="wc-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Chords in order</p>
+          <h2 id="wc-title">Follow the chords</h2>
+        </div>
+        <span class="tag tag-yellow">${esc(tagText)}</span>
+      </div>
+              <p class="section-copy">${esc(copy)}</p>
+      <p class="chart-key-note" data-chart-key-note hidden></p>
+      ${jumpsMarkup}
+      <div class="wc-timeline" data-wc-timeline data-chords="${settings.chords ? 'on' : 'off'}" tabindex="0" aria-label="Chord changes timeline">
+        <div class="wc-lines" data-wc-lines>${linesMarkup}</div>
+        <p class="wc-empty" data-wc-empty hidden>Chords are off. Turn Chords on below.</p>
+      </div>
+      <div class="wc-foot">
+        <span class="wc-now" data-wc-now>Bar 1 of ${lines.length}</span>
+        <span class="wc-tempo" data-wc-tempo>${Math.round(Number(song.bpm) || 90)} BPM guide</span>
+      </div>
+      <div class="wc-controls">
+        <label class="lane-switch wc-switch" for="wc-chords-${esc(song.id)}">
+          <input id="wc-chords-${esc(song.id)}" type="checkbox" data-wc-chords ${settings.chords ? 'checked' : ''}>
+          <span class="lane-switch-track" aria-hidden="true"><span></span></span>
+          <span class="lane-switch-copy"><strong>Chords</strong><small>Show chord names in the bar.</small></span>
+        </label>
+        <label class="lane-switch wc-switch" for="wc-auto-${esc(song.id)}">
+          <input id="wc-auto-${esc(song.id)}" type="checkbox" data-wc-auto>
+          <span class="lane-switch-track" aria-hidden="true"><span></span></span>
+          <span class="lane-switch-copy"><strong>Auto-scroll</strong><small>${esc(autoCopy)}</small></span>
+        </label>
+      </div>
+      <div class="wc-actions">
+        <button type="button" class="btn btn-ghost btn-block wc-default-btn" data-wc-save-default>Save as default for all songs</button>
+        <p class="wc-saved" data-wc-saved role="status" aria-live="polite"></p>
+      </div>
+      <p class="fineprint wc-fineprint">${esc(fineprint)}</p>
+    </section>`;
+}
+
+function bindChordsInOrder(view, song) {
+  const section = view.querySelector('#chords-in-order');
+  if (!section) return () => {};
+  const lines = chordLinesFor(song);
+  const full = Boolean(song.fullSong && Array.isArray(song.sections) && song.sections.length);
+  const chordsInput = section.querySelector('[data-wc-chords]');
+  const autoInput = section.querySelector('[data-wc-auto]');
+  const saveDefaultBtn = section.querySelector('[data-wc-save-default]');
+  const savedEl = section.querySelector('[data-wc-saved]');
+  const timeline = section.querySelector('[data-wc-timeline]');
+  const linesWrap = section.querySelector('[data-wc-lines]');
+  const emptyEl = section.querySelector('[data-wc-empty]');
+  const nowEl = section.querySelector('[data-wc-now]');
+  const tempoEl = section.querySelector('[data-wc-tempo]');
+  const jumpBtns = [...section.querySelectorAll('[data-wc-jump]')];
+  const sectionHeads = [...section.querySelectorAll('[data-wc-section-head]')];
+  const lineEls = [...section.querySelectorAll('[data-wc-line]')];
+  const bpm = Math.max(40, Math.min(220, Math.round(Number(song.bpm) || 90)));
+  const reduceMotion = typeof window.matchMedia === 'function'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let activeIndex = 0;
+  let autoOn = false;
+  let autoTimer = 0;
+
+  function setSaved(text) {
+    if (savedEl) savedEl.textContent = text;
+  }
+
+  function applyVisibility() {
+    const chordsOn = Boolean(chordsInput.checked);
+    timeline.dataset.chords = chordsOn ? 'on' : 'off';
+    linesWrap.hidden = !chordsOn;
+    emptyEl.hidden = chordsOn;
+    if (!chordsOn && autoOn) stopAuto();
+  }
+
+  function scrollToActive() {
+    const el = lineEls[activeIndex];
+    if (!el) return;
+    const top = Math.max(0, el.offsetTop - timeline.clientHeight * 0.2);
+    if (typeof timeline.scrollTo === 'function') {
+      timeline.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
+    } else {
+      timeline.scrollTop = top;
+    }
+  }
+
+  function setActive(index, options = {}) {
+    if (!lineEls.length) return;
+    activeIndex = Math.max(0, Math.min(lineEls.length - 1, index));
+    lineEls.forEach((el, i) => {
+      const on = i === activeIndex;
+      el.classList.toggle('is-active', on);
+      el.setAttribute('aria-current', on ? 'true' : 'false');
+    });
+    const line = lines[activeIndex];
+    if (nowEl) {
+      nowEl.textContent = full && line
+        ? `Bar ${activeIndex + 1} of ${lineEls.length} · ${line.sectionName}`
+        : `Bar ${activeIndex + 1} of ${lineEls.length}`;
+    }
+    if (tempoEl) {
+      const tempo = Math.max(40, Math.min(240, Math.round(Number(line && line.bpm) || bpm)));
+      tempoEl.textContent = `${tempo} BPM guide`;
+    }
+    if (full && line) {
+      jumpBtns.forEach((btn, i) => {
+        const on = i === line.sectionIndex;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      sectionHeads.forEach((head) => {
+        head.classList.toggle('is-current', Number(head.dataset.wcSectionHead) === line.sectionIndex);
+      });
+    }
+    if (options.scroll !== false) scrollToActive();
+  }
+
+  function lineDurationMs(index) {
+    const line = lines[index] || lines[0];
+    const bars = Math.max(1, Number(line && line.bars) || 2);
+    const tempo = Math.max(40, Math.min(240, Math.round(Number(line && line.bpm) || bpm)));
+    return (bars * 4 * 60000) / tempo;
+  }
+
+  function clearAutoTimer() {
+    if (autoTimer) {
+      window.clearTimeout(autoTimer);
+      autoTimer = 0;
+    }
+  }
+
+  function scheduleAuto() {
+    clearAutoTimer();
+    if (!autoOn) return;
+    autoTimer = window.setTimeout(() => {
+      autoTimer = 0;
+      if (!autoOn) return;
+      if (activeIndex + 1 >= lineEls.length) {
+        if (full) {
+          stopAuto();
+          setSaved('End of song. Auto-scroll stopped.');
+          return;
+        }
+        setActive(0);
+        scheduleAuto();
+        return;
+      }
+      setActive(activeIndex + 1);
+      scheduleAuto();
+    }, lineDurationMs(activeIndex));
+  }
+
+  function startAuto() {
+    if (!lineEls.length) return;
+    autoOn = true;
+    autoInput.checked = true;
+    setSaved('Auto-scroll on. It moves at the song tempo.');
+    scheduleAuto();
+  }
+
+  function stopAuto() {
+    autoOn = false;
+    autoInput.checked = false;
+    clearAutoTimer();
+  }
+
+  chordsInput.addEventListener('change', () => {
+    store.setChordsSetting(song.id, chordsInput.checked);
+    applyVisibility();
+    setSaved('Saved for this song.');
+  });
+
+  autoInput.addEventListener('change', () => {
+    if (autoInput.checked) startAuto();
+    else {
+      stopAuto();
+      setSaved('Auto-scroll off.');
+    }
+  });
+
+  saveDefaultBtn.addEventListener('click', () => {
+    store.setChordsDefault({ chords: chordsInput.checked });
+    setSaved('Saved as default for all songs.');
+  });
+
+  lineEls.forEach((el, index) => {
+    el.addEventListener('click', () => {
+      setActive(index);
+      if (autoOn) scheduleAuto();
+    });
+  });
+
+  jumpBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const sectionIndex = Number(btn.dataset.wcJump);
+      const target = lines.findIndex((line) => line.sectionIndex === sectionIndex);
+      if (target < 0) return;
+      setActive(target);
+      if (autoOn) scheduleAuto();
+    });
+  });
+
+  applyVisibility();
+  setActive(0, { scroll: false });
+
+  return function cleanupChordsInOrder() {
+    clearAutoTimer();
+  };
+}
+
+function capoBodyHTML(song, offset = 0) {
+  const result = capoFinderFor(song, offset);
+  if (!result.supported) {
+    return `
+      <div class="capo-unsupported">
+        <span class="tag tag-yellow">Standard tuning only</span>
+        <p>${esc(result.message)}</p>
+        <p class="fineprint">Tune your guitar to standard if you want to use a capo with this song. The original tuning note above stays the same.</p>
+      </div>`;
+  }
+  const info = keyInfo(song, offset);
+  const chips = result.shapes.map((name) => `<span class="song-chip capo-shape-chip">${esc(name)}</span>`).join('');
+  const diagrams = result.shapeRefs.length
+    ? `<div class="capo-diagrams">${chordGrid(result.shapeRefs, { compact: true, hideTip: true })}</div>`
+    : '';
+  const capoCopy = result.capo > 0
+    ? `Put the capo on fret ${result.capo}. Play these shapes below the capo.`
+    : 'Play these shapes as written. No clamp needed.';
+  return `
+    <div class="capo-result${result.capo > 0 ? ' has-capo' : ''}" data-capo-result data-capo-fret="${result.capo}">
+      <div class="capo-headline">
+        <span class="capo-fret-pill">${esc(result.fretLabel)}</span>
+        <p class="capo-line">${esc(result.line)}</p>
+      </div>
+      <div class="capo-shapes" aria-label="Shapes to play">${chips}</div>
+      <p class="capo-copy">${esc(capoCopy)} They sound in ${esc(info.words)}.</p>
+      ${diagrams}
+      <p class="fineprint">${result.capo > 0 ? `Capo on fret ${result.capo}.` : 'No capo needed.'} Shapes use standard tuning. Tuning: ${esc(song.tuning.name)} (${esc(song.tuning.notes)}).</p>
+    </div>`;
+}
+
+function keyChangerMarkup(song) {
+  const info = keyInfo(song, 0);
+  const originalLine = info.derived
+    ? `Original key: not noted. Using first chord ${info.firstChord}${info.baseCapo ? ` with capo ${info.baseCapo}` : ''}.`
+    : `Original key: ${info.originalSimple}`;
+  return `
+    <section class="sheet song-section key-changer" data-key-changer aria-labelledby="key-changer-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Key changer</p>
+          <h2 id="key-changer-title">Move the song up or down</h2>
+        </div>
+        <span class="tag tag-ghost" data-key-offset-tag>Original key</span>
+      </div>
+      <p class="section-copy">A half step is one fret. Move the song to fit your voice. The chord chart changes to the new key. Your original key and tuning stay shown here.</p>
+      <div class="key-now" data-key-now>
+        <span class="key-now-label">Chart key now</span>
+        <strong class="key-now-value" data-key-now-value>${esc(info.words)}</strong>
+        <span class="key-now-original" data-key-original>${esc(originalLine)}</span>
+        <span class="key-now-tuning" data-key-tuning>Tuning: ${esc(song.tuning.name)} (${esc(song.tuning.notes)})</span>
+        <span class="key-now-move" data-key-move hidden></span>
+      </div>
+      <div class="key-controls" role="group" aria-label="Change song key">
+        <button type="button" class="btn btn-ghost key-step" data-key-down>−1 half step</button>
+        <button type="button" class="btn btn-ghost key-step" data-key-up>+1 half step</button>
+        <button type="button" class="btn btn-secondary key-reset" data-key-reset disabled>Reset to original key</button>
+      </div>
+      <p class="key-status" data-key-status role="status" aria-live="polite">Ready. Tap -1 or +1 to move the song.</p>
+      <p class="fineprint">The chords, easy version and loop change together. The practice tab and lane stay in the original key. You can move up to ${MAX_KEY_STEPS} half steps each way.</p>
+    </section>`;
+}
+
+function capoFinderMarkup(song) {
+  return `
+    <section class="sheet song-section capo-finder" data-capo-finder aria-labelledby="capo-finder-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Capo finder</p>
+          <h2 id="capo-finder-title">Use easy shapes with a capo</h2>
+        </div>
+      </div>
+      <p class="section-copy">A capo is a clamp that holds the strings down at a fret. Put it on and play easy shapes. The sound stays in the song's key. It works with standard tuning only.</p>
+      <div data-capo-body>${capoBodyHTML(song, 0)}</div>
+    </section>`;
+}
+
+function createSongUndo(view) {
+  const btn = view.querySelector('[data-song-undo]');
+  const stack = [];
+  function paint() {
+    if (!btn) return;
+    const last = stack[stack.length - 1];
+    btn.disabled = stack.length === 0;
+    btn.setAttribute('aria-label', last ? `Undo ${last.label}` : 'Undo last change');
+    btn.title = last ? `Undo ${last.label}` : 'Undo last change';
+  }
+  function push(label, undoFn) {
+    if (typeof undoFn !== 'function') return;
+    stack.push({ label, undo: undoFn });
+    if (stack.length > 12) stack.shift();
+    paint();
+  }
+  const handler = () => {
+    const item = stack.pop();
+    if (!item) return;
+    item.undo();
+    paint();
+  };
+  if (btn) btn.addEventListener('click', handler);
+  paint();
+  return {
+    push,
+    destroy() {
+      if (btn) btn.removeEventListener('click', handler);
+      stack.length = 0;
+    }
+  };
+}
+
+function setlistStripMarkup(song) {
+  const setlist = store.getSetlist();
+  const items = setlist.songs.map((id) => SONGS.find((item) => item.id === id)).filter(Boolean);
+  const index = items.findIndex((item) => item.id === song.id);
+  if (index < 0) return '';
+  const prev = items[index - 1];
+  const next = items[index + 1];
+  return `<nav class="setlist-strip" aria-label="Setlist navigation" data-setlist-strip>
+    <div class="setlist-strip-head">
+      <span class="setlist-strip-label" data-setlist-strip-label>Set ${index + 1} of ${items.length}</span>
+      <a class="setlist-strip-back" href="#/setlist">${esc(setlist.name)}</a>
+    </div>
+    <div class="setlist-strip-actions">
+      ${prev
+        ? `<a class="btn btn-ghost setlist-strip-btn" href="#/songs/${encodeURIComponent(prev.id)}/set" data-setlist-prev>${icon('arrowLeft')} Previous song</a>`
+        : `<button type="button" class="btn btn-ghost setlist-strip-btn" disabled>${icon('arrowLeft')} Previous song</button>`}
+      ${next
+        ? `<a class="btn btn-primary setlist-strip-btn" href="#/songs/${encodeURIComponent(next.id)}/set" data-setlist-next>Next song ${icon('arrowRight')}</a>`
+        : `<button type="button" class="btn btn-primary setlist-strip-btn" disabled>Next song ${icon('arrowRight')}</button>`}
+    </div>
+  </nav>`;
+}
+
+function songMarksMarkup(song) {
+  const favourite = store.isSongMarked(song.id, 'favourite');
+  const learned = store.isSongMarked(song.id, 'learned');
+  const inSet = store.isInSetlist(song.id);
+  return `
+    <div class="song-marks-row" data-song-marks>
+      <button type="button" class="song-mark-btn${favourite ? ' is-on' : ''}" data-song-fav-toggle aria-pressed="${favourite ? 'true' : 'false'}" aria-label="${favourite ? 'Remove' : 'Add'} ${esc(song.title)} ${favourite ? 'from' : 'to'} favourites">${icon('heart')}<span data-song-fav-label>${favourite ? 'Favourite saved' : 'Add to favourites'}</span></button>
+      <button type="button" class="song-mark-btn is-learn${learned ? ' is-on' : ''}" data-song-learned-toggle aria-pressed="${learned ? 'true' : 'false'}">${icon('check')}<span data-song-learned-label>${learned ? 'Learned' : 'Mark as learned'}</span></button>
+      <button type="button" class="song-mark-btn is-set${inSet ? ' is-on' : ''}" data-song-setlist-toggle aria-pressed="${inSet ? 'true' : 'false'}" aria-label="${inSet ? 'Remove' : 'Add'} ${esc(song.title)} ${inSet ? 'from' : 'to'} your setlist">${icon('pick')}<span data-song-setlist-label>${inSet ? 'In your setlist' : 'Add to setlist'}</span></button>
+      <button type="button" class="song-mark-btn song-undo-btn" data-song-undo disabled aria-label="Undo last change">${icon('reset')}<span>Undo</span></button>
+      <span class="song-mark-status" data-song-mark-status role="status" aria-live="polite"></span>
+    </div>`;
+}
+
+function bindSongMarks(view, song, undo, onSetlistChange) {
+  const favBtn = view.querySelector('[data-song-fav-toggle]');
+  const learnBtn = view.querySelector('[data-song-learned-toggle]');
+  const setBtn = view.querySelector('[data-song-setlist-toggle]');
+  const status = view.querySelector('[data-song-mark-status]');
+  if (!favBtn || !learnBtn) return () => {};
+  const paintFav = () => {
+    const on = store.isSongMarked(song.id, 'favourite');
+    favBtn.classList.toggle('is-on', on);
+    favBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    favBtn.setAttribute('aria-label', `${on ? 'Remove' : 'Add'} ${song.title} ${on ? 'from' : 'to'} favourites`);
+    const label = favBtn.querySelector('[data-song-fav-label]');
+    if (label) label.textContent = on ? 'Favourite saved' : 'Add to favourites';
+  };
+  const paintLearn = () => {
+    const on = store.isSongMarked(song.id, 'learned');
+    learnBtn.classList.toggle('is-on', on);
+    learnBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    learnBtn.setAttribute('aria-label', on ? `Unmark ${song.title} as learned` : `Mark ${song.title} as learned`);
+    const label = learnBtn.querySelector('[data-song-learned-label]');
+    if (label) label.textContent = on ? 'Learned' : 'Mark as learned';
+  };
+  const paintSet = () => {
+    if (!setBtn) return;
+    const on = store.isInSetlist(song.id);
+    setBtn.classList.toggle('is-on', on);
+    setBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    setBtn.setAttribute('aria-label', `${on ? 'Remove' : 'Add'} ${song.title} ${on ? 'from' : 'to'} your setlist`);
+    const label = setBtn.querySelector('[data-song-setlist-label]');
+    if (label) label.textContent = on ? 'In your setlist' : 'Add to setlist';
+  };
+  if (setBtn) {
+    setBtn.addEventListener('click', () => {
+      const previous = store.isInSetlist(song.id);
+      const next = !previous;
+      if (next) store.addToSetlist(song.id);
+      else store.removeFromSetlist(song.id);
+      paintSet();
+      if (onSetlistChange) onSetlistChange();
+      if (status) status.textContent = next
+        ? 'Added to your setlist. Open My setlist on the Songs page to see it.'
+        : 'Removed from your setlist.';
+      if (undo) undo.push('setlist', () => {
+        if (previous) store.addToSetlist(song.id);
+        else store.removeFromSetlist(song.id);
+        paintSet();
+        if (onSetlistChange) onSetlistChange();
+        if (status) status.textContent = previous ? 'Undid change. The song is in your setlist again.' : 'Undid change. The song is out of your setlist.';
+        showToast(previous ? 'Undid change. Song added to your setlist again.' : 'Undid change. Song removed from your setlist.');
+      });
+    });
+  }
+  favBtn.addEventListener('click', () => {
+    const previous = store.isSongMarked(song.id, 'favourite');
+    const next = !previous;
+    store.setSongMarked(song.id, 'favourite', next);
+    paintFav();
+    if (status) status.textContent = next
+      ? 'Saved to Favourites. Open Favourites on the Songs page to find it fast.'
+      : 'Removed from Favourites.';
+    if (undo) undo.push('favourite', () => {
+      store.setSongMarked(song.id, 'favourite', previous);
+      paintFav();
+      if (status) status.textContent = previous ? 'Undid change. Favourite is back.' : 'Undid change. Favourite removed.';
+      showToast(previous ? 'Undid change. Favourite is back.' : 'Undid change. Favourite removed.');
+    });
+  });
+  learnBtn.addEventListener('click', () => {
+    const previous = store.isSongMarked(song.id, 'learned');
+    const next = !previous;
+    store.setSongMarked(song.id, 'learned', next);
+    paintLearn();
+    if (status) status.textContent = next
+      ? 'Marked as learned. The Learned filter on the Songs page finds it.'
+      : 'Unmarked as learned.';
+    if (undo) undo.push('learned mark', () => {
+      store.setSongMarked(song.id, 'learned', previous);
+      paintLearn();
+      if (status) status.textContent = previous ? 'Undid change. Marked as learned again.' : 'Undid change. Learned mark removed.';
+      showToast(previous ? 'Undid change. Learned mark is back.' : 'Undid change. Learned mark removed.');
+    });
+  });
+  paintFav();
+  paintLearn();
+  paintSet();
+  return () => {};
+}
+
+function bindSongTools(view, song, cleanupSectionLoop, undo) {
+  const root = view.querySelector('[data-key-changer]');
+  if (!root) return () => {};
+  const downBtn = root.querySelector('[data-key-down]');
+  const upBtn = root.querySelector('[data-key-up]');
+  const resetBtn = root.querySelector('[data-key-reset]');
+  const nowVal = root.querySelector('[data-key-now-value]');
+  const moveEl = root.querySelector('[data-key-move]');
+  const tagEl = root.querySelector('[data-key-offset-tag]');
+  const statusEl = root.querySelector('[data-key-status]');
+  const capoBody = view.querySelector('[data-capo-body]');
+  const factValue = view.querySelector('[data-key-fact-value]');
+  const factSub = view.querySelector('[data-key-fact-sub]');
+  const chartNotes = [...view.querySelectorAll('[data-chart-key-note]')];
+  const easyPattern = view.querySelector('[data-easy-pattern-text]');
+  const baseKey = keyInfo(song, 0);
+  const originalDetail = baseKey.derived
+    ? `Original key: not noted (first chord ${baseKey.firstChord}${baseKey.baseCapo ? ` with capo ${baseKey.baseCapo}` : ''}).`
+    : `Original key: ${baseKey.originalSimple}.`;
+  let offset = 0;
+
+  function sync() {
+    const info = keyInfo(song, offset);
+    if (nowVal) nowVal.textContent = info.simple;
+    if (tagEl) {
+      const size = Math.abs(offset);
+      tagEl.textContent = offset === 0 ? 'Original key' : `${size} half ${size === 1 ? 'step' : 'steps'} ${offset > 0 ? 'up' : 'down'}`;
+    }
+    root.classList.toggle('is-changed', offset !== 0);
+    if (moveEl) {
+      moveEl.hidden = offset === 0;
+      moveEl.textContent = offset === 0 ? '' : `Chart changed: moved ${transposeWords(offset)}. ${originalDetail}`;
+    }
+    if (downBtn) downBtn.disabled = offset <= -MAX_KEY_STEPS;
+    if (upBtn) upBtn.disabled = offset >= MAX_KEY_STEPS;
+    if (resetBtn) resetBtn.disabled = offset === 0;
+    if (factValue && song.key) {
+      factValue.textContent = offset === 0 ? song.key : info.compact;
+      if (factSub) {
+        factSub.textContent = offset === 0
+          ? `${song.tuning.name} tuning`
+          : `${info.simple} · Original key: ${baseKey.originalSimple}`;
+      }
+    }
+    chartNotes.forEach((note) => {
+      note.hidden = offset === 0;
+      note.textContent = offset === 0 ? '' : `Chart changed: chords are now in ${info.simple}. ${originalDetail}`;
+    });
+    view.querySelectorAll('[data-orig-chord]').forEach((el) => {
+      const original = el.dataset.origChord;
+      if (!original) return;
+      el.textContent = offset === 0 ? original : transposeChordName(original, offset);
+    });
+    const usedGrid = view.querySelector('[data-chord-grid="used"]');
+    if (usedGrid) {
+      usedGrid.innerHTML = chordGrid(transposedChordsForSong(song, offset), {
+        showTuning: Boolean(song.chords.some((chord) => chord.tuning))
+      });
+    }
+    const easyGrid = view.querySelector('[data-chord-grid="easy"]');
+    if (easyGrid) easyGrid.innerHTML = chordGrid(transposedEasyChordsForSong(song, offset), { compact: true });
+    if (easyPattern) {
+      const names = transposedEasyNames(song, offset);
+      easyPattern.textContent = offset === 0
+        ? ((song.easyVersion && song.easyVersion.pattern) || `${names.join(' → ')} · 4 slow down-strums per chord`)
+        : `${names.join(' → ')} · 4 slow down-strums per chord`;
+    }
+    if (capoBody) capoBody.innerHTML = capoBodyHTML(song, offset);
+    if (cleanupSectionLoop && typeof cleanupSectionLoop.setChords === 'function') {
+      cleanupSectionLoop.setChords((name) => (offset === 0 ? name : transposeChordName(name, offset)));
+    }
+  }
+
+  function setOffset(next, message = '') {
+    const clamped = Math.max(-MAX_KEY_STEPS, Math.min(MAX_KEY_STEPS, next));
+    offset = clamped;
+    sync();
+    if (statusEl) {
+      if (message) {
+        statusEl.textContent = message;
+      } else if (offset === 0) {
+        statusEl.textContent = 'Back to the original key. The chord chart is reset.';
+      } else {
+        statusEl.textContent = `Chart changed to ${keyInfo(song, offset).simple}. Moved ${transposeWords(offset)} from the ${baseKey.derived ? 'original chart' : 'original key'}.`;
+      }
+    }
+  }
+
+  function changeOffset(next) {
+    const previous = offset;
+    const clamped = Math.max(-MAX_KEY_STEPS, Math.min(MAX_KEY_STEPS, next));
+    if (clamped === previous) return;
+    setOffset(clamped);
+    if (undo) undo.push('key change', () => {
+      setOffset(previous, `Undid key change. Chart is back to ${keyInfo(song, previous).simple}.`);
+      showToast(`Undid key change. Back to ${keyInfo(song, previous).simple}.`);
+    });
+  }
+
+  downBtn.addEventListener('click', () => changeOffset(offset - 1));
+  upBtn.addEventListener('click', () => changeOffset(offset + 1));
+  resetBtn.addEventListener('click', () => changeOffset(0));
+  sync();
+  return () => {};
+}
+
+export function renderSongs(view) {
+  const entries = songEntries();
+  const groups = bandGroups(entries);
+  const artists = artistValues();
+  const keys = keyValues();
+  const filter = BROWSER.filters;
+  const favCount = entries.filter(isFavouriteEntry).length;
+  const setlist = store.getSetlist();
+  const setlistCount = setlist.songs.length;
+  const initial = browserParts();
+  const initialProgress = browserProgress();
+  const activeCount = activeFilterCount();
+
+  view.innerHTML = `
+    ${topbar(`${entries.length} songs`)}
+    <header class="page-head songs-head">
+      <p class="eyebrow">Song room</p>
+      <h1 class="page-title">Songs</h1>
+      <p class="page-lede">Start with your own playlist. Then search, filter by band, key or difficulty, or open Favourites. Ready songs open a full chart, lane and easy acoustic version.</p>
+    </header>
+
+    <details class="songs-help" data-songs-help>
+      <summary>
+        <span class="songs-help-title">${icon('info')} Help: difficulty, key, capo and favourites</span>
+        <span class="songs-help-chev" aria-hidden="true">${icon('arrowRight')}</span>
+      </summary>
+      <div class="songs-help-body">
+        <dl>
+          <div><dt>Difficulty</dt><dd>Easy has open chords and simple changes. Medium adds barre chords (one finger across strings) or faster changes. Hard has fast changes and harder shapes.</dd></div>
+          <div><dt>Key</dt><dd>The key is the home sound of a song. Open a song and use Key changer to move it up or down in half steps. One half step is one fret.</dd></div>
+          <div><dt>Capo</dt><dd>A capo is a clamp that holds the strings at a fret. Capo finder tells you where to put it and which easy shapes to play so you stay in the song's key. It works in standard tuning only.</dd></div>
+          <div><dt>Favourites</dt><dd>Tap the heart on a song to save it. Open Favourites to see saved songs fast. Tap Mark as learned on a song page when you can play it. Everything saves on this phone and works offline.</dd></div>
+        </dl>
+      </div>
+    </details>
+
+    <a class="sheet songs-finder-card" href="#/songs-i-can-play" data-songs-finder-link>
+      <span class="songs-finder-icon" aria-hidden="true">${icon('songs')}</span>
+      <span class="songs-finder-copy">
+        <strong>Songs I can play now</strong>
+        <small>Pick the chords you know. See songs that use only those chords.</small>
+      </span>
+      <span class="songs-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+
+    <a class="sheet songs-finder-card songs-setlist-card" href="#/setlist" data-songs-setlist-link>
+      <span class="songs-finder-icon" aria-hidden="true">${icon('pick')}</span>
+      <span class="songs-finder-copy">
+        <strong>${esc(setlist.name)}</strong>
+        <small>${setlistCount ? `${setlistCount} ${setlistCount === 1 ? 'song' : 'songs'} saved. Open your setlist to reorder, rename or start the set.` : 'Build a set for your next practice or gig. Add songs from here or from any song page.'}</small>
+      </span>
+      <span class="songs-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+
+    <section class="song-browser" aria-label="Song browser">
+      <label class="song-search" for="song-search-input">
+        <span class="song-search-label">Search</span>
+        <input id="song-search-input" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="Search song, band or artist" value="${esc(BROWSER.query)}" data-song-search aria-label="Search song, band or artist">
+      </label>
+      <div class="song-views" role="tablist" aria-label="Song views">
+        <button type="button" class="song-view-btn${BROWSER.view === 'playlist' ? ' is-active' : ''}" role="tab" aria-selected="${BROWSER.view === 'playlist' ? 'true' : 'false'}" data-song-view="playlist">
+          My playlist <span class="song-view-count">${PLAYLIST.length}</span>
+        </button>
+        <button type="button" class="song-view-btn${BROWSER.view === 'favourites' ? ' is-active' : ''}" role="tab" aria-selected="${BROWSER.view === 'favourites' ? 'true' : 'false'}" data-song-view="favourites">
+          Favourites <span class="song-view-count" data-fav-count>${favCount}</span>
+        </button>
+        <button type="button" class="song-view-btn${BROWSER.view === 'bands' ? ' is-active' : ''}" role="tab" aria-selected="${BROWSER.view === 'bands' ? 'true' : 'false'}" data-song-view="bands">
+          Bands <span class="song-view-count">${groups.length}</span>
+        </button>
+        <button type="button" class="song-view-btn${BROWSER.view === 'all' ? ' is-active' : ''}" role="tab" aria-selected="${BROWSER.view === 'all' ? 'true' : 'false'}" data-song-view="all">
+          All songs <span class="song-view-count">${entries.length}</span>
+        </button>
+      </div>
+      <div class="browser-progress" data-browser-progress>
+        <div class="browser-progress-label"><span data-progress-label>${esc(initialProgress.label)}</span><strong data-progress-text>${esc(initialProgress.text)}</strong></div>
+        <div class="progress" aria-hidden="true"><span data-progress-bar style="width:${initialProgress.pct}%"></span></div>
+      </div>
+      <div class="song-filters" data-song-filters>
+        <div class="song-filter-grid">
+          <label class="song-filter-field" for="song-filter-artist">
+            <span class="song-filter-label">Artist or band</span>
+            <select id="song-filter-artist" data-song-filter="artist">
+              <option value="">Any artist</option>
+              ${artists.map((name) => `<option value="${esc(name)}"${filter.artist === name ? ' selected' : ''}>${esc(name)}</option>`).join('')}
+            </select>
+          </label>
+          <label class="song-filter-field" for="song-filter-difficulty">
+            <span class="song-filter-label">Difficulty</span>
+            <select id="song-filter-difficulty" data-song-filter="difficulty">
+              <option value="">Any difficulty</option>
+              ${['Easy', 'Medium', 'Hard'].map((name) => `<option value="${name}"${filter.difficulty === name ? ' selected' : ''}>${name}</option>`).join('')}
+            </select>
+          </label>
+          <label class="song-filter-field" for="song-filter-tuning">
+            <span class="song-filter-label">Tuning</span>
+            <select id="song-filter-tuning" data-song-filter="tuning">
+              <option value="">Any tuning</option>
+              <option value="standard"${filter.tuning === 'standard' ? ' selected' : ''}>Standard tuning</option>
+              <option value="other"${filter.tuning === 'other' ? ' selected' : ''}>Other tunings</option>
+            </select>
+          </label>
+          <label class="song-filter-field" for="song-filter-key">
+            <span class="song-filter-label">Key</span>
+            <select id="song-filter-key" data-song-filter="key">
+              <option value="">Any key</option>
+              ${keys.map((key) => `<option value="${esc(key)}"${filter.key === key ? ' selected' : ''}>${esc(simpleKeyLabel(key))}</option>`).join('')}
+              <option value="__none__"${filter.key === '__none__' ? ' selected' : ''}>No key noted</option>
+            </select>
+          </label>
+        </div>
+        <div class="song-filter-chips" role="group" aria-label="Quick filters">
+          <button type="button" class="song-filter-chip${filter.playlist ? ' is-on' : ''}" data-song-filter-toggle="playlist" aria-pressed="${filter.playlist ? 'true' : 'false'}">${icon('songs')} In My playlist</button>
+          <button type="button" class="song-filter-chip${filter.learned ? ' is-on' : ''}" data-song-filter-toggle="learned" aria-pressed="${filter.learned ? 'true' : 'false'}">${icon('check')} Learned</button>
+          <button type="button" class="song-filter-chip${filter.favourite ? ' is-on' : ''}" data-song-filter-toggle="favourite" aria-pressed="${filter.favourite ? 'true' : 'false'}">${icon('heart')} Favourite</button>
+          <button type="button" class="song-filter-chip${filter.new ? ' is-on' : ''}" data-song-filter-toggle="new" aria-pressed="${filter.new ? 'true' : 'false'}">${icon('bolt')} New</button>
+        </div>
+        <div class="song-filter-foot">
+          <span class="song-filter-active" data-filter-active>${activeCount ? `${activeCount} filter${activeCount === 1 ? '' : 's'} on` : 'No filters on'}</span>
+          <button type="button" class="song-clear-btn" data-song-clear-filters${activeCount ? '' : ' disabled'}>Clear all filters</button>
+        </div>
+      </div>
+      <p class="song-count" data-song-count aria-live="polite">${esc(initial.count)}</p>
+    </section>
+
+    <section class="song-list song-browser-list" aria-label="Song list" data-song-list>
+      ${initial.html}
+    </section>
+
+    <p class="page-note">Ready songs have a full practice chart: chords in playing order, easy and full shapes where needed, an easy acoustic version, chord changes in order, and a scrolling lane with fret numbers. Charts use main chords and original patterns. No lyrics. No copied tabs. Every song in the library has a full chart.</p>`;
+
+  const listEl = view.querySelector('[data-song-list]');
+  const countEl = view.querySelector('[data-song-count]');
+  const searchInput = view.querySelector('[data-song-search]');
+  const tabs = [...view.querySelectorAll('[data-song-view]')];
+  const filterEls = [...view.querySelectorAll('[data-song-filter]')];
+  const toggleEls = [...view.querySelectorAll('[data-song-filter-toggle]')];
+  const clearBtn = view.querySelector('[data-song-clear-filters]');
+  const activeEl = view.querySelector('[data-filter-active]');
+  const favCountEl = view.querySelector('[data-fav-count]');
+
+  const syncControls = () => {
+    if (searchInput.value !== BROWSER.query) searchInput.value = BROWSER.query;
+    filterEls.forEach((el) => {
+      el.value = BROWSER.filters[el.dataset.songFilter] || '';
+    });
+    toggleEls.forEach((el) => {
+      const on = Boolean(BROWSER.filters[el.dataset.songFilterToggle]);
+      el.classList.toggle('is-on', on);
+      el.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const count = activeFilterCount();
+    if (clearBtn) clearBtn.disabled = count === 0;
+    if (activeEl) activeEl.textContent = count ? `${count} filter${count === 1 ? '' : 's'} on` : 'No filters on';
+  };
+
+  const refresh = () => {
+    const next = browserParts();
+    const progress = browserProgress();
+    listEl.innerHTML = next.html;
+    countEl.textContent = next.count;
+    const progressLabel = view.querySelector('[data-progress-label]');
+    const progressText = view.querySelector('[data-progress-text]');
+    const progressBar = view.querySelector('[data-progress-bar]');
+    if (progressLabel) progressLabel.textContent = progress.label;
+    if (progressText) progressText.textContent = progress.text;
+    if (progressBar) progressBar.style.width = `${progress.pct}%`;
+    if (favCountEl) favCountEl.textContent = String(songEntries().filter(isFavouriteEntry).length);
+    tabs.forEach((tab) => {
+      const on = tab.dataset.songView === BROWSER.view;
+      tab.classList.toggle('is-active', on);
+      tab.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    syncControls();
+  };
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      BROWSER.view = tab.dataset.songView;
+      refresh();
+    });
+  });
+
+  searchInput.addEventListener('input', () => {
+    BROWSER.query = searchInput.value;
+    refresh();
+  });
+
+  filterEls.forEach((el) => {
+    el.addEventListener('change', () => {
+      BROWSER.filters[el.dataset.songFilter] = el.value;
+      refresh();
+    });
+  });
+
+  toggleEls.forEach((el) => {
+    el.addEventListener('click', () => {
+      const key = el.dataset.songFilterToggle;
+      BROWSER.filters[key] = !BROWSER.filters[key];
+      refresh();
+    });
+  });
+
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      BROWSER.query = '';
+      BROWSER.filters = emptyFilters();
+      refresh();
+    });
+  }
+
+  listEl.addEventListener('click', (event) => {
+    const btn = event.target.closest('[data-song-fav]');
+    if (!btn) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const id = btn.dataset.songFav;
+    const title = btn.dataset.songTitle || 'song';
+    const next = !store.isSongMarked(id, 'favourite');
+    store.setSongMarked(id, 'favourite', next);
+    view.querySelectorAll('[data-song-fav]').forEach((item) => {
+      if (item.dataset.songFav !== id) return;
+      item.classList.toggle('is-on', next);
+      item.setAttribute('aria-pressed', next ? 'true' : 'false');
+      item.setAttribute('aria-label', `${next ? 'Remove' : 'Add'} ${title} ${next ? 'from' : 'to'} favourites`);
+      item.title = next ? 'Favourite saved' : 'Add to favourites';
+    });
+    if (favCountEl) favCountEl.textContent = String(songEntries().filter(isFavouriteEntry).length);
+    if ((BROWSER.view === 'favourites' && !next) || (BROWSER.filters.favourite && !next)) {
+      refresh();
+    } else {
+      syncControls();
+    }
+  });
+
+  syncControls();
+}
+
+function songFingeringsMarkup(song, chords) {
+  const names = [...new Set(chords.map((chord) => normalizeChordName(chord.name)))];
+  const blocks = names.map((name) => {
+    const lib = LIB_BY_NAME.get(name);
+    if (!lib) return '';
+    const shapes = lib.shapes.slice(0, 3);
+    return `
+      <div class="fingering-chord" data-fingering-chord="${esc(name)}">
+        <div class="fingering-chord-head"><h3>${esc(name)}</h3><span>${esc(lib.full)}</span></div>
+        <div class="fingering-shapes">
+          ${shapes.map((shape) => `
+            <figure class="fingering-shape">
+              <div class="chord-diagram">${chordDiagram({ ...shape.diagram, name })}</div>
+              <figcaption>${esc(shape.position)}</figcaption>
+            </figure>`).join('')}
+        </div>
+      </div>`;
+  }).filter(Boolean);
+  if (!blocks.length) return '';
+  return `
+    <details class="song-fingerings" data-song-fingerings>
+      <summary>
+        <span>More fingerings for each chord</span>
+        <span class="song-fingerings-count">${blocks.length} chords · up to 3 shapes each</span>
+      </summary>
+      <div class="song-fingerings-body">
+        <div class="finger-legend" role="group" aria-label="Finger labels and diagram key">
+          <span><b>T</b> thumb</span>
+          <span><b>1</b> index</span>
+          <span><b>2</b> middle</span>
+          <span><b>3</b> ring</span>
+          <span><b>4</b> pinky</span>
+          <span><b class="is-mark">O</b> open</span>
+          <span><b class="is-mark">X</b> muted</span>
+        </div>
+        <p class="fineprint">Shapes for the song's original chords. Use the shape that feels best for your hand.</p>
+        <div class="fingering-list">${blocks.join('')}</div>
+      </div>
+    </details>`;
+}
+
+export function renderSong(view, song, options = {}) {
+  const index = SONGS.findIndex((item) => item.id === song.id);
+  const chords = song.chords.map(resolveChord);
+  const allPower = chords.every((chord) => chord.group === 'power');
+  const chordTitle = chords.length === 1
+    ? (allPower ? 'Power chord used' : 'Chord used')
+    : (allPower ? 'Power chords used' : 'Chords used');
+  const wasNew = Boolean(song.isNew && !store.isSongOpened(song.id));
+  if (wasNew) store.markSongOpened(song.id);
+  recordRecentSong(song);
+  const topTag = wasNew ? 'New song' : song.firstWeek ? 'First week' : `Song ${index + 1} of ${SONGS.length}`;
+  const leftHanded = store.getLeftHanded();
+  const tabText = leftHanded ? mirrorTab(song.riff.tab) : song.riff.tab;
+  const legendText = leftHanded ? mirrorLegend(song.riff.legend) : song.riff.legend;
+  const diff = difficultyInfo(song);
+  const bucket = diff.label;
+  const progression = (song.progression || [song.chords.map((chord) => chord.name)]).filter((bar) => bar && bar.length);
+  const easy = song.easyVersion;
+  const easyChords = (easy.chords || []).map(resolveChord);
+  const hasVideo = Boolean(song.video && song.video.id);
+  const practiceSections = buildPracticeSections(song);
+  const practiceDone = practiceSections.filter((section) => store.isSectionPracticeDone(song.id, section.name)).length;
+  const setMode = Boolean(options && options.setMode);
+  const setStrip = setMode ? setlistStripMarkup(song) : '';
+  const inSetAtTop = setStrip !== '';
+
+  view.innerHTML = `
+    ${detailTopbar(inSetAtTop ? '#/setlist' : '#/songs', inSetAtTop ? 'My setlist' : 'Songs', `<span class="tag tag-hero${song.firstWeek ? ' tag-firstweek' : ''}">${esc(topTag)}</span>`)}
+    ${setMode ? `<div data-setlist-strip-slot>${setStrip}</div>` : ''}
+    <article class="song-view theme-${song.theme}">
+      <header class="song-hero">
+        <span class="song-watermark" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span>
+        <p class="eyebrow">${esc(song.artist)}</p>
+        <h1>${esc(song.title)}</h1>
+        <p class="song-hero-blurb">${esc(song.blurb)}</p>
+        <p class="song-listen"><span class="listen-label">Listen for</span>${esc(song.listen)}</p>
+        <div class="song-practice-cta" data-song-practice-cta>
+          <a class="btn btn-primary btn-block" href="#/songs/${encodeURIComponent(song.id)}/practice" data-song-practice-link>${icon('play')} Practise this song</a>
+          <p class="song-practice-note" data-song-practice-note>${practiceDone > 0 ? `${icon('check')} ${practiceDone} of ${practiceSections.length} sections practised.` : 'Pick a section. Use the click at any speed.'}</p>
+        </div>
+        <div class="song-facts">
+          <div class="song-fact">
+            <span class="fact-label">Difficulty</span>
+            <div class="fact-value">${difficultyPips(song.difficulty.level, bucket)}<span class="song-diff" data-diff="${bucket.toLowerCase()}">${esc(diff.text)}</span></div>
+            <span class="fact-sub">Level ${song.difficulty.level} out of 5</span>
+          </div>
+          <div class="song-fact">
+            <span class="fact-label">Tuning</span>
+            <div class="fact-value"><strong>${esc(song.tuning.name)}</strong></div>
+            <span class="fact-sub">${esc(song.tuning.notes)}</span>
+          </div>
+          ${song.key ? `
+          <div class="song-fact" data-key-fact>
+            <span class="fact-label">Key</span>
+            <div class="fact-value"><strong data-key-fact-value>${esc(song.key)}</strong></div>
+            <span class="fact-sub" data-key-fact-sub>${esc(song.tuning.name)} tuning</span>
+          </div>` : ''}
+          <div class="song-fact">
+            <span class="fact-label">Length</span>
+            <div class="fact-value"><strong>${song.fullSong ? 'Full song' : 'Short chart'}</strong></div>
+            <span class="fact-sub">${song.fullSong ? `${song.sectionCount} sections · about ${formatDuration(song.estimatedSeconds)}` : `${progression.length} bars`}</span>
+          </div>
+        </div>
+        ${songMarksMarkup(song)}
+      </header>
+
+      ${songToolkitMarkup(song)}
+
+      ${song.notice ? `
+        <section class="tuning-notice" aria-labelledby="tuning-notice-title">
+          <span class="notice-bolt" aria-hidden="true">${icon('bolt')}</span>
+          <div class="notice-copy">
+            <h2 id="tuning-notice-title">${esc(song.notice.title)}</h2>
+            <p>${esc(song.notice.text)}</p>
+            ${song.notice.link ? `<a class="inline-link" href="${esc(song.notice.link.href)}">${esc(song.notice.link.label)} ${icon('arrowRight')}</a>` : ''}
+          </div>
+        </section>` : ''}
+
+      ${song.capo ? `
+        <section class="song-capo" aria-label="Capo">
+          <span class="tag tag-yellow">Capo</span>
+          <p>${esc(song.capo)}</p>
+        </section>` : ''}
+
+      ${song.chartNote ? `
+        <section class="song-capo" aria-label="Tuning note">
+          <span class="tag tag-yellow">Tuning note</span>
+          <p>${esc(song.chartNote)}</p>
+        </section>` : ''}
+
+      ${keyChangerMarkup(song)}
+
+      ${capoFinderMarkup(song)}
+
+      ${chordsInOrderMarkup(song)}
+
+      ${sectionLoopMarkup(song)}
+
+      <section class="song-guide" aria-label="Song guide">
+        <div class="song-guide-card">
+          <p class="eyebrow">Learn this first</p>
+          <p>${esc(song.learnFirst)}</p>
+        </div>
+        <div class="song-guide-card">
+          <p class="eyebrow">What makes this song hard</p>
+          <p>${esc(song.hard)}</p>
+        </div>
+      </section>
+
+      <section class="sheet song-section" aria-labelledby="chords-title">
+        <p class="eyebrow">01 · Learn the shapes</p>
+        <h2 id="chords-title">${chordTitle}</h2>
+        <p class="section-copy">${esc(song.chordNote)}</p>
+        <p class="chart-key-note" data-chart-key-note hidden></p>
+        <div class="song-order" aria-label="Chords in playing order">
+          <span class="song-order-label">Playing order</span>
+          <div class="song-order-bars">
+            ${progression.map((bar) => `<span class="song-order-bar">${bar.map((name) => `<span class="song-chip" data-orig-chord="${esc(name)}">${esc(name)}</span>`).join('')}</span>`).join('<span class="song-order-sep" aria-hidden="true">|</span>')}
+          </div>
+        </div>
+        <div data-chord-grid="used">${chordGrid(chords, { showTuning: Boolean(song.chords.some((chord) => chord.tuning)) })}</div>
+        ${songFingeringsMarkup(song, chords)}
+      </section>
+
+      <section class="sheet song-section song-easy-section" aria-labelledby="easy-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">02 · Easy acoustic version</p>
+            <h2 id="easy-title">Beginner acoustic version</h2>
+          </div>
+          <span class="tag tag-yellow">Open chords</span>
+        </div>
+        <p class="section-copy">${esc(easy.text)}</p>
+        <p class="chart-key-note" data-chart-key-note hidden></p>
+        <div class="song-order song-order-easy" aria-label="Easy acoustic chords in playing order">
+          <span class="song-order-label">Easy chord order</span>
+          <div class="song-order-bars">
+            <span class="song-order-bar">${easyChords.map((chord) => `<span class="song-chip" data-orig-chord="${esc(chord.name)}">${esc(chord.name)}</span>`).join('')}</span>
+          </div>
+        </div>
+        <p class="song-easy-pattern"><strong>Pattern:</strong> <span data-easy-pattern-text>${esc(easy.pattern)}</span></p>
+        <div data-chord-grid="easy">${chordGrid(easyChords, { compact: true })}</div>
+        <p class="fineprint">Short acoustic version. Use open shapes and the easy shape where shown. ${esc(easy.capo || 'No capo needed.')}</p>
+      </section>
+
+      <section class="riff-card" aria-labelledby="riff-title">
+        <div class="riff-top">
+          <p class="eyebrow">03 · Practice chart</p>
+          <span class="riff-tags">
+            ${leftHanded ? '<span class="tag tag-ghost">Left-handed view</span>' : ''}
+            <span class="tag tag-yellow">Original pattern</span>
+          </span>
+        </div>
+        <h2 id="riff-title">${esc(song.riff.title)}</h2>
+        <p class="riff-blurb">${esc(song.riff.blurb)}</p>
+        <div class="tab-wrap">
+          <pre class="riff-tab" tabindex="0" data-handed="${leftHanded ? 'left' : 'right'}" aria-label="Practice chart tab for ${esc(song.title)}">${esc(tabText)}</pre>
+        </div>
+        <p class="tab-legend">${esc(legendText)}</p>
+        <ul class="riff-tips">
+          ${song.riff.tips.map((tip) => `<li>${icon('bolt')}<span>${esc(tip)}</span></li>`).join('')}
+        </ul>
+        ${song.riff.audioNote ? `<p class="riff-extra">${esc(song.riff.audioNote)}</p>` : ''}
+        ${hasLaneForSong(song.id) ? `
+          <div class="riff-lane-cta">
+            <p class="eyebrow">Scrolling lane</p>
+            <p class="riff-lane-copy">${song.fullSong ? 'Play the full song as chord blocks with fret numbers roll to the line.' : 'Play this practice chart as chord blocks with fret numbers roll to the line.'} Pick 0.5x, 0.75x or 1x. Use Easy or Hard hold mode. The mic can score your hits.</p>
+            <a class="btn btn-primary btn-block" href="#/lane/song/${song.id}" data-song-lane-link>${icon('play')} Open this song in the lane</a>
+          </div>` : ''}
+        <p class="riff-note">${esc(RIFF_NOTE)}</p>
+      </section>
+
+      ${hasVideo ? `
+        <section class="sheet video-section" aria-labelledby="video-title">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">04 · Watch and listen</p>
+              <h2 id="video-title">Play-along video</h2>
+            </div>
+          </div>
+          <div class="video-holder" data-video-holder>${videoFrameHTML(song)}</div>
+          <p class="video-caption"><strong>${esc(song.video.by)}</strong> · ${esc(song.video.note)}</p>
+          <a class="btn btn-secondary btn-block" href="https://www.youtube.com/watch?v=${encodeURIComponent(song.video.id)}" target="_blank" rel="noopener noreferrer">
+            Open on YouTube ${icon('arrowUpRight')}
+          </a>
+          <p class="fineprint">The video needs internet. The chords, riff and tuner work offline.</p>
+        </section>` : ''}
+
+      <nav class="lesson-nav song-nav" aria-label="Song navigation">
+        <a class="btn btn-ghost" href="#/songs">${icon('arrowLeft')} Songs</a>
+        <a class="btn btn-secondary" href="#/tools/tuner">Open tuner ${icon('arrowRight')}</a>
+      </nav>
+    </article>`;
+
+  const undo = createSongUndo(view);
+  const cleanupVideo = bindVideo(view, song);
+  const cleanupChordsInOrder = bindChordsInOrder(view, song);
+  const cleanupSectionLoop = bindSectionLoop(view, song, { undo });
+  const cleanupSongTools = bindSongTools(view, song, cleanupSectionLoop, undo);
+  const cleanupSongToolkit = bindSongToolkit(view, song);
+  const cleanupSongMarks = bindSongMarks(view, song, undo, () => {
+    if (!setMode) return;
+    const slot = view.querySelector('[data-setlist-strip-slot]');
+    if (slot) slot.innerHTML = setlistStripMarkup(song);
+  });
+  return () => {
+    cleanupVideo();
+    cleanupChordsInOrder();
+    cleanupSectionLoop();
+    cleanupSongTools();
+    cleanupSongToolkit();
+    cleanupSongMarks();
+    undo.destroy();
+  };
+}

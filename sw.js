@@ -1,0 +1,228 @@
+// Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
+
+const CACHE_VERSION = 'loud-shell-v117';
+const APP_SHELL = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './assets/orange-scheme.png',
+  './css/base.css',
+  './css/learn.css',
+  './css/tools-songs.css',
+  './css/polish.css',
+  './css/extras.css',
+  './css/chords-by-ear.css',
+  './css/rhythm-tap.css',
+  './css/sing-lab.css',
+  './css/daily.css',
+  './css/gear.css',
+  './css/goals.css',
+  './js/app.js',
+  './js/chord-library.js',
+  './js/chord-listener.js',
+  './js/chord-preview.js',
+  './js/chord-backing.js',
+  './js/chord-quiz.js',
+  './js/chords-by-ear.js',
+  './js/chord-trainer.js',
+  './js/data.js',
+  './js/diagrams.js',
+  './js/drum-beat.js',
+  './js/drill.js',
+  './js/ear-training.js',
+  './js/fretboard.js',
+  './js/extras.js',
+  './js/goals.js',
+  './js/icons.js',
+  './js/lane-engine.js',
+  './js/lesson-grade5.js',
+  './js/lesson-grade6.js',
+  './js/lesson-grade7.js',
+  './js/lesson-listen.js',
+  './js/listen-engine.js',
+  './js/metronome.js',
+  './js/mic.js',
+  './js/playlist.js',
+  './js/practice-timer.js',
+  './js/riff-course.js',
+  './js/rock-progressions.js',
+  './js/sing-engine.js',
+  './js/sing-lab.js',
+  './js/sound.js',
+  './js/song-catalog.js',
+  './js/song-loop.js',
+  './js/song-practice.js',
+  './js/song-finder.js',
+  './js/song-tools.js',
+  './js/song-toolkit.js',
+  './js/song-coming-soon-defs.js',
+  './js/song-coming-soon-charts.js',
+  './js/song-expansion-defs.js',
+  './js/song-expansion-charts.js',
+  './js/song-expansion2-defs.js',
+  './js/song-expansion2-charts.js',
+  './js/song-expansion3-defs.js',
+  './js/song-expansion3-charts.js',
+  './js/song-expansion4-defs.js',
+  './js/song-expansion4-charts.js',
+  './js/song-expansion5-defs.js',
+  './js/song-expansion5-charts.js',
+  './js/song-expansion6-defs.js',
+  './js/song-expansion6-charts.js',
+  './js/song-expansion7-defs.js',
+  './js/song-expansion7-charts.js',
+  './js/song-expansion8-defs.js',
+  './js/song-expansion8-charts.js',
+  './js/song-expansion9-defs.js',
+  './js/song-expansion9-charts.js',
+  './js/song-expansion10-defs.js',
+  './js/song-expansion10-charts.js',
+  './js/song-expansion11-defs.js',
+  './js/song-expansion11-charts.js',
+  './js/song-expansion12-defs.js',
+  './js/song-expansion12-charts.js',
+  './js/song-expansion13-defs.js',
+  './js/song-expansion13-charts.js',
+  './js/song-expansion14-defs.js',
+  './js/song-expansion14-charts.js',
+  './js/song-expansion15-defs.js',
+  './js/song-expansion15-charts.js',
+  './js/song-expansion16-defs.js',
+  './js/song-expansion16-charts.js',
+  './js/song-expansion17-defs.js',
+  './js/song-expansion17-charts.js',
+  './js/song-expansion18-defs.js',
+  './js/song-expansion18-charts.js',
+  './js/song-expansion19-defs.js',
+  './js/song-expansion19-charts.js',
+  './js/song-expansion20-defs.js',
+  './js/song-expansion20-charts.js',
+  './js/song-full-charts.js',
+  './js/song-library.js',
+  './js/recent-songs.js',
+  './js/store.js',
+  './js/strumming-patterns.js',
+  './js/tap-tempo.js',
+  './js/toast.js',
+  './js/today.js',
+  './js/tuner-engine.js',
+  './js/tuner.js',
+  './js/ui.js',
+  './js/views/lane.js',
+  './js/views/learn.js',
+  './js/views/riffs.js',
+  './js/views/today.js',
+  './js/views/tools.js',
+  './js/views/trainer.js',
+  './js/views/chord-quiz.js',
+  './js/views/fretboard.js',
+  './js/views/ear-training.js',
+  './js/views/chords-by-ear.js',
+  './js/views/rhythm-tap.js',
+  './js/views/progressions.js',
+  './js/views/practice-timer.js',
+  './js/views/strumming.js',
+  './js/views/songs.js',
+  './js/views/song-practice.js',
+  './js/views/song-finder.js',
+  './js/views/setlist.js',
+  './js/views/sing.js',
+  './js/views/me.js',
+  './js/views/my-progress.js',
+  './js/views/calibration.js',
+  './js/views/gear.js',
+  './js/views/goals.js',
+  './js/views/badges.js',
+  './js/views/game.js',
+  './fonts/barlow-400.woff2',
+  './fonts/barlow-500.woff2',
+  './fonts/barlow-600.woff2',
+  './fonts/barlow-700.woff2',
+  './fonts/barlow-condensed-600.woff2',
+  './fonts/barlow-condensed-700.woff2',
+  './fonts/barlow-condensed-800.woff2',
+  './fonts/barlow-condensed-900.woff2',
+  './icons/favicon.svg',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-maskable-512.png',
+  './icons/apple-touch-icon.png'
+];
+
+async function cacheFile(cache, url, attempt = 0) {
+  try {
+    const response = await fetch(new Request(url, { credentials: 'include', cache: 'reload' }));
+    if (!response || !response.ok) throw new Error('Bad response');
+    await cache.put(url, response);
+  } catch {
+    // One quick retry helps when the phone has a short network blip during install.
+    if (attempt < 1) {
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      return cacheFile(cache, url, attempt + 1);
+    }
+    // A later app update can retry this file.
+  }
+}
+
+async function precache() {
+  const cache = await caches.open(CACHE_VERSION);
+  // Load each file on its own so one slow or missing file cannot block offline mode.
+  await Promise.all(APP_SHELL.map((url) => cacheFile(cache, url)));
+}
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(precache().then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_VERSION).map((key) => caches.delete(key))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Pages: show the cached app shell right away. Update it quietly when online.
+  if (request.mode === 'navigate') {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_VERSION);
+      const cached = (await cache.match('./index.html')) || (await cache.match('./'));
+      const network = fetch(request).then(async (response) => {
+        if (response && response.ok) await cache.put('./index.html', response.clone());
+        return response;
+      }).catch(() => null);
+
+      if (cached) {
+        event.waitUntil(network);
+        return cached;
+      }
+      const fresh = await network;
+      return fresh || new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });
+    })());
+    return;
+  }
+
+  // Files: cached copy first. Fetch a fresh copy in the background when online.
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_VERSION);
+    const cached = await cache.match(request, { ignoreSearch: true });
+    const network = fetch(request).then(async (response) => {
+      if (response && response.ok) await cache.put(request, response.clone());
+      return response;
+    }).catch(() => null);
+
+    if (cached) {
+      event.waitUntil(network);
+      return cached;
+    }
+    const fresh = await network;
+    return fresh || new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });
+  })());
+});

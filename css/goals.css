@@ -1,0 +1,365 @@
+/* My goals page: small goal cards, done cards and the goal picker. */
+
+.goals-top-line {
+  margin: 0 0 14px;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.goals-section-head {
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.goals-active-card,
+.goals-done-card,
+.goals-cheer {
+  padding: 16px 14px;
+}
+
+.goals-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.goal-card {
+  margin: 0;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--card-2);
+  box-shadow: none;
+}
+
+.goal-card.is-done {
+  border-color: var(--accent-line);
+}
+
+.goal-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.goal-title-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.goal-title-wrap .eyebrow {
+  margin: 0 0 4px;
+}
+
+.goal-card h3 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: 0.015em;
+  overflow-wrap: anywhere;
+}
+
+.goal-remove-btn {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  touch-action: manipulation;
+}
+
+.goal-remove-btn:active {
+  transform: translateY(1px);
+  border-color: var(--accent-line);
+}
+
+.goal-progress-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.goal-progress-row strong {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.03em;
+}
+
+.goal-progress-label {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.goal-progress {
+  height: 9px;
+  margin: 0 0 10px;
+}
+
+.goal-progress > span {
+  background: linear-gradient(90deg, var(--orange), var(--yellow));
+}
+
+.goal-how {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.goal-done-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.goal-done-badge .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.goal-cheer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 4px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.goal-cheer .icon {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  color: var(--orange-hot);
+}
+
+.goal-done-date {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.goals-cheer {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border-color: var(--accent-line);
+  background: var(--card);
+}
+
+.goals-cheer-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: var(--accent-soft);
+  color: var(--orange-hot);
+}
+
+.goals-cheer-icon .icon {
+  width: 24px;
+  height: 24px;
+}
+
+.goals-cheer .eyebrow {
+  margin: 0 0 3px;
+}
+
+.goals-cheer h2 {
+  margin: 0 0 6px;
+  font-size: 26px;
+}
+
+.goals-cheer-line {
+  margin: 0 0 3px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.goals-group {
+  padding: 16px 14px;
+}
+
+.goals-group-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.goals-group-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--orange-hot);
+}
+
+.goals-group-icon .icon {
+  width: 21px;
+  height: 21px;
+}
+
+.goals-group-head .eyebrow {
+  margin: 0 0 2px;
+}
+
+.goals-group-head h2 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1;
+}
+
+.goal-pick-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.goal-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.goal-row + .goal-row {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.goal-row-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.goal-row-copy strong {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.goal-row-copy small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.goal-add-btn {
+  flex: 0 0 auto;
+  min-width: 66px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  touch-action: manipulation;
+}
+
+.goal-add-btn:active {
+  transform: translateY(1px);
+}
+
+.goal-add-btn:disabled {
+  border-color: var(--line);
+  background: var(--card);
+  color: var(--muted);
+}
+
+.goals-empty {
+  margin: 0;
+  padding: 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 14px;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.goals-full-note {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+@media (max-width: 360px) {
+  .goal-row {
+    gap: 8px;
+  }
+
+  .goal-add-btn {
+    min-width: 58px;
+    padding: 0 9px;
+    font-size: 12px;
+  }
+
+  .goal-remove-btn {
+    padding: 0 9px;
+    font-size: 12px;
+  }
+
+  .goal-card h3 {
+    font-size: 19px;
+  }
+}

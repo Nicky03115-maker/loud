@@ -1,0 +1,758 @@
+// Tools tab: tuner with tunings, metronome with tap tempo, chord listener and chord library.
+
+import { CHORD_LIBRARY, CHORD_LIBRARY_STATS, LIBRARY_ROOTS, LIBRARY_TYPES, libraryChord } from '../chord-library.js';
+import { EASY_SHAPES, easyChordFor } from '../data.js';
+import { chordDiagram } from '../diagrams.js';
+import { esc, topbar } from '../ui.js';
+import { icon } from '../icons.js';
+import { createTuner, tuningNotesHTML } from '../tuner.js';
+import { TUNINGS, getTuning } from '../tuner-engine.js';
+import { createMetronome } from '../metronome.js';
+import { store } from '../store.js';
+import { setupTapTempo } from '../tap-tempo.js';
+import { setupChordListener } from '../chord-listener.js';
+import { chordTypeNoteNames, playChordShape } from '../chord-preview.js';
+
+const TOOL_TABS = [
+  { id: 'tuner', label: 'Tuner', icon: 'wave' },
+  { id: 'metronome', label: 'Metronome', icon: 'metro' },
+  { id: 'chords', label: 'Chords', icon: 'grid' }
+];
+
+const FILTERS = [
+  { id: 'all', label: 'All' },
+  { id: 'open', label: 'Open' },
+  { id: 'power', label: 'Power' },
+  { id: 'barre', label: 'Barre' },
+  { id: 'starred', label: 'Starred' },
+  { id: 'learned', label: 'Learned' }
+];
+
+const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+
+const CHORD_CATEGORIES = [
+  {
+    id: 'open',
+    label: 'Open chords',
+    note: 'Open chords use open strings. You can strum them without pressing every string.'
+  },
+  {
+    id: 'barre',
+    label: 'Barre chords',
+    note: 'A barre chord uses one finger laid flat across more than one string. Your index finger does the barre.'
+  },
+  {
+    id: 'power',
+    label: 'Power chords',
+    note: 'A power chord has two notes: the root and the fifth. It sounds strong and works well in rock.'
+  },
+  {
+    id: 'rest',
+    label: 'More chords',
+    note: 'Other shapes that do not fit the open, barre or power groups.'
+  }
+];
+
+const TUNER_TICK_COUNT = 21;
+
+function rulerTicks() {
+  const center = Math.floor(TUNER_TICK_COUNT / 2);
+  return Array.from({ length: TUNER_TICK_COUNT }, (_, index) => (
+    `<span class="tuner-tick${index === center ? ' is-center' : ''}" aria-hidden="true"></span>`
+  )).join('');
+}
+
+const EASY_SHAPE_COUNT = Object.keys(EASY_SHAPES).length;
+
+function chordShapeCount(chords) {
+  return chords.reduce((total, chord) => total + chord.shapes.length + (easyChordFor(chord.name) ? 1 : 0), 0);
+}
+
+function tunerMarkup() {
+  const tuning = getTuning(store.getTunerTuning());
+  return `
+    <section class="tool-panel" aria-label="Tuner">
+      <section class="sheet tuning-card" aria-labelledby="tuning-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Tuning</p>
+            <h2 id="tuning-title">Pick a tuning</h2>
+          </div>
+        </div>
+        <p class="section-copy tuning-copy">Tuning means the note each string makes when you play it open. Pick one. Standard is the normal tuning.</p>
+        <label class="song-field tuning-field">
+          <span class="song-field-label">Tuning</span>
+          <select data-tuning-select aria-label="Choose a tuning">
+            ${TUNINGS.map((item) => (
+              `<option value="${esc(item.id)}"${item.id === tuning.id ? ' selected' : ''}>${esc(item.name)}</option>`
+            )).join('')}
+          </select>
+        </label>
+        <p class="tuning-desc" data-tuning-desc>${esc(tuning.description)}</p>
+        <div class="tuning-notes" data-tuning-notes aria-label="Open string notes, thick to thin">${tuningNotesHTML(tuning)}</div>
+      </section>
+
+      <div class="tuner-card" data-tuner data-state="idle">
+        <div class="tuner-top">
+          <span class="mic-chip" data-tuner-chip data-state="off"><span class="mic-dot" aria-hidden="true"></span><span data-tuner-chip-text>MIC OFF</span></span>
+          <span class="tuner-mode" data-tuner-mode>Guided tuning</span>
+        </div>
+        <div class="tuner-main" data-tuner-main>
+          <div class="tuner-guide" data-tuner-guide>
+            <div class="tuner-guide-top">
+              <p class="eyebrow" data-tuner-step>String 1 of 6</p>
+              <span class="tuner-done-count" data-tuner-count>0 of 6 done</span>
+            </div>
+            <h2 class="tuner-string" data-tuner-string>Thin high E</h2>
+            <p class="tuner-ask" data-tuner-ask>Pluck string 1, the thin high E.</p>
+          </div>
+
+          <div class="tuner-box" data-tuner-meter data-tone="off">
+            <div class="tuner-ruler" aria-hidden="true">
+              <span class="tuner-end-tick"></span>
+              <span class="tuner-ticks">${rulerTicks()}</span>
+              <span class="tuner-end-tick"></span>
+              <span class="tuner-needle" data-tuner-needle></span>
+            </div>
+            <div class="tuner-scale" aria-hidden="true"><span>Flat</span><span>0</span><span>Sharp</span></div>
+          </div>
+
+          <div class="tuner-neck">
+            <div class="tuner-headstock" data-tuner-headstock></div>
+          </div>
+
+          <div class="tuner-readout">
+            <div class="tuner-note-pill" data-tuner-note-pill>
+              <span class="tuner-note" data-tuner-note>?</span><span class="tuner-octave" data-tuner-octave></span>
+            </div>
+            <div class="tuner-verdict" data-tuner-verdict>READY TO TUNE</div>
+            <div class="tuner-detail" data-tuner-detail>Tap Start tuner. First up: string 1, the thin high E.</div>
+          </div>
+
+          <p class="tuner-hint" data-tuner-hint>No sign-up. The microphone is only used while the tuner is on.</p>
+          <p class="tuner-low-e-help" data-tuner-low-e-help>Low E is deep. Pluck nearer the bridge and hold the phone close to the body.</p>
+        </div>
+        <div class="tuner-complete" data-tuner-complete hidden>
+          <span class="complete-badge" aria-hidden="true">${icon('check')}</span>
+          <p class="eyebrow">Tuning complete</p>
+          <h2 data-tuner-complete-title>All six strings in tune!</h2>
+          <p class="tuner-complete-copy">Every string is in tune. Great job. Now make some noise.</p>
+          <button type="button" class="btn btn-secondary btn-block" data-tuner-again>Tune again ${icon('reset')}</button>
+        </div>
+        <div class="tuner-actions">
+          <button type="button" class="btn btn-primary btn-block" data-tuner-toggle>Start tuner</button>
+          <button type="button" class="btn btn-secondary btn-block tuner-auto-btn" data-tuner-auto aria-pressed="false">${icon('wave')} <span data-tuner-auto-label>Auto tune</span></button>
+        </div>
+      </div>
+
+      <div class="sheet strip-card">
+        <div class="section-head">
+          <h2>Six strings</h2>
+          <span class="section-meta">1 → 6</span>
+        </div>
+        <p class="jump-line">Jump to a string:</p>
+        <div class="string-jump" role="group" aria-label="Jump to a string" data-tuner-jumps></div>
+        <p class="strip-note">Tune string 1 first, then 2, 3, 4, 5 and 6. Turn each peg until the note turns bright and gets a tick.</p>
+      </div>
+    </section>`;
+}
+
+function metronomeMarkup(bpm) {
+  const presets = [
+    [60, 'Slow'],
+    [90, 'Steady'],
+    [120, 'Rock'],
+    [160, 'Fast']
+  ];
+  const dots = [1, 2, 3, 4].map((number, index) => (
+    `<span class="beat-dot${index === 0 ? ' is-accent' : ''}" data-beat-dot><span>${number}</span></span>`
+  )).join('');
+
+  return `
+    <section class="tool-panel" aria-label="Metronome">
+      <a class="trainer-tools-link" href="#/ear-training" data-ear-tools-link>
+        <span class="trainer-tools-icon" aria-hidden="true">${icon('wave')}</span>
+        <span class="trainer-tools-copy">
+          <strong>Ear Training</strong>
+          <span>Hear two notes or a chord. Pick the right answer. No mic needed.</span>
+        </span>
+        <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+      </a>
+      <div class="metro-card" data-metro data-playing="false">
+        <div class="metro-top">
+          <span class="eyebrow">Tempo</span>
+          <span class="metro-word" data-metro-word>Steady</span>
+        </div>
+        <div class="metro-set">
+          <button type="button" class="round-btn" data-metro-minus aria-label="One beat slower">−</button>
+          <div class="metro-value">
+            <strong data-metro-num>${bpm}</strong>
+            <span>BPM</span>
+          </div>
+          <button type="button" class="round-btn" data-metro-plus aria-label="One beat faster">+</button>
+        </div>
+        <input class="range" type="range" min="40" max="220" step="1" value="${bpm}" data-metro-range aria-label="Tempo, 40 to 220 beats per minute">
+        <div class="range-ends" aria-hidden="true"><span>40</span><span>220</span></div>
+        <div class="beat-dots" aria-hidden="true">${dots}</div>
+        <button type="button" class="btn btn-primary btn-block" data-metro-toggle aria-pressed="false">
+          <span class="toggle-icon toggle-play" aria-hidden="true"></span> Start click
+        </button>
+        <p class="metro-hint" data-metro-hint>4 beats in a bar. The first click is higher.</p>
+      </div>
+
+      <div class="quick-grid" role="group" aria-label="Tempo presets">
+        ${presets.map(([value, label]) => (
+          `<button type="button" class="quick-btn" data-quick="${value}"><strong>${value}</strong><span>${label}</span></button>`
+        )).join('')}
+      </div>
+
+      <section class="sheet tap-tempo-card" data-tap-tempo aria-labelledby="tap-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Tap tempo</p>
+            <h2 id="tap-title">Find a song's speed</h2>
+          </div>
+        </div>
+        <p class="section-copy">Tap the pad in time with the song. Tap 3 or 4 times. LOUD shows the beats per minute (BPM) and sends it to the metronome.</p>
+        <button type="button" class="tap-pad" data-tap-pad>
+          <span class="tap-pad-icon" aria-hidden="true">${icon('metro')}</span>
+          <strong>Tap here</strong>
+          <span>Tap on every beat</span>
+        </button>
+        <div class="tap-readout" aria-live="polite">
+          <strong data-tap-num>--</strong><span>BPM</span>
+          <small data-tap-count>No taps yet</small>
+        </div>
+        <p class="tap-status" data-tap-status role="status" aria-live="polite">Tap the pad in time with the song. Tap 3 or 4 times.</p>
+        <div class="tap-actions">
+          <button type="button" class="btn btn-primary btn-block" data-tap-send disabled>Send to Metronome</button>
+          <button type="button" class="btn btn-ghost btn-block" data-tap-reset>Reset taps</button>
+        </div>
+      </section>
+    </section>`;
+}
+
+function searchTokens(query) {
+  const clean = String(query || '')
+    .toLowerCase()
+    .replaceAll('♯', '#')
+    .replaceAll('♭', 'b')
+    .trim();
+  return clean ? clean.split(/\s+/).filter(Boolean) : [];
+}
+
+function chordCategory(chord) {
+  if (chord.type === 'power') return 'power';
+  if (chord.hasOpen || chord.easyOpen) return 'open';
+  if (chord.hasBarre) return 'barre';
+  return 'rest';
+}
+
+function chordMatches(chord, state, tokens, marks) {
+  if (state.type !== 'all' && chord.type !== state.type) return false;
+  if (state.root !== 'all' && chord.root !== state.root) return false;
+  if (state.letter !== 'all' && !chord.root.startsWith(state.letter)) return false;
+  if (state.easy && !chord.easyOpen) return false;
+  if (state.quick === 'open' && !(chord.hasOpen || chord.easyOpen)) return false;
+  if (state.quick === 'power' && chord.type !== 'power') return false;
+  if (state.quick === 'barre' && !chord.hasBarre) return false;
+  if (state.quick === 'starred' && !marks.starred[chord.id]) return false;
+  if (state.quick === 'learned' && !marks.learned[chord.id]) return false;
+  const words = chord.searchText.split(/\s+/);
+  return tokens.every((token) => {
+    if (/^[a-g]$/.test(token)) return chord.root.toLowerCase().startsWith(token);
+    return words.some((word) => word === token || (token.length >= 2 && word.startsWith(token)));
+  });
+}
+
+function chordShapes(chord) {
+  const easy = easyChordFor(chord.name);
+  if (!easy) return chord.shapes;
+  return [
+    { position: 'Easy', isEasy: true, diagram: easy },
+    ...chord.shapes.map((shape, index) => ({ ...shape, isFull: index === 0 }))
+  ];
+}
+
+function chordCardHTML(chord, marks) {
+  const shapes = chordShapes(chord);
+  const ways = shapes.length === 1 ? '1 way' : `${shapes.length} ways`;
+  const starred = Boolean(marks.starred[chord.id]);
+  const learned = Boolean(marks.learned[chord.id]);
+  return `
+    <article class="lib-chord${starred ? ' is-starred' : ''}${learned ? ' is-learned' : ''}" data-chord-card="${esc(chord.id)}">
+      <header class="lib-chord-head">
+        <div class="lib-chord-title">
+          <h3>${esc(chord.name)}</h3>
+          <p class="lib-chord-full">${esc(chord.full)}</p>
+        </div>
+        <span class="lib-way-count">${ways}</span>
+      </header>
+      <div class="lib-mark-row" role="group" aria-label="Mark ${esc(chord.name)}">
+        <button type="button" class="lib-mark-btn is-star${starred ? ' is-on' : ''}" data-chord-star="${esc(chord.id)}" aria-pressed="${starred ? 'true' : 'false'}" aria-label="${starred ? 'Unstar' : 'Star'} ${esc(chord.name)}">${icon('star')}<span>${starred ? 'Starred' : 'Star'}</span></button>
+        <button type="button" class="lib-mark-btn is-learn${learned ? ' is-on' : ''}" data-chord-learn="${esc(chord.id)}" aria-pressed="${learned ? 'true' : 'false'}" aria-label="${learned ? 'Unmark learned' : 'Mark learned'} ${esc(chord.name)}">${icon('check')}<span>Learned</span></button>
+      </div>
+      <div class="lib-shapes">
+        ${shapes.map((shape, shapeIndex) => {
+          const variant = shape.isEasy ? 'Easy' : shape.isFull ? 'Full' : '';
+          return `
+          <figure class="lib-shape${shape.isEasy ? ' is-easy' : ''}${shape.isFull ? ' is-full' : ''}">
+            <figcaption class="lib-shape-pos${variant ? ' has-variant' : ''}">${variant ? `<span class="chord-variant-label">${variant}</span>` : ''}${shape.isEasy ? '' : `<span class="lib-shape-pos-text">${esc(shape.position)}</span>`}</figcaption>
+            <button type="button" class="lib-shape-play" data-chord-play="${esc(chord.id)}" data-shape-index="${shapeIndex}" aria-label="Play ${esc(chord.name)}, ${variant || esc(shape.position)}, hear it and see the notes">
+              <span class="lib-shape-diagram">${chordDiagram(shape.diagram)}</span>
+              <span class="lib-play-hint">${icon('play')} Tap to hear</span>
+            </button>
+          </figure>`;
+        }).join('')}
+      </div>
+      <p class="lib-chord-notes" data-chord-notes="${esc(chord.id)}" aria-live="polite" hidden></p>
+    </article>`;
+}
+
+function chordGroupsHTML(chords, marks) {
+  if (!chords.length) {
+    return `
+      <div class="song-empty lib-empty">
+        <strong>No chords found</strong>
+        <p>Try another name, or clear the filters.</p>
+        <button type="button" class="btn btn-secondary" data-chord-clear>Clear filters</button>
+      </div>`;
+  }
+  return CHORD_CATEGORIES.map((category) => {
+    const group = chords.filter((chord) => chordCategory(chord) === category.id);
+    if (!group.length) return '';
+    return `
+      <section class="chord-group" data-chord-group="${category.id}">
+        <div class="group-head">
+          <h2>${esc(category.label)}</h2>
+          <span class="group-count">${group.length}</span>
+        </div>
+        <p class="group-note">${esc(category.note)}</p>
+        <div class="lib-chord-list">${group.map((chord) => chordCardHTML(chord, marks)).join('')}</div>
+      </section>`;
+  }).join('');
+}
+
+function listenerOptionsHTML() {
+  return LIBRARY_TYPES.map((type) => {
+    const group = CHORD_LIBRARY.filter((chord) => chord.type === type.id);
+    return `<optgroup label="${esc(type.label)}">${group.map((chord) => (
+      `<option value="${esc(chord.id)}"${chord.id === 'E:minor' ? ' selected' : ''}>${esc(chord.name)} · ${esc(chord.full)}</option>`
+    )).join('')}</optgroup>`;
+  }).join('');
+}
+
+function chordListenerMarkup() {
+  return `
+    <section class="sheet chord-listener" data-chord-listener aria-labelledby="listener-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Chord listener</p>
+          <h2 id="listener-title">What chord did you play?</h2>
+        </div>
+        <span class="tag tag-yellow">Mic or pick</span>
+      </div>
+      <p class="section-copy">Strum one chord near the phone. LOUD listens for about two seconds and says what it sounds like. If it is not sure, it will tell you.</p>
+      <div class="listener-mic">
+        <button type="button" class="btn btn-primary btn-block" data-listener-listen>${icon('wave')} Listen to my chord</button>
+        <button type="button" class="btn btn-secondary btn-block" data-listener-stop hidden>Stop listening</button>
+        <p class="listener-status" data-listener-status role="status" aria-live="polite">Mic off. Tap when you are ready to strum.</p>
+        <div class="listener-result" data-listener-result data-state="idle" hidden>
+          <strong data-listener-result-title></strong>
+          <span class="listener-sure" data-listener-result-sure></span>
+          <span data-listener-result-heard></span>
+          <span class="listener-alternate" data-listener-result-alternate></span>
+          <span class="listener-tip" data-listener-result-tip></span>
+        </div>
+      </div>
+      <div class="listener-fallback" data-listener-fallback>
+        <div class="listener-fallback-head">
+          <span class="listener-fallback-kicker">No mic? Pick a chord</span>
+          <p>Choose a chord and check its notes instead. No microphone needed.</p>
+        </div>
+        <label class="song-field listener-field">
+          <span class="song-field-label">Pick a chord</span>
+          <select data-listener-chord aria-label="Pick a chord to check its notes">
+            ${listenerOptionsHTML()}
+          </select>
+        </label>
+        <div class="listener-fallback-body">
+          <button type="button" class="listener-fallback-diagram" data-listener-diagram aria-label="Hear this chord shape"></button>
+          <div class="listener-fallback-copy">
+            <strong data-listener-fallback-name>Em</strong>
+            <span data-listener-fallback-full>E minor</span>
+            <p data-listener-fallback-notes>Notes to check: E, G, B.</p>
+            <p class="listener-fallback-tip">Play the shape and check that every note rings. Tap the diagram to hear it.</p>
+          </div>
+        </div>
+      </div>
+    </section>`;
+}
+
+function chordsMarkup() {
+  const lefty = store.getLeftHanded();
+  return `
+    <section class="tool-panel" aria-label="Chords" data-chord-library>
+      <a class="trainer-tools-link" href="#/chord-quiz" data-chord-quiz-tools-link>
+        <span class="trainer-tools-icon" aria-hidden="true">${icon('star')}</span>
+        <span class="trainer-tools-copy">
+          <strong>Chord Quiz</strong>
+          <span>Name the chord or find the shape. 10 quick questions. No mic needed.</span>
+        </span>
+        <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+      </a>
+      <a class="trainer-tools-link" href="#/chord-trainer">
+        <span class="trainer-tools-icon" aria-hidden="true">${icon('metro')}</span>
+        <span class="trainer-tools-copy">
+          <strong>Chord Change Trainer</strong>
+          <span>Pick two chords and swap them on the beat. 60 seconds. No mic needed.</span>
+        </span>
+        <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+      </a>
+      <a class="trainer-tools-link" href="#/strumming" data-strumming-tools-link>
+        <span class="trainer-tools-icon" aria-hidden="true">${icon('bolt')}</span>
+        <span class="trainer-tools-copy">
+          <strong>Strumming Patterns</strong>
+          <span>12 patterns on the beat. Watch the arrows and play along. No mic needed.</span>
+        </span>
+        <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+      </a>
+      ${chordListenerMarkup()}
+      <div class="sheet chord-lib-head">
+        <p class="eyebrow">Chord library</p>
+        <h2>${CHORD_LIBRARY_STATS.names} chords · ${CHORD_LIBRARY_STATS.shapes + EASY_SHAPE_COUNT} shapes</h2>
+        <p class="section-copy">Every root note in 16 chord types. Groups: open, barre, power and the rest. Each card gives real ways to play it. Tap a shape to hear it and see its notes. Strings run from <span data-lib-handed-strings>${lefty ? 'thin e on the left to thick E on the right' : 'thick E on the left to thin e on the right'}</span>.</p>
+        <div class="finger-legend" role="group" aria-label="Finger labels and diagram key">
+          <span><b>T</b> thumb</span>
+          <span><b>1</b> index</span>
+          <span><b>2</b> middle</span>
+          <span><b>3</b> ring</span>
+          <span><b>4</b> pinky</span>
+          <span><b class="is-mark">O</b> open</span>
+          <span><b class="is-mark">X</b> muted</span>
+        </div>
+        <div class="lib-controls">
+          <label class="song-field lib-field-wide">
+            <span class="song-field-label">Search</span>
+            <input class="lib-search" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="C#m7, E minor, power…" data-chord-search aria-label="Search chords by name or type">
+          </label>
+          <div class="lib-letter-row lib-field-wide">
+            <span class="song-field-label">Jump by letter</span>
+            <div class="lib-letter-buttons" role="group" aria-label="Jump to chords by root letter">
+              <button type="button" class="filter-btn lib-letter-btn is-active" data-chord-letter="all" aria-pressed="true">All</button>
+              ${LETTERS.map((letter) => (
+                `<button type="button" class="filter-btn lib-letter-btn" data-chord-letter="${letter}" aria-pressed="false">${letter}</button>`
+              )).join('')}
+            </div>
+          </div>
+          <label class="song-field">
+            <span class="song-field-label">Type</span>
+            <select data-chord-type aria-label="Filter by chord type">
+              <option value="all">All types</option>
+              ${LIBRARY_TYPES.map((type) => `<option value="${type.id}">${esc(type.label)}</option>`).join('')}
+            </select>
+          </label>
+          <label class="song-field">
+            <span class="song-field-label">Root note</span>
+            <select data-chord-root aria-label="Filter by root note">
+              <option value="all">All roots</option>
+              ${LIBRARY_ROOTS.map((root) => `<option value="${root.name}">${esc(root.label)}</option>`).join('')}
+            </select>
+          </label>
+          <label class="switch-row lib-lefty-row">
+            <span class="switch-copy">
+              <span class="switch-title">Left-handed view</span>
+              <span class="switch-sub" data-lib-handed-copy>${lefty ? 'Thin string on the left, thick string on the right.' : 'Thick string on the left, thin string on the right.'}</span>
+            </span>
+            <input type="checkbox" data-chord-lefty ${lefty ? 'checked' : ''}>
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </label>
+          <label class="switch-row lib-easy-row">
+            <span class="switch-copy">
+              <span class="switch-title">Easy open only</span>
+              <span class="switch-sub">Open shapes with three fingers or fewer.</span>
+            </span>
+            <input type="checkbox" data-chord-easy>
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </label>
+          <div class="lib-quick-row">
+            <span class="song-field-label">Quick filter</span>
+            <div class="filter-row" role="group" aria-label="Quick filter chords">
+              ${FILTERS.map((filter) => (
+                `<button type="button" class="filter-btn${filter.id === 'all' ? ' is-active' : ''}" data-chord-filter="${filter.id}" aria-pressed="${filter.id === 'all' ? 'true' : 'false'}">${filter.label}</button>`
+              )).join('')}
+            </div>
+          </div>
+        </div>
+        <p class="lib-summary" data-chord-summary aria-live="polite">Showing all ${CHORD_LIBRARY_STATS.names} chords · ${CHORD_LIBRARY_STATS.shapes + EASY_SHAPE_COUNT} shapes</p>
+      </div>
+      <div data-chord-groups>${chordGroupsHTML(CHORD_LIBRARY, store.getChordMarks())}</div>
+    </section>`;
+}
+
+function setupChordLibrary(view) {
+  const panel = view.querySelector('[data-chord-library]');
+  if (!panel) return () => {};
+  const holder = panel.querySelector('[data-chord-groups]');
+  const summary = panel.querySelector('[data-chord-summary]');
+  const search = panel.querySelector('[data-chord-search]');
+  const typeSelect = panel.querySelector('[data-chord-type]');
+  const rootSelect = panel.querySelector('[data-chord-root]');
+  const easyInput = panel.querySelector('[data-chord-easy]');
+  const leftyInput = panel.querySelector('[data-chord-lefty]');
+  const handedCopy = panel.querySelector('[data-lib-handed-copy]');
+  const handedStrings = panel.querySelector('[data-lib-handed-strings]');
+  const quickButtons = Array.from(panel.querySelectorAll('[data-chord-filter]'));
+  const letterButtons = Array.from(panel.querySelectorAll('[data-chord-letter]'));
+  if (!holder || !summary || !search || !typeSelect || !rootSelect || !easyInput || !leftyInput) return () => {};
+
+  const state = { query: '', type: 'all', root: 'all', letter: 'all', easy: false, quick: 'all' };
+
+  function syncControls() {
+    if (typeSelect.value !== state.type) typeSelect.value = state.type;
+    if (rootSelect.value !== state.root) rootSelect.value = state.root;
+    if (easyInput.checked !== state.easy) easyInput.checked = state.easy;
+    if (search.value !== state.query) search.value = state.query;
+    const lefty = store.getLeftHanded();
+    if (leftyInput.checked !== lefty) leftyInput.checked = lefty;
+    if (handedCopy) {
+      handedCopy.textContent = lefty
+        ? 'Thin string on the left, thick string on the right.'
+        : 'Thick string on the left, thin string on the right.';
+    }
+    if (handedStrings) {
+      handedStrings.textContent = lefty
+        ? 'thin e on the left to thick E on the right'
+        : 'thick E on the left to thin e on the right';
+    }
+    quickButtons.forEach((button) => {
+      const on = button.dataset.chordFilter === state.quick;
+      button.classList.toggle('is-active', on);
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    letterButtons.forEach((button) => {
+      const on = button.dataset.chordLetter === state.letter;
+      button.classList.toggle('is-active', on);
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function render() {
+    syncControls();
+    const tokens = searchTokens(state.query);
+    const marks = store.getChordMarks();
+    let chords = CHORD_LIBRARY.filter((chord) => chordMatches(chord, state, tokens, marks));
+    if (tokens.length) {
+      const single = tokens[0];
+      const rootSearch = tokens.length === 1
+        && (/^[a-g]$/.test(single) || chords.some((chord) => chord.root.toLowerCase() === single));
+      if (!rootSearch) {
+        const spaced = tokens.join(' ');
+        const compact = tokens.join('');
+        const exact = chords.filter((chord) => (
+          chord.name.toLowerCase() === compact || chord.full.toLowerCase() === spaced
+        ));
+        if (exact.length) chords = exact;
+      }
+    }
+    const shapes = chordShapeCount(chords);
+    holder.innerHTML = chordGroupsHTML(chords, marks);
+    const filtered = Boolean(state.query.trim()) || state.type !== 'all' || state.root !== 'all' || state.letter !== 'all' || state.easy || state.quick !== 'all';
+    if (!filtered) {
+      summary.textContent = `Showing all ${CHORD_LIBRARY_STATS.names} chords · ${CHORD_LIBRARY_STATS.shapes + EASY_SHAPE_COUNT} shapes`;
+    } else if (!chords.length) {
+      summary.textContent = 'No chords match these filters';
+    } else {
+      summary.textContent = `Showing ${chords.length} of ${CHORD_LIBRARY_STATS.names} chords · ${shapes} shapes`;
+    }
+  }
+
+  function resetFilters() {
+    state.query = '';
+    state.type = 'all';
+    state.root = 'all';
+    state.letter = 'all';
+    state.easy = false;
+    state.quick = 'all';
+    render();
+  }
+
+  function onSearch() {
+    state.query = search.value;
+    render();
+  }
+
+  function onType() {
+    state.type = typeSelect.value;
+    if (state.type === 'power') state.quick = 'power';
+    else if (state.quick === 'power') state.quick = 'all';
+    render();
+  }
+
+  function onRoot() {
+    state.root = rootSelect.value;
+    state.letter = 'all';
+    render();
+  }
+
+  function onLetter(event) {
+    const letter = event.currentTarget.dataset.chordLetter || 'all';
+    state.letter = LETTERS.includes(letter) ? letter : 'all';
+    state.root = 'all';
+    render();
+  }
+
+  function onEasy() {
+    state.easy = easyInput.checked;
+    render();
+  }
+
+  function onLefty() {
+    store.setLeftHanded(leftyInput.checked);
+    render();
+    try {
+      window.dispatchEvent(new CustomEvent('loud:left-handed', { detail: { leftHanded: leftyInput.checked } }));
+    } catch {
+      // The diagram still redraws. The listener fallback catches up on its next pick.
+    }
+  }
+
+  function onQuick(event) {
+    const id = event.currentTarget.dataset.chordFilter;
+    if (!FILTERS.some((filter) => filter.id === id)) return;
+    state.quick = id;
+    if (id === 'power') state.type = 'power';
+    else if (state.type === 'power') state.type = 'all';
+    render();
+  }
+
+  function onGroupsClick(event) {
+    if (event.target.closest('[data-chord-clear]')) {
+      resetFilters();
+      return;
+    }
+
+    const markBtn = event.target.closest('[data-chord-star], [data-chord-learn]');
+    if (markBtn) {
+      const isStar = markBtn.hasAttribute('data-chord-star');
+      const kind = isStar ? 'starred' : 'learned';
+      const id = isStar ? markBtn.dataset.chordStar : markBtn.dataset.chordLearn;
+      const chord = libraryChord(id);
+      const next = !store.isChordMarked(id, kind);
+      store.setChordMarked(id, kind, next);
+      const card = markBtn.closest('[data-chord-card]');
+      if (card) card.classList.toggle(isStar ? 'is-starred' : 'is-learned', next);
+      markBtn.classList.toggle('is-on', next);
+      markBtn.setAttribute('aria-pressed', next ? 'true' : 'false');
+      const name = chord ? chord.name : id;
+      if (isStar) {
+        markBtn.setAttribute('aria-label', `${next ? 'Unstar' : 'Star'} ${name}`);
+        const label = markBtn.querySelector('span');
+        if (label) label.textContent = next ? 'Starred' : 'Star';
+      } else {
+        markBtn.setAttribute('aria-label', `${next ? 'Unmark learned' : 'Mark learned'} ${name}`);
+      }
+      if ((state.quick === 'starred' && isStar && !next) || (state.quick === 'learned' && !isStar && !next)) render();
+      return;
+    }
+
+    const playBtn = event.target.closest('[data-chord-play]');
+    if (playBtn) {
+      const chord = libraryChord(playBtn.dataset.chordPlay);
+      if (!chord) return;
+      const shapes = chordShapes(chord);
+      const shape = shapes[Number(playBtn.dataset.shapeIndex) || 0] || shapes[0];
+      if (!shape) return;
+      const played = playChordShape(shape.diagram);
+      const words = chordTypeNoteNames(chord);
+      const card = playBtn.closest('[data-chord-card]');
+      const notesEl = card ? card.querySelector('[data-chord-notes]') : null;
+      if (!notesEl) return;
+      const shapeWord = shape.isEasy ? 'Easy shape' : shape.isFull ? 'Full shape' : shape.position || 'Shape';
+      let soundNote = '';
+      if (!played) {
+        soundNote = store.getSoundOn()
+          ? ' This phone could not play the sound. Read the notes instead.'
+          : ' Sound is off. Turn it on in Me to hear chords.';
+      }
+      notesEl.hidden = false;
+      notesEl.textContent = `${chord.full} · ${shapeWord} notes: ${words.join(', ')}.${soundNote}`;
+    }
+  }
+
+  search.addEventListener('input', onSearch);
+  typeSelect.addEventListener('change', onType);
+  rootSelect.addEventListener('change', onRoot);
+  easyInput.addEventListener('change', onEasy);
+  leftyInput.addEventListener('change', onLefty);
+  quickButtons.forEach((button) => button.addEventListener('click', onQuick));
+  letterButtons.forEach((button) => button.addEventListener('click', onLetter));
+  holder.addEventListener('click', onGroupsClick);
+  return () => {
+    search.removeEventListener('input', onSearch);
+    typeSelect.removeEventListener('change', onType);
+    rootSelect.removeEventListener('change', onRoot);
+    easyInput.removeEventListener('change', onEasy);
+    leftyInput.removeEventListener('change', onLefty);
+    quickButtons.forEach((button) => button.removeEventListener('click', onQuick));
+    letterButtons.forEach((button) => button.removeEventListener('click', onLetter));
+    holder.removeEventListener('click', onGroupsClick);
+  };
+}
+
+export function renderTools(view, tool) {
+  const active = TOOL_TABS.some((tab) => tab.id === tool) ? tool : 'tuner';
+
+  const tabs = TOOL_TABS.map((tab) => `
+    <a class="tool-tab${tab.id === active ? ' is-active' : ''}" href="#/tools/${tab.id}"${tab.id === active ? ' aria-current="page"' : ''}>
+      ${icon(tab.icon)}
+      <span>${tab.label}</span>
+    </a>`).join('');
+
+  view.innerHTML = `
+    ${topbar('4 tools')}
+    <header class="page-head">
+      <p class="eyebrow">Your gear</p>
+      <h1 class="page-title">Tools</h1>
+      <p class="page-lede">Tune up. Keep time. Learn chords, map the fretboard and find a song's speed.</p>
+    </header>
+
+    <nav class="tool-tabs" aria-label="Tools">${tabs}</nav>
+
+    <a class="trainer-tools-link fb-tools-link" href="#/fretboard" data-fb-tools-link>
+      <span class="trainer-tools-icon" aria-hidden="true">${icon('grid')}</span>
+      <span class="trainer-tools-copy">
+        <strong>Fretboard map</strong>
+        <span>Six strings and frets 0 to 12. Tap a dot to hear its note. Play Find the note.</span>
+      </span>
+      <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+
+    ${active === 'tuner' ? tunerMarkup() : active === 'metronome' ? metronomeMarkup(store.getMetronomeBpm()) : chordsMarkup()}`;
+
+  if (active === 'tuner') {
+    const controller = createTuner(view.querySelector('[data-tuner]'));
+    return () => controller.destroy();
+  }
+
+  if (active === 'metronome') {
+    const controller = createMetronome(view.querySelector('[data-metro]'), {
+      bpm: store.getMetronomeBpm(),
+      onChange: (bpm) => store.setMetronomeBpm(bpm)
+    });
+    const cleanupTap = setupTapTempo(view, {
+      onSend: (bpm) => controller.setBpm(bpm)
+    });
+    return () => {
+      cleanupTap();
+      controller.destroy();
+    };
+  }
+
+  const cleanupLibrary = setupChordLibrary(view);
+  const cleanupListener = setupChordListener(view);
+  return () => {
+    cleanupLibrary();
+    cleanupListener();
+  };
+}

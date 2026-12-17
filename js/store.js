@@ -1,0 +1,1241 @@
+// Saves lesson progress, the metronome tempo and your gear in the browser on this phone.
+// No account, no server, no tracking.
+
+const PROGRESS_KEY = 'loud.progress.v1';
+const METRONOME_KEY = 'loud.metronome.v1';
+const GEAR_KEY = 'loud.gear.v1';
+const LEFT_HANDED_KEY = 'loud.leftHanded.v1';
+const MIC_INTRO_KEY = 'loud.micIntro.v1';
+const SOUND_KEY = 'loud.sound.v1';
+const DRUM_BEAT_KEY = 'loud.drumBeat.v1';
+const TUNER_CALIBRATION_KEY = 'loud.tunerCalibration.v1';
+const TUNER_AUTO_KEY = 'loud.tunerCalibrationAuto.v1';
+const TUNER_RANGE_KEY = 'loud.tunerInTuneRange.v1';
+const CHORD_CALIBRATION_KEY = 'loud.chordCalibration.v1';
+const CHORDS_KEY = 'loud.songChords.v1';
+const TUNER_TUNING_KEY = 'loud.tunerTuning.v1';
+const CHORD_MARKS_KEY = 'loud.chordLibraryMarks.v1';
+const SONG_MARKS_KEY = 'loud.songMarks.v1';
+const SETLIST_KEY = 'loud.setlist.v1';
+export const DEFAULT_SETLIST_NAME = 'My set';
+const OPENED_KEY = 'loud.songOpened.v1';
+const SECTION_MARKS_KEY = 'loud.sectionMarks.v1';
+const SONG_PRACTICE_KEY = 'loud.songPractice.v1';
+const KNOWN_CHORDS_KEY = 'loud.knownChords.v1';
+const RIFF_COURSE_KEY = 'loud.riffCourse.v1';
+const CHORD_TRAINER_KEY = 'loud.chordTrainer.v1';
+const CHORD_QUIZ_KEY = 'loud.chordQuiz.v1';
+const FRET_QUIZ_KEY = 'loud.fretQuiz.v1';
+const EAR_TRAINING_KEY = 'loud.earTraining.v1';
+const CHORD_EAR_KEY = 'loud.chordEar.v1';
+const RHYTHM_TAP_KEY = 'loud.rhythmTap.v1';
+const LOOK_KEY = 'loud.look.v1';
+const TUNING_IDS = ['standard', 'drop-d', 'half-step-down', 'full-step-down', 'dadgad', 'open-g', 'drop-c'];
+const OLD_WORDS_CHORDS_KEYS = ['loud.songWordsChords.v1', 'loud.songWordsChords.v2'];
+const TUNER_STRING_NUMBERS = ['1', '2', '3', '4', '5', '6'];
+const EMPTY_PROGRESS = { done: {}, skipped: {}, updatedAt: 0 };
+export const TUNER_IN_TUNE_DEFAULT = 5;
+export const TUNER_IN_TUNE_MIN = 2;
+export const TUNER_IN_TUNE_MAX = 15;
+export const CHORD_CALIBRATION_DEFAULTS = { tolerance: 38, centsShift: 0 };
+const CHORD_TOLERANCE_MIN = 10;
+const CHORD_TOLERANCE_MAX = 80;
+const CHORD_SHIFT_MIN = -50;
+const CHORD_SHIFT_MAX = 50;
+
+export const DEFAULT_GEAR = {
+  guitar: 'Ashthorpe C86 cutaway acoustic-electric (blue)',
+  amp: 'Lekato mini guitar amp'
+};
+export const LOOK_THEMES = [
+  { id: 'dark', name: 'Dark', note: 'The original dark look with orange accents.' },
+  { id: 'hot', name: 'Hot orange', note: 'Hot orange and black. Loud and warm.' },
+  { id: 'blue', name: 'Blue', note: 'Cool blue and black. Calm and clear.' },
+  { id: 'contrast', name: 'High contrast', note: 'Bright white with black text. Easy to read.' }
+];
+export const BIG_TEXT_SCALE = 1.12;
+
+function read(key) {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function write(key, value) {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function gearText(value) {
+  return typeof value === 'string' ? value.trim().replace(/\s+/g, ' ').slice(0, 80) : '';
+}
+
+function gearNote(value, max = 140) {
+  return typeof value === 'string' ? value.trim().replace(/\s+/g, ' ').slice(0, max) : '';
+}
+
+function readLeftHanded() {
+  const saved = read(LEFT_HANDED_KEY);
+  // Nicky is left-handed, so left-handed mode starts on.
+  return saved && typeof saved.leftHanded === 'boolean' ? saved.leftHanded : true;
+}
+
+function readSoundOn() {
+  const saved = read(SOUND_KEY);
+  return saved && typeof saved.soundOn === 'boolean' ? saved.soundOn : true;
+}
+
+function readDrumBeatOn() {
+  const saved = read(DRUM_BEAT_KEY);
+  if (typeof saved === 'boolean') return saved;
+  if (saved && typeof saved === 'object') {
+    if (typeof saved.drumBeatOn === 'boolean') return saved.drumBeatOn;
+    if (typeof saved.on === 'boolean') return saved.on;
+  }
+  return false;
+}
+
+function readTunerTuning() {
+  const saved = read(TUNER_TUNING_KEY);
+  return saved && TUNING_IDS.includes(saved.id) ? saved.id : 'standard';
+}
+
+function cleanMarkMap(value, maxLength = 40) {
+  const out = {};
+  if (!value || typeof value !== 'object') return out;
+  for (const [id, on] of Object.entries(value)) {
+    if (typeof id === 'string' && id.length > 0 && id.length <= maxLength && on) out[id] = true;
+  }
+  return out;
+}
+
+function readChordMarks() {
+  const saved = read(CHORD_MARKS_KEY);
+  return {
+    learned: cleanMarkMap(saved && saved.learned),
+    starred: cleanMarkMap(saved && saved.starred)
+  };
+}
+
+function readSongMarks() {
+  const saved = read(SONG_MARKS_KEY);
+  return {
+    favourites: cleanMarkMap(saved && saved.favourites, 160),
+    learned: cleanMarkMap(saved && saved.learned, 160)
+  };
+}
+
+function readOpened() {
+  return cleanMarkMap(read(OPENED_KEY), 160);
+}
+
+function readSectionMarks() {
+  return cleanMarkMap(read(SECTION_MARKS_KEY), 160);
+}
+
+function cleanSongPractice(value) {
+  const out = { songs: {}, updatedAt: 0 };
+  if (!value || typeof value !== 'object') return out;
+  const source = value.songs && typeof value.songs === 'object' ? value.songs : value;
+  for (const [songId, sections] of Object.entries(source)) {
+    if (typeof songId !== 'string' || !songId || songId.length > 80) continue;
+    if (!sections || typeof sections !== 'object' || Array.isArray(sections)) continue;
+    const done = {};
+    for (const [name, stamp] of Object.entries(sections)) {
+      if (typeof name !== 'string' || !name || name.length > 120) continue;
+      const number = Number(stamp);
+      done[name] = Number.isFinite(number) && number > 0 ? number : true;
+    }
+    if (Object.keys(done).length) out.songs[songId] = done;
+  }
+  const updated = Number(value.updatedAt);
+  out.updatedAt = Number.isFinite(updated) ? updated : 0;
+  return out;
+}
+
+function readSongPractice() {
+  return cleanSongPractice(read(SONG_PRACTICE_KEY));
+}
+
+function cleanKnownChords(value) {
+  const source = Array.isArray(value) ? value : (value && Array.isArray(value.chords) ? value.chords : []);
+  const out = [];
+  for (const raw of source) {
+    const name = typeof raw === 'string' ? raw.trim() : '';
+    if (!name || name.length > 16 || out.includes(name)) continue;
+    out.push(name);
+    if (out.length >= 80) break;
+  }
+  return out;
+}
+
+function readKnownChords() {
+  return cleanKnownChords(read(KNOWN_CHORDS_KEY));
+}
+
+function readRiffCourse() {
+  const saved = read(RIFF_COURSE_KEY);
+  return {
+    passed: cleanMarkMap(saved && saved.passed, 80),
+    mic: cleanMarkMap(saved && saved.mic, 80)
+  };
+}
+
+function cleanChordTrainer(value) {
+  const out = { rounds: 0, best: {}, updatedAt: 0 };
+  if (!value || typeof value !== 'object') return out;
+  const rounds = Number(value.rounds);
+  out.rounds = Number.isFinite(rounds) ? Math.max(0, Math.min(99999, Math.floor(rounds))) : 0;
+  const updatedAt = Number(value.updatedAt);
+  out.updatedAt = Number.isFinite(updatedAt) ? updatedAt : 0;
+  if (value.best && typeof value.best === 'object') {
+    for (const [key, score] of Object.entries(value.best)) {
+      if (typeof key !== 'string' || !key.includes('|') || key.length > 64) continue;
+      const number = Number(score);
+      if (Number.isFinite(number) && number > 0) out.best[key] = Math.min(9999, Math.floor(number));
+    }
+  }
+  return out;
+}
+
+function readChordTrainer() {
+  return cleanChordTrainer(read(CHORD_TRAINER_KEY));
+}
+
+function cleanChordQuiz(value) {
+  const out = { best: 0, rounds: 0, perfects: 0, updatedAt: 0 };
+  if (!value || typeof value !== 'object') return out;
+  const best = Number(value.best);
+  out.best = Number.isFinite(best) ? Math.max(0, Math.min(10, Math.floor(best))) : 0;
+  const rounds = Number(value.rounds);
+  out.rounds = Number.isFinite(rounds) ? Math.max(0, Math.min(99999, Math.floor(rounds))) : 0;
+  const perfects = Number(value.perfects);
+  out.perfects = Number.isFinite(perfects) ? Math.max(0, Math.min(99999, Math.floor(perfects))) : 0;
+  const updatedAt = Number(value.updatedAt);
+  out.updatedAt = Number.isFinite(updatedAt) ? updatedAt : 0;
+  return out;
+}
+
+function readChordQuiz() {
+  return cleanChordQuiz(read(CHORD_QUIZ_KEY));
+}
+
+function cleanFretQuiz(value) {
+  const out = { best: 0, rounds: 0, updatedAt: 0 };
+  if (!value || typeof value !== 'object') return out;
+  const best = Number(value.best);
+  out.best = Number.isFinite(best) ? Math.max(0, Math.min(10, Math.floor(best))) : 0;
+  const rounds = Number(value.rounds);
+  out.rounds = Number.isFinite(rounds) ? Math.max(0, Math.min(99999, Math.floor(rounds))) : 0;
+  const updatedAt = Number(value.updatedAt);
+  out.updatedAt = Number.isFinite(updatedAt) ? updatedAt : 0;
+  return out;
+}
+
+function readFretQuiz() {
+  return cleanFretQuiz(read(FRET_QUIZ_KEY));
+}
+
+function cleanEarTraining(value) {
+  const empty = () => ({ best: 0, rounds: 0, perfects: 0, updatedAt: 0 });
+  const out = { higher: empty(), chord: empty() };
+  if (!value || typeof value !== 'object') return out;
+  const limits = { higher: 12, chord: 10 };
+  for (const [game, max] of Object.entries(limits)) {
+    const raw = value[game] && typeof value[game] === 'object' ? value[game] : {};
+    const best = Number(raw.best);
+    const rounds = Number(raw.rounds);
+    const perfects = Number(raw.perfects);
+    const updatedAt = Number(raw.updatedAt);
+    out[game] = {
+      best: Number.isFinite(best) ? Math.max(0, Math.min(max, Math.floor(best))) : 0,
+      rounds: Number.isFinite(rounds) ? Math.max(0, Math.min(99999, Math.floor(rounds))) : 0,
+      perfects: Number.isFinite(perfects) ? Math.max(0, Math.min(99999, Math.floor(perfects))) : 0,
+      updatedAt: Number.isFinite(updatedAt) ? updatedAt : 0
+    };
+  }
+  return out;
+}
+
+function readEarTraining() {
+  return cleanEarTraining(read(EAR_TRAINING_KEY));
+}
+
+function cleanChordEar(value) {
+  const ids = ['1', '2', '3', '4', '5'];
+  const empty = () => ({ best: 0, rounds: 0, updatedAt: 0 });
+  const out = { levels: {} };
+  ids.forEach((id) => { out.levels[id] = empty(); });
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return out;
+  const source = value.levels && typeof value.levels === 'object' && !Array.isArray(value.levels)
+    ? value.levels
+    : {};
+  ids.forEach((id) => {
+    const raw = source[id] && typeof source[id] === 'object' && !Array.isArray(source[id]) ? source[id] : {};
+    const best = Number(raw.best);
+    const rounds = Number(raw.rounds);
+    const updatedAt = Number(raw.updatedAt);
+    out.levels[id] = {
+      best: Number.isFinite(best) ? Math.max(0, Math.min(10, Math.floor(best))) : 0,
+      rounds: Number.isFinite(rounds) ? Math.max(0, Math.min(99999, Math.floor(rounds))) : 0,
+      updatedAt: Number.isFinite(updatedAt) ? updatedAt : 0
+    };
+  });
+  return out;
+}
+
+function readChordEar() {
+  return cleanChordEar(read(CHORD_EAR_KEY));
+}
+
+function cleanRhythmTap(value) {
+  const out = { rounds: 0, best: {} };
+  if (!value || typeof value !== 'object') return out;
+  const rounds = Number(value.rounds);
+  out.rounds = Number.isFinite(rounds) ? Math.max(0, Math.min(99999, Math.floor(rounds))) : 0;
+  const savedBest = value.best && typeof value.best === 'object' ? value.best : {};
+  Object.entries(savedBest).slice(0, 300).forEach(([key, raw]) => {
+    if (!/^[a-z0-9-]{1,40}\|(?:[5-9]\d|1[01]\d|120)$/.test(key)) return;
+    if (!raw || typeof raw !== 'object') return;
+    const accuracy = Number(raw.accuracy);
+    const onTime = Number(raw.onTime);
+    const total = Number(raw.total);
+    const updatedAt = Number(raw.updatedAt);
+    if (!Number.isFinite(accuracy) || !Number.isFinite(onTime) || !Number.isFinite(total)) return;
+    out.best[key] = {
+      accuracy: Math.max(0, Math.min(100, Math.round(accuracy))),
+      onTime: Math.max(0, Math.min(10000, Math.floor(onTime))),
+      total: Math.max(0, Math.min(10000, Math.floor(total))),
+      updatedAt: Number.isFinite(updatedAt) ? updatedAt : 0
+    };
+  });
+  return out;
+}
+
+function readRhythmTap() {
+  return cleanRhythmTap(read(RHYTHM_TAP_KEY));
+}
+
+function readLook() {
+  const saved = read(LOOK_KEY);
+  const theme = saved && LOOK_THEMES.some((item) => item.id === saved.theme) ? saved.theme : 'dark';
+  return { theme, bigText: Boolean(saved && saved.bigText) };
+}
+
+function clampCents(value) {
+  const number = Math.round(Number(value));
+  if (!Number.isFinite(number)) return 0;
+  return Math.max(-50, Math.min(50, number));
+}
+
+function readTunerCalibration() {
+  const saved = read(TUNER_CALIBRATION_KEY);
+  const out = {};
+  for (const number of TUNER_STRING_NUMBERS) {
+    out[number] = saved && typeof saved === 'object' ? clampCents(saved[number]) : 0;
+  }
+  return out;
+}
+
+function readTunerAuto() {
+  const saved = read(TUNER_AUTO_KEY);
+  const out = {};
+  for (const number of TUNER_STRING_NUMBERS) {
+    out[number] = Boolean(saved && typeof saved === 'object' && saved[number]);
+  }
+  return out;
+}
+
+function readTunerInTuneRange() {
+  const saved = read(TUNER_RANGE_KEY);
+  const value = saved && Number(saved.cents);
+  if (!Number.isFinite(value)) return TUNER_IN_TUNE_DEFAULT;
+  return Math.max(TUNER_IN_TUNE_MIN, Math.min(TUNER_IN_TUNE_MAX, Math.round(value)));
+}
+
+function clampNumber(value, min, max, fallback) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return fallback;
+  return Math.max(min, Math.min(max, Math.round(number)));
+}
+
+function cleanChromaProfile(value) {
+  if (!Array.isArray(value) || value.length !== 12) return null;
+  const profile = value.map((item) => {
+    const number = Number(item);
+    return Number.isFinite(number) && number > 0 ? number : 0;
+  });
+  const max = Math.max(...profile);
+  if (!(max > 0)) return null;
+  return profile.map((item) => Math.round((item / max) * 10000) / 10000);
+}
+
+function cleanChordEntry(value) {
+  const entry = {
+    auto: null,
+    tolerance: CHORD_CALIBRATION_DEFAULTS.tolerance,
+    centsShift: CHORD_CALIBRATION_DEFAULTS.centsShift
+  };
+  if (!value || typeof value !== 'object') return entry;
+  if (value.auto && typeof value.auto === 'object') {
+    const profile = cleanChromaProfile(value.auto.profile);
+    if (profile) {
+      const pcs = Array.isArray(value.auto.pcs)
+        ? value.auto.pcs.map(Number).filter((pc) => Number.isInteger(pc) && pc >= 0 && pc < 12)
+        : [];
+      const heard = Array.isArray(value.auto.heard)
+        ? value.auto.heard.filter((name) => typeof name === 'string').slice(0, 12)
+        : [];
+      entry.auto = {
+        profile,
+        pcs: [...new Set(pcs)],
+        heard,
+        updatedAt: Number.isFinite(Number(value.auto.updatedAt)) ? Number(value.auto.updatedAt) : 0
+      };
+    }
+  }
+  entry.tolerance = clampNumber(value.tolerance, CHORD_TOLERANCE_MIN, CHORD_TOLERANCE_MAX, CHORD_CALIBRATION_DEFAULTS.tolerance);
+  entry.centsShift = clampNumber(value.centsShift, CHORD_SHIFT_MIN, CHORD_SHIFT_MAX, CHORD_CALIBRATION_DEFAULTS.centsShift);
+  return entry;
+}
+
+function readChordCalibration() {
+  const saved = read(CHORD_CALIBRATION_KEY);
+  const out = {};
+  if (saved && typeof saved === 'object' && saved.chords && typeof saved.chords === 'object') {
+    for (const [name, entry] of Object.entries(saved.chords)) {
+      if (typeof name === 'string' && name.length > 0 && name.length <= 24) {
+        out[name] = cleanChordEntry(entry);
+      }
+    }
+  }
+  return out;
+}
+
+function copyChordEntry(entry) {
+  if (!entry) return { auto: null, tolerance: CHORD_CALIBRATION_DEFAULTS.tolerance, centsShift: CHORD_CALIBRATION_DEFAULTS.centsShift };
+  return {
+    auto: entry.auto
+      ? {
+          profile: entry.auto.profile.slice(),
+          pcs: entry.auto.pcs.slice(),
+          heard: entry.auto.heard.slice(),
+          updatedAt: entry.auto.updatedAt
+        }
+      : null,
+    tolerance: entry.tolerance,
+    centsShift: entry.centsShift
+  };
+}
+
+function announceTunerCalibration(detail) {
+  if (typeof window === 'undefined' || typeof window.dispatchEvent !== 'function') return;
+  try {
+    window.dispatchEvent(new CustomEvent('loud:tuner-calibration', { detail }));
+  } catch {
+    // An old browser may not have CustomEvent. The tuner still reads the saved values.
+  }
+}
+
+function announceChordCalibration(detail) {
+  if (typeof window === 'undefined' || typeof window.dispatchEvent !== 'function') return;
+  try {
+    window.dispatchEvent(new CustomEvent('loud:chord-calibration', { detail }));
+  } catch {
+    // An old browser may not have CustomEvent. Chord listening still reads the saved values.
+  }
+}
+
+function removeOldStorageKeys() {
+  try {
+    OLD_WORDS_CHORDS_KEYS.forEach((key) => window.localStorage.removeItem(key));
+  } catch {
+    // Storage can be off on an old browser. Nothing else needs it.
+  }
+}
+
+function cleanChordSettings(value) {
+  return {
+    chords: value && typeof value.chords === 'boolean' ? value.chords : true
+  };
+}
+
+function readChordSettings() {
+  removeOldStorageKeys();
+  const saved = read(CHORDS_KEY);
+  const out = { default: cleanChordSettings(saved && saved.default), songs: {} };
+  if (saved && saved.songs && typeof saved.songs === 'object') {
+    for (const [id, entry] of Object.entries(saved.songs)) {
+      if (typeof id === 'string' && id.length > 0 && id.length <= 80 && entry && typeof entry === 'object') {
+        out.songs[id] = cleanChordSettings(entry);
+      }
+    }
+  }
+  return out;
+}
+
+function chordsFor(songId) {
+  const id = String(songId || '');
+  const override = chordSettings.songs[id];
+  return {
+    chords: override ? override.chords : chordSettings.default.chords
+  };
+}
+
+function cleanProgress(value) {
+  const done = {};
+  const skipped = {};
+  if (value && value.done && typeof value.done === 'object') {
+    for (const [id, stamp] of Object.entries(value.done)) {
+      if (typeof id === 'string' && id.length < 80) {
+        done[id] = typeof stamp === 'number' ? stamp : Date.now();
+      }
+    }
+  }
+  if (value && value.skipped && typeof value.skipped === 'object') {
+    for (const [id, stamp] of Object.entries(value.skipped)) {
+      if (typeof id === 'string' && id.length < 80) {
+        skipped[id] = typeof stamp === 'number' ? stamp : Date.now();
+      }
+    }
+  }
+  return {
+    done,
+    skipped,
+    updatedAt: value && typeof value.updatedAt === 'number' ? value.updatedAt : 0
+  };
+}
+
+function cleanSetlistName(value) {
+  const name = typeof value === 'string' ? value.trim().replace(/\s+/g, ' ').slice(0, 40) : '';
+  return name || DEFAULT_SETLIST_NAME;
+}
+
+function cleanSetlistSongs(value) {
+  const source = Array.isArray(value) ? value : [];
+  const out = [];
+  for (const raw of source) {
+    const id = typeof raw === 'string' ? raw.trim() : '';
+    if (!id || id.length > 160 || out.includes(id)) continue;
+    out.push(id);
+    if (out.length >= 200) break;
+  }
+  return out;
+}
+
+function readSetlist() {
+  const saved = read(SETLIST_KEY);
+  if (Array.isArray(saved)) return { name: DEFAULT_SETLIST_NAME, songs: cleanSetlistSongs(saved) };
+  if (typeof saved === 'string') return { name: cleanSetlistName(saved), songs: [] };
+  return {
+    name: cleanSetlistName(saved && saved.name),
+    songs: cleanSetlistSongs(saved && saved.songs)
+  };
+}
+
+let progress = cleanProgress(read(PROGRESS_KEY));
+let leftHanded = readLeftHanded();
+let soundOn = readSoundOn();
+let drumBeatOn = readDrumBeatOn();
+let tunerCalibration = readTunerCalibration();
+let tunerAuto = readTunerAuto();
+let tunerInTuneRange = readTunerInTuneRange();
+let tunerTuning = readTunerTuning();
+let chordCalibration = readChordCalibration();
+let chordSettings = readChordSettings();
+let chordMarks = readChordMarks();
+let songMarks = readSongMarks();
+let setlist = readSetlist();
+let opened = readOpened();
+let sectionMarks = readSectionMarks();
+let songPractice = readSongPractice();
+let knownChords = readKnownChords();
+let riffCourse = readRiffCourse();
+let chordTrainer = readChordTrainer();
+let chordQuiz = readChordQuiz();
+let fretQuiz = readFretQuiz();
+let earTraining = readEarTraining();
+let chordEar = readChordEar();
+let rhythmTap = readRhythmTap();
+let look = readLook();
+
+function applyLook() {
+  if (typeof document === 'undefined' || !document.documentElement) return;
+  const root = document.documentElement;
+  root.dataset.theme = look.theme;
+  root.dataset.bigText = look.bigText ? 'on' : 'off';
+  root.style.colorScheme = look.theme === 'contrast' ? 'light' : 'dark';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) {
+    const colors = { dark: '#09090c', hot: '#0b0402', blue: '#040915', contrast: '#ffffff' };
+    meta.setAttribute('content', colors[look.theme] || colors.dark);
+  }
+}
+
+function persist() {
+  progress.updatedAt = Date.now();
+  return write(PROGRESS_KEY, progress);
+}
+
+export const store = {
+  isDone(lessonId) {
+    return Boolean(progress.done[lessonId]);
+  },
+
+  markDone(lessonId) {
+    progress.done[lessonId] = Date.now();
+    return persist();
+  },
+
+  unmarkDone(lessonId) {
+    delete progress.done[lessonId];
+    return persist();
+  },
+
+  resetProgress() {
+    progress = { done: {}, skipped: {}, updatedAt: Date.now() };
+    return write(PROGRESS_KEY, progress);
+  },
+
+  isSkipped(lessonId, stepIndex) {
+    return Boolean(progress.skipped[`${lessonId}:${stepIndex}`]);
+  },
+
+  skipStep(lessonId, stepIndex) {
+    progress.skipped[`${lessonId}:${stepIndex}`] = Date.now();
+    return persist();
+  },
+
+  unskipStep(lessonId, stepIndex) {
+    delete progress.skipped[`${lessonId}:${stepIndex}`];
+    return persist();
+  },
+
+  skippedSteps(lessonId) {
+    const prefix = `${lessonId}:`;
+    return Object.keys(progress.skipped)
+      .filter((key) => key.startsWith(prefix))
+      .map((key) => Number(key.slice(prefix.length)))
+      .filter((index) => Number.isInteger(index) && index >= 0);
+  },
+
+  getMetronomeBpm() {
+    const saved = read(METRONOME_KEY);
+    const value = saved && Number(saved.bpm);
+    return Number.isFinite(value) ? Math.min(220, Math.max(40, Math.round(value))) : 100;
+  },
+
+  setMetronomeBpm(bpm) {
+    return write(METRONOME_KEY, { bpm: Math.min(220, Math.max(40, Math.round(bpm))) });
+  },
+
+  getGear() {
+    const saved = read(GEAR_KEY);
+    if (!saved || typeof saved !== 'object') return { ...DEFAULT_GEAR, nickname: '', note: '' };
+    return {
+      guitar: gearText(saved.guitar),
+      amp: gearText(saved.amp),
+      nickname: gearNote(saved.nickname, 28),
+      note: gearNote(saved.note, 140)
+    };
+  },
+
+  setGear(gear) {
+    const value = gear && typeof gear === 'object' ? gear : {};
+    return write(GEAR_KEY, {
+      guitar: gearText(value.guitar),
+      amp: gearText(value.amp),
+      nickname: gearNote(value.nickname, 28),
+      note: gearNote(value.note, 140)
+    });
+  },
+
+  setGearNote(nickname, note) {
+    const saved = read(GEAR_KEY);
+    const base = saved && typeof saved === 'object' ? saved : {};
+    return write(GEAR_KEY, {
+      guitar: gearText(base.guitar !== undefined ? base.guitar : DEFAULT_GEAR.guitar),
+      amp: gearText(base.amp !== undefined ? base.amp : DEFAULT_GEAR.amp),
+      nickname: gearNote(nickname, 28),
+      note: gearNote(note, 140)
+    });
+  },
+
+  getLeftHanded() {
+    return leftHanded;
+  },
+
+  setLeftHanded(on) {
+    leftHanded = Boolean(on);
+    return write(LEFT_HANDED_KEY, { leftHanded });
+  },
+
+  getSoundOn() {
+    return soundOn;
+  },
+
+  setSoundOn(on) {
+    soundOn = Boolean(on);
+    return write(SOUND_KEY, { soundOn });
+  },
+
+  getDrumBeatOn() {
+    return drumBeatOn;
+  },
+
+  setDrumBeatOn(on) {
+    drumBeatOn = Boolean(on);
+    return write(DRUM_BEAT_KEY, { drumBeatOn });
+  },
+
+  getMicIntroSeen() {
+    const saved = read(MIC_INTRO_KEY);
+    return Boolean(saved && saved.seen);
+  },
+
+  setMicIntroSeen() {
+    return write(MIC_INTRO_KEY, { seen: true });
+  },
+
+  getTunerCalibration() {
+    return { ...tunerCalibration };
+  },
+
+  getTunerOffset(stringNumber) {
+    return tunerCalibration[String(stringNumber)] || 0;
+  },
+
+  isTunerAutoSaved(stringNumber) {
+    return Boolean(tunerAuto[String(stringNumber)]);
+  },
+
+  getTunerTuning() {
+    return tunerTuning;
+  },
+
+  setTunerTuning(id) {
+    const next = TUNING_IDS.includes(String(id)) ? String(id) : 'standard';
+    tunerTuning = next;
+    return write(TUNER_TUNING_KEY, { id: next });
+  },
+
+  getTunerInTuneRange() {
+    return tunerInTuneRange;
+  },
+
+  setTunerInTuneRange(cents) {
+    tunerInTuneRange = clampNumber(cents, TUNER_IN_TUNE_MIN, TUNER_IN_TUNE_MAX, TUNER_IN_TUNE_DEFAULT);
+    const saved = write(TUNER_RANGE_KEY, { cents: tunerInTuneRange });
+    announceTunerCalibration({ inTuneRange: tunerInTuneRange });
+    return saved;
+  },
+
+  setTunerOffset(stringNumber, cents, options = {}) {
+    const key = String(stringNumber);
+    if (!TUNER_STRING_NUMBERS.includes(key)) return false;
+    tunerCalibration[key] = clampCents(cents);
+    if (options && options.auto) {
+      tunerAuto[key] = true;
+      write(TUNER_AUTO_KEY, tunerAuto);
+    }
+    const saved = write(TUNER_CALIBRATION_KEY, tunerCalibration);
+    announceTunerCalibration({ stringNumber: Number(key), cents: tunerCalibration[key], auto: Boolean(options && options.auto) });
+    return saved;
+  },
+
+  resetTunerCalibration() {
+    for (const number of TUNER_STRING_NUMBERS) {
+      tunerCalibration[number] = 0;
+      tunerAuto[number] = false;
+    }
+    tunerInTuneRange = TUNER_IN_TUNE_DEFAULT;
+    write(TUNER_AUTO_KEY, tunerAuto);
+    write(TUNER_RANGE_KEY, { cents: tunerInTuneRange });
+    const saved = write(TUNER_CALIBRATION_KEY, tunerCalibration);
+    announceTunerCalibration({ reset: true, inTuneRange: tunerInTuneRange });
+    return saved;
+  },
+
+  getChordMarks() {
+    return { learned: { ...chordMarks.learned }, starred: { ...chordMarks.starred } };
+  },
+
+  isChordMarked(id, kind) {
+    const mapName = kind === 'starred' ? 'starred' : 'learned';
+    return Boolean(chordMarks[mapName][String(id)]);
+  },
+
+  setChordMarked(id, kind, on) {
+    const name = String(id || '');
+    const mapName = kind === 'starred' ? 'starred' : 'learned';
+    if (!name || name.length > 40) return false;
+    if (on) chordMarks[mapName][name] = true;
+    else delete chordMarks[mapName][name];
+    return write(CHORD_MARKS_KEY, chordMarks);
+  },
+
+  getSongMarks() {
+    return {
+      favourites: { ...songMarks.favourites },
+      learned: { ...songMarks.learned }
+    };
+  },
+
+  isSongMarked(id, kind) {
+    const mapName = kind === 'learned' ? 'learned' : 'favourites';
+    return Boolean(songMarks[mapName][String(id)]);
+  },
+
+  setSongMarked(id, kind, on) {
+    const name = String(id || '');
+    const mapName = kind === 'learned' ? 'learned' : 'favourites';
+    if (!name || name.length > 160) return false;
+    if (on) songMarks[mapName][name] = true;
+    else delete songMarks[mapName][name];
+    return write(SONG_MARKS_KEY, songMarks);
+  },
+
+  getSetlist() {
+    return { name: setlist.name, songs: setlist.songs.slice() };
+  },
+
+  setSetlistName(name) {
+    setlist = { name: cleanSetlistName(name), songs: setlist.songs.slice() };
+    return write(SETLIST_KEY, { name: setlist.name, songs: setlist.songs });
+  },
+
+  isInSetlist(id) {
+    return Boolean(id) && setlist.songs.includes(String(id));
+  },
+
+  addToSetlist(id) {
+    const name = String(id || '').trim();
+    if (!name || name.length > 160) return false;
+    if (!setlist.songs.includes(name)) {
+      setlist = { name: setlist.name, songs: setlist.songs.concat(name).slice(0, 200) };
+    }
+    return write(SETLIST_KEY, { name: setlist.name, songs: setlist.songs });
+  },
+
+  removeFromSetlist(id) {
+    const name = String(id || '');
+    const songs = setlist.songs.filter((item) => item !== name);
+    if (songs.length === setlist.songs.length) return true;
+    setlist = { name: setlist.name, songs };
+    return write(SETLIST_KEY, { name: setlist.name, songs: setlist.songs });
+  },
+
+  moveSetlistSong(id, delta) {
+    const name = String(id || '');
+    const index = setlist.songs.indexOf(name);
+    const step = Number(delta) < 0 ? -1 : 1;
+    if (index < 0) return false;
+    const target = index + step;
+    if (target < 0 || target >= setlist.songs.length) return false;
+    const songs = setlist.songs.slice();
+    [songs[index], songs[target]] = [songs[target], songs[index]];
+    setlist = { name: setlist.name, songs };
+    return write(SETLIST_KEY, { name: setlist.name, songs: setlist.songs });
+  },
+
+  isSongOpened(id) {
+    return Boolean(opened[String(id)]);
+  },
+
+  markSongOpened(id) {
+    const name = String(id || '');
+    if (!name || name.length > 160) return false;
+    if (opened[name]) return true;
+    opened[name] = true;
+    return write(OPENED_KEY, opened);
+  },
+
+  getLook() {
+    return { ...look };
+  },
+
+  getTheme() {
+    return look.theme;
+  },
+
+  setTheme(theme) {
+    if (!LOOK_THEMES.some((item) => item.id === theme)) return false;
+    look = { ...look, theme };
+    applyLook();
+    return write(LOOK_KEY, look);
+  },
+
+  getBigText() {
+    return look.bigText;
+  },
+
+  setBigText(on) {
+    look = { ...look, bigText: Boolean(on) };
+    applyLook();
+    return write(LOOK_KEY, look);
+  },
+
+  applyLookSettings() {
+    applyLook();
+  },
+
+  isRiffPassed(riffId) {
+    return Boolean(riffCourse.passed[String(riffId)]);
+  },
+
+  markRiffPassed(riffId) {
+    const id = String(riffId || '');
+    if (!id || id.length > 80) return false;
+    riffCourse.passed[id] = Date.now();
+    return write(RIFF_COURSE_KEY, riffCourse);
+  },
+
+  unmarkRiffPassed(riffId) {
+    delete riffCourse.passed[String(riffId)];
+    return write(RIFF_COURSE_KEY, riffCourse);
+  },
+
+  isRiffMicDone(riffId) {
+    return Boolean(riffCourse.mic[String(riffId)]);
+  },
+
+  markRiffMicDone(riffId) {
+    const id = String(riffId || '');
+    if (!id || id.length > 80) return false;
+    riffCourse.mic[id] = true;
+    return write(RIFF_COURSE_KEY, riffCourse);
+  },
+
+  getChordTrainer() {
+    return {
+      rounds: chordTrainer.rounds,
+      best: { ...chordTrainer.best },
+      updatedAt: chordTrainer.updatedAt
+    };
+  },
+
+  recordChordTrainerRound(chordA, chordB, score) {
+    const nameA = String(chordA || '').trim().slice(0, 24);
+    const nameB = String(chordB || '').trim().slice(0, 24);
+    if (!nameA || !nameB) {
+      return { saved: false, rounds: chordTrainer.rounds, pairKey: '', score: 0, previousBest: 0, best: 0, newBest: false };
+    }
+    const key = [nameA, nameB].sort().join('|');
+    const previousBest = chordTrainer.best[key] || 0;
+    const value = Math.max(0, Math.min(9999, Math.round(Number(score) || 0)));
+    const newBest = value > previousBest;
+    chordTrainer.rounds = Math.min(99999, chordTrainer.rounds + 1);
+    if (newBest) chordTrainer.best[key] = value;
+    chordTrainer.updatedAt = Date.now();
+    const saved = write(CHORD_TRAINER_KEY, chordTrainer);
+    return {
+      saved,
+      rounds: chordTrainer.rounds,
+      pairKey: key,
+      score: value,
+      previousBest,
+      best: chordTrainer.best[key] || previousBest,
+      newBest
+    };
+  },
+
+  getChordQuiz() {
+    return { ...chordQuiz };
+  },
+
+  recordChordQuizRound(score) {
+    const value = Math.max(0, Math.min(10, Math.round(Number(score) || 0)));
+    const previousBest = chordQuiz.best;
+    const newBest = value > previousBest;
+    chordQuiz.rounds = Math.min(99999, chordQuiz.rounds + 1);
+    if (newBest) chordQuiz.best = value;
+    if (value === 10) chordQuiz.perfects = Math.min(99999, chordQuiz.perfects + 1);
+    chordQuiz.updatedAt = Date.now();
+    const saved = write(CHORD_QUIZ_KEY, chordQuiz);
+    return {
+      saved,
+      score: value,
+      previousBest,
+      best: chordQuiz.best,
+      newBest,
+      rounds: chordQuiz.rounds,
+      perfects: chordQuiz.perfects
+    };
+  },
+
+  getFretQuiz() {
+    return { ...fretQuiz };
+  },
+
+  recordFretQuizRound(score) {
+    const value = Math.max(0, Math.min(10, Math.round(Number(score) || 0)));
+    const previousBest = fretQuiz.best;
+    const newBest = value > previousBest;
+    fretQuiz.rounds = Math.min(99999, fretQuiz.rounds + 1);
+    if (newBest) fretQuiz.best = value;
+    fretQuiz.updatedAt = Date.now();
+    const saved = write(FRET_QUIZ_KEY, fretQuiz);
+    return {
+      saved,
+      score: value,
+      previousBest,
+      best: fretQuiz.best,
+      newBest,
+      rounds: fretQuiz.rounds
+    };
+  },
+
+  getEarTraining() {
+    return {
+      higher: { ...earTraining.higher },
+      chord: { ...earTraining.chord }
+    };
+  },
+
+  recordEarTrainingRound(gameId, score) {
+    const game = gameId === 'chord' ? 'chord' : 'higher';
+    const total = game === 'chord' ? 10 : 12;
+    const value = Math.max(0, Math.min(total, Math.round(Number(score) || 0)));
+    const entry = earTraining[game];
+    const previousBest = entry.best;
+    const newBest = value > previousBest;
+    entry.rounds = Math.min(99999, entry.rounds + 1);
+    if (newBest) entry.best = value;
+    if (value === total) entry.perfects = Math.min(99999, entry.perfects + 1);
+    entry.updatedAt = Date.now();
+    const saved = write(EAR_TRAINING_KEY, earTraining);
+    return {
+      saved,
+      game,
+      score: value,
+      previousBest,
+      best: entry.best,
+      newBest,
+      rounds: entry.rounds,
+      perfects: entry.perfects,
+      total
+    };
+  },
+
+  getChordEar() {
+    return {
+      levels: Object.fromEntries(Object.entries(chordEar.levels).map(([id, entry]) => [id, { ...entry }]))
+    };
+  },
+
+  recordChordEarRound(levelId, score) {
+    const id = String(Math.round(Number(levelId)));
+    if (!chordEar.levels[id]) {
+      return { saved: false, level: 0, score: 0, previousBest: 0, best: 0, newBest: false, rounds: 0 };
+    }
+    const value = Math.max(0, Math.min(10, Math.round(Number(score) || 0)));
+    const entry = chordEar.levels[id];
+    const previousBest = entry.best;
+    const newBest = value > previousBest;
+    entry.rounds = Math.min(99999, entry.rounds + 1);
+    if (newBest) entry.best = value;
+    entry.updatedAt = Date.now();
+    const saved = write(CHORD_EAR_KEY, chordEar);
+    return {
+      saved,
+      level: Number(id),
+      score: value,
+      previousBest,
+      best: entry.best,
+      newBest,
+      rounds: entry.rounds
+    };
+  },
+
+  getRhythmTap() {
+    return {
+      rounds: rhythmTap.rounds,
+      best: Object.fromEntries(Object.entries(rhythmTap.best).map(([key, entry]) => [key, { ...entry }]))
+    };
+  },
+
+  getRhythmTapBest(patternId, bpm) {
+    const id = String(patternId || '').trim();
+    const tempo = Math.round(Number(bpm));
+    const entry = rhythmTap.best[`${id}|${tempo}`];
+    return entry ? { ...entry } : null;
+  },
+
+  recordRhythmTapRun(patternId, bpm, result = {}) {
+    const id = String(patternId || '').trim().slice(0, 40);
+    const tempo = Math.max(50, Math.min(120, Math.round(Number(bpm) || 80)));
+    if (!id) return { saved: false, key: '', best: 0, previousBest: 0, newBest: false, accuracy: 0, rounds: rhythmTap.rounds };
+    const key = `${id}|${tempo}`;
+    const accuracy = Math.max(0, Math.min(100, Math.round(Number(result.accuracy) || 0)));
+    const onTime = Math.max(0, Math.min(10000, Math.floor(Number(result.onTime) || 0)));
+    const total = Math.max(0, Math.min(10000, Math.floor(Number(result.total) || 0)));
+    const previousEntry = rhythmTap.best[key];
+    const previousBest = previousEntry ? previousEntry.accuracy : 0;
+    rhythmTap.rounds = Math.min(99999, rhythmTap.rounds + 1);
+    let entry = previousEntry;
+    const newBest = !entry || accuracy > entry.accuracy || (accuracy === entry.accuracy && onTime > entry.onTime);
+    if (newBest) {
+      entry = { accuracy, onTime, total, updatedAt: Date.now() };
+      rhythmTap.best[key] = entry;
+    }
+    const saved = write(RHYTHM_TAP_KEY, rhythmTap);
+    return {
+      saved,
+      key,
+      patternId: id,
+      bpm: tempo,
+      previousBest,
+      best: entry.accuracy,
+      bestOnTime: entry.onTime,
+      bestTotal: entry.total,
+      newBest: Boolean(newBest),
+      accuracy,
+      rounds: rhythmTap.rounds
+    };
+  },
+
+  isSectionPractised(songId, sectionIndex) {
+    return Boolean(sectionMarks[`${String(songId)}:${Number(sectionIndex)}`]);
+  },
+
+  setSectionPractised(songId, sectionIndex, on) {
+    const key = `${String(songId)}:${Number(sectionIndex)}`;
+    if (!songId || key.length > 160) return false;
+    if (on) sectionMarks[key] = true;
+    else delete sectionMarks[key];
+    return write(SECTION_MARKS_KEY, sectionMarks);
+  },
+
+  getKnownChords() {
+    return knownChords.slice();
+  },
+
+  setKnownChords(chords) {
+    knownChords = cleanKnownChords(chords);
+    return write(KNOWN_CHORDS_KEY, { chords: knownChords, updatedAt: Date.now() });
+  },
+
+  getSongPractice() {
+    const songs = {};
+    for (const [songId, sections] of Object.entries(songPractice.songs)) {
+      songs[songId] = { ...sections };
+    }
+    return { songs, updatedAt: songPractice.updatedAt };
+  },
+
+  isSectionPracticeDone(songId, sectionName) {
+    if (!songId || !sectionName) return false;
+    const done = songPractice.songs[String(songId)];
+    return Boolean(done && done[String(sectionName)]);
+  },
+
+  markSectionPracticeDone(songId, sectionName) {
+    const id = String(songId || '');
+    const name = String(sectionName || '');
+    if (!id || id.length > 80 || !name || name.length > 120) return false;
+    if (!songPractice.songs[id]) songPractice.songs[id] = {};
+    songPractice.songs[id][name] = Date.now();
+    songPractice.updatedAt = Date.now();
+    return write(SONG_PRACTICE_KEY, songPractice);
+  },
+
+  getChordCalibration(chordName) {
+    return copyChordEntry(chordCalibration[String(chordName)]);
+  },
+
+  getAllChordCalibrations() {
+    const out = {};
+    for (const [name, entry] of Object.entries(chordCalibration)) out[name] = copyChordEntry(entry);
+    return out;
+  },
+
+  setChordAuto(chordName, learned) {
+    const name = String(chordName || '').trim();
+    if (!name || name.length > 24) return false;
+    const profile = cleanChromaProfile(learned && learned.profile);
+    if (!profile) return false;
+    const pcs = Array.isArray(learned.pcs)
+      ? learned.pcs.map(Number).filter((pc) => Number.isInteger(pc) && pc >= 0 && pc < 12)
+      : [];
+    const heard = Array.isArray(learned.heard)
+      ? learned.heard.filter((item) => typeof item === 'string').slice(0, 12)
+      : [];
+    const entry = chordCalibration[name] || cleanChordEntry(null);
+    entry.auto = {
+      profile,
+      pcs: [...new Set(pcs)],
+      heard,
+      updatedAt: Date.now()
+    };
+    chordCalibration[name] = entry;
+    const saved = write(CHORD_CALIBRATION_KEY, { chords: chordCalibration });
+    announceChordCalibration({ chord: name, auto: true });
+    return saved;
+  },
+
+  setChordTolerance(chordName, cents) {
+    const name = String(chordName || '').trim();
+    if (!name || name.length > 24) return false;
+    const entry = chordCalibration[name] || cleanChordEntry(null);
+    entry.tolerance = clampNumber(cents, CHORD_TOLERANCE_MIN, CHORD_TOLERANCE_MAX, CHORD_CALIBRATION_DEFAULTS.tolerance);
+    chordCalibration[name] = entry;
+    const saved = write(CHORD_CALIBRATION_KEY, { chords: chordCalibration });
+    announceChordCalibration({ chord: name, tolerance: entry.tolerance });
+    return saved;
+  },
+
+  setChordShift(chordName, cents) {
+    const name = String(chordName || '').trim();
+    if (!name || name.length > 24) return false;
+    const entry = chordCalibration[name] || cleanChordEntry(null);
+    entry.centsShift = clampNumber(cents, CHORD_SHIFT_MIN, CHORD_SHIFT_MAX, CHORD_CALIBRATION_DEFAULTS.centsShift);
+    chordCalibration[name] = entry;
+    const saved = write(CHORD_CALIBRATION_KEY, { chords: chordCalibration });
+    announceChordCalibration({ chord: name, centsShift: entry.centsShift });
+    return saved;
+  },
+
+  resetChordCalibration(chordName) {
+    const name = String(chordName || '').trim();
+    if (!name) return false;
+    delete chordCalibration[name];
+    const saved = write(CHORD_CALIBRATION_KEY, { chords: chordCalibration });
+    announceChordCalibration({ chord: name, reset: true });
+    return saved;
+  },
+
+  resetAllChordCalibrations() {
+    chordCalibration = {};
+    const saved = write(CHORD_CALIBRATION_KEY, { chords: chordCalibration });
+    announceChordCalibration({ resetAll: true });
+    return saved;
+  },
+
+  getChordsDefault() {
+    return { ...chordSettings.default };
+  },
+
+  getChordsSettings(songId) {
+    return chordsFor(songId);
+  },
+
+  setChordsSetting(songId, value) {
+    const id = String(songId || '');
+    if (!id || id.length > 80) return false;
+    chordSettings.songs[id] = { chords: Boolean(value) };
+    return write(CHORDS_KEY, chordSettings);
+  },
+
+  setChordsDefault(settings) {
+    chordSettings.default = cleanChordSettings(settings);
+    chordSettings.songs = {};
+    return write(CHORDS_KEY, chordSettings);
+  }
+};

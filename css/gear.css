@@ -1,0 +1,445 @@
+/* My gear page: left-handed setup picture, plug-in steps, sound, facts, care and note. */
+
+.mygear-diagram {
+  max-width: 420px;
+  margin: 4px auto 10px;
+}
+
+.mygear-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: var(--ink);
+}
+
+.mygear-legend {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.mygear-part {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--card-2);
+}
+
+.mygear-num {
+  display: grid;
+  place-items: center;
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--orange);
+  color: var(--accent-ink);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.mygear-part-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mygear-part-copy strong {
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.mygear-part-copy small {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.mygear-strings {
+  padding-top: 11px;
+  border-top: 1px solid var(--line);
+}
+
+.mygear-mini-label {
+  margin: 0 0 6px;
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.mygear-string-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.mygear-string-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 5px 2px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card-2);
+  text-align: center;
+}
+
+.mygear-string-pill strong {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.mygear-string-pill small {
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.mygear-string-pill.is-thin {
+  border-color: rgba(130, 190, 255, 0.5);
+}
+
+.mygear-string-pill.is-thick {
+  border-color: var(--accent-line);
+}
+
+.mygear-string-note {
+  margin: 7px 0 8px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.mygear-hands {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mygear-hand {
+  padding: 8px 9px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--card-2);
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.mygear-hand strong {
+  color: var(--ink);
+}
+
+.mygear-steps {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mygear-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 11px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--card-2);
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.42;
+}
+
+.mygear-step-num {
+  display: grid;
+  place-items: center;
+  flex: 0 0 25px;
+  width: 25px;
+  height: 25px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--orange);
+  color: var(--accent-ink);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.mygear-helpbox {
+  margin-top: 11px;
+  padding: 11px 12px;
+  border: 1px solid var(--accent-line);
+  border-radius: 14px;
+  background: var(--accent-soft);
+}
+
+.mygear-helpbox strong {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.mygear-helpbox p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  line-height: 1.42;
+}
+
+.mygear-setting-list {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+.mygear-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--card-2);
+}
+
+.mygear-setting span {
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.mygear-setting strong {
+  flex: 0 0 auto;
+  padding: 5px 10px 4px;
+  border: 1px solid var(--accent-line);
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.mygear-safe-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0 0 8px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.42;
+}
+
+.mygear-safe-line .icon {
+  flex: 0 0 17px;
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+  color: var(--orange-hot);
+}
+
+.mygear-safe-line strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.mygear-comfort {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.42;
+}
+
+.mygear-comfort strong {
+  color: var(--ink-soft);
+}
+
+.mygear-facts {
+  display: grid;
+  gap: 7px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.mygear-facts li {
+  position: relative;
+  padding: 9px 10px 9px 25px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card-2);
+  color: var(--ink-soft);
+  font-size: 13.8px;
+  line-height: 1.42;
+}
+
+.mygear-facts li::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 17px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--orange);
+}
+
+.mygear-facts strong {
+  color: var(--ink);
+}
+
+.mygear-care {
+  display: grid;
+  gap: 7px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.mygear-care li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card-2);
+  color: var(--ink-soft);
+  font-size: 13.8px;
+  line-height: 1.42;
+}
+
+.mygear-care .icon {
+  flex: 0 0 17px;
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  color: var(--green);
+  stroke-width: 2.5;
+}
+
+.mygear-note-form {
+  display: grid;
+  gap: 9px;
+  margin: 10px 0 8px;
+}
+
+.mygear-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mygear-field span {
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mygear-field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 13px;
+  background: var(--card-2);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  box-shadow: none;
+}
+
+.mygear-field input::placeholder {
+  color: var(--dim);
+  opacity: 1;
+}
+
+.mygear-field input:focus-visible {
+  outline: none;
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.mygear-note-saved {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.gear-mini-card .section-head {
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+
+.gear-mini-lede {
+  margin: -2px 0 10px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+html[data-big-text="on"] .mygear-hands {
+  grid-template-columns: 1fr;
+}
+
+@media (max-width: 345px) {
+  .mygear-hands {
+    grid-template-columns: 1fr;
+  }
+
+  .mygear-string-pill strong {
+    font-size: 13px;
+  }
+
+  .mygear-setting {
+    flex-wrap: wrap;
+  }
+}

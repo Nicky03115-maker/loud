@@ -1,0 +1,262 @@
+// My progress: one clear view of numbers the app already saves.
+// This page only reads saved progress. The only new save is recent songs.
+
+import { LESSONS, SONGS } from '../data.js';
+import { PLAYLIST, songKey } from '../playlist.js';
+import { RIFF_COURSE } from '../riff-course.js';
+import { store } from '../store.js';
+import { getBadges, getExtras, getThisWeek } from '../extras.js';
+import { getPracticeSummary } from '../practice-timer.js';
+import { getRecentSongs } from '../recent-songs.js';
+import { getGoalsSummary } from '../goals.js';
+import { detailTopbar, esc } from '../ui.js';
+import { icon } from '../icons.js';
+
+const READY_SONGS = SONGS.filter((song) => song.fullSong);
+const READY_BY_KEY = new Map(READY_SONGS.map((song) => [songKey(song.artist, song.title), song]));
+const PLAYLIST_READY = [];
+{
+  const seen = new Set();
+  for (const item of PLAYLIST) {
+    const song = READY_BY_KEY.get(item.key);
+    if (!song || seen.has(song.id)) continue;
+    seen.add(song.id);
+    PLAYLIST_READY.push(song);
+  }
+}
+
+let lastRandomId = '';
+
+function fmt(value) {
+  const number = Math.max(0, Math.round(Number(value) || 0));
+  return String(number).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+function dayWord(count) {
+  return count === 1 ? 'day' : 'days';
+}
+
+function trainerBestInfo() {
+  const best = store.getChordTrainer().best || {};
+  let pick = null;
+  for (const [key, score] of Object.entries(best)) {
+    const value = Number(score) || 0;
+    if (value <= 0) continue;
+    if (!pick || value > pick.score) pick = { key, score: value };
+  }
+  if (!pick) return { score: 0, pair: '' };
+  return {
+    score: pick.score,
+    pair: pick.key.split('|').filter(Boolean).join(' → ')
+  };
+}
+
+export function renderMyProgress(view) {
+  const now = new Date();
+  const extras = getExtras(now);
+  const week = getThisWeek(now);
+  const badges = getBadges();
+  const badgesUnlocked = badges.filter((badge) => badge.unlocked).length;
+  const readyTotal = READY_SONGS.length;
+  const songMarks = store.getSongMarks();
+  const songsLearned = READY_SONGS.filter((song) => songMarks.learned[song.id]).length;
+  const lessonsTotal = LESSONS.length;
+  const lessonsDone = LESSONS.filter((lesson) => store.isDone(lesson.id)).length;
+  const riffsTotal = RIFF_COURSE.length;
+  const riffsPassed = RIFF_COURSE.filter((riff) => store.isRiffPassed(riff.id)).length;
+  const trainer = trainerBestInfo();
+  const practice = getPracticeSummary(now);
+  const totalDays = extras.totalDays;
+  const thisWeekDone = week.filter((day) => day.done).length;
+  const recent = getRecentSongs();
+  const setlist = store.getSetlist();
+  const setlistCount = setlist.songs.length;
+  const goalsSummary = getGoalsSummary();
+  if (!lastRandomId) lastRandomId = recent[0] ? recent[0].id : '';
+
+  const recentMarkup = recent.length
+    ? `<ol class="mp-recent-list">${recent.map((item) => `
+        <li data-mp-recent-item="${esc(item.id)}">
+          <a class="mp-recent-link" href="#/songs/${encodeURIComponent(item.id)}" data-recent-song="${esc(item.id)}">
+            <span class="mp-recent-copy"><strong>${esc(item.title)}</strong><small>${esc(item.artist)}</small></span>
+            ${icon('arrowRight')}
+          </a>
+        </li>`).join('')}</ol>`
+    : '<p class="mp-empty" data-mp-recent-empty>No songs yet. Open a song and it will show here.</p>';
+
+  const weekMarkup = week.map((day) => {
+    const label = `${day.label}${day.done ? ', practised' : ''}${day.today ? ', today' : ''}`;
+    const classes = `mp-day${day.done ? ' is-done' : ''}${day.today ? ' is-today' : ''}${day.future ? ' is-future' : ''}`;
+    return `<div class="${classes}" role="listitem" data-mp-day="${esc(day.key)}" data-done="${day.done ? 'true' : 'false'}" aria-label="${esc(label)}">
+      <span class="mp-dot" aria-hidden="true"></span>
+      <span class="mp-day-letter" aria-hidden="true">${esc(day.letter)}</span>
+    </div>`;
+  }).join('');
+
+  view.innerHTML = `
+    ${detailTopbar('#/me', 'Me', '<span class="top-chip"><span class="top-chip-dot" aria-hidden="true"></span>Saved on this phone</span>')}
+    <header class="page-head mp-head">
+      <p class="eyebrow">My progress</p>
+      <h1 class="page-title">My progress.</h1>
+      <p class="page-lede">Look how far you have come. Every song, lesson and practice day adds up. This page reads what already saves on this phone.</p>
+    </header>
+
+    <a class="sheet songs-finder-card mp-setlist-card" href="#/setlist" data-mp-setlist-link>
+      <span class="songs-finder-icon" aria-hidden="true">${icon('pick')}</span>
+      <span class="songs-finder-copy">
+        <strong>${esc(setlist.name)}</strong>
+        <small>${setlistCount ? `${setlistCount} ${setlistCount === 1 ? 'song' : 'songs'} in your setlist. Pick the order and start.` : 'Build a set for your next practice or gig.'}</small>
+      </span>
+      <span class="songs-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+
+    <a class="sheet songs-finder-card mp-goals-card" href="#/goals" data-mp-goals-link>
+      <span class="songs-finder-icon" aria-hidden="true">${icon('star')}</span>
+      <span class="songs-finder-copy">
+        <strong>My goals</strong>
+        <small>${esc(goalsSummary.line)}</small>
+      </span>
+      <span class="songs-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+
+    <section class="sheet mp-tiles-card" aria-labelledby="mp-numbers-title" data-mp-numbers>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Your numbers</p>
+          <h2 id="mp-numbers-title">The score so far</h2>
+        </div>
+      </div>
+      <div class="mp-tile-grid">
+        <div class="stat-card mp-tile" data-mp-stat="songs-learned">
+          <span class="stat-label">Songs learned</span>
+          <strong data-mp-value="songs-learned">${songsLearned}<small>/${readyTotal}</small></strong>
+          <span class="mp-tile-sub">marked learned</span>
+        </div>
+        <div class="stat-card mp-tile" data-mp-stat="lessons-done">
+          <span class="stat-label">Lessons done</span>
+          <strong data-mp-value="lessons-done">${lessonsDone}<small>/${lessonsTotal}</small></strong>
+          <span class="mp-tile-sub">of all lessons</span>
+        </div>
+        <div class="stat-card mp-tile" data-mp-stat="riffs-passed">
+          <span class="stat-label">Riffs passed</span>
+          <strong data-mp-value="riffs-passed">${riffsPassed}<small>/${riffsTotal}</small></strong>
+          <span class="mp-tile-sub">of Riff Course</span>
+        </div>
+        <div class="stat-card mp-tile" data-mp-stat="trainer-best">
+          <span class="stat-label">Chord trainer best</span>
+          <strong data-mp-value="trainer-best">${trainer.score} <small>${trainer.score === 1 ? 'change' : 'changes'}</small></strong>
+          <span class="mp-tile-sub" data-mp-trainer-pair>${trainer.score ? esc(trainer.pair) : 'No pair yet'}</span>
+        </div>
+        <div class="stat-card mp-tile" data-mp-stat="current-streak">
+          <span class="stat-label">Current streak</span>
+          <strong data-mp-value="current-streak">${extras.currentStreak} <small>${dayWord(extras.currentStreak)}</small></strong>
+          <span class="mp-tile-sub">days in a row</span>
+        </div>
+        <div class="stat-card mp-tile" data-mp-stat="best-streak">
+          <span class="stat-label">Best streak</span>
+          <strong data-mp-value="best-streak">${extras.bestStreak} <small>${dayWord(extras.bestStreak)}</small></strong>
+          <span class="mp-tile-sub">your best run</span>
+        </div>
+        <div class="stat-card mp-tile" data-mp-stat="badges">
+          <span class="stat-label">Badges</span>
+          <strong data-mp-value="badges">${badgesUnlocked}<small>/${badges.length}</small></strong>
+          <span class="mp-tile-sub">badges earned</span>
+        </div>
+        <div class="stat-card mp-tile" data-mp-stat="coins">
+          <span class="stat-label">Coins</span>
+          <strong data-mp-value="coins">${fmt(extras.coins)}</strong>
+          <span class="mp-tile-sub">in your coin bank</span>
+        </div>
+        <div class="stat-card mp-tile" data-mp-stat="practice-minutes">
+          <span class="stat-label">Total practice minutes</span>
+          <strong data-mp-value="practice-minutes">${fmt(practice.totalMinutes)}<small> min</small></strong>
+          <span class="mp-tile-sub">from Practice Timer</span>
+        </div>
+      </div>
+      ${trainer.score === 0 ? '<p class="mp-empty mp-empty-small" data-mp-trainer-empty>No trainer score yet. Finish a round and your best pair will show here.</p>' : ''}
+    </section>
+
+    <section class="sheet mp-week-card" aria-labelledby="mp-week-title" data-mp-week>
+      <div class="mp-week-head">
+        <p class="eyebrow">Practice days</p>
+        <a class="mp-practice-link" href="#/practice-timer" data-mp-practice-timer-link>${icon('clock')} Practice Timer ${icon('arrowRight')}</a>
+      </div>
+      <div class="section-head">
+        <div>
+          <h2 id="mp-week-title"><span data-mp-total-days>${totalDays}</span> ${dayWord(totalDays)} practised in total</h2>
+        </div>
+        <span class="tag tag-ghost">This week</span>
+      </div>
+      <div class="mp-week" role="list" aria-label="Practice days this week">
+        ${weekMarkup}
+      </div>
+      <p class="mp-week-line" data-mp-week-line>${totalDays === 0
+        ? 'No practice days yet. Do one small step today and light a dot.'
+        : `${thisWeekDone} ${dayWord(thisWeekDone)} this week. Keep it going.`}</p>
+    </section>
+
+    <section class="sheet mp-recent-card" aria-labelledby="mp-recent-title" data-mp-recent>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Jump back in</p>
+          <h2 id="mp-recent-title">Last songs you opened</h2>
+        </div>
+      </div>
+      ${recentMarkup}
+    </section>
+
+    <section class="sheet mp-pick-card" aria-labelledby="mp-pick-title" data-mp-pick>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Surprise me</p>
+          <h2 id="mp-pick-title">Pick a random song</h2>
+        </div>
+      </div>
+      <p class="section-copy">Pick a ready song and jump straight to its chords.</p>
+      <div class="mp-pick-modes" role="group" aria-label="Choose where to pick from">
+        <button type="button" class="mp-mode-btn is-active" data-pick-pool="playlist" aria-pressed="true">My playlist</button>
+        <button type="button" class="mp-mode-btn" data-pick-pool="all" aria-pressed="false">All songs</button>
+      </div>
+      <button type="button" class="btn btn-primary btn-block mp-pick-btn" data-pick-random>Pick a random song ${icon('arrowRight')}</button>
+      <p class="mp-pick-result" data-pick-result aria-live="polite">Picking from My playlist.</p>
+    </section>`;
+
+  let pool = 'playlist';
+  const poolButtons = Array.from(view.querySelectorAll('[data-pick-pool]'));
+  const pickButton = view.querySelector('[data-pick-random]');
+  const pickResult = view.querySelector('[data-pick-result]');
+
+  poolButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      pool = button.dataset.pickPool === 'all' ? 'all' : 'playlist';
+      poolButtons.forEach((item) => {
+        const on = item.dataset.pickPool === pool;
+        item.classList.toggle('is-active', on);
+        item.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      if (!pickResult) return;
+      pickResult.textContent = pool === 'all'
+        ? `Picking from all ${READY_SONGS.length} ready songs.`
+        : 'Picking from My playlist.';
+    });
+  });
+
+  if (pickButton) {
+    pickButton.addEventListener('click', () => {
+      const poolSongs = pool === 'all' ? READY_SONGS : PLAYLIST_READY;
+      if (!poolSongs.length) {
+        if (pickResult) pickResult.textContent = 'No songs to pick from yet. Open All songs and try later.';
+        return;
+      }
+      let choices = poolSongs;
+      if (poolSongs.length > 1 && lastRandomId) {
+        const others = poolSongs.filter((song) => song.id !== lastRandomId);
+        if (others.length) choices = others;
+      }
+      const pick = choices[Math.floor(Math.random() * choices.length)];
+      lastRandomId = pick.id;
+      if (pickResult) pickResult.textContent = `Opening ${pick.title}...`;
+      window.location.hash = `#/songs/${encodeURIComponent(pick.id)}`;
+    });
+  }
+}
