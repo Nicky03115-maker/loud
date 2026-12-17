@@ -124,22 +124,52 @@ html[data-theme='gold'] {
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36), inset 0 0 0 1px var(--line);
 }
 
-/* Cover the old baked-in arrow in the picture. The moving arrow is drawn in
-   the SVG overlay beside whichever peg is selected. */
-.tuner-photo-cover {
-  left: 6.8%;
-  top: 55%;
-  width: 9.3%;
-  height: 23%;
-  opacity: 1;
-  background: var(--tuner-photo-bg);
-  transition: none;
-  -webkit-mask-image: none;
-  mask-image: none;
+/* Clean bottom-left E peg. The approved picture has a baked-in glow and arrow
+   on that peg. Cover that area with a mirrored copy of the clean right-side E
+   peg, then put an upright E back so the letter reads the right way. The exact
+   picture file stays untouched. Selected highlights draw above this patch. */
+.tuner-photo-clean {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 
-.tuner-photo-cover.is-on {
-  opacity: 1;
+.tuner-photo-clean-bg {
+  position: absolute;
+  left: 9.5436%;
+  top: 54.2688%;
+  width: 26.9709%;
+  height: 25.1902%;
+  background: var(--tuner-photo-bg);
+}
+
+.tuner-photo-clean-body,
+.tuner-photo-clean-letter {
+  position: absolute;
+  inset: 0;
+  background-image: url('../assets/orange-scheme.png');
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  filter: url(#tuner-photo-base-filter);
+}
+
+.tuner-photo-clean-body {
+  transform: scaleX(-1);
+  clip-path: inset(54.2688% 9.5436% 20.5410% 63.4855%);
+}
+
+.tuner-photo-clean-letter-bg {
+  position: absolute;
+  left: 21.1618%;
+  top: 62.7219%;
+  width: 4.5643%;
+  height: 6.7625%;
+  background: var(--tuner-photo-bg);
+}
+
+.tuner-photo-clean-letter {
+  transform: translateX(-53.1120%);
+  clip-path: inset(62.7219% 21.1618% 30.5156% 74.2739%);
 }
 
 .tuner-photo-glow {

@@ -21,9 +21,9 @@ const PHOTO_SRC = './assets/orange-scheme.png';
 const PHOTO_W = 1205;
 const PHOTO_H = 1183;
 // Peg centres in the approved picture. String 1 (thin high E) is the bottom-left
-// E peg. The picture has a baked-in glow and arrow on that peg and string. The
-// CSS filter dims the baked highlight, and these overlays draw the same
-// highlight and moving arrow for whichever string is selected.
+// E peg. The picture has a baked-in glow and arrow on that peg and string. A
+// clean overlay copies the right-side E peg there, and these overlays draw the
+// same highlight and moving arrow for whichever string is selected.
 const PHOTO_PEGS = {
   1: { x: 269, y: 783 },
   2: { x: 269, y: 540 },
@@ -245,11 +245,11 @@ export function createTuner(root) {
   // -----------------------------------------------------------------------
   // Approved headstock image with a light highlight overlay.
   // The exact photo stays untouched. A CSS filter removes the baked-in white
-  // glow and tints every line in the theme colours. The selected string gets
-  // a glow along its line, around its post circle and on its peg, plus a
-  // moving arrow. The cover hides the baked-in arrow in the picture.
-  // Left-handed mode mirrors the photo and overlays together, keeping the
-  // highlight and arrow in place.
+  // glow and tints every line in the theme colours. A clean patch replaces the
+  // bottom-left E peg with a mirrored copy of the clean right-side E peg. The
+  // selected string gets a glow along its line, around its post circle and on
+  // its peg, plus a moving arrow. Left-handed mode mirrors the photo and
+  // overlays together, keeping the highlight and arrow in place.
   // -----------------------------------------------------------------------
 
   function setTurnHint(next) {
@@ -313,7 +313,7 @@ export function createTuner(root) {
             </defs>
           </svg>
           <img class="tuner-photo-img" src="${PHOTO_SRC}" width="${PHOTO_W}" height="${PHOTO_H}" alt="" aria-hidden="true" draggable="false" decoding="async">
-          <span class="tuner-photo-cover" data-tuner-cover aria-hidden="true"></span>
+          <span class="tuner-photo-clean" aria-hidden="true"><span class="tuner-photo-clean-bg"></span><span class="tuner-photo-clean-body"></span><span class="tuner-photo-clean-letter-bg"></span><span class="tuner-photo-clean-letter"></span></span>
           <span class="tuner-photo-glow" data-tuner-glow aria-hidden="true"></span>
           <svg class="tuner-photo-overlay" viewBox="0 0 ${PHOTO_W} ${PHOTO_H}" aria-hidden="true" focusable="false"></svg>
         </div>
