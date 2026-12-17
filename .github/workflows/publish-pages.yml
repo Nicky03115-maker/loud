@@ -1,0 +1,33 @@
+name: Publish LOUD v125
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: ${{ !contains(github.event.head_commit.message, 'Publish built LOUD site') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Download and unpack LOUD v125
+        run: |
+          set -e
+          page=$(curl -sSL https://tmpfiles.org/w3A4GGSpqYMQ/loud-v125.tar.gz)
+          url=$(printf '%s' "$page" | grep -oE 'https://tmpfiles\.org/dl/[^\"]+' | head -1)
+          echo "Downloading $url"
+          curl -sSL -o /tmp/loud.tar.gz "$url"
+          echo "7f6cad5f3a7307d82de012ea1ecda66a  /tmp/loud.tar.gz" | md5sum -c -
+          tar -xzf /tmp/loud.tar.gz -C .
+          rm -rf .github
+      - name: Commit built site
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish built LOUD site"
+          git push origin main
