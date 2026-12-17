@@ -1,8 +1,8 @@
-// Songs tab: a searchable browser with My playlist, Bands and All songs views,
+// Songs tab: a searchable browser with All songs, Favorites and Bands views,
 // plus one song page with chords, easy acoustic version, practice chart and lane.
 
 import { resolveChord, RIFF_NOTE, SONGS } from '../data.js';
-import { PLAYLIST, normalizeName, songKey } from '../playlist.js';
+import { normalizeName, songKey } from '../playlist.js';
 import { store } from '../store.js';
 import { chordGrid, detailTopbar, difficultyPips, esc, topbar } from '../ui.js';
 import { CHORD_LIBRARY } from '../chord-library.js';
@@ -50,9 +50,9 @@ function mirrorLegend(legend) {
 }
 
 const BROWSER = {
-  view: 'playlist',
+  view: 'all',
   query: '',
-  filters: { artist: '', difficulty: '', tuning: '', key: '', playlist: false, learned: false, favourite: false, new: false }
+  filters: { artist: '', difficulty: '', tuning: '', key: '', learned: false, favourite: false, new: false }
 };
 const MAX_KEY_STEPS = 6;
 const CHART_BY_KEY = new Map();
@@ -81,27 +81,12 @@ function pairKey(artist, title) {
 }
 
 function allSongEntries() {
-  const entries = [];
-  const seen = new Set();
-  for (const item of PLAYLIST) {
-    if (seen.has(item.key)) continue;
-    seen.add(item.key);
-    const chart = CHART_BY_KEY.get(item.key) || null;
-    entries.push({
-      key: item.key,
-      title: chart ? chart.title : item.title,
-      artist: chart ? chart.artist : item.artist,
-      chart,
-      playlistIndex: item.index
-    });
-  }
-  for (const song of SONGS) {
-    const key = songKey(song.artist, song.title);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    entries.push({ key, title: song.title, artist: song.artist, chart: song, playlistIndex: -1 });
-  }
-  return entries;
+  return SONGS.map((song) => ({
+    key: songKey(song.artist, song.title),
+    title: song.title,
+    artist: song.artist,
+    chart: song
+  }));
 }
 
 function bandGroups(entries) {
@@ -135,7 +120,7 @@ function matchesQuery(entry, query) {
 }
 
 function emptyFilters() {
-  return { artist: '', difficulty: '', tuning: '', key: '', playlist: false, learned: false, favourite: false, new: false };
+  return { artist: '', difficulty: '', tuning: '', key: '', learned: false, favourite: false, new: false };
 }
 
 let ENTRY_CACHE = null;
@@ -158,7 +143,7 @@ function isLearnedEntry(entry) {
 
 function hasActiveFilters() {
   const filter = BROWSER.filters;
-  return Boolean(filter.artist || filter.difficulty || filter.tuning || filter.key || filter.playlist || filter.learned || filter.favourite || filter.new);
+  return Boolean(filter.artist || filter.difficulty || filter.tuning || filter.key || filter.learned || filter.favourite || filter.new);
 }
 
 function filterStateActive() {
@@ -169,7 +154,7 @@ function activeFilterCount() {
   const filter = BROWSER.filters;
   let count = BROWSER.query.trim() ? 1 : 0;
   ['artist', 'difficulty', 'tuning', 'key'].forEach((key) => { if (filter[key]) count += 1; });
-  ['playlist', 'learned', 'favourite', 'new'].forEach((key) => { if (filter[key]) count += 1; });
+  ['learned', 'favourite', 'new'].forEach((key) => { if (filter[key]) count += 1; });
   return count;
 }
 
@@ -196,7 +181,6 @@ function matchesFilters(entry, filter) {
       return false;
     }
   }
-  if (filter.playlist && entry.playlistIndex < 0) return false;
   if (filter.learned && !isLearnedEntry(entry)) return false;
   if (filter.favourite && !isFavouriteEntry(entry)) return false;
   if (filter.new && !(chart && chart.isNew && !store.isSongOpened(chart.id))) return false;
@@ -224,7 +208,7 @@ function noMatchHTML(message = 'Try another song title or band, or tap Clear all
 }
 
 function favouriteButtonHTML(markId, title, on) {
-  return `<button type="button" class="song-fav-btn${on ? ' is-on' : ''}" data-song-fav="${esc(markId)}" data-song-title="${esc(title)}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${on ? 'Remove' : 'Add'} ${esc(title)} ${on ? 'from' : 'to'} favourites" title="${on ? 'Favourite saved' : 'Add to favourites'}">${icon('heart')}</button>`;
+  return `<button type="button" class="song-fav-btn${on ? ' is-on' : ''}" data-song-fav="${esc(markId)}" data-song-title="${esc(title)}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${on ? 'Remove' : 'Add'} ${esc(title)} ${on ? 'from' : 'to'} favorites" title="${on ? 'Favorite saved' : 'Add to favorites'}">${icon('heart')}</button>`;
 }
 
 function entryRowHTML(entry, options = {}) {
@@ -233,16 +217,12 @@ function entryRowHTML(entry, options = {}) {
   const favourite = store.isSongMarked(markId, 'favourite');
   const learned = store.isSongMarked(markId, 'learned');
   const isNew = Boolean(chart.isNew && !store.isSongOpened(chart.id));
-  const num = options.showNumber && entry.playlistIndex >= 0
-    ? `<span class="song-row-num" aria-hidden="true">${entry.playlistIndex + 1}</span>`
-    : '';
-  const artist = options.keepPlaylistText ? entry.artist : (chart ? chart.artist : entry.artist);
-  const title = options.keepPlaylistText ? entry.title : (chart ? chart.title : entry.title);
+  const artist = chart ? chart.artist : entry.artist;
+  const title = chart ? chart.title : entry.title;
   if (!chart) {
     return `
       <div class="song-row-wrap" data-song-row="${esc(markId)}">
         <article class="song-row is-soon" data-song-key="${esc(entry.key)}" data-ready="false">
-          ${num}
           <div class="song-row-main">
             <span class="song-row-artist">${esc(artist)}</span>
             <strong class="song-row-title">${esc(title)}</strong>
@@ -264,7 +244,6 @@ function entryRowHTML(entry, options = {}) {
   return `
     <div class="song-row-wrap" data-song-row="${esc(markId)}">
       <a class="song-row is-ready theme-${chart.theme}" href="#/songs/${esc(chart.id)}" data-song-key="${esc(entry.key)}" data-ready="true" data-chart-id="${esc(chart.id)}">
-        ${num}
         <div class="song-row-main">
           <span class="song-row-artist">${esc(chart.artist)}</span>
           <strong class="song-row-title">${esc(chart.title)}</strong>
@@ -283,27 +262,6 @@ function entryRowHTML(entry, options = {}) {
     </div>`;
 }
 
-function playlistEntries() {
-  return PLAYLIST.map((item) => {
-    const chart = CHART_BY_KEY.get(item.key) || null;
-    return { key: item.key, title: item.title, artist: item.artist, chart, playlistIndex: item.index };
-  });
-}
-
-function playlistHTML() {
-  const all = playlistEntries();
-  const rows = all.filter((entry) => matchesEntry(entry));
-  const ready = rows.filter((entry) => entry.chart).length;
-  const active = filterStateActive();
-  const html = rows.length
-    ? rows.map((entry) => entryRowHTML(entry, { showNumber: true, keepPlaylistText: true })).join('')
-    : noMatchHTML();
-  const count = active
-    ? `${rows.length} of ${all.length} songs match · ${ready} ready`
-    : `${all.length} songs · ${all.filter((entry) => entry.chart).length} ready`;
-  return { html, count, countLabel: 'My playlist' };
-}
-
 function favouritesHTML() {
   const all = songEntries();
   const favourites = all.filter(isFavouriteEntry);
@@ -312,18 +270,18 @@ function favouritesHTML() {
   const active = filterStateActive();
   let html;
   if (!favourites.length) {
-    html = `<div class="song-empty"><strong>No favourites yet.</strong><p>Tap the heart on any song to save it here. It stays on this phone and works offline.</p></div>`;
+    html = `<div class="song-empty"><strong>No favorites yet.</strong><p>Tap the heart on any song to save it here. It stays on this phone and works offline.</p></div>`;
   } else if (!rows.length) {
-    html = noMatchHTML('No favourite song matches these filters. Tap Clear all filters to see all favourites.');
+    html = noMatchHTML('No favorite song matches these filters. Tap Clear all filters to see all favorites.');
   } else {
     html = rows.map((entry) => entryRowHTML(entry)).join('');
   }
   const count = !favourites.length
-    ? '0 favourites'
+    ? '0 favorites'
     : active
-      ? `${rows.length} of ${favourites.length} favourite songs match · ${ready} ready`
-      : `${favourites.length} favourites · ${favourites.filter((entry) => entry.chart).length} ready`;
-  return { html, count, countLabel: 'Favourites' };
+      ? `${rows.length} of ${favourites.length} favorite songs match · ${ready} ready`
+      : `${favourites.length} favorites · ${favourites.filter((entry) => entry.chart).length} ready`;
+  return { html, count, countLabel: 'Favorites' };
 }
 
 function allSongsHTML() {
@@ -371,26 +329,16 @@ function bandsHTML() {
 
 function browserParts() {
   if (BROWSER.view === 'favourites') return favouritesHTML();
-  if (BROWSER.view === 'all') return allSongsHTML();
   if (BROWSER.view === 'bands') return bandsHTML();
-  return playlistHTML();
+  return allSongsHTML();
 }
 
 function browserProgress() {
-  if (BROWSER.view === 'playlist') {
-    const all = playlistEntries();
-    const ready = all.filter((entry) => entry.chart).length;
-    return {
-      label: 'Playlist charts ready',
-      text: `${ready} / ${all.length}`,
-      pct: Math.round((ready / Math.max(1, all.length)) * 100)
-    };
-  }
   if (BROWSER.view === 'favourites') {
     const favourites = songEntries().filter(isFavouriteEntry);
     const ready = favourites.filter((entry) => entry.chart).length;
     return {
-      label: 'Favourites with charts',
+      label: 'Favorites with charts',
       text: `${ready} / ${favourites.length}`,
       pct: favourites.length ? Math.round((ready / favourites.length) * 100) : 0
     };
@@ -491,7 +439,7 @@ function chordsInOrderMarkup(song) {
       <div class="wc-jumps" role="group" aria-label="Jump to a section">
         ${sections.map((section, index) => {
           const done = practisedSections.has(section.name);
-          const label = `${section.name}${section.repeat > 1 ? ` x${section.repeat}` : ''}${done ? ', practised' : ''}`;
+          const label = `${section.name}${section.repeat > 1 ? ` x${section.repeat}` : ''}${done ? ', practiced' : ''}`;
           return `<button type="button" class="wc-jump${done ? ' is-practised' : ''}" data-wc-jump="${index}" aria-pressed="false" aria-label="${esc(label)}">${esc(section.name)}${section.repeat > 1 ? ` x${section.repeat}` : ''}${done ? `<span class="wc-jump-tick" aria-hidden="true">${icon('check')}</span>` : ''}</button>`;
         }).join('')}
       </div>` : '';
@@ -500,7 +448,7 @@ function chordsInOrderMarkup(song) {
     const heading = full && line.isSectionStart ? `
       <div class="wc-section-head${done ? ' is-practised' : ''}" data-wc-section-head="${line.sectionIndex}">
         <span class="wc-section-name">${esc(line.sectionName)}</span>
-        ${done ? `<span class="wc-section-tick" role="img" aria-label="Practised in practice mode">${icon('check')}</span>` : ''}
+        ${done ? `<span class="wc-section-tick" role="img" aria-label="Practiced in practice mode">${icon('check')}</span>` : ''}
         ${line.repeat > 1 ? `<span class="wc-section-repeat">x${line.repeat}</span>` : ''}
         <span class="wc-section-meta">${line.sectionBarCount} ${line.sectionBarCount === 1 ? 'bar' : 'bars'}</span>
       </div>` : '';
@@ -869,7 +817,7 @@ function songMarksMarkup(song) {
   const inSet = store.isInSetlist(song.id);
   return `
     <div class="song-marks-row" data-song-marks>
-      <button type="button" class="song-mark-btn${favourite ? ' is-on' : ''}" data-song-fav-toggle aria-pressed="${favourite ? 'true' : 'false'}" aria-label="${favourite ? 'Remove' : 'Add'} ${esc(song.title)} ${favourite ? 'from' : 'to'} favourites">${icon('heart')}<span data-song-fav-label>${favourite ? 'Favourite saved' : 'Add to favourites'}</span></button>
+      <button type="button" class="song-mark-btn${favourite ? ' is-on' : ''}" data-song-fav-toggle aria-pressed="${favourite ? 'true' : 'false'}" aria-label="${favourite ? 'Remove' : 'Add'} ${esc(song.title)} ${favourite ? 'from' : 'to'} favorites">${icon('heart')}<span data-song-fav-label>${favourite ? 'Favorite saved' : 'Add to favorites'}</span></button>
       <button type="button" class="song-mark-btn is-learn${learned ? ' is-on' : ''}" data-song-learned-toggle aria-pressed="${learned ? 'true' : 'false'}">${icon('check')}<span data-song-learned-label>${learned ? 'Learned' : 'Mark as learned'}</span></button>
       <button type="button" class="song-mark-btn is-set${inSet ? ' is-on' : ''}" data-song-setlist-toggle aria-pressed="${inSet ? 'true' : 'false'}" aria-label="${inSet ? 'Remove' : 'Add'} ${esc(song.title)} ${inSet ? 'from' : 'to'} your setlist">${icon('pick')}<span data-song-setlist-label>${inSet ? 'In your setlist' : 'Add to setlist'}</span></button>
       <button type="button" class="song-mark-btn song-undo-btn" data-song-undo disabled aria-label="Undo last change">${icon('reset')}<span>Undo</span></button>
@@ -887,9 +835,9 @@ function bindSongMarks(view, song, undo, onSetlistChange) {
     const on = store.isSongMarked(song.id, 'favourite');
     favBtn.classList.toggle('is-on', on);
     favBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    favBtn.setAttribute('aria-label', `${on ? 'Remove' : 'Add'} ${song.title} ${on ? 'from' : 'to'} favourites`);
+    favBtn.setAttribute('aria-label', `${on ? 'Remove' : 'Add'} ${song.title} ${on ? 'from' : 'to'} favorites`);
     const label = favBtn.querySelector('[data-song-fav-label]');
-    if (label) label.textContent = on ? 'Favourite saved' : 'Add to favourites';
+    if (label) label.textContent = on ? 'Favorite saved' : 'Add to favorites';
   };
   const paintLearn = () => {
     const on = store.isSongMarked(song.id, 'learned');
@@ -935,13 +883,13 @@ function bindSongMarks(view, song, undo, onSetlistChange) {
     store.setSongMarked(song.id, 'favourite', next);
     paintFav();
     if (status) status.textContent = next
-      ? 'Saved to Favourites. Open Favourites on the Songs page to find it fast.'
-      : 'Removed from Favourites.';
+      ? 'Saved to Favorites. Open Favorites on the Songs page to find it fast.'
+      : 'Removed from Favorites.';
     if (undo) undo.push('favourite', () => {
       store.setSongMarked(song.id, 'favourite', previous);
       paintFav();
-      if (status) status.textContent = previous ? 'Undid change. Favourite is back.' : 'Undid change. Favourite removed.';
-      showToast(previous ? 'Undid change. Favourite is back.' : 'Undid change. Favourite removed.');
+      if (status) status.textContent = previous ? 'Undid change. Favorite is back.' : 'Undid change. Favorite removed.';
+      showToast(previous ? 'Undid change. Favorite is back.' : 'Undid change. Favorite removed.');
     });
   });
   learnBtn.addEventListener('click', () => {
@@ -1089,12 +1037,12 @@ export function renderSongs(view) {
     <header class="page-head songs-head">
       <p class="eyebrow">Song room</p>
       <h1 class="page-title">Songs</h1>
-      <p class="page-lede">Start with your own playlist. Then search, filter by band, key or difficulty, or open Favourites. Ready songs open a full chart, lane and easy acoustic version.</p>
+      <p class="page-lede">Start with all songs. Search, filter by band, key or difficulty, or open Favorites. Ready songs open a full chart, lane and easy acoustic version.</p>
     </header>
 
     <details class="songs-help" data-songs-help>
       <summary>
-        <span class="songs-help-title">${icon('info')} Help: difficulty, key, capo and favourites</span>
+        <span class="songs-help-title">${icon('info')} Help: difficulty, key, capo and favorites</span>
         <span class="songs-help-chev" aria-hidden="true">${icon('arrowRight')}</span>
       </summary>
       <div class="songs-help-body">
@@ -1102,7 +1050,7 @@ export function renderSongs(view) {
           <div><dt>Difficulty</dt><dd>Easy has open chords and simple changes. Medium adds barre chords (one finger across strings) or faster changes. Hard has fast changes and harder shapes.</dd></div>
           <div><dt>Key</dt><dd>The key is the home sound of a song. Open a song and use Key changer to move it up or down in half steps. One half step is one fret.</dd></div>
           <div><dt>Capo</dt><dd>A capo is a clamp that holds the strings at a fret. Capo finder tells you where to put it and which easy shapes to play so you stay in the song's key. It works in standard tuning only.</dd></div>
-          <div><dt>Favourites</dt><dd>Tap the heart on a song to save it. Open Favourites to see saved songs fast. Tap Mark as learned on a song page when you can play it. Everything saves on this phone and works offline.</dd></div>
+          <div><dt>Favorites</dt><dd>Tap the heart on a song to save it. Open Favorites to see saved songs fast. Tap Mark as learned on a song page when you can play it. Everything saves on this phone and works offline.</dd></div>
         </dl>
       </div>
     </details>
@@ -1131,17 +1079,14 @@ export function renderSongs(view) {
         <input id="song-search-input" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="Search song, band or artist" value="${esc(BROWSER.query)}" data-song-search aria-label="Search song, band or artist">
       </label>
       <div class="song-views" role="tablist" aria-label="Song views">
-        <button type="button" class="song-view-btn${BROWSER.view === 'playlist' ? ' is-active' : ''}" role="tab" aria-selected="${BROWSER.view === 'playlist' ? 'true' : 'false'}" data-song-view="playlist">
-          My playlist <span class="song-view-count">${PLAYLIST.length}</span>
+        <button type="button" class="song-view-btn${BROWSER.view === 'all' ? ' is-active' : ''}" role="tab" aria-selected="${BROWSER.view === 'all' ? 'true' : 'false'}" data-song-view="all">
+          All songs <span class="song-view-count">${entries.length}</span>
         </button>
         <button type="button" class="song-view-btn${BROWSER.view === 'favourites' ? ' is-active' : ''}" role="tab" aria-selected="${BROWSER.view === 'favourites' ? 'true' : 'false'}" data-song-view="favourites">
-          Favourites <span class="song-view-count" data-fav-count>${favCount}</span>
+          Favorites <span class="song-view-count" data-fav-count>${favCount}</span>
         </button>
         <button type="button" class="song-view-btn${BROWSER.view === 'bands' ? ' is-active' : ''}" role="tab" aria-selected="${BROWSER.view === 'bands' ? 'true' : 'false'}" data-song-view="bands">
           Bands <span class="song-view-count">${groups.length}</span>
-        </button>
-        <button type="button" class="song-view-btn${BROWSER.view === 'all' ? ' is-active' : ''}" role="tab" aria-selected="${BROWSER.view === 'all' ? 'true' : 'false'}" data-song-view="all">
-          All songs <span class="song-view-count">${entries.length}</span>
         </button>
       </div>
       <div class="browser-progress" data-browser-progress>
@@ -1182,9 +1127,8 @@ export function renderSongs(view) {
           </label>
         </div>
         <div class="song-filter-chips" role="group" aria-label="Quick filters">
-          <button type="button" class="song-filter-chip${filter.playlist ? ' is-on' : ''}" data-song-filter-toggle="playlist" aria-pressed="${filter.playlist ? 'true' : 'false'}">${icon('songs')} In My playlist</button>
           <button type="button" class="song-filter-chip${filter.learned ? ' is-on' : ''}" data-song-filter-toggle="learned" aria-pressed="${filter.learned ? 'true' : 'false'}">${icon('check')} Learned</button>
-          <button type="button" class="song-filter-chip${filter.favourite ? ' is-on' : ''}" data-song-filter-toggle="favourite" aria-pressed="${filter.favourite ? 'true' : 'false'}">${icon('heart')} Favourite</button>
+          <button type="button" class="song-filter-chip${filter.favourite ? ' is-on' : ''}" data-song-filter-toggle="favourite" aria-pressed="${filter.favourite ? 'true' : 'false'}">${icon('heart')} Favorite</button>
           <button type="button" class="song-filter-chip${filter.new ? ' is-on' : ''}" data-song-filter-toggle="new" aria-pressed="${filter.new ? 'true' : 'false'}">${icon('bolt')} New</button>
         </div>
         <div class="song-filter-foot">
@@ -1294,8 +1238,8 @@ export function renderSongs(view) {
       if (item.dataset.songFav !== id) return;
       item.classList.toggle('is-on', next);
       item.setAttribute('aria-pressed', next ? 'true' : 'false');
-      item.setAttribute('aria-label', `${next ? 'Remove' : 'Add'} ${title} ${next ? 'from' : 'to'} favourites`);
-      item.title = next ? 'Favourite saved' : 'Add to favourites';
+      item.setAttribute('aria-label', `${next ? 'Remove' : 'Add'} ${title} ${next ? 'from' : 'to'} favorites`);
+      item.title = next ? 'Favorite saved' : 'Add to favorites';
     });
     if (favCountEl) favCountEl.textContent = String(songEntries().filter(isFavouriteEntry).length);
     if ((BROWSER.view === 'favourites' && !next) || (BROWSER.filters.favourite && !next)) {
@@ -1350,7 +1294,6 @@ function songFingeringsMarkup(song, chords) {
 }
 
 export function renderSong(view, song, options = {}) {
-  const index = SONGS.findIndex((item) => item.id === song.id);
   const chords = song.chords.map(resolveChord);
   const allPower = chords.every((chord) => chord.group === 'power');
   const chordTitle = chords.length === 1
@@ -1359,7 +1302,7 @@ export function renderSong(view, song, options = {}) {
   const wasNew = Boolean(song.isNew && !store.isSongOpened(song.id));
   if (wasNew) store.markSongOpened(song.id);
   recordRecentSong(song);
-  const topTag = wasNew ? 'New song' : song.firstWeek ? 'First week' : `Song ${index + 1} of ${SONGS.length}`;
+  const topTag = wasNew ? 'New song' : song.firstWeek ? 'First week' : 'Ready song';
   const leftHanded = store.getLeftHanded();
   const tabText = leftHanded ? mirrorTab(song.riff.tab) : song.riff.tab;
   const legendText = leftHanded ? mirrorLegend(song.riff.legend) : song.riff.legend;
@@ -1380,14 +1323,13 @@ export function renderSong(view, song, options = {}) {
     ${setMode ? `<div data-setlist-strip-slot>${setStrip}</div>` : ''}
     <article class="song-view theme-${song.theme}">
       <header class="song-hero">
-        <span class="song-watermark" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span>
         <p class="eyebrow">${esc(song.artist)}</p>
         <h1>${esc(song.title)}</h1>
         <p class="song-hero-blurb">${esc(song.blurb)}</p>
         <p class="song-listen"><span class="listen-label">Listen for</span>${esc(song.listen)}</p>
         <div class="song-practice-cta" data-song-practice-cta>
-          <a class="btn btn-primary btn-block" href="#/songs/${encodeURIComponent(song.id)}/practice" data-song-practice-link>${icon('play')} Practise this song</a>
-          <p class="song-practice-note" data-song-practice-note>${practiceDone > 0 ? `${icon('check')} ${practiceDone} of ${practiceSections.length} sections practised.` : 'Pick a section. Use the click at any speed.'}</p>
+          <a class="btn btn-primary btn-block" href="#/songs/${encodeURIComponent(song.id)}/practice" data-song-practice-link>${icon('play')} Practice this song</a>
+          <p class="song-practice-note" data-song-practice-note>${practiceDone > 0 ? `${icon('check')} ${practiceDone} of ${practiceSections.length} sections practiced.` : 'Pick a section. Use the click at any speed.'}</p>
         </div>
         <div class="song-facts">
           <div class="song-fact">

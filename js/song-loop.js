@@ -103,7 +103,7 @@ export function sectionLoopMarkup(song) {
         <button type="button" class="btn btn-stop btn-block" data-loop-stop hidden>Stop loop</button>
       </div>
       <div class="loop-mark-row">
-        <button type="button" class="btn btn-ghost loop-mark-btn" data-loop-mark aria-pressed="false">${icon('check')} <span data-loop-mark-label>Mark section as practised</span></button>
+        <button type="button" class="btn btn-ghost loop-mark-btn" data-loop-mark aria-pressed="false">${icon('check')} <span data-loop-mark-label>Mark section as practiced</span></button>
         <button type="button" class="btn btn-ghost loop-reset-btn" data-loop-reset disabled>Reset this section</button>
       </div>
       <p class="loop-mark-status" data-loop-mark-status role="status" aria-live="polite"></p>
@@ -212,9 +212,9 @@ export function bindSectionLoop(view, song, options = {}) {
       markBtn.classList.toggle('is-on', marked);
       markBtn.setAttribute('aria-pressed', marked ? 'true' : 'false');
     }
-    if (markLabel) markLabel.textContent = marked ? 'Marked as practised' : 'Mark section as practised';
+    if (markLabel) markLabel.textContent = marked ? 'Marked as practiced' : 'Mark section as practiced';
     if (resetSectionBtn) resetSectionBtn.disabled = !marked;
-    if (markStatus) markStatus.textContent = marked ? `${sections[selected].name} is marked as practised.` : '';
+    if (markStatus) markStatus.textContent = marked ? `${sections[selected].name} is marked as practiced.` : '';
   }
 
   function setSectionMark(on, index = selected, { fromUndo = false } = {}) {
@@ -224,7 +224,7 @@ export function bindSectionLoop(view, song, options = {}) {
     paintMark();
     const name = sections[index].name;
     if (fromUndo) {
-      if (statusEl) statusEl.textContent = on ? `Undid reset. ${name} is marked as practised again.` : `Undid mark. ${name} is not marked now.`;
+      if (statusEl) statusEl.textContent = on ? `Undid reset. ${name} is marked as practiced again.` : `Undid mark. ${name} is not marked now.`;
       return;
     }
     if (undo) undo.push(on ? 'section mark' : 'section reset', () => setSectionMark(!on, index, { fromUndo: true }));
@@ -331,7 +331,7 @@ export function bindSectionLoop(view, song, options = {}) {
     const next = !store.isSectionPractised(song.id, selected);
     setSectionMark(next, selected);
     if (statusEl) statusEl.textContent = next
-      ? `${sections[selected].name} marked as practised.`
+      ? `${sections[selected].name} marked as practiced.`
       : `${sections[selected].name} is not marked now.`;
   }
 

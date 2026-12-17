@@ -1458,11 +1458,6 @@ input.range,
   background: rgba(255, 255, 255, 0.018);
 }
 
-.song-row-num {
-  width: 25px;
-  font-size: 14px;
-}
-
 .song-row-artist {
   font-size: 12px;
 }

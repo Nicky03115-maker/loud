@@ -39,7 +39,7 @@ function partMarkup(song, sections, showWhole) {
   if (showWhole) {
     const allDone = sections.length > 0 && sections.every((section) => store.isSectionPracticeDone(song.id, section.name));
     parts.push(`
-      <button type="button" class="pm-part is-active" data-pm-part="whole" aria-pressed="true" aria-label="Whole song, ${sections.length} sections, ${sectionBarLabel(totalBars)}${allDone ? ', all sections practised' : ''}">
+      <button type="button" class="pm-part is-active" data-pm-part="whole" aria-pressed="true" aria-label="Whole song, ${sections.length} sections, ${sectionBarLabel(totalBars)}${allDone ? ', all sections practiced' : ''}">
         <span class="pm-part-main">
           <strong class="pm-part-name">Whole song</strong>
           <small class="pm-part-bars">${sections.length} sections · ${sectionBarLabel(totalBars)}</small>
@@ -51,7 +51,7 @@ function partMarkup(song, sections, showWhole) {
     const done = store.isSectionPracticeDone(song.id, section.name);
     const barLabel = sectionBarLabel(section.barCount);
     parts.push(`
-      <button type="button" class="pm-part${!showWhole && section.index === 0 ? ' is-active' : ''}" data-pm-part="${section.index}" aria-pressed="${!showWhole && section.index === 0 ? 'true' : 'false'}" aria-label="${esc(section.name)}, ${barLabel}${done ? ', practised' : ''}">
+      <button type="button" class="pm-part${!showWhole && section.index === 0 ? ' is-active' : ''}" data-pm-part="${section.index}" aria-pressed="${!showWhole && section.index === 0 ? 'true' : 'false'}" aria-label="${esc(section.name)}, ${barLabel}${done ? ', practiced' : ''}">
         <span class="pm-part-main">
           <strong class="pm-part-name">${esc(section.name)}</strong>
           <small class="pm-part-bars">${barLabel}${section.repeat > 1 ? ` · ${section.repeat} passes` : ''}</small>
@@ -104,7 +104,7 @@ export function renderSongPractice(view, song) {
       <header class="page-head">
         <p class="eyebrow">Practice mode</p>
         <h1 class="page-title">No sections yet.</h1>
-        <p class="page-lede">This song has no sections to practise.</p>
+        <p class="page-lede">This song has no sections to practice.</p>
       </header>
       <a class="btn btn-primary btn-block" href="#/songs/${encodeURIComponent(song.id)}">Back to song ${icon('arrowRight')}</a>`;
     return () => {};
@@ -208,7 +208,7 @@ export function renderSongPractice(view, song) {
     ${detailTopbar(`#/songs/${encodeURIComponent(song.id)}`, 'Song', '<span class="tag tag-ghost">Practice mode</span>')}
     <header class="page-head pm-head">
       <p class="eyebrow">${esc(song.artist)}</p>
-      <h1 class="page-title">Practise <span class="hero-hot">${esc(song.title)}.</span></h1>
+      <h1 class="page-title">Practice <span class="hero-hot">${esc(song.title)}.</span></h1>
       <p class="page-lede">Pick a part. LOUD clicks the beat. Start slow and speed up when you are ready.</p>
       <div class="pm-song-meta" aria-label="Song tempo and time signature">
         <span class="tag tag-yellow">${songBpm} BPM</span>
@@ -236,7 +236,7 @@ export function renderSongPractice(view, song) {
     <section class="sheet pm-stage" data-pm-stage data-phase="idle" aria-labelledby="pm-stage-title">
       <div class="section-head pm-stage-head">
         <div>
-          <p class="eyebrow">Now practising</p>
+          <p class="eyebrow">Now practicing</p>
           <h2 id="pm-stage-title" class="pm-current" data-pm-current>${esc(previewTitle())}</h2>
         </div>
         <span class="tag tag-yellow" data-pm-current-tag>${timeSig.label} · ${practiceBpm(songBpm, speedPct)} BPM</span>
@@ -552,7 +552,7 @@ export function renderSongPractice(view, song) {
     const totalBars = totalPracticeBars(sections);
     const allDone = sections.every((section) => store.isSectionPracticeDone(song.id, section.name));
     wholeBtn.classList.toggle('is-done', allDone);
-    wholeBtn.setAttribute('aria-label', `Whole song, ${sections.length} sections, ${sectionBarLabel(totalBars)}${allDone ? ', all sections practised' : ''}`);
+    wholeBtn.setAttribute('aria-label', `Whole song, ${sections.length} sections, ${sectionBarLabel(totalBars)}${allDone ? ', all sections practiced' : ''}`);
     const tick = wholeBtn.querySelector('.pm-part-tick');
     if (tick) {
       tick.classList.toggle('is-done', allDone);
@@ -564,7 +564,7 @@ export function renderSongPractice(view, song) {
     const button = partButton(section.index);
     if (!button) return;
     button.classList.toggle('is-done', done);
-    button.setAttribute('aria-label', `${section.name}, ${sectionBarLabel(section.barCount)}${done ? ', practised' : ''}`);
+    button.setAttribute('aria-label', `${section.name}, ${sectionBarLabel(section.barCount)}${done ? ', practiced' : ''}`);
     const tick = button.querySelector('.pm-part-tick');
     if (tick) {
       tick.classList.toggle('is-done', done);
@@ -686,9 +686,9 @@ export function renderSongPractice(view, song) {
     clearBeatHighlight();
     paintChords(section, null);
     if (reason === 'autoOff') {
-      statusEl.textContent = `${section.name} done. Auto-advance is off. Stopped at the end of the section. Marked as practised.`;
+      statusEl.textContent = `${section.name} done. Auto-advance is off. Stopped at the end of the section. Marked as practiced.`;
     } else {
-      statusEl.textContent = `${section.name} done. You finished the song in practice mode. Marked as practised.`;
+      statusEl.textContent = `${section.name} done. You finished the song in practice mode. Marked as practiced.`;
     }
     paintBackingState();
   }

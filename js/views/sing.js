@@ -167,7 +167,7 @@ function singMarkup() {
         <dl>
           <div><dt>Pitch check</dt><dd>Hear the note, then sing a soft "ah" on it. Allow the mic if you want. If the mic does not work, tap the fallback button.</dd></div>
           <div><dt>Warmups and games</dt><dd>Keep every sound soft and easy. Stop at any pain, tickle or tired voice.</dd></div>
-          <div><dt>No mic?</dt><dd>Use the fallback buttons and follow by ear. You can still practise and log your try.</dd></div>
+          <div><dt>No mic?</dt><dd>Use the fallback buttons and follow by ear. You can still practice and log your try.</dd></div>
           <div><dt>Safe scream</dt><dd>A quiet fry sound only. Never push a throat scream. If it hurts, stop and rest.</dd></div>
         </dl>
       </div>

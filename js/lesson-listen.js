@@ -475,7 +475,7 @@ export function setupLessonListening({ view, lesson, onAllDone }) {
   const alreadyDone = store.isDone(lesson.id);
   if (alreadyDone) {
     paintLiveOff('mic off');
-    paintCoach('off', 'Lesson done', 'This lesson is already done. Tap Start listening to practise again, or use the tick buttons.');
+    paintCoach('off', 'Lesson done', 'This lesson is already done. Tap Start listening to practice again, or use the tick buttons.');
     paintToggle();
   } else if (!store.getMicIntroSeen()) {
     ensureMicIntro().then((allowed) => {

@@ -14,7 +14,11 @@ export const DRILL_COINS = 4;
 export const LANE_COINS = 4;
 export const LANE_PAID_PER_DAY = 2;
 export const DAY_COINS = 5;
-export const GAME_COST = 5;
+export const GAME_COST = 0;
+export const GAME_RUN_COINS = 2;
+export const GAME_PAID_RUNS_PER_DAY = 3;
+export const SHRED_COINS = 1;
+export const SHRED_PAID_PER_DAY = 3;
 export const GAME_SECONDS = 45;
 export const DAILY_COINS = 3;
 export const RIFF_COINS = 3;
@@ -45,7 +49,7 @@ export const DAILY_CHALLENGES = [
   { id: 'clap-90', title: 'Clap 4 steady beats at 90 BPM', how: 'Use the metronome at 90 and clap on each click. Do it 4 times.', tag: 'No mic needed' },
   { id: 'g-8', title: 'Play the G chord 8 times', how: 'Use the open G shape. Strum slowly and keep it clean.', tag: 'No mic needed' },
   { id: 'hum-5', title: 'Hum a soft note for 5 seconds', how: 'Take a breath and hum gently. Stop if your throat tickles.', tag: 'No mic needed' },
-  { id: 'song-chord', title: 'Play the first chord of one song 5 times', how: 'Open My playlist. Pick a song and play its first chord 5 times.', tag: 'No mic needed' },
+  { id: 'song-chord', title: 'Play the first chord of one song 5 times', how: 'Open Songs and pick a song. Play its first chord 5 times.', tag: 'No mic needed' },
   { id: 'strum-20', title: 'Strum a steady 4-count for 20 seconds', how: 'Count 1, 2, 3, 4 and strum down each time. Keep it slow.', tag: 'No mic needed' },
   { id: 'check-string', title: 'Check one string by ear', how: 'Play the low E string and listen. Is it too high or too low?', tag: 'No mic needed' }
 ];
@@ -82,6 +86,8 @@ function emptyState() {
     game: { plays: 0, best: 0, totalScore: 0, lastScore: 0, levels: { warmup: false, garage: false, main: false } },
     daily: { day: '', doneAt: 0 },
     shredUses: 0,
+    gamePaidByDay: {},
+    shredPaidByDay: {},
     rewards: {},
     milestones: {}
   };
@@ -100,6 +106,17 @@ function flagMap(value) {
     if (typeof key === 'string' && key.length > 0 && key.length <= 160) {
       out[key] = typeof stamp === 'number' ? stamp : true;
     }
+  }
+  return out;
+}
+
+function countMap(value) {
+  const out = {};
+  if (!value || typeof value !== 'object') return out;
+  for (const [key, count] of Object.entries(value)) {
+    if (typeof key !== 'string' || key.length === 0 || key.length > 20) continue;
+    const number = int(count);
+    if (number > 0) out[key] = number;
   }
   return out;
 }
@@ -145,6 +162,8 @@ function cleanState(value) {
       doneAt: value.daily && Number.isFinite(Number(value.daily.doneAt)) ? Number(value.daily.doneAt) : 0
     },
     shredUses: int(value.shredUses),
+    gamePaidByDay: countMap(value.gamePaidByDay),
+    shredPaidByDay: countMap(value.shredPaidByDay),
     rewards: flagMap(value.rewards),
     milestones: flagMap(value.milestones)
   };
@@ -615,10 +634,11 @@ export function didPassLevel(levelId, score, stopped = false) {
   return Math.round(Number(score) || 0) >= riffLevel(levelId).target;
 }
 
-export function recordGameRun({ score, levelId, stopped = false } = {}) {
+export function recordGameRun({ score, levelId, stopped = false, now = new Date() } = {}) {
   const value = int(score);
   const previousBest = state.game.best;
   const level = levelId ? riffLevel(levelId) : null;
+  const day = dayKey(now);
   state.game.plays += 1;
   state.game.lastScore = value;
   state.game.totalScore += value;
@@ -628,6 +648,13 @@ export function recordGameRun({ score, levelId, stopped = false } = {}) {
     levelPassedNow = !state.game.levels[level.id];
     state.game.levels[level.id] = true;
   }
+  const paidBefore = int(state.gamePaidByDay[day]);
+  let coinsAwarded = 0;
+  if (!stopped && paidBefore < GAME_PAID_RUNS_PER_DAY) {
+    coinsAwarded = addCoins(GAME_RUN_COINS);
+    state.gamePaidByDay[day] = paidBefore + 1;
+  }
+  const paidToday = int(state.gamePaidByDay[day]);
   save();
   return {
     newBest: value > previousBest,
@@ -636,7 +663,13 @@ export function recordGameRun({ score, levelId, stopped = false } = {}) {
     level: level ? level.id : null,
     levelPassed: level ? Boolean(state.game.levels[level.id]) : false,
     levelPassedNow,
-    levelTarget: level ? level.target : 0
+    levelTarget: level ? level.target : 0,
+    coinsAwarded,
+    coins: state.coins,
+    paidToday,
+    paidLimit: GAME_PAID_RUNS_PER_DAY,
+    dailyLimitReached: paidToday >= GAME_PAID_RUNS_PER_DAY,
+    stopped
   };
 }
 
@@ -699,10 +732,29 @@ export function getPracticeCalendar(now = new Date()) {
   return { year, month, monthLabel, weekdays: ['M', 'T', 'W', 'T', 'F', 'S', 'S'], cells, practised };
 }
 
-export function recordShredUse() {
+export function recordShredPress(now = new Date()) {
+  const day = dayKey(now);
   state.shredUses += 1;
+  const paidBefore = int(state.shredPaidByDay[day]);
+  let coins = 0;
+  if (paidBefore < SHRED_PAID_PER_DAY) {
+    coins = addCoins(SHRED_COINS);
+    state.shredPaidByDay[day] = paidBefore + 1;
+  }
+  const paidToday = int(state.shredPaidByDay[day]);
   save();
-  return state.shredUses;
+  return {
+    coins,
+    uses: state.shredUses,
+    paidToday,
+    paidLimit: SHRED_PAID_PER_DAY,
+    dailyLimitReached: paidToday >= SHRED_PAID_PER_DAY,
+    balance: state.coins
+  };
+}
+
+export function recordShredUse() {
+  return recordShredPress().uses;
 }
 
 // ---------------------------------------------------------------------------
@@ -711,6 +763,9 @@ export function recordShredUse() {
 
 export function getExtras(now = new Date()) {
   const streak = computeStreak(now);
+  const today = dayKey(now);
+  const gamePaidToday = int(state.gamePaidByDay[today]);
+  const shredPaidToday = int(state.shredPaidByDay[today]);
   return {
     coins: state.coins,
     coinsEarned: state.coinsEarned,
@@ -728,6 +783,14 @@ export function getExtras(now = new Date()) {
       bestScore: state.lanes.bestScore,
       perfect: state.lanes.perfect
     },
+    gamePaidToday,
+    gamePaidLimit: GAME_PAID_RUNS_PER_DAY,
+    gameRunCoins: GAME_RUN_COINS,
+    gameDailyCoins: GAME_RUN_COINS * GAME_PAID_RUNS_PER_DAY,
+    shredPaidToday,
+    shredPaidLimit: SHRED_PAID_PER_DAY,
+    shredCoins: SHRED_COINS,
+    shredDailyCoins: SHRED_COINS * SHRED_PAID_PER_DAY,
     gameCost: GAME_COST,
     gameSeconds: GAME_SECONDS
   };
@@ -802,10 +865,10 @@ export function getBadges() {
     { id: 'songs-5', name: 'Five Songs', how: 'Finish 5 different song lanes.', icon: 'songs', current: uniqueSongs, target: 5 },
     { id: 'first-lesson-lane', name: 'Lesson on Rails', how: 'Finish a lesson drill in the scrolling lane.', icon: 'metro', current: state.lanes.lessonDrills, target: 1 },
     { id: 'lane-90', name: 'Lane Sharpshooter', how: 'Score 90% or more on a lane with mic scoring on.', icon: 'bolt', current: state.lanes.perfect, target: 1 },
-    { id: 'streak-3', name: 'Flame On', how: 'Practise 3 days in a row.', icon: 'flame', current: bestStreak, target: 3 },
-    { id: 'streak-7', name: 'Week of Loud', how: 'Practise 7 days in a row.', icon: 'flame', current: bestStreak, target: 7 },
-    { id: 'streak-14', name: 'Two Week Thunder', how: 'Practise 14 days in a row.', icon: 'flame', current: bestStreak, target: 14 },
-    { id: 'streak-30', name: 'Thirty Day Storm', how: 'Practise 30 days in a row.', icon: 'flame', current: bestStreak, target: 30 },
+    { id: 'streak-3', name: 'Flame On', how: 'Practice 3 days in a row.', icon: 'flame', current: bestStreak, target: 3 },
+    { id: 'streak-7', name: 'Week of Loud', how: 'Practice 7 days in a row.', icon: 'flame', current: bestStreak, target: 7 },
+    { id: 'streak-14', name: 'Two Week Thunder', how: 'Practice 14 days in a row.', icon: 'flame', current: bestStreak, target: 14 },
+    { id: 'streak-30', name: 'Thirty Day Storm', how: 'Practice 30 days in a row.', icon: 'flame', current: bestStreak, target: 30 },
     { id: 'tuner-all', name: 'In Tune', how: 'Tune all six strings in the tuner.', icon: 'wave', current: tunedStrings, target: 6 },
     { id: 'sing-clean', name: 'Clean Note', how: 'Sing one clean note in a pitch check.', icon: 'sing', current: state.cleanNotes, target: 1 },
     { id: 'sing-10', name: 'Ten Clean Notes', how: 'Sing 10 clean notes.', icon: 'sing', current: state.cleanNotes, target: 10 },

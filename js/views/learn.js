@@ -80,7 +80,7 @@ function lessonRow(lesson, nextLesson) {
 const DAILY_IDEAS = [
   { label: 'Tune all six strings', href: '#/tools/tuner', icon: 'wave' },
   { label: 'Clap 4 beats at 90 BPM', href: '#/tools/metronome', icon: 'metro' },
-  { label: 'Play a ready song from your playlist', href: '#/songs', icon: 'songs' },
+  { label: 'Play a ready song from Songs', href: '#/songs', icon: 'songs' },
   { label: 'Try a short drill in the lane', href: '#/lane', icon: 'play' },
   { label: 'Sing a soft 5-note pitch check', href: '#/sing', icon: 'sing' },
   { label: 'Look up an easy chord shape', href: '#/tools/chords', icon: 'grid' }
@@ -149,7 +149,7 @@ export function renderLearn(view) {
     : `Up next · Lesson ${nextLesson.number} · ${nextLesson.minutes} min`;
   const todayTitle = allDone ? 'Pick a song and make it loud.' : esc(nextLesson.title);
   const todayLine = allDone
-    ? 'You finished every lesson. Choose a ready song from your playlist and run it in the lane.'
+    ? 'You finished every lesson. Choose a ready song from Songs and run it in the lane.'
     : `Today: ${esc(nextLesson.subtitle)}. Do it slowly 3 times, then tick it off.`;
   const extras = getExtras();
   const daily = getDailyChallenge();
@@ -400,7 +400,7 @@ export function renderLearn(view) {
         </div>
         <span class="tag tag-yellow">${icon('clock')} 5 to 20 min</span>
       </div>
-      <p>Pick a short timer and practise. The timer keeps going if your phone locks. See your real practice minutes add up. No microphone needed.</p>
+      <p>Pick a short timer and practice. The timer keeps going if your phone locks. See your real practice minutes add up. No microphone needed.</p>
       <div class="trainer-learn-facts" aria-hidden="true">
         <span>5, 10, 15 or 20 min</span>
         <span>Open timer counts up</span>

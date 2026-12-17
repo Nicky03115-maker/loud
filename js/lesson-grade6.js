@@ -601,7 +601,7 @@ export const GRADE6_LESSONS = [
     steps: [
       {
         title: 'Open a song page',
-        text: 'Open the song Father of Mine from My playlist. Look at the top of the page first. Check the tuning and the key. Then scroll to the chord chart. Turn on left-handed mode in Me so the chord shapes match your guitar.',
+        text: 'Open the song Father of Mine from Songs. Look at the top of the page first. Check the tuning and the key. Then scroll to the chord chart. Turn on left-handed mode in Me so the chord shapes match your guitar.',
         link: { label: 'Open Father of Mine', href: '#/songs/father-of-mine' },
         smallHands: 'Use the chord diagrams on the song page. Use Easy shapes if they are shown.',
         lefty: 'Turn on left-handed mode in Me. The chord diagrams on the song page will match your guitar.',
@@ -625,7 +625,7 @@ export const GRADE6_LESSONS = [
       },
       {
         title: 'Use the jump buttons',
-        text: 'Above the chart is a row of buttons, one for each section. Tap Chorus to jump to the chorus. Tap Verse to jump back. The page moves to that part for you. Use the jump buttons to practise one section at a time.',
+        text: 'Above the chart is a row of buttons, one for each section. Tap Chorus to jump to the chorus. Tap Verse to jump back. The page moves to that part for you. Use the jump buttons to practice one section at a time.',
         link: { label: 'Open Father of Mine', href: '#/songs/father-of-mine' },
         pattern: { label: 'Jump buttons', items: ['Tap Intro', 'Play it', 'Tap Chorus', 'Play it'] },
         smallHands: 'Jump to a short section first. Then jump to a longer one.',
@@ -726,7 +726,7 @@ export const GRADE6_LESSONS = [
     steps: [
       {
         title: 'Pick one full song',
-        text: 'Open Songs and pick one ready full song you like. Father of Mine is in My playlist. Check the tuning first. Turn on left-handed mode in Me so the chord diagrams match your guitar. You do not need to play it fast today.',
+        text: 'Open Songs and pick one ready full song you like. Father of Mine is in Songs. Check the tuning first. Turn on left-handed mode in Me so the chord diagrams match your guitar. You do not need to play it fast today.',
         link: { label: 'Open Father of Mine', href: '#/songs/father-of-mine' },
         smallHands: 'Pick a song with chords that feel good in your hand today.',
         lefty: 'Use left-handed mode. The chord shapes on the song page will match your guitar.',

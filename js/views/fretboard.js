@@ -73,7 +73,7 @@ function bestMarkup(data) {
 function friendlyLine(score) {
   if (score === FRET_QUIZ_TOTAL) return 'Perfect score! You know the fretboard.';
   if (score >= 8) return 'Great job! You know your way around the neck.';
-  if (score >= 6) return 'Good work! Keep practising.';
+  if (score >= 6) return 'Good work! Keep practicing.';
   if (score >= 4) return 'Nice try! Every quiz helps you remember.';
   return 'Good try! Look at the map and play again.';
 }
@@ -493,7 +493,7 @@ export function renderFretboard(view) {
     if (note.flatName) message += ` ${note.name} is the same as ${note.flatName}.`;
     const sound = playNoteTone(note.midi);
     if (sound.reason === 'off') message += ' Sound is off. Turn it on in Me to hear notes.';
-    else if (sound.reason === 'unavailable') message += ' This phone could not play the sound. Read the note name to practise.';
+    else if (sound.reason === 'unavailable') message += ' This phone could not play the sound. Read the note name to practice.';
     if (readoutEl) readoutEl.textContent = message;
   }
 

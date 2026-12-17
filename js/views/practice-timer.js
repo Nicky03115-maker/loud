@@ -37,7 +37,7 @@ export function renderPracticeTimer(view) {
       <header class="page-head pt-head">
         <p class="eyebrow">Practice Timer</p>
         <h1 class="page-title">Focus for a <span class="hero-hot">few minutes.</span></h1>
-        <p class="page-lede">Pick a short timer and practise. Tap Start. The timer keeps going if your phone locks or the tab is hidden. No microphone needed.</p>
+        <p class="page-lede">Pick a short timer and practice. Tap Start. The timer keeps going if your phone locks or the tab is hidden. No microphone needed.</p>
       </header>
 
       <section class="sheet pt-card" data-practice-timer data-practice-phase="idle" data-practice-mode="target" data-practice-selected="${PRACTICE_DEFAULT_MINUTES}" aria-labelledby="pt-card-title">

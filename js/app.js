@@ -16,6 +16,7 @@ import { renderSongFinder } from './views/song-finder.js';
 import { renderSing } from './views/sing.js';
 import { renderMe } from './views/me.js';
 import { renderMyProgress } from './views/my-progress.js';
+import { renderShop } from './views/shop.js';
 import { renderGoals } from './views/goals.js';
 import { renderSetlist } from './views/setlist.js';
 import { renderCalibrationHub, renderTunerCalibration, renderChordCalibration } from './views/calibration.js';
@@ -78,6 +79,7 @@ function parseRoute() {
   if (section === 'songs-i-can-play') return { name: 'songFinder', tab: 'songs' };
   if (section === 'my-progress') return { name: 'myProgress', tab: 'me' };
   if (section === 'goals') return { name: 'goals', tab: 'me' };
+  if (section === 'shop') return { name: 'shop', tab: 'me' };
   if (section === 'setlist') return { name: 'setlist', tab: 'songs' };
   if (section === 'lesson') return { name: 'lesson', id: parts[1] || '', tab: 'learn' };
   if (section === 'riff') return { name: 'riff', id: parts[1] || '', tab: 'learn' };
@@ -240,7 +242,7 @@ function renderRoute() {
     const song = getSong(route.id);
     if (song) {
       assignedCleanup = renderSongPractice(view, song);
-      title = `Practise ${song.title}`;
+      title = `Practice ${song.title}`;
     } else {
       ({ title } = renderMissing());
     }
@@ -253,6 +255,9 @@ function renderRoute() {
   } else if (route.name === 'goals') {
     assignedCleanup = renderGoals(view);
     title = 'My goals';
+  } else if (route.name === 'shop') {
+    renderShop(view);
+    title = 'Shop';
   } else if (route.name === 'me') {
     renderMe(view);
     title = 'Me';

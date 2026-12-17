@@ -72,6 +72,12 @@ function cleanYesterday(value) {
   return { day: value.day.slice(0, 10), done: count };
 }
 
+function cleanReason(value) {
+  const text = String(value || 'a ready song to try');
+  if (/my playlist/i.test(text)) return 'next in your song list';
+  return text.replace(/favourite/gi, 'favorite');
+}
+
 function cleanPlan(plan) {
   if (!plan || typeof plan !== 'object') return null;
   const pair = plan.pair;
@@ -99,7 +105,7 @@ function cleanPlan(plan) {
       id: song.id.slice(0, 160),
       title: String(song.title || '').slice(0, 160),
       artist: String(song.artist || '').slice(0, 160),
-      reason: String(song.reason || 'a ready song to try').slice(0, 80)
+      reason: cleanReason(song.reason).slice(0, 80)
     }
   };
 }
@@ -220,13 +226,13 @@ function chooseSong() {
     const chart = CHART_BY_KEY.get(item.key);
     if (!chart) continue;
     if (!store.isSongMarked(chart.id, 'learned')) {
-      return { id: chart.id, title: chart.title, artist: chart.artist, reason: 'next in My playlist' };
+      return { id: chart.id, title: chart.title, artist: chart.artist, reason: 'next in your song list' };
     }
   }
 
   const favourite = SONGS.find((song) => store.isSongMarked(song.id, 'favourite') && !store.isSongMarked(song.id, 'learned'));
   if (favourite) {
-    return { id: favourite.id, title: favourite.title, artist: favourite.artist, reason: 'a favourite you have not learned' };
+    return { id: favourite.id, title: favourite.title, artist: favourite.artist, reason: 'a favorite you have not learned' };
   }
 
   const newSong = SONGS.find((song) => song.isNew && !store.isSongOpened(song.id) && !store.isSongMarked(song.id, 'learned'));

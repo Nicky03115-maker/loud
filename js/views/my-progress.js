@@ -2,7 +2,6 @@
 // This page only reads saved progress. The only new save is recent songs.
 
 import { LESSONS, SONGS } from '../data.js';
-import { PLAYLIST, songKey } from '../playlist.js';
 import { RIFF_COURSE } from '../riff-course.js';
 import { store } from '../store.js';
 import { getBadges, getExtras, getThisWeek } from '../extras.js';
@@ -11,19 +10,9 @@ import { getRecentSongs } from '../recent-songs.js';
 import { getGoalsSummary } from '../goals.js';
 import { detailTopbar, esc } from '../ui.js';
 import { icon } from '../icons.js';
+import { avatarBadgeMarkup } from '../shop.js';
 
 const READY_SONGS = SONGS.filter((song) => song.fullSong);
-const READY_BY_KEY = new Map(READY_SONGS.map((song) => [songKey(song.artist, song.title), song]));
-const PLAYLIST_READY = [];
-{
-  const seen = new Set();
-  for (const item of PLAYLIST) {
-    const song = READY_BY_KEY.get(item.key);
-    if (!song || seen.has(song.id)) continue;
-    seen.add(song.id);
-    PLAYLIST_READY.push(song);
-  }
-}
 
 let lastRandomId = '';
 
@@ -85,7 +74,7 @@ export function renderMyProgress(view) {
     : '<p class="mp-empty" data-mp-recent-empty>No songs yet. Open a song and it will show here.</p>';
 
   const weekMarkup = week.map((day) => {
-    const label = `${day.label}${day.done ? ', practised' : ''}${day.today ? ', today' : ''}`;
+    const label = `${day.label}${day.done ? ', practiced' : ''}${day.today ? ', today' : ''}`;
     const classes = `mp-day${day.done ? ' is-done' : ''}${day.today ? ' is-today' : ''}${day.future ? ' is-future' : ''}`;
     return `<div class="${classes}" role="listitem" data-mp-day="${esc(day.key)}" data-done="${day.done ? 'true' : 'false'}" aria-label="${esc(label)}">
       <span class="mp-dot" aria-hidden="true"></span>
@@ -99,6 +88,7 @@ export function renderMyProgress(view) {
       <p class="eyebrow">My progress</p>
       <h1 class="page-title">My progress.</h1>
       <p class="page-lede">Look how far you have come. Every song, lesson and practice day adds up. This page reads what already saves on this phone.</p>
+      <div class="shop-badge-row">${avatarBadgeMarkup()}</div>
     </header>
 
     <a class="sheet songs-finder-card mp-setlist-card" href="#/setlist" data-mp-setlist-link>
@@ -183,7 +173,7 @@ export function renderMyProgress(view) {
       </div>
       <div class="section-head">
         <div>
-          <h2 id="mp-week-title"><span data-mp-total-days>${totalDays}</span> ${dayWord(totalDays)} practised in total</h2>
+          <h2 id="mp-week-title"><span data-mp-total-days>${totalDays}</span> ${dayWord(totalDays)} practiced in total</h2>
         </div>
         <span class="tag tag-ghost">This week</span>
       </div>
@@ -212,38 +202,17 @@ export function renderMyProgress(view) {
           <h2 id="mp-pick-title">Pick a random song</h2>
         </div>
       </div>
-      <p class="section-copy">Pick a ready song and jump straight to its chords.</p>
-      <div class="mp-pick-modes" role="group" aria-label="Choose where to pick from">
-        <button type="button" class="mp-mode-btn is-active" data-pick-pool="playlist" aria-pressed="true">My playlist</button>
-        <button type="button" class="mp-mode-btn" data-pick-pool="all" aria-pressed="false">All songs</button>
-      </div>
+      <p class="section-copy">Pick from all ${READY_SONGS.length} ready songs and jump straight to its chords.</p>
       <button type="button" class="btn btn-primary btn-block mp-pick-btn" data-pick-random>Pick a random song ${icon('arrowRight')}</button>
-      <p class="mp-pick-result" data-pick-result aria-live="polite">Picking from My playlist.</p>
+      <p class="mp-pick-result" data-pick-result aria-live="polite">Picking from all ${READY_SONGS.length} ready songs.</p>
     </section>`;
 
-  let pool = 'playlist';
-  const poolButtons = Array.from(view.querySelectorAll('[data-pick-pool]'));
   const pickButton = view.querySelector('[data-pick-random]');
   const pickResult = view.querySelector('[data-pick-result]');
 
-  poolButtons.forEach((button) => {
-    button.addEventListener('click', () => {
-      pool = button.dataset.pickPool === 'all' ? 'all' : 'playlist';
-      poolButtons.forEach((item) => {
-        const on = item.dataset.pickPool === pool;
-        item.classList.toggle('is-active', on);
-        item.setAttribute('aria-pressed', on ? 'true' : 'false');
-      });
-      if (!pickResult) return;
-      pickResult.textContent = pool === 'all'
-        ? `Picking from all ${READY_SONGS.length} ready songs.`
-        : 'Picking from My playlist.';
-    });
-  });
-
   if (pickButton) {
     pickButton.addEventListener('click', () => {
-      const poolSongs = pool === 'all' ? READY_SONGS : PLAYLIST_READY;
+      const poolSongs = READY_SONGS;
       if (!poolSongs.length) {
         if (pickResult) pickResult.textContent = 'No songs to pick from yet. Open All songs and try later.';
         return;

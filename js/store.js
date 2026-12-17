@@ -53,6 +53,14 @@ export const LOOK_THEMES = [
   { id: 'blue', name: 'Blue', note: 'Cool blue and black. Calm and clear.' },
   { id: 'contrast', name: 'High contrast', note: 'Bright white with black text. Easy to read.' }
 ];
+// Color packs unlock in the Shop with coins or a practice task.
+export const SHOP_THEMES = [
+  { id: 'toxic', name: 'Toxic green', note: 'Neon green and black. Bright and loud.', price: 50, task: null },
+  { id: 'sunset', name: 'Sunset purple', note: 'Purple and pink stage glow.', price: 60, task: 'days3' },
+  { id: 'ocean', name: 'Ocean teal', note: 'Deep sea teal and bright aqua.', price: 60, task: 'game1' },
+  { id: 'gold', name: 'Royal gold', note: 'Black and gold stage lights.', price: 70, task: 'rhythm90' }
+];
+const ALL_LOOK_THEMES = [...LOOK_THEMES, ...SHOP_THEMES];
 export const BIG_TEXT_SCALE = 1.12;
 
 function read(key) {
@@ -325,7 +333,7 @@ function readRhythmTap() {
 
 function readLook() {
   const saved = read(LOOK_KEY);
-  const theme = saved && LOOK_THEMES.some((item) => item.id === saved.theme) ? saved.theme : 'dark';
+  const theme = saved && ALL_LOOK_THEMES.some((item) => item.id === saved.theme) ? saved.theme : 'dark';
   return { theme, bigText: Boolean(saved && saved.bigText) };
 }
 
@@ -574,7 +582,7 @@ function applyLook() {
   root.style.colorScheme = look.theme === 'contrast' ? 'light' : 'dark';
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    const colors = { dark: '#09090c', hot: '#0b0402', blue: '#040915', contrast: '#ffffff' };
+    const colors = { dark: '#09090c', hot: '#0b0402', blue: '#040915', contrast: '#ffffff', toxic: '#07110b', sunset: '#120817', ocean: '#031212', gold: '#0d0b05' };
     meta.setAttribute('content', colors[look.theme] || colors.dark);
   }
 }
@@ -866,7 +874,7 @@ export const store = {
   },
 
   setTheme(theme) {
-    if (!LOOK_THEMES.some((item) => item.id === theme)) return false;
+    if (!ALL_LOOK_THEMES.some((item) => item.id === theme)) return false;
     look = { ...look, theme };
     applyLook();
     return write(LOOK_KEY, look);

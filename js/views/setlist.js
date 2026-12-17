@@ -52,7 +52,6 @@ function rowMarkup(song, index, total) {
   const keyLabel = song.key || 'Key not noted';
   const title = esc(song.title);
   return `<li class="setlist-row" data-setlist-row="${esc(song.id)}">
-    <span class="setlist-num" aria-hidden="true">${index + 1}</span>
     <div class="setlist-copy">
       <a class="setlist-title" href="#/songs/${encodeURIComponent(song.id)}">${title}</a>
       <span class="setlist-artist">${esc(song.artist)}</span>

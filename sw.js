@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-const CACHE_VERSION = 'loud-shell-v118';
-// Batch 21 shell (expansion21).
+const CACHE_VERSION = 'loud-shell-v119';
+// Shop, avatar, color packs and US spelling shell.
 const APP_SHELL = [
   './',
   './index.html',
@@ -18,6 +18,7 @@ const APP_SHELL = [
   './css/daily.css',
   './css/gear.css',
   './css/goals.css',
+  './css/shop.css',
   './js/app.js',
   './js/chord-library.js',
   './js/chord-listener.js',
@@ -49,6 +50,7 @@ const APP_SHELL = [
   './js/rock-progressions.js',
   './js/sing-engine.js',
   './js/sing-lab.js',
+  './js/shop.js',
   './js/sound.js',
   './js/song-catalog.js',
   './js/song-loop.js',
@@ -137,6 +139,7 @@ const APP_SHELL = [
   './js/views/goals.js',
   './js/views/badges.js',
   './js/views/game.js',
+  './js/views/shop.js',
   './fonts/barlow-400.woff2',
   './fonts/barlow-500.woff2',
   './fonts/barlow-600.woff2',

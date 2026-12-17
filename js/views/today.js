@@ -4,7 +4,8 @@ import { detailTopbar, esc } from '../ui.js';
 import { icon } from '../icons.js';
 import { showToast } from '../toast.js';
 import { playSuccess } from '../sound.js';
-import { getDailyChallenge, recordTodayComplete, TODAY_COINS } from '../extras.js';
+import { getDailyChallenge, getExtras, recordTodayComplete, TODAY_COINS } from '../extras.js';
+import { avatarBadgeMarkup } from '../shop.js';
 import { getGoalsSummary } from '../goals.js';
 import { store } from '../store.js';
 import {
@@ -126,6 +127,7 @@ export function renderToday(view) {
   let doneCount = todayDoneCount(state);
   let coinInfo = doneCount === TODAY_TOTAL ? recordTodayComplete(now) : null;
   const daily = getDailyChallenge(now);
+  const extras = getExtras(now);
   const setlist = store.getSetlist();
   const setlistCount = setlist.songs.length;
   const goalsSummary = getGoalsSummary();
@@ -148,6 +150,7 @@ export function renderToday(view) {
       <p class="eyebrow">Today · ${esc(date)}</p>
       <h1 class="page-title">Today's practice</h1>
       <p class="page-lede">Four small steps. Tap Done when you finish each one. No microphone needed.</p>
+      <div class="shop-badge-row">${avatarBadgeMarkup()}</div>
     </header>
 
     <section class="sheet today-summary-card" aria-labelledby="today-summary-title">
@@ -232,6 +235,15 @@ export function renderToday(view) {
       <span class="today-finder-copy">
         <strong>Rhythm Tap</strong>
         <small>Tap a strumming pattern for 8 bars. A drum bar counts you in.</small>
+      </span>
+      <span class="today-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+
+    <a class="sheet today-finder-card today-shop-card" href="#/shop" data-today-shop-link>
+      <span class="today-finder-icon today-shop-icon" aria-hidden="true">${icon('coin')}</span>
+      <span class="today-finder-copy">
+        <strong>Shop</strong>
+        <small>${extras.coins} ${extras.coins === 1 ? 'coin' : 'coins'} · Customize your avatar and app colors. Unlock items with coins or tasks.</small>
       </span>
       <span class="today-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
     </a>

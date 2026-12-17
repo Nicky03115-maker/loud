@@ -1,10 +1,10 @@
 // Riff Rush: a 45-second tap arcade game drawn in code.
-// It costs 5 coins a run. All stats save on this phone. No audio or image files.
+// Free to play. A full run pays coins, with a small daily cap. All stats save on this phone.
 
 import { SONGS } from '../data.js';
 import { detailTopbar, esc } from '../ui.js';
 import { icon } from '../icons.js';
-import { GAME_COST, GAME_SECONDS, RIFF_LEVELS, getExtras, recordGameRun, riffLevel, spendCoins } from '../extras.js';
+import { GAME_PAID_RUNS_PER_DAY, GAME_RUN_COINS, GAME_SECONDS, RIFF_LEVELS, getExtras, recordGameRun, riffLevel } from '../extras.js';
 import { playGameEnd, playGameHit, playGameMiss, playGameStart } from '../sound.js';
 
 const LANES = [
@@ -60,7 +60,7 @@ export function renderGame(view) {
     <header class="page-head game-head">
       <p class="eyebrow">Arcade · ${GAME_SECONDS} seconds</p>
       <h1 class="page-title">Riff Rush</h1>
-      <p class="page-lede">Pick a level. Tap a lane when its note hits the orange line. Fast hands, loud score. ${GAME_COST} coins a run.</p>
+      <p class="page-lede">Pick a level. Tap a lane when its note hits the orange line. Fast hands, loud score. Free to play: a full run pays +${GAME_RUN_COINS} coins, up to ${GAME_PAID_RUNS_PER_DAY} paid runs a day.</p>
     </header>
 
     <section class="rr-card" aria-labelledby="rr-stage-title">
@@ -100,15 +100,15 @@ export function renderGame(view) {
           <span class="rr-over-icon" aria-hidden="true">${icon('pick')}</span>
           <p class="eyebrow" data-rr-over-kicker>Ready?</p>
           <h2 data-rr-over-title>${GAME_SECONDS} seconds of noise</h2>
-          <p data-rr-over-copy>Hit 600 points to pass Warm-up. Tap a lane or use keys 1 2 3 4.</p>
+          <p data-rr-over-copy>Hit 600 points to pass Warm-up. Finish a full run to earn coins. Tap a lane or use keys 1 2 3 4.</p>
         </div>
       </div>
 
       <div class="rr-actions">
-        <button type="button" class="btn btn-primary btn-block" data-rr-start>${icon('play')} Play · ${GAME_COST} coins</button>
+        <button type="button" class="btn btn-primary btn-block" data-rr-start>${icon('play')} Play</button>
         <button type="button" class="btn btn-ghost btn-block" data-rr-stop hidden>Stop run</button>
         <p class="rr-note" data-rr-note role="status" aria-live="polite"></p>
-        <p class="rr-earn" data-rr-earn hidden>Need coins? <a href="#/learn">Finish a lesson step</a> or <a href="#/lane">run a lane</a>.</p>
+        <p class="rr-earn" data-rr-earn></p>
       </div>
     </section>
 
@@ -146,6 +146,7 @@ export function renderGame(view) {
 
   let disposed = false;
   let state = 'idle';
+  let lastRun = null;
   let rafId = 0;
   let runStart = 0;
   let lastNow = 0;
@@ -576,22 +577,24 @@ export function renderGame(view) {
     const wallet = getExtras();
     if (coinChip) coinChip.textContent = `${wallet.coins} ${wallet.coins === 1 ? 'coin' : 'coins'}`;
     if (state === 'running') return;
-    const enough = wallet.coins >= GAME_COST;
-    const missing = Math.max(0, GAME_COST - wallet.coins);
-    startBtn.disabled = !enough;
-    startBtn.innerHTML = `${icon('play')} ${state === 'finished' ? 'Play again' : 'Play'} · ${GAME_COST} coins`;
+    startBtn.disabled = false;
+    startBtn.innerHTML = `${icon('play')} ${state === 'finished' ? 'Play again' : 'Play'}`;
+    if (earnEl) {
+      earnEl.textContent = `Game coins today: ${wallet.gamePaidToday}/${wallet.gamePaidLimit} paid runs. Each full run pays +${wallet.gameRunCoins} coins. Shred Button in Me pays +${wallet.shredCoins} coin a press, up to ${wallet.shredPaidLimit} a day.`;
+    }
     if (noteEl) {
-      if (state === 'finished') {
-        noteEl.textContent = enough
-          ? `You have ${wallet.coins} ${wallet.coins === 1 ? 'coin' : 'coins'}. Ready for another run?`
-          : `You need ${missing} more ${missing === 1 ? 'coin' : 'coins'} for another run.`;
+      if (state === 'finished' && lastRun) {
+        if (lastRun.stopped) {
+          noteEl.textContent = `Run stopped. No coins this time. You have ${wallet.coins} ${wallet.coins === 1 ? 'coin' : 'coins'}. Finish a full run to earn +${wallet.gameRunCoins} coins.`;
+        } else if (lastRun.coinsAwarded > 0) {
+          noteEl.textContent = `You got +${lastRun.coinsAwarded} ${lastRun.coinsAwarded === 1 ? 'coin' : 'coins'}! You have ${wallet.coins} ${wallet.coins === 1 ? 'coin' : 'coins'}. Game coins today: ${lastRun.paidToday}/${lastRun.paidLimit} paid runs.`;
+        } else {
+          noteEl.textContent = `Daily game coins done (${lastRun.paidToday}/${lastRun.paidLimit} paid runs). Play again for fun or come back tomorrow. You have ${wallet.coins} ${wallet.coins === 1 ? 'coin' : 'coins'}.`;
+        }
       } else {
-        noteEl.textContent = enough
-          ? `You have ${wallet.coins} ${wallet.coins === 1 ? 'coin' : 'coins'}. A run costs ${GAME_COST}.`
-          : `You need ${missing} more ${missing === 1 ? 'coin' : 'coins'} for a run. Earn coins from steps, lanes and streaks.`;
+        noteEl.textContent = `Free to play. Finish a full run to earn +${wallet.gameRunCoins} coins. You have ${wallet.coins} ${wallet.coins === 1 ? 'coin' : 'coins'}.`;
       }
     }
-    if (earnEl) earnEl.hidden = enough;
   }
 
   function drawIdle() {
@@ -602,14 +605,7 @@ export function renderGame(view) {
   function startRun() {
     if (disposed || state === 'running') return;
     const wallet = getExtras();
-    if (wallet.coins < GAME_COST) {
-      paintWallet();
-      return;
-    }
-    if (!spendCoins(GAME_COST)) {
-      paintWallet();
-      return;
-    }
+    lastRun = null;
     state = 'running';
     score = 0;
     combo = 0;
@@ -632,7 +628,6 @@ export function renderGame(view) {
       pad.classList.remove('is-hit', 'is-miss');
     });
     if (noteEl) noteEl.textContent = 'Hit the notes when they cross the orange line!';
-    if (earnEl) earnEl.hidden = true;
     runStart = performance.now();
     lastNow = 0;
     lastHudPaint = 0;
@@ -657,14 +652,20 @@ export function renderGame(view) {
     stopBtn.hidden = true;
     startBtn.hidden = false;
     const result = recordGameRun({ score, levelId: currentLevel.id, stopped });
+    lastRun = result;
     const hitLine = `${hits} ${hits === 1 ? 'note' : 'notes'} hit.`;
+    const coinLine = stopped
+      ? 'No coins for a stopped run.'
+      : result.coinsAwarded > 0
+        ? `You got +${result.coinsAwarded} ${result.coinsAwarded === 1 ? 'coin' : 'coins'}! (${result.paidToday}/${result.paidLimit} paid runs today.)`
+        : `Daily game coins done (${result.paidToday}/${result.paidLimit} paid runs today).`;
     let copy;
     if (stopped) {
-      copy = `Run stopped. ${hitLine} Finish the full run to pass ${currentLevel.name}. Best: ${fmt(result.best)}.`;
+      copy = `Run stopped. ${hitLine} ${coinLine} Finish the full run to pass ${currentLevel.name}. Best: ${fmt(result.best)}.`;
     } else if (result.levelPassed) {
-      copy = `${result.levelPassedNow ? 'Level passed!' : 'Level passed again.'}${result.newBest && score > 0 ? ' New best!' : ''} ${hitLine} Best: ${fmt(result.best)}.${misses === 0 && hits > 0 ? ' No misses!' : ''}`;
+      copy = `${result.levelPassedNow ? 'Level passed!' : 'Level passed again.'}${result.newBest && score > 0 ? ' New best!' : ''} ${hitLine} ${coinLine} Best: ${fmt(result.best)}.${misses === 0 && hits > 0 ? ' No misses!' : ''}`;
     } else {
-      copy = `Need ${currentLevel.target} points to pass ${currentLevel.name}. ${hitLine} Best: ${fmt(result.best)}.`;
+      copy = `Need ${currentLevel.target} points to pass ${currentLevel.name}. ${hitLine} ${coinLine} Best: ${fmt(result.best)}.`;
     }
     if (overKicker) overKicker.textContent = stopped ? 'Run stopped' : result.levelPassed ? (result.levelPassedNow ? 'Level passed!' : 'Level passed again') : 'Run complete';
     if (overTitle) overTitle.textContent = `${fmt(score)} points`;

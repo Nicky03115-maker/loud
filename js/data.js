@@ -1072,7 +1072,7 @@ export const LESSONS = [
         title: 'Down and up',
         text: 'A downstroke sweeps toward the floor. An upstroke sweeps back toward your face. On an upstroke, hit only the thin strings you need. Keep your wrist loose.',
         smallHands: 'Use your wrist, not your whole arm. Let the pick move lightly.',
-        ifHard: 'Practise downstrokes first. Add one upstroke when that feels easy.'
+        ifHard: 'Practice downstrokes first. Add one upstroke when that feels easy.'
       },
       {
         title: 'Hold Em',
@@ -1631,7 +1631,7 @@ export const LESSONS = [
         text: 'Play 2, then hammer to 3. Pick 3, then pull off to 2. Say pick, hammer, pick, pull. Do it 4 times slowly.',
         pattern: { label: 'One round', items: ['Pick D 2', 'Hammer D 3', 'Pick D 3', 'Pull to D 2'] },
         smallHands: 'Keep your hand relaxed. Shake it out if it gets tight.',
-        ifHard: 'Practise the hammer-on for one minute. Then practise the pull-off.'
+        ifHard: 'Practice the hammer-on for one minute. Then practice the pull-off.'
       }
     ],
     drill: {
@@ -1691,7 +1691,7 @@ export const LESSONS = [
         text: 'Play a slide up the A string: 2, 3, 4, 3, 2. Then play one slow bend on the G string. Take your time between them.',
         pattern: { label: 'Slide run', items: ['A 2', 'A 3', 'A 4', 'A 3', 'A 2'] },
         smallHands: 'Keep your fingers light and loose. Let the neck move a little in your hand.',
-        ifHard: 'Practise slides only today. Add one bend at the end.'
+        ifHard: 'Practice slides only today. Add one bend at the end.'
       }
     ],
     drill: {

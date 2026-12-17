@@ -6,7 +6,8 @@ import { esc, topbar } from '../ui.js';
 import { icon } from '../icons.js';
 import { showToast } from '../toast.js';
 import { playShred, playStep } from '../sound.js';
-import { GAME_COST, getBadges, getExtras, getPracticeCalendar, recordShredUse } from '../extras.js';
+import { GAME_PAID_RUNS_PER_DAY, GAME_RUN_COINS, SHRED_COINS, SHRED_PAID_PER_DAY, getBadges, getExtras, getPracticeCalendar, recordShredPress } from '../extras.js';
+import { avatarBadgeMarkup, getUnlockedThemePacks } from '../shop.js';
 
 const SHRED_MOVES = [
   { riff: 'CHUGGA CHUGGA!', move: 'Palm-mute chug', tip: 'Chug four times like a tiny angry train. Then stop.' },
@@ -21,7 +22,8 @@ const SHRED_MOVES = [
   { riff: 'Grrrr-CHUG!', move: 'Duck face riff', tip: 'Pull the face of a rock star and nod slowly.' }
 ];
 
-function lookMarkup(look) {
+function lookMarkup(look, unlockedPacks = []) {
+  const themes = [...LOOK_THEMES, ...unlockedPacks];
   return `
     <section class="sheet look-card" aria-labelledby="look-title" data-look-card>
       <div class="section-head">
@@ -30,15 +32,16 @@ function lookMarkup(look) {
           <h2 id="look-title">Make LOUD yours</h2>
         </div>
       </div>
-      <p class="section-copy">Pick a colour theme. It changes every tab and saves on this phone.</p>
-      <div class="theme-grid" role="group" aria-label="Colour theme">
-        ${LOOK_THEMES.map((theme) => `
+      <p class="section-copy">Pick a color theme. It changes every tab and saves on this phone. More colors and avatar items are in the Shop.</p>
+      <div class="theme-grid" role="group" aria-label="Color theme">
+        ${themes.map((theme) => `
           <button type="button" class="theme-pick${theme.id === look.theme ? ' is-active' : ''}" data-theme-pick="${theme.id}" aria-pressed="${theme.id === look.theme ? 'true' : 'false'}">
             <span class="theme-swatch theme-swatch-${theme.id}" aria-hidden="true"><i></i><i></i><i></i></span>
             <span class="theme-pick-copy"><strong>${esc(theme.name)}</strong><small>${esc(theme.note)}</small></span>
             <span class="theme-tick" data-theme-tick aria-hidden="true">${theme.id === look.theme ? icon('check') : ''}</span>
           </button>`).join('')}
       </div>
+      <p class="fineprint look-shop-line"><a class="inline-link" href="#/shop" data-look-shop-link>Open the Shop for more colors and your avatar</a></p>
       <label class="switch-row big-text-row" for="big-text-switch">
         <span class="switch-copy">
           <span class="switch-title">Bigger text</span>
@@ -56,7 +59,7 @@ function calendarMarkup(calendar, extras) {
   const cells = calendar.cells.map((cell) => {
     if (!cell) return '<span class="cal-day is-blank" aria-hidden="true"></span>';
     const classes = `cal-day${cell.done ? ' is-done' : ''}${cell.today ? ' is-today' : ''}${cell.future ? ' is-future' : ''}`;
-    const label = `${cell.label}${cell.done ? ', practised' : ''}${cell.today ? ', today' : ''}`;
+    const label = `${cell.label}${cell.done ? ', practiced' : ''}${cell.today ? ', today' : ''}`;
     return `<span class="${classes}" role="gridcell"${cell.today ? ' aria-current="date"' : ''} aria-label="${esc(label)}"><span class="cal-num">${cell.day}</span>${cell.done ? '<span class="cal-dot" aria-hidden="true"></span>' : ''}</span>`;
   }).join('');
   return `
@@ -84,7 +87,7 @@ function calendarMarkup(calendar, extras) {
         <div class="cal-weekdays" role="row">${calendar.weekdays.map((letter, index) => `<span role="columnheader" aria-label="${dayNames[index]}">${letter}</span>`).join('')}</div>
         <div class="cal-grid" role="rowgroup">${cells}</div>
       </div>
-      <div class="cal-legend"><span><i class="cal-legend-dot" aria-hidden="true"></i> Filled day = practised</span><span>${extras.todayDone ? 'Today is done.' : 'Play today to mark it.'}</span></div>
+      <div class="cal-legend"><span><i class="cal-legend-dot" aria-hidden="true"></i> Filled day = practiced</span><span>${extras.todayDone ? 'Today is done.' : 'Play today to mark it.'}</span></div>
       <p class="fineprint">A streak counts days in a row. Everything saves on this phone.</p>
     </section>`;
 }
@@ -101,6 +104,7 @@ export function renderMe(view) {
   const badges = getBadges();
   const badgesUnlocked = badges.filter((badge) => badge.unlocked).length;
   const look = store.getLook();
+  const unlockedPacks = getUnlockedThemePacks();
   const calendar = getPracticeCalendar();
 
   view.innerHTML = `
@@ -110,6 +114,10 @@ export function renderMe(view) {
       <h1 class="page-title">Hey, Nicky.</h1>
       <p class="page-lede">This is your guitar corner. It stays on this phone. No account. No cloud.</p>
       <p class="me-today-row"><a class="me-today-link" href="#/today" data-me-today-link>${icon('check')} Today <span>4-step plan</span> ${icon('arrowRight')}</a></p>
+      <div class="me-shop-row">
+        ${avatarBadgeMarkup()}
+        <a class="me-shop-coins" href="#/shop" data-me-shop-link>${icon('coin')} ${extras.coins} ${extras.coins === 1 ? 'coin' : 'coins'} <span>Shop</span> ${icon('arrowRight')}</a>
+      </div>
     </header>
 
     <section class="me-progress-card" aria-label="Your progress">
@@ -171,7 +179,7 @@ export function renderMe(view) {
       <a class="btn btn-primary btn-block" href="#/my-progress" data-my-progress-link>Open my progress ${icon('arrowRight')}</a>
     </section>
 
-    ${lookMarkup(look)}
+    ${lookMarkup(look, unlockedPacks)}
 
     ${calendarMarkup(calendar, extras)}
 
@@ -197,7 +205,7 @@ export function renderMe(view) {
         <div class="me-extra-stat">
           <span class="me-extra-icon" aria-hidden="true">${icon('coin')}</span>
           <span class="me-extra-label">Coins</span>
-          <strong>${extras.coins}</strong>
+          <strong data-me-coins>${extras.coins}</strong>
         </div>
         <div class="me-extra-stat">
           <span class="me-extra-icon" aria-hidden="true">${icon('trophy')}</span>
@@ -207,9 +215,10 @@ export function renderMe(view) {
       </div>
       <div class="me-extras-links">
         <a class="btn btn-secondary" href="#/me/badges">${icon('trophy')} Badges <small>${badgesUnlocked} of ${badges.length}</small></a>
-        <a class="btn btn-primary" href="#/me/game">${icon('game')} Riff Rush <small>3 levels · ${GAME_COST} coins</small></a>
+        <a class="btn btn-primary" href="#/me/game">${icon('game')} Riff Rush <small>3 levels · earn coins</small></a>
+        <a class="btn btn-secondary" href="#/shop" data-me-shop-link>${icon('star')} Shop <small>Avatar & colors</small></a>
       </div>
-      <p class="fineprint">Streaks save on this phone. Coins come from steps, lanes, riffs, streaks and the daily challenge. Riff Rush costs ${GAME_COST} coins a run and has 3 levels.</p>
+      <p class="fineprint">Streaks save on this phone. Coins come from steps, lanes, riffs, streaks, the daily challenge, Riff Rush and the Shred Button. Riff Rush pays +${GAME_RUN_COINS} coins for a full run, up to ${GAME_PAID_RUNS_PER_DAY} runs a day. Shred pays +${SHRED_COINS} coin a press, up to ${SHRED_PAID_PER_DAY} a day.</p>
     </section>
 
     <section class="sheet next-step-card">
@@ -277,13 +286,14 @@ export function renderMe(view) {
         </div>
         <span class="tag tag-yellow">No mic</span>
       </div>
-      <p class="shred-lede">Press the button for a random air-guitar move. It is just for fun.</p>
+      <p class="shred-lede">Press the button for a random air-guitar move. Each press pays +${SHRED_COINS} coin, up to ${SHRED_PAID_PER_DAY} a day. It is just for fun.</p>
       <div class="shred-result" data-shred-result aria-live="polite">
         <span class="shred-riff" data-shred-riff>READY?</span>
         <strong data-shred-move>Hit the button</strong>
         <p data-shred-tip>No guitar needed. No mic. Just noise in your head.</p>
       </div>
       <button type="button" class="btn btn-primary btn-block shred-btn" data-shred-btn>${icon('bolt')} Hit the shred button</button>
+      <p class="shred-coins" data-shred-coins role="status" aria-live="polite">Shred coins today: ${extras.shredPaidToday}/${extras.shredPaidLimit}. Each press earns +${SHRED_COINS} coin.</p>
     </section>
 
     <section class="sheet install-card">
@@ -344,7 +354,7 @@ export function renderMe(view) {
         const tick = item.querySelector('[data-theme-tick]');
         if (tick) tick.innerHTML = on ? icon('check') : '';
       });
-      const picked = LOOK_THEMES.find((theme) => theme.id === id);
+      const picked = [...LOOK_THEMES, ...unlockedPacks].find((theme) => theme.id === id);
       showToast(`Theme: ${picked ? picked.name : 'Dark'}.${saved ? '' : ' This browser did not save it.'}`, saved ? 'ok' : 'info');
     });
   });
@@ -365,6 +375,8 @@ export function renderMe(view) {
   const shredRiffEl = view.querySelector('[data-shred-riff]');
   const shredMoveEl = view.querySelector('[data-shred-move]');
   const shredTipEl = view.querySelector('[data-shred-tip]');
+  const shredCoinsEl = view.querySelector('[data-shred-coins]');
+  const meCoinsEl = view.querySelector('[data-me-coins]');
   let lastShred = -1;
   if (shredBtn && shredResult) {
     shredBtn.addEventListener('click', () => {
@@ -381,7 +393,14 @@ export function renderMe(view) {
       shredBtn.classList.remove('is-hit');
       void shredBtn.offsetWidth;
       shredBtn.classList.add('is-hit');
-      recordShredUse();
+      const reward = recordShredPress();
+      if (meCoinsEl) meCoinsEl.textContent = String(reward.balance);
+      if (shredCoinsEl) {
+        shredCoinsEl.textContent = reward.coins > 0
+          ? `You got +${reward.coins} coin! Shred coins today: ${reward.paidToday}/${reward.paidLimit}.`
+          : `Daily Shred coins done (${reward.paidToday}/${reward.paidLimit}). Still fun to press!`;
+      }
+      showToast(reward.coins > 0 ? `Shred! +${reward.coins} ${reward.coins === 1 ? 'coin' : 'coins'}.` : 'Shred! Daily coins done. Still fun.', reward.coins > 0 ? 'ok' : 'info');
       playShred();
     });
   }

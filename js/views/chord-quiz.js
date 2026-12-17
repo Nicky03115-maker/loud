@@ -41,7 +41,7 @@ function bestMarkup(data) {
 function friendlyLine(score) {
   if (score === 10) return 'Perfect score! You know your chords.';
   if (score >= 8) return 'Great job! You know your chords well.';
-  if (score >= 6) return 'Good work! Keep practising.';
+  if (score >= 6) return 'Good work! Keep practicing.';
   if (score >= 4) return 'Nice try! Every quiz helps you remember.';
   return 'Good try! Look at the shapes and play again.';
 }

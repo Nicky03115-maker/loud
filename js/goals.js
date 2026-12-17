@@ -231,7 +231,7 @@ export const GOAL_GROUPS = [
     icon: 'songs',
     blurb: 'Play parts and whole songs.',
     goals: [
-      { id: 'song-sections-10', title: 'Practise 10 song sections', target: 10, metric: 'songSections', mode: 'add', how: 'Open a song in Practice mode and finish a section.' },
+      { id: 'song-sections-10', title: 'Practice 10 song sections', target: 10, metric: 'songSections', mode: 'add', how: 'Open a song in Practice mode and finish a section.' },
       { id: 'practice-song-1', title: 'Finish a song in Practice mode', target: 1, metric: 'practiceSongs', mode: 'add', how: 'Open a song, pick Whole song and play it to the end.' },
       { id: 'setlist-3', title: 'Build a setlist of 3 songs', target: 3, metric: 'setlist', mode: 'total', how: 'Open a song and tap Add to setlist.' }
     ]
@@ -267,7 +267,7 @@ export const GOAL_GROUPS = [
     icon: 'flame',
     blurb: 'Small habits that add up.',
     goals: [
-      { id: 'days-3', title: 'Practise on 3 different days', target: 3, metric: 'days', mode: 'add', how: 'Do one practice step on three days.' },
+      { id: 'days-3', title: 'Practice on 3 different days', target: 3, metric: 'days', mode: 'add', how: 'Do one practice step on three days.' },
       { id: 'timer-3', title: 'Save 3 Practice Timer sessions', target: 3, metric: 'sessions', mode: 'add', how: 'Open Practice Timer and save a session.' },
       { id: 'tuner-3', title: 'Tune 3 strings with the tuner', target: 3, metric: 'tuned', mode: 'total', how: 'Open Tools, start the tuner and lock a string in tune.' }
     ]
