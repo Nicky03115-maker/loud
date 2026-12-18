@@ -1,0 +1,55 @@
+name: Publish LOUD v216
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout live branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v216 build
+        run: |
+          set -euo pipefail
+          PAGE="$(curl -sL https://tmpfiles.org/wWA1BSyF1B9h/loud-v216.tar.gz)"
+          URL="$(printf '%s' "$PAGE" | grep -oE 'https://tmpfiles\.org/dl/[0-9]+\.[a-f0-9]+/wWA1BSyF1B9h/loud-v216\.tar\.gz' | head -n 1)"
+          test -n "$URL"
+          curl -L --fail -s "$URL" -o /tmp/loud-v216.tar.gz
+          echo "b97c620b3bfd0c71291bc5edbad1dee1  /tmp/loud-v216.tar.gz" | md5sum -c -
+
+      - name: Check and replace site files
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/loud-v216-extract
+          mkdir -p /tmp/loud-v216-extract
+          tar -xzf /tmp/loud-v216.tar.gz -C /tmp/loud-v216-extract
+          test -f /tmp/loud-v216-extract/public/sw.js
+          grep -q "loud-shell-v216" /tmp/loud-v216-extract/public/sw.js
+          grep -q "tap-tempo.js" /tmp/loud-v216-extract/public/sw.js
+          grep -q "Tap in time to set the metronome tempo" /tmp/loud-v216-extract/public/js/views/tools.js
+          grep -q "onBpm: (bpm) => controller.setBpm(bpm)" /tmp/loud-v216-extract/public/js/views/tools.js
+          grep -q "Metronome set to" /tmp/loud-v216-extract/public/js/tap-tempo.js
+          grep -q "tap-live" /tmp/loud-v216-extract/public/css/tools-songs.css
+          ! grep -q "data-tap-send" /tmp/loud-v216-extract/public/js/views/tools.js /tmp/loud-v216-extract/public/js/tap-tempo.js
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md ! -name .github -exec rm -rf {} +
+          rsync -a --delete --exclude .git --exclude README.md --exclude .github /tmp/loud-v216-extract/public/ ./
+          rm -rf .github
+          test ! -e .github
+          test -f js/tap-tempo.js
+          grep -q "loud-shell-v216" sw.js
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v216" || echo "No changes to publish"
+          git push origin HEAD:main
