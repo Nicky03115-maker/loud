@@ -12,6 +12,8 @@ import { detailTopbar, esc } from '../ui.js';
 import { icon } from '../icons.js';
 import { avatarBadgeMarkup } from '../shop.js';
 import { bindProgressPrint, progressPrintButtonMarkup } from '../progress-print.js';
+import { getSongStatusCounts } from '../song-notes.js';
+import { prepareSongsStatusFilter } from './songs.js';
 
 const READY_SONGS = SONGS.filter((song) => song.fullSong);
 
@@ -50,6 +52,12 @@ export function renderMyProgress(view) {
   const readyTotal = READY_SONGS.length;
   const songMarks = store.getSongMarks();
   const songsLearned = READY_SONGS.filter((song) => songMarks.learned[song.id]).length;
+  const statusCounts = getSongStatusCounts();
+  const statusChips = [
+    { id: 'learning', label: 'Learning', count: statusCounts.learning },
+    { id: 'almost', label: 'Almost', count: statusCounts.almost },
+    { id: 'got-it', label: 'Got it', count: statusCounts['got-it'] }
+  ];
   const lessonsTotal = LESSONS.length;
   const lessonsDone = LESSONS.filter((lesson) => store.isDone(lesson.id)).length;
   const riffsTotal = RIFF_COURSE.length;
@@ -130,6 +138,22 @@ export function renderMyProgress(view) {
       </span>
       <span class="songs-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
     </a>
+
+    <section class="sheet mp-status-card" aria-labelledby="mp-status-title" data-mp-song-status>
+      <div class="section-head mp-status-head">
+        <div>
+          <p class="eyebrow">Practice status</p>
+          <h2 id="mp-status-title">Songs by status</h2>
+        </div>
+      </div>
+      <div class="mp-status-chips" role="group" aria-label="Songs by practice status">
+        ${statusChips.map((status) => `
+          <a class="mp-status-chip" href="#/songs" data-mp-status-chip="${status.id}" aria-label="${status.label}: ${fmt(status.count)} ${status.count === 1 ? 'song' : 'songs'}">
+            <span class="mp-status-chip-label">${status.label}</span>
+            <span class="mp-status-chip-count" data-mp-status-count="${status.id}">${fmt(status.count)}</span>
+          </a>`).join('')}
+      </div>
+    </section>
 
     <section class="sheet mp-tiles-card" aria-labelledby="mp-numbers-title" data-mp-numbers>
       <div class="section-head">
@@ -246,6 +270,12 @@ export function renderMyProgress(view) {
   const pickResult = view.querySelector('[data-pick-result]');
 
   bindProgressPrint(view);
+
+  view.querySelectorAll('[data-mp-status-chip]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      prepareSongsStatusFilter(chip.dataset.mpStatusChip);
+    });
+  });
 
   if (pickButton) {
     pickButton.addEventListener('click', () => {

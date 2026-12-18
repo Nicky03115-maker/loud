@@ -13,7 +13,7 @@ import { hasLaneForSong } from '../lane-engine.js';
 import { sectionLoopMarkup, bindSectionLoop } from '../song-loop.js';
 import { bindSongToolkit, songToolkitMarkup } from '../song-toolkit.js';
 import { bindSongPrint, songExportMarkup } from '../song-print.js';
-import { bindSongNotes, isLearningSong, songNotesMarkup } from '../song-notes.js';
+import { bindSongNotes, getAllSongNotes, getSongStatusCounts, songNotesMarkup } from '../song-notes.js';
 import { buildPracticeSections } from '../song-practice.js';
 import { showToast } from '../toast.js';
 import { recordRecentSong } from '../recent-songs.js';
@@ -55,7 +55,7 @@ function mirrorLegend(legend) {
 const BROWSER = {
   view: 'all',
   query: '',
-  filters: { artist: '', difficulty: '', tuning: '', key: '', learning: false, learned: false, favourite: false, new: false, known: false }
+  filters: { artist: '', difficulty: '', tuning: '', key: '', status: '', learned: false, favourite: false, new: false, known: false }
 };
 const MAX_KEY_STEPS = 6;
 const CHART_BY_KEY = new Map();
@@ -125,13 +125,27 @@ function matchesQuery(entry, query) {
 }
 
 function emptyFilters() {
-  return { artist: '', difficulty: '', tuning: '', key: '', learning: false, learned: false, favourite: false, new: false, known: false };
+  return { artist: '', difficulty: '', tuning: '', key: '', status: '', learned: false, favourite: false, new: false, known: false };
+}
+
+const STATUS_FILTERS = new Set(['learning', 'almost', 'got-it']);
+
+export function prepareSongsStatusFilter(status) {
+  BROWSER.view = 'all';
+  BROWSER.query = '';
+  BROWSER.filters = { ...emptyFilters(), status: STATUS_FILTERS.has(status) ? status : '' };
 }
 
 let ENTRY_CACHE = null;
+let NOTE_STATUS_BY_ID = null;
 function songEntries() {
   if (!ENTRY_CACHE) ENTRY_CACHE = allSongEntries();
   return ENTRY_CACHE;
+}
+
+function refreshNoteStatusCache() {
+  const all = getAllSongNotes();
+  NOTE_STATUS_BY_ID = new Map(Object.entries(all).map(([id, entry]) => [id, entry.status || '']));
 }
 
 function markIdForEntry(entry) {
@@ -146,13 +160,15 @@ function isLearnedEntry(entry) {
   return store.isSongMarked(markIdForEntry(entry), 'learned');
 }
 
-function isLearningEntry(entry) {
-  return Boolean(entry.chart) && isLearningSong(entry.chart.id);
+function isStatusEntry(entry, status) {
+  if (!entry.chart || !status) return false;
+  if (!NOTE_STATUS_BY_ID) refreshNoteStatusCache();
+  return NOTE_STATUS_BY_ID.get(entry.chart.id) === status;
 }
 
 function hasActiveFilters() {
   const filter = BROWSER.filters;
-  return Boolean(filter.artist || filter.difficulty || filter.tuning || filter.key || filter.learning || filter.learned || filter.favourite || filter.new || filter.known);
+  return Boolean(filter.artist || filter.difficulty || filter.tuning || filter.key || filter.status || filter.learned || filter.favourite || filter.new || filter.known);
 }
 
 function filterStateActive() {
@@ -163,7 +179,8 @@ function activeFilterCount() {
   const filter = BROWSER.filters;
   let count = BROWSER.query.trim() ? 1 : 0;
   ['artist', 'difficulty', 'tuning', 'key'].forEach((key) => { if (filter[key]) count += 1; });
-  ['learning', 'learned', 'favourite', 'new', 'known'].forEach((key) => { if (filter[key]) count += 1; });
+  if (filter.status) count += 1;
+  ['learned', 'favourite', 'new', 'known'].forEach((key) => { if (filter[key]) count += 1; });
   return count;
 }
 
@@ -200,7 +217,7 @@ function matchesFilters(entry, filter) {
       return false;
     }
   }
-  if (filter.learning && !isLearningEntry(entry)) return false;
+  if (filter.status && !isStatusEntry(entry, filter.status)) return false;
   if (filter.learned && !isLearnedEntry(entry)) return false;
   if (filter.favourite && !isFavouriteEntry(entry)) return false;
   if (filter.new && !(chart && chart.isNew && !store.isSongOpened(chart.id))) return false;
@@ -1085,12 +1102,13 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
 
 export function renderSongs(view) {
   const entries = songEntries();
+  refreshNoteStatusCache();
   const groups = bandGroups(entries);
   const artists = artistValues();
   const keys = keyValues();
   const filter = BROWSER.filters;
   const favCount = entries.filter(isFavouriteEntry).length;
-  const learningCount = entries.filter(isLearningEntry).length;
+  const statusCounts = getSongStatusCounts();
   const setlist = store.getSetlist();
   const setlistCount = setlist.songs.length;
   prepareKnownFilter();
@@ -1198,7 +1216,9 @@ export function renderSongs(view) {
           </label>
         </div>
         <div class="song-filter-chips" role="group" aria-label="Quick filters">
-          <button type="button" class="song-filter-chip${filter.learning ? ' is-on' : ''}" data-song-filter-toggle="learning" aria-pressed="${filter.learning ? 'true' : 'false'}">${icon('learn')} Learning <span class="song-filter-count" data-learning-filter-count>${learningCount}</span></button>
+          <button type="button" class="song-filter-chip${filter.status === 'learning' ? ' is-on' : ''}" data-song-filter-toggle="learning" data-song-status-filter="learning" aria-pressed="${filter.status === 'learning' ? 'true' : 'false'}">${icon('learn')} Learning <span class="song-filter-count" data-learning-filter-count>${statusCounts.learning}</span></button>
+          <button type="button" class="song-filter-chip${filter.status === 'almost' ? ' is-on' : ''}" data-song-filter-toggle="almost" data-song-status-filter="almost" aria-pressed="${filter.status === 'almost' ? 'true' : 'false'}">${icon('clock')} Almost <span class="song-filter-count" data-almost-filter-count>${statusCounts.almost}</span></button>
+          <button type="button" class="song-filter-chip${filter.status === 'got-it' ? ' is-on' : ''}" data-song-filter-toggle="got-it" data-song-status-filter="got-it" aria-pressed="${filter.status === 'got-it' ? 'true' : 'false'}">${icon('check')} Got it <span class="song-filter-count" data-got-it-filter-count>${statusCounts['got-it']}</span></button>
           <button type="button" class="song-filter-chip${filter.learned ? ' is-on' : ''}" data-song-filter-toggle="learned" aria-pressed="${filter.learned ? 'true' : 'false'}">${icon('check')} Learned</button>
           <button type="button" class="song-filter-chip${filter.favourite ? ' is-on' : ''}" data-song-filter-toggle="favourite" aria-pressed="${filter.favourite ? 'true' : 'false'}">${icon('heart')} Favorite</button>
           <button type="button" class="song-filter-chip${filter.new ? ' is-on' : ''}" data-song-filter-toggle="new" aria-pressed="${filter.new ? 'true' : 'false'}">${icon('bolt')} New</button>
@@ -1229,7 +1249,6 @@ export function renderSongs(view) {
   const clearBtn = view.querySelector('[data-song-clear-filters]');
   const activeEl = view.querySelector('[data-filter-active]');
   const favCountEl = view.querySelector('[data-fav-count]');
-  const learningCountEl = view.querySelector('[data-learning-filter-count]');
   const surpriseBtn = view.querySelector('[data-songs-surprise]');
   const knownNoteEl = view.querySelector('[data-known-filter-note]');
   const knownChordsEl = view.querySelector('[data-known-chords]');
@@ -1253,11 +1272,11 @@ export function renderSongs(view) {
       el.value = BROWSER.filters[el.dataset.songFilter] || '';
     });
     toggleEls.forEach((el) => {
-      const on = Boolean(BROWSER.filters[el.dataset.songFilterToggle]);
+      const status = el.dataset.songStatusFilter;
+      const on = status ? BROWSER.filters.status === status : Boolean(BROWSER.filters[el.dataset.songFilterToggle]);
       el.classList.toggle('is-on', on);
       el.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    if (learningCountEl) learningCountEl.textContent = String(songEntries().filter(isLearningEntry).length);
     const count = activeFilterCount();
     if (clearBtn) clearBtn.disabled = count === 0;
     if (activeEl) activeEl.textContent = count ? `${count} filter${count === 1 ? '' : 's'} on` : 'No filters on';
@@ -1306,8 +1325,13 @@ export function renderSongs(view) {
 
   toggleEls.forEach((el) => {
     el.addEventListener('click', () => {
-      const key = el.dataset.songFilterToggle;
-      BROWSER.filters[key] = !BROWSER.filters[key];
+      const status = el.dataset.songStatusFilter;
+      if (status) {
+        BROWSER.filters.status = BROWSER.filters.status === status ? '' : status;
+      } else {
+        const key = el.dataset.songFilterToggle;
+        BROWSER.filters[key] = !BROWSER.filters[key];
+      }
       refresh();
     });
   });

@@ -1014,6 +1014,7 @@
 /* ------------------------------------------------------------------ */
 
 .me-progress-link-card,
+.mp-status-card,
 .mp-tiles-card,
 .mp-minutes-card,
 .mp-week-card,
@@ -1024,6 +1025,7 @@
 }
 
 .me-progress-link-card .section-head,
+.mp-status-card .section-head,
 .mp-tiles-card .section-head,
 .mp-minutes-card .section-head,
 .mp-week-card .section-head,
@@ -1100,6 +1102,117 @@
   margin-top: 10px;
   padding: 10px 12px;
   font-size: 13.5px;
+}
+
+.mp-status-head {
+  margin-bottom: 10px;
+}
+
+.mp-status-head .eyebrow {
+  margin: 0 0 3px;
+  color: var(--orange-hot);
+  font-size: 11.5px;
+}
+
+.mp-status-head h2 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.mp-status-chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mp-status-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card-2);
+  color: var(--ink);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mp-status-chip:active {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+
+.mp-status-chip:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.mp-status-chip-label {
+  min-width: 0;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.mp-status-chip-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--card-3);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.mp-status-chip[data-mp-status-chip='learning'] .mp-status-chip-count {
+  box-shadow: inset 0 0 0 1px rgba(255, 128, 64, 0.45);
+}
+
+.mp-status-chip[data-mp-status-chip='almost'] .mp-status-chip-count {
+  box-shadow: inset 0 0 0 1px rgba(255, 212, 71, 0.5);
+}
+
+.mp-status-chip[data-mp-status-chip='got-it'] .mp-status-chip-count {
+  box-shadow: inset 0 0 0 1px rgba(85, 224, 139, 0.5);
+}
+
+@media (max-width: 360px) {
+  .mp-status-chips {
+    gap: 5px;
+  }
+  .mp-status-chip {
+    gap: 3px;
+    padding: 7px 4px;
+    border-radius: 10px;
+  }
+  .mp-status-chip-label {
+    font-size: 10.5px;
+    letter-spacing: -0.01em;
+  }
+  .mp-status-chip-count {
+    min-width: 18px;
+    height: 19px;
+    padding: 0 3px;
+    font-size: 10.5px;
+  }
 }
 
 .mp-minutes-head {

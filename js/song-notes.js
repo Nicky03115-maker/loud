@@ -68,6 +68,15 @@ export function isLearningSong(id) {
   return getSongNote(id).status === 'learning';
 }
 
+export function getSongStatusCounts() {
+  const counts = { learning: 0, almost: 0, 'got-it': 0 };
+  const all = readAll();
+  for (const entry of Object.values(all)) {
+    if (entry.status && Object.prototype.hasOwnProperty.call(counts, entry.status)) counts[entry.status] += 1;
+  }
+  return counts;
+}
+
 function updateSongNote(id, patch) {
   const key = String(id || '');
   if (!key || key.length > 160) return { ok: false, entry: { status: '', note: '' } };
