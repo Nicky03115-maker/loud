@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v198 adds 100 songs in expansion 60 (song batch 58).
-const CACHE_VERSION = 'loud-shell-v198';
+// v199 adds the Metronome button on song pages.
+const CACHE_VERSION = 'loud-shell-v199';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

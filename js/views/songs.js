@@ -1434,6 +1434,11 @@ export function renderSong(view, song, options = {}) {
   const legendText = leftHanded ? mirrorLegend(song.riff.legend) : song.riff.legend;
   const diff = difficultyInfo(song);
   const bucket = diff.label;
+  const rawBpmValue = Number(song.bpm);
+  const hasBpm = Number.isFinite(rawBpmValue) && rawBpmValue > 0;
+  const songBpm = hasBpm ? Math.round(rawBpmValue) : null;
+  const metroBpm = hasBpm ? Math.min(220, Math.max(40, songBpm)) : null;
+  const bpmClamped = hasBpm && metroBpm !== songBpm;
   const progression = (song.progression || [song.chords.map((chord) => chord.name)]).filter((bar) => bar && bar.length);
   const easy = song.easyVersion;
   const easyChords = (easy.chords || []).map(resolveChord);
@@ -1477,6 +1482,15 @@ export function renderSong(view, song, options = {}) {
             <span class="fact-label">Key</span>
             <div class="fact-value"><strong data-key-fact-value>${esc(song.key)}</strong></div>
             <span class="fact-sub" data-key-fact-sub>${esc(song.tuning.name)} tuning</span>
+          </div>` : ''}
+          ${hasBpm ? `
+          <div class="song-fact song-fact-bpm" data-song-bpm="${songBpm}">
+            <div class="fact-label-row">
+              <span class="fact-label">BPM</span>
+              <a class="song-metronome-btn" href="#/tools/metronome" data-song-metronome data-bpm="${metroBpm}" aria-label="Open the metronome at ${metroBpm} beats per minute">${icon('metro')}<span>Metronome</span></a>
+            </div>
+            <div class="fact-value"><strong>${songBpm}</strong></div>
+            <span class="fact-sub">${bpmClamped ? `Metronome uses ${metroBpm} BPM` : 'Beats per minute'}</span>
           </div>` : ''}
           <div class="song-fact">
             <span class="fact-label">Length</span>
@@ -1617,6 +1631,12 @@ export function renderSong(view, song, options = {}) {
       </nav>
     </article>`;
 
+  const metroBtn = view.querySelector('[data-song-metronome]');
+  const onMetroClick = () => {
+    if (!metroBtn) return;
+    store.setMetronomeBpm(metroBtn.dataset.bpm);
+  };
+  if (metroBtn) metroBtn.addEventListener('click', onMetroClick);
   const undo = createSongUndo(view);
   const cleanupVideo = bindVideo(view, song);
   const cleanupChordsInOrder = bindChordsInOrder(view, song);
@@ -1631,6 +1651,7 @@ export function renderSong(view, song, options = {}) {
     if (slot) slot.innerHTML = setlistStripMarkup(song);
   });
   return () => {
+    if (metroBtn) metroBtn.removeEventListener('click', onMetroClick);
     cleanupVideo();
     cleanupChordsInOrder();
     cleanupSectionLoop();

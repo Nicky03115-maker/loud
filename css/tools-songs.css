@@ -2073,7 +2073,8 @@
   min-width: 0;
 }
 
-.song-tuner-btn {
+.song-tuner-btn,
+.song-metronome-btn {
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
@@ -2094,24 +2095,28 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.song-tuner-btn .icon {
+.song-tuner-btn .icon,
+.song-metronome-btn .icon {
   width: 13px;
   height: 13px;
   flex: 0 0 auto;
   color: var(--accent);
 }
 
-.song-tuner-btn:focus-visible {
+.song-tuner-btn:focus-visible,
+.song-metronome-btn:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-.song-tuner-btn:active {
+.song-tuner-btn:active,
+.song-metronome-btn:active {
   transform: translateY(1px);
 }
 
 @media (hover: hover) {
-  .song-tuner-btn:hover {
+  .song-tuner-btn:hover,
+  .song-metronome-btn:hover {
     border-color: var(--accent);
     color: var(--ink);
   }
@@ -2516,12 +2521,14 @@
   .fact-value strong {
     font-size: 23px;
   }
-  .song-tuner-btn {
+  .song-tuner-btn,
+  .song-metronome-btn {
     min-height: 25px;
     padding: 4px 7px;
     font-size: 11px;
   }
-  .song-tuner-btn .icon {
+  .song-tuner-btn .icon,
+  .song-metronome-btn .icon {
     width: 12px;
     height: 12px;
   }

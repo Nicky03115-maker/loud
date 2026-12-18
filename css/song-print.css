@@ -288,7 +288,8 @@
 }
 
 @media print {
-  .song-tuner-btn {
+  .song-tuner-btn,
+  .song-metronome-btn {
     display: none !important;
   }
 }
