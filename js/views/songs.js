@@ -7,7 +7,7 @@ import { store } from '../store.js';
 import { chordGrid, detailTopbar, difficultyPips, esc, topbar } from '../ui.js';
 import { CHORD_LIBRARY } from '../chord-library.js';
 import { chordDiagram } from '../diagrams.js';
-import { createKnownChordsMatcher, readKnownChordList } from '../known-chords-filter.js';
+import { chordIdForKnown, chordKnownInList, createKnownChordsMatcher, looseChordName, readKnownChordList } from '../known-chords-filter.js';
 import { icon } from '../icons.js';
 import { hasLaneForSong } from '../lane-engine.js';
 import { sectionLoopMarkup, bindSectionLoop } from '../song-loop.js';
@@ -62,6 +62,74 @@ const BAND_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const CHART_BY_KEY = new Map();
 SONGS.forEach((song) => { CHART_BY_KEY.set(songKey(song.artist, song.title), song); });
 const LIB_BY_NAME = new Map(CHORD_LIBRARY.map((chord) => [chord.name, chord]));
+const CHORD_ROOT_ALIASES = { 'D#': 'Eb', 'G#': 'Ab', 'Db': 'C#', 'Gb': 'F#', 'A#': 'Bb' };
+
+// Map a chart chord name to its card on the Chords page. Exact names win.
+// Enharmonic names (D#5) and slash chords (A/C#) fall back to the closest card.
+function chordPageIdForName(name) {
+  const raw = String(name || '').trim();
+  if (!raw) return '';
+  const exact = LIB_BY_NAME.get(raw);
+  if (exact) return exact.id;
+  const match = raw.match(/^([A-G][#b]?)(.*)$/);
+  if (match && CHORD_ROOT_ALIASES[match[1]]) {
+    const canonical = LIB_BY_NAME.get(`${CHORD_ROOT_ALIASES[match[1]]}${match[2]}`);
+    if (canonical) return canonical.id;
+  }
+  return chordIdForKnown(looseChordName(raw));
+}
+
+// Distinct chord names in the main chart, in chart order.
+function songChartChordNames(song) {
+  const names = [];
+  const seen = new Set();
+  const add = (raw) => {
+    const name = typeof raw === 'string' ? raw.trim() : (raw && raw.name ? String(raw.name).trim() : '');
+    if (!name || seen.has(name)) return;
+    seen.add(name);
+    names.push(name);
+  };
+  if (Array.isArray(song.sections) && song.sections.length) {
+    song.sections.forEach((section) => {
+      (section.bars || []).forEach((bar) => (bar || []).forEach(add));
+    });
+  } else if (Array.isArray(song.progression) && song.progression.length) {
+    song.progression.forEach((bar) => (bar || []).forEach(add));
+  } else if (Array.isArray(song.chords)) {
+    song.chords.forEach(add);
+  }
+  return names;
+}
+
+// Chords in this song: one chip per distinct chart chord, with known ones checked.
+function songKnownChordsMarkup(song) {
+  const names = songChartChordNames(song);
+  if (!names.length) return '';
+  const knownList = readKnownChordList();
+  const entries = names.map((name) => {
+    const pageId = chordPageIdForName(name);
+    const known = pageId ? chordKnownInList(pageId, knownList) : chordKnownInList(name, knownList);
+    return { name, pageId, known };
+  });
+  const total = entries.length;
+  const knownCount = entries.filter((entry) => entry.known).length;
+  const countText = `You know ${knownCount} of ${total} ${total === 1 ? 'chord' : 'chords'} in this song`;
+  const chips = entries.map((entry) => {
+    const href = entry.pageId
+      ? `#/tools/chords/${encodeURIComponent(entry.pageId)}`
+      : '#/tools/chords';
+    const aria = `${entry.name}${entry.known ? ', known' : ''}. Open ${entry.name} chord`;
+    return `<a class="song-know-chip${entry.known ? ' is-known' : ''}" href="${href}" data-song-know-chord="${esc(entry.name)}" data-chord-page="${esc(entry.pageId)}"${entry.known ? ' data-known="true"' : ''} aria-label="${esc(aria)}">${entry.known ? `<span class="song-know-tick" aria-hidden="true">${icon('check')}</span>` : ''}<span>${esc(entry.name)}</span></a>`;
+  }).join('');
+  return `
+    <section class="song-know" data-song-know data-song-know-total="${total}" data-song-know-known="${knownCount}" aria-labelledby="song-know-count">
+      <p class="eyebrow">Chords in this song</p>
+      <p class="song-know-count" id="song-know-count" data-song-know-count>${esc(countText)}</p>
+      <div class="song-know-chips">${chips}</div>
+      ${knownCount === 0 ? '<p class="song-know-hint">Tap a chord to learn it.</p>' : ''}
+    </section>`;
+}
+
 const KNOWN_MATCHER = createKnownChordsMatcher(SONGS);
 let KNOWN_FILTER_STATE = { list: [], allowed: new Set(), ids: new Set() };
 
@@ -1592,6 +1660,8 @@ export function renderSong(view, song, options = {}) {
       ${keyChangerMarkup(song)}
 
       ${capoFinderMarkup(song)}
+
+      ${songKnownChordsMarkup(song)}
 
       ${chordsInOrderMarkup(song)}
 

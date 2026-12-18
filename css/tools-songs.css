@@ -2113,6 +2113,99 @@ html[data-theme="contrast"] .lib-random-note {
   color: var(--accent);
 }
 
+/* Chords in this song check line */
+.song-know {
+  margin-bottom: 16px;
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+}
+
+.song-know .eyebrow {
+  margin: 0 0 5px;
+  color: var(--accent);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.song-know-count {
+  margin: 0 0 9px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.song-know-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.song-know-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 5px 9px 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card-2);
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.song-know-chip:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.song-know-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.song-know-chip.is-known {
+  border-color: rgba(85, 224, 139, 0.55);
+  background: rgba(85, 224, 139, 0.14);
+  color: var(--green);
+}
+
+.song-know-chip.is-known:hover {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.song-know-tick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.song-know-tick .icon {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.6;
+}
+
+.song-know-hint {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
 .song-hero {
   padding-bottom: 18px;
 }
@@ -8699,9 +8792,14 @@ html[data-theme="contrast"] .tool-timer-pick:not(.is-active) small {
   height: 13px;
 }
 
-.lib-chord.is-suggested {
+.lib-chord.is-suggested,
+.lib-chord.is-focused {
   border-color: var(--orange);
   box-shadow: 0 0 0 2px rgba(255, 107, 44, 0.35);
+}
+
+.lib-chord.is-focused {
+  scroll-margin-top: 84px;
 }
 
 @media print {
@@ -8709,7 +8807,8 @@ html[data-theme="contrast"] .tool-timer-pick:not(.is-active) small {
   .lib-random-note,
   .band-index,
   .quick-grid,
-  .tap-tempo-card {
+  .tap-tempo-card,
+  .song-know {
     display: none !important;
   }
 }

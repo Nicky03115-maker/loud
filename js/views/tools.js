@@ -704,6 +704,15 @@ function chordsMarkup() {
     </section>`;
 }
 
+function chordFocusFromHash() {
+  const raw = String(window.location.hash || '').replace(/^#\/?/, '').split('?')[0];
+  const parts = raw.split('/').filter(Boolean).map((part) => {
+    try { return decodeURIComponent(part); } catch { return part; }
+  });
+  if (parts[0] !== 'tools' || parts[1] !== 'chords' || !parts[2]) return '';
+  return parts[2];
+}
+
 function setupChordLibrary(view) {
   const panel = view.querySelector('[data-chord-library]');
   if (!panel) return () => {};
@@ -1062,6 +1071,23 @@ function setupChordLibrary(view) {
   holder.addEventListener('click', onGroupsClick);
   if (suggestLink) suggestLink.addEventListener('click', onSuggest);
   render();
+
+  // A song page chord chip links here with the chord id. Scroll to that card.
+  const focusId = chordFocusFromHash();
+  const focusCard = focusId ? findChordCard(focusId) : null;
+  if (focusCard) {
+    focusCard.classList.add('is-focused');
+    focusCard.dataset.chordFocus = focusId;
+    focusCard.setAttribute('tabindex', '-1');
+    const scrollToFocus = (focusIt) => {
+      if (!focusCard.isConnected) return;
+      focusCard.scrollIntoView({ block: 'start', behavior: 'auto' });
+      if (focusIt) focusCard.focus({ preventScroll: true });
+    };
+    if (typeof window.requestAnimationFrame === 'function') window.requestAnimationFrame(() => scrollToFocus(true));
+    else scrollToFocus(true);
+    window.setTimeout(() => scrollToFocus(false), 300);
+  }
   return () => {
     search.removeEventListener('input', onSearch);
     typeSelect.removeEventListener('change', onType);
