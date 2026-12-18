@@ -1,0 +1,177 @@
+// Per-song practice status and short notes, saved on this phone.
+// The data lives in localStorage under loud.songNotes.v1.
+
+import { esc } from './ui.js';
+import { icon } from './icons.js';
+
+export const SONG_NOTES_KEY = 'loud.songNotes.v1';
+export const SONG_NOTE_MAX = 240;
+export const SONG_STATUSES = [
+  { id: 'learning', label: 'Learning' },
+  { id: 'almost', label: 'Almost' },
+  { id: 'got-it', label: 'Got it' }
+];
+const STATUS_IDS = new Set(SONG_STATUSES.map((status) => status.id));
+
+function cleanNote(value) {
+  return typeof value === 'string' ? value.slice(0, SONG_NOTE_MAX) : '';
+}
+
+function cleanEntry(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const status = STATUS_IDS.has(value.status) ? value.status : '';
+  const note = cleanNote(value.note);
+  if (!status && !note) return null;
+  return { status, note };
+}
+
+function readAll() {
+  try {
+    const raw = window.localStorage.getItem(SONG_NOTES_KEY);
+    if (!raw) return {};
+    const saved = JSON.parse(raw);
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return {};
+    const out = {};
+    for (const [id, value] of Object.entries(saved)) {
+      if (typeof id !== 'string' || !id || id.length > 160) continue;
+      const entry = cleanEntry(value);
+      if (entry) out[id] = entry;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+function writeAll(all) {
+  try {
+    window.localStorage.setItem(SONG_NOTES_KEY, JSON.stringify(all));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function getSongNote(id) {
+  const entry = readAll()[String(id || '')];
+  return entry ? { ...entry } : { status: '', note: '' };
+}
+
+export function isLearningSong(id) {
+  return getSongNote(id).status === 'learning';
+}
+
+function updateSongNote(id, patch) {
+  const key = String(id || '');
+  if (!key || key.length > 160) return { ok: false, entry: { status: '', note: '' } };
+  const all = readAll();
+  const current = all[key] || { status: '', note: '' };
+  const clean = cleanEntry({ ...current, ...patch });
+  if (clean) all[key] = clean;
+  else delete all[key];
+  const ok = writeAll(all);
+  return { ok, entry: clean || { status: '', note: '' } };
+}
+
+export function setSongStatus(id, status) {
+  const next = STATUS_IDS.has(status) ? status : '';
+  return updateSongNote(id, { status: next }).ok;
+}
+
+export function setSongNote(id, note) {
+  return updateSongNote(id, { note: cleanNote(String(note || '')) }).ok;
+}
+
+export function songNotesMarkup(song) {
+  const record = getSongNote(song.id);
+  const buttons = SONG_STATUSES.map(({ id, label }) => {
+    const on = record.status === id;
+    return `
+      <button type="button" class="song-status-btn${on ? ' is-on' : ''}" data-song-status="${id}" aria-pressed="${on ? 'true' : 'false'}">
+        <span class="song-status-check" aria-hidden="true">${icon('check')}</span><span>${esc(label)}</span>
+      </button>`;
+  }).join('');
+  return `
+    <section class="sheet song-notes-card" data-song-notes data-song-id="${esc(song.id)}" aria-labelledby="song-notes-title">
+      <div class="song-notes-head">
+        <div class="song-notes-head-copy">
+          <p class="eyebrow">Practice status</p>
+          <h2 id="song-notes-title">My practice notes</h2>
+        </div>
+        <span class="song-notes-saved" data-song-notes-saved role="status" aria-live="polite"></span>
+      </div>
+      <div class="song-status-picker" role="group" aria-label="Practice status for ${esc(song.title)}">${buttons}</div>
+      <label class="song-notes-label" for="song-notes-input">Short notes</label>
+      <textarea class="song-notes-input" id="song-notes-input" data-song-notes-input rows="2" maxlength="${SONG_NOTE_MAX}" placeholder="Tricky changes, parts to practice, capo reminders...">${esc(record.note)}</textarea>
+      <div class="song-notes-foot">
+        <span class="song-notes-hint">Saved on this phone. The Learning filter on the Songs page finds songs marked Learning.</span>
+        <span class="song-notes-count" data-song-notes-count>${record.note.length}/${SONG_NOTE_MAX}</span>
+      </div>
+    </section>`;
+}
+
+export function bindSongNotes(view, song) {
+  const root = view.querySelector('[data-song-notes]');
+  if (!root) return () => {};
+  const buttons = [...root.querySelectorAll('[data-song-status]')];
+  const input = root.querySelector('[data-song-notes-input]');
+  const saved = root.querySelector('[data-song-notes-saved]');
+  const count = root.querySelector('[data-song-notes-count]');
+  let current = getSongNote(song.id);
+  let clearTimer = 0;
+
+  const announce = (text, isError = false) => {
+    if (!saved) return;
+    saved.textContent = text;
+    saved.classList.toggle('is-error', Boolean(isError));
+    if (clearTimer) window.clearTimeout(clearTimer);
+    clearTimer = window.setTimeout(() => {
+      saved.textContent = '';
+      saved.classList.remove('is-error');
+      clearTimer = 0;
+    }, 2400);
+  };
+
+  const paint = () => {
+    buttons.forEach((button) => {
+      const on = current.status === button.dataset.songStatus;
+      button.classList.toggle('is-on', on);
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  };
+
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const status = button.dataset.songStatus;
+      const next = current.status === status ? '' : status;
+      const ok = setSongStatus(song.id, next);
+      if (!ok) {
+        announce('Could not save on this phone.', true);
+        return;
+      }
+      current = getSongNote(song.id);
+      paint();
+      const info = SONG_STATUSES.find((item) => item.id === next);
+      announce(next && info ? `Saved: ${info.label}.` : 'Status cleared.');
+    });
+  });
+
+  if (input) {
+    input.addEventListener('input', () => {
+      const value = input.value.slice(0, SONG_NOTE_MAX);
+      if (input.value !== value) input.value = value;
+      const ok = setSongNote(song.id, value);
+      current = { ...current, note: value };
+      if (count) count.textContent = `${value.length}/${SONG_NOTE_MAX}`;
+      announce(ok ? 'Notes saved.' : 'Could not save on this phone.', !ok);
+    });
+  }
+
+  paint();
+  return () => {
+    if (clearTimer) {
+      window.clearTimeout(clearTimer);
+      clearTimer = 0;
+    }
+  };
+}

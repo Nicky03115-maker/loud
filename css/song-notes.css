@@ -1,0 +1,232 @@
+/* Practice status and short notes on song pages, plus the Learning filter count. */
+
+.song-notes-card {
+  padding: 16px;
+  border-color: var(--line-strong);
+}
+
+.song-notes-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin-bottom: 10px;
+}
+
+.song-notes-head-copy {
+  min-width: 0;
+}
+
+.song-notes-head .eyebrow {
+  margin: 0 0 4px;
+  color: var(--orange);
+}
+
+.song-notes-head h2 {
+  margin: 0;
+  font-size: clamp(25px, 7vw, 30px);
+  line-height: 1;
+}
+
+.song-notes-saved {
+  flex: 0 1 auto;
+  min-height: 18px;
+  color: var(--green);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: right;
+}
+
+.song-notes-saved:empty {
+  display: none;
+}
+
+.song-notes-saved.is-error {
+  color: var(--red);
+}
+
+.song-status-picker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.song-status-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card-2);
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.song-status-btn > span:last-child {
+  white-space: nowrap;
+}
+
+.song-status-check {
+  display: none;
+  flex: 0 0 auto;
+}
+
+.song-status-check .icon {
+  display: block;
+  width: 15px;
+  height: 15px;
+}
+
+.song-status-btn.is-on .song-status-check {
+  display: inline-flex;
+}
+
+.song-status-btn.is-on {
+  border-color: var(--orange);
+  background: var(--card-3);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--orange);
+}
+
+.song-status-btn[data-song-status='almost'].is-on {
+  border-color: rgba(255, 212, 71, 0.7);
+  background: rgba(255, 212, 71, 0.13);
+  color: var(--yellow);
+  box-shadow: none;
+}
+
+.song-status-btn[data-song-status='got-it'].is-on {
+  border-color: rgba(85, 224, 139, 0.55);
+  background: rgba(85, 224, 139, 0.13);
+  color: var(--green);
+  box-shadow: none;
+}
+
+.song-status-btn:focus-visible,
+.song-notes-input:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.song-status-btn:active {
+  transform: translateY(1px);
+}
+
+.song-notes-label {
+  display: block;
+  margin: 0 0 5px;
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.song-notes-input {
+  display: block;
+  width: 100%;
+  min-height: 70px;
+  max-height: 160px;
+  padding: 10px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card-2);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.song-notes-input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.song-notes-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin-top: 7px;
+}
+
+.song-notes-hint {
+  flex: 1 1 190px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.song-notes-count {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+/* Count badge on the Learning filter chip on the Songs page. */
+.song-filter-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--card-3);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.song-filter-chip.is-on .song-filter-count {
+  background: var(--orange);
+  color: var(--bg-deep);
+}
+
+@media (hover: hover) {
+  .song-status-btn:hover {
+    border-color: var(--orange);
+    color: var(--ink);
+  }
+  .song-status-btn[data-song-status='almost'].is-on:hover {
+    color: var(--yellow);
+  }
+  .song-status-btn[data-song-status='got-it'].is-on:hover {
+    color: var(--green);
+  }
+}
+
+@media (max-width: 360px) {
+  .song-notes-card {
+    padding: 14px 12px;
+  }
+  .song-status-picker {
+    gap: 6px;
+  }
+  .song-status-btn {
+    padding: 8px 4px;
+    font-size: 12.5px;
+  }
+}
