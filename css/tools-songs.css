@@ -3153,6 +3153,33 @@
 /* Songs browser and chart extras                                     */
 /* ------------------------------------------------------------------ */
 
+.songs-head-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.songs-head-copy {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.songs-surprise-btn {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 9px 13px;
+  font-size: 15px;
+  gap: 6px;
+}
+
+.songs-surprise-btn .icon {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+}
+
 .song-browser {
   display: flex;
   flex-direction: column;

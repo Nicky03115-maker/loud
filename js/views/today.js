@@ -8,6 +8,7 @@ import { getDailyChallenge, getExtras, recordTodayComplete, TODAY_COINS } from '
 import { avatarBadgeMarkup } from '../shop.js';
 import { getGoalsSummary } from '../goals.js';
 import { store } from '../store.js';
+import { getSongOfDay, shuffleSongOfDay, songOfDayMeta } from '../song-of-the-day.js';
 import {
   getToday,
   todayDoneCount,
@@ -82,6 +83,32 @@ function stepInfo(state, id) {
   };
 }
 
+function songOfDayCardHTML(song, poolCount) {
+  if (!song) return '';
+  const meta = songOfDayMeta(song);
+  const poolLine = poolCount > 1
+    ? `${poolCount} songs in today's pool. Shuffle picks another one for today.`
+    : "One song in today's pool.";
+  return `
+    <div class="sotd-head">
+      <p class="eyebrow">Song of the Day</p>
+      <h2 class="sotd-title" id="today-sotd-title" data-sotd-title>${esc(meta.title)}</h2>
+      <p class="sotd-artist" data-sotd-artist>${esc(meta.artist)}</p>
+    </div>
+    <div class="sotd-facts">
+      <div class="sotd-fact"><span>Difficulty</span><strong data-sotd-diff>${esc(meta.difficulty)}</strong></div>
+      <div class="sotd-fact"><span>Key</span><strong data-sotd-key>${esc(meta.key)}</strong></div>
+      <div class="sotd-fact"><span>Capo</span><strong data-sotd-capo>${esc(meta.capo)}</strong></div>
+      <div class="sotd-fact"><span>Tuning</span><strong data-sotd-tuning>${esc(meta.tuning)}</strong></div>
+    </div>
+    <p class="sotd-reason" data-sotd-reason>${esc(meta.reason)}</p>
+    <div class="sotd-actions">
+      <a class="btn btn-primary sotd-open" href="#/songs/${encodeURIComponent(song.id)}" data-sotd-open>Open song ${icon('arrowRight')}</a>
+      <button type="button" class="btn btn-secondary sotd-shuffle" data-sotd-shuffle>${icon('reset')} Shuffle</button>
+    </div>
+    <p class="sotd-pool" data-sotd-pool>${esc(poolLine)}</p>`;
+}
+
 function summaryCopy(count) {
   if (count >= TODAY_TOTAL) {
     return {
@@ -133,6 +160,7 @@ export function renderToday(view) {
   const goalsSummary = getGoalsSummary();
   const date = dateLabel(now);
   const yesterday = state.yesterday;
+  const sotd = getSongOfDay(now);
   const steps = TODAY_STEP_IDS.map((id, index) => ({
     id,
     index,
@@ -173,6 +201,10 @@ export function renderToday(view) {
           <p data-today-celebrate-line></p>
         </div>
       </div>
+    </section>
+
+    <section class="sheet today-sotd-card" aria-labelledby="today-sotd-title" data-sotd-card>
+      ${songOfDayCardHTML(sotd.song, sotd.pool.length)}
     </section>
 
     <section class="today-steps-section" aria-labelledby="today-steps-title">
@@ -272,6 +304,17 @@ export function renderToday(view) {
   const celebrateTitle = view.querySelector('[data-today-celebrate-title]');
   const celebrateLine = view.querySelector('[data-today-celebrate-line]');
   const tickButtons = new Map(Array.from(view.querySelectorAll('[data-today-tick]')).map((button) => [button.dataset.todayTick, button]));
+  const sotdCard = view.querySelector('[data-sotd-card]');
+  if (sotdCard) {
+    sotdCard.addEventListener('click', (event) => {
+      const shuffleBtn = event.target.closest('[data-sotd-shuffle]');
+      if (!shuffleBtn) return;
+      const next = shuffleSongOfDay(new Date());
+      sotdCard.innerHTML = songOfDayCardHTML(next.song, next.pool.length);
+      const nextShuffle = sotdCard.querySelector('[data-sotd-shuffle]');
+      if (nextShuffle) nextShuffle.focus();
+    });
+  }
 
   function paint() {
     const count = todayDoneCount(state);
