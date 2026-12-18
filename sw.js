@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v197 adds the Still to learn filter on the Chords page.
-const CACHE_VERSION = 'loud-shell-v197';
+// v198 adds 100 songs in expansion 60 (song batch 58).
+const CACHE_VERSION = 'loud-shell-v198';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -207,6 +207,8 @@ const APP_SHELL = [
   './js/song-expansion58-charts.js',
   './js/song-expansion59-defs.js',
   './js/song-expansion59-charts.js',
+  './js/song-expansion60-defs.js',
+  './js/song-expansion60-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
