@@ -30,7 +30,7 @@ import { renderStrumming } from './views/strumming.js';
 import { renderRhythmTap } from './views/rhythm-tap.js';
 import { renderEarTraining } from './views/ear-training.js';
 import { renderChordsByEar } from './views/chords-by-ear.js';
-import { renderProgressions } from './views/progressions.js';
+import { renderProgressionBuilder } from './views/progression-builder.js';
 import { renderPracticeTimer } from './views/practice-timer.js';
 import { renderWarmups } from './views/warmups.js';
 import { renderCapo } from './views/capo.js';
@@ -212,8 +212,8 @@ function renderRoute() {
     assignedCleanup = renderChordsByEar(view);
     title = 'Chords by Ear';
   } else if (route.name === 'progressions') {
-    assignedCleanup = renderProgressions(view);
-    title = 'Rock Progressions';
+    assignedCleanup = renderProgressionBuilder(view);
+    title = 'Chord Progression Builder';
   } else if (route.name === 'practiceTimer') {
     assignedCleanup = renderPracticeTimer(view);
     title = 'Practice Timer';

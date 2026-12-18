@@ -299,6 +299,15 @@ export function renderLearn(view) {
       <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
     </a>
 
+    <a class="trainer-tools-link" href="#/progressions" data-learn-prog-open data-learn-progression-builder-link>
+      <span class="trainer-tools-icon" aria-hidden="true">${icon('grid')}</span>
+      <span class="trainer-tools-copy">
+        <strong>Chord Progression Builder</strong>
+        <span>Pick a key and style. See four chords, hear the loop, and shuffle for more.</span>
+      </span>
+      <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+
     <section class="learn-lane-card learn-trainer-card" aria-labelledby="learn-trainer-title">
       <div class="section-head">
         <div>
@@ -418,23 +427,6 @@ export function renderLearn(view) {
       <a class="btn btn-primary btn-block" href="#/chords-by-ear" data-learn-cbe-open>Open Chords by Ear ${icon('arrowRight')}</a>
     </section>
 
-    <section class="learn-lane-card learn-trainer-card learn-prog-card" aria-labelledby="learn-prog-title" data-learn-prog-card>
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">New · Rock Progressions</p>
-          <h2 id="learn-prog-title">Play real chord loops.</h2>
-        </div>
-        <span class="tag tag-yellow">${icon('bolt')} 10 progressions</span>
-      </div>
-      <p>Ten famous chord loops from easy to harder. Pick one, see four chord diagrams, then tap Play. Four clicks count you in. No guitar or microphone needed.</p>
-      <div class="trainer-learn-facts" aria-hidden="true">
-        <span>4 chords · 1 bar each</span>
-        <span>4 clicks count in</span>
-        <span>3 strum patterns</span>
-      </div>
-      <a class="btn btn-primary btn-block" href="#/progressions" data-learn-prog-open>Open Rock Progressions ${icon('arrowRight')}</a>
-    </section>
-
     <section class="learn-lane-card learn-trainer-card learn-timer-card" aria-labelledby="learn-timer-title" data-learn-timer-card>
       <div class="section-head">
         <div>
@@ -490,7 +482,7 @@ export function renderLearn(view) {
           <div><dt>Rhythm Tap</dt><dd>Pick a strumming pattern and a speed from 50 to 120 BPM. Tap the big pad on each D or U for 8 bars. A drum bar counts you in. The app scores each tap as on time, close, early or late and saves your best score for each pattern and speed. The first finished run each day gives 3 coins. No guitar or microphone is needed.</dd></div>
           <div><dt>Ear Training</dt><dd>Two short listening games. Higher or Lower plays two notes for 12 turns. Hear the chord plays one chord for 10 turns, with an Easy set or All chords switch. Tap Replay to hear the sound again. Best scores save on this phone, the first finished round each day gives 3 coins, and a perfect round unlocks the Golden Ears badge. No guitar or microphone is needed.</dd></div>
           <div><dt>Chords by Ear</dt><dd>Five short listening levels to help you spot chords in songs. Start with Em or Am, then try major or minor, open chords, power chords and up or down. Each round has 10 questions. Tap Replay to hear the chord again. After a wrong answer, tap Play both to compare the chords. Best scores save for every level on this phone. The first finished round each day gives 3 coins. No guitar or microphone is needed.</dd></div>
-          <div><dt>Rock Progressions</dt><dd>Ten famous chord loops from easy to harder. Pick one to see four chord diagrams and play along. Set the speed, pick a strum pattern, and tap Play for a 4-click count in. One chord lasts one bar. Some progressions link to real songs in the app. Left-handed diagrams follow your setting in Me. No guitar or microphone is needed.</dd></div>
+          <div><dt>Chord Progression Builder</dt><dd>Pick a key and a style: Punk, Rock, Metal, Ballad or Blues. See four chord cards with diagrams and roman numerals. Tap Hear it to play the loop, or Shuffle for another progression in the same key and style. Left-handed diagrams follow your setting in Me. Chords only. No lyrics and no microphone.</dd></div>
           <div><dt>Practice Timer</dt><dd>Pick 5, 10, 15 or 20 minutes, or pick Open to count up. Tap Start, Pause, Resume or Finish. The timer keeps counting if your phone locks or the tab is hidden. Finish saves the session on this phone, rounded to the nearest minute. A session under 1 minute is not saved. The first saved session of 10 minutes or more each day gives 3 coins. Save 5 sessions to unlock the Focused badge. No microphone is needed.</dd></div>
           <div><dt>Finger Warm-Ups</dt><dd>Five short warm-ups for small hands: stretches and hand shakes, spider walk, chord switch ladder, single-string picking and relaxed muted strums. You strum with your left hand and fret with your right hand. Each warm-up takes 1 to 3 minutes, has a Start and Pause timer with a beep when time is up, a round or step counter and a tip. No guitar or microphone is needed for the first one.</dd></div>
           <div><dt>Scrolling lane</dt><dd>Notes roll down to the line. Tap a lane or use the keys. Turn mic scoring off for silent practice.</dd></div>
