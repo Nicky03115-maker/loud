@@ -83,6 +83,26 @@ export function renderMyProgress(view) {
     </div>`;
   }).join('');
 
+  const minutesByDate = new Map();
+  practice.entries.forEach((entry) => {
+    minutesByDate.set(entry.date, (minutesByDate.get(entry.date) || 0) + entry.minutes);
+  });
+  const weekMinutes = week.map((day) => ({
+    ...day,
+    minutes: minutesByDate.get(day.key) || 0
+  }));
+  const weekTotalMinutes = weekMinutes.reduce((total, day) => total + day.minutes, 0);
+  const weekPeakMinutes = Math.max(1, ...weekMinutes.map((day) => day.minutes));
+  const weekMinutesMarkup = weekMinutes.map((day) => {
+    const percent = day.minutes > 0 ? Math.max(8, Math.round((day.minutes / weekPeakMinutes) * 100)) : 0;
+    const label = `${day.label}: ${day.minutes} ${day.minutes === 1 ? 'minute' : 'minutes'} practiced`;
+    const classes = `mp-minute-day${day.today ? ' is-today' : ''}${day.future ? ' is-future' : ''}${day.minutes > 0 ? ' has-minutes' : ''}`;
+    return `<div class="${classes}" role="listitem" data-mp-minute-day="${esc(day.key)}" data-minutes="${day.minutes}" aria-label="${esc(label)}" title="${esc(label)}">
+      <span class="mp-minute-track" aria-hidden="true"><span class="mp-minute-bar" style="--h:${percent}%"></span></span>
+      <span class="mp-minute-letter" aria-hidden="true">${esc(day.letter)}</span>
+    </div>`;
+  }).join('');
+
   view.innerHTML = `
     ${detailTopbar('#/me', 'Me', '<span class="top-chip"><span class="top-chip-dot" aria-hidden="true"></span>Saved on this phone</span>')}
     <header class="page-head mp-head">
@@ -166,6 +186,19 @@ export function renderMyProgress(view) {
         </div>
       </div>
       ${trainer.score === 0 ? '<p class="mp-empty mp-empty-small" data-mp-trainer-empty>No trainer score yet. Finish a round and your best pair will show here.</p>' : ''}
+    </section>
+
+    <section class="sheet mp-minutes-card" aria-labelledby="mp-minutes-title" data-mp-minutes>
+      <div class="section-head mp-minutes-head">
+        <div>
+          <p class="eyebrow">Practice minutes</p>
+          <h2 id="mp-minutes-title">This week</h2>
+        </div>
+      </div>
+      <div class="mp-minutes-bars" role="list" aria-label="Minutes practiced each day this week">
+        ${weekMinutesMarkup}
+      </div>
+      <p class="mp-minutes-line" data-mp-minutes-total>${fmt(weekTotalMinutes)} min this week</p>
     </section>
 
     <section class="sheet mp-week-card" aria-labelledby="mp-week-title" data-mp-week>
