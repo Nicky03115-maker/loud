@@ -18,6 +18,7 @@ import { playTimerChime } from '../sound.js';
 import { addPracticeSession, formatClock } from '../practice-timer.js';
 import { recordManualPracticeDay } from '../extras.js';
 import { knownChordSet, looseChordName, readKnownChordList } from '../known-chords-filter.js';
+import { isSmallHandChord } from '../chord-of-day.js';
 
 const TOOL_TABS = [
   { id: 'tuner', label: 'Tuner', icon: 'wave' },
@@ -31,7 +32,8 @@ const FILTERS = [
   { id: 'power', label: 'Power' },
   { id: 'barre', label: 'Barre' },
   { id: 'starred', label: 'Starred' },
-  { id: 'learned', label: 'Learned' }
+  { id: 'learned', label: 'Learned' },
+  { id: 'small', label: 'Small hands' }
 ];
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
@@ -308,6 +310,7 @@ function chordMatches(chord, state, tokens, marks) {
   if (state.quick === 'barre' && !chord.hasBarre) return false;
   if (state.quick === 'starred' && !marks.starred[chord.id]) return false;
   if (state.quick === 'learned' && !marks.learned[chord.id]) return false;
+  if (state.quick === 'small' && !isSmallHandChord(chord)) return false;
   const words = chord.searchText.split(/\s+/);
   return tokens.every((token) => {
     if (/^[a-g]$/.test(token)) return chord.root.toLowerCase().startsWith(token);
@@ -417,14 +420,18 @@ function chordCardHTML(chord, marks) {
   const ways = shapes.length === 1 ? '1 way' : `${shapes.length} ways`;
   const starred = Boolean(marks.starred[chord.id]);
   const learned = Boolean(marks.learned[chord.id]);
+  const smallHand = isSmallHandChord(chord);
   return `
-    <article class="lib-chord${starred ? ' is-starred' : ''}${learned ? ' is-learned' : ''}" data-chord-card="${esc(chord.id)}">
+    <article class="lib-chord${starred ? ' is-starred' : ''}${learned ? ' is-learned' : ''}${smallHand ? ' is-small-hand' : ''}" data-chord-card="${esc(chord.id)}">
       <header class="lib-chord-head">
         <div class="lib-chord-title">
           <h3>${esc(chord.name)}</h3>
           <p class="lib-chord-full">${esc(chord.full)}</p>
         </div>
-        <span class="lib-way-count">${ways}</span>
+        <div class="lib-chord-tags">
+          ${smallHand ? '<span class="lib-small-hands-badge" data-small-hands-badge>Small hands</span>' : ''}
+          <span class="lib-way-count">${ways}</span>
+        </div>
       </header>
       <div class="lib-mark-row" role="group" aria-label="Mark ${esc(chord.name)}">
         <button type="button" class="lib-mark-btn is-star${starred ? ' is-on' : ''}" data-chord-star="${esc(chord.id)}" aria-pressed="${starred ? 'true' : 'false'}" aria-label="${starred ? 'Unstar' : 'Star'} ${esc(chord.name)}">${icon('star')}<span>${starred ? 'Starred' : 'Star'}</span></button>
@@ -484,8 +491,8 @@ function chordSongsPanelHTML(chord) {
 function chordGroupsHTML(chords, marks) {
   if (!chords.length) {
     return `
-      <div class="song-empty lib-empty">
-        <strong>No chords found</strong>
+      <div class="song-empty lib-empty lib-empty-quiet">
+        <strong>No chords match</strong>
         <p>Try another name, or clear the filters.</p>
         <button type="button" class="btn btn-secondary" data-chord-clear>Clear filters</button>
       </div>`;
@@ -813,6 +820,11 @@ function setupChordLibrary(view) {
   function onQuick(event) {
     const id = event.currentTarget.dataset.chordFilter;
     if (!FILTERS.some((filter) => filter.id === id)) return;
+    if (id === 'small' && state.quick === 'small') {
+      state.quick = 'all';
+      render();
+      return;
+    }
     state.quick = id;
     if (id === 'power') state.type = 'power';
     else if (state.type === 'power') state.type = 'all';

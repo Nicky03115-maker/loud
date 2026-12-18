@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v188 adds song batch 53 (100 songs).
-const CACHE_VERSION = 'loud-shell-v188';
+// v189 adds the Small hands chord filter and card labels.
+const CACHE_VERSION = 'loud-shell-v189';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
