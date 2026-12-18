@@ -1,0 +1,46 @@
+name: Publish LOUD v217
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Download and verify archive
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://tmpfiles.org/dl/1797632612.ed35f0291f0042b8/wKAdByyh87Pz/loud-v217.tar.gz" -o /tmp/loud-v217.tar.gz
+          echo "3bd8b2e9eafad1a088f8f882837f1ed8  /tmp/loud-v217.tar.gz" | md5sum -c -
+          rm -rf /tmp/loud-v217-extract
+          mkdir -p /tmp/loud-v217-extract
+          tar -xzf /tmp/loud-v217.tar.gz -C /tmp/loud-v217-extract
+          test -f /tmp/loud-v217-extract/public/sw.js
+          test -f /tmp/loud-v217-extract/public/js/song-expansion69-defs.js
+          test -f /tmp/loud-v217-extract/public/js/song-expansion69-charts.js
+          grep -q "loud-shell-v217" /tmp/loud-v217-extract/public/sw.js
+          grep -q "song-expansion69-defs.js" /tmp/loud-v217-extract/public/sw.js
+          grep -q "song-expansion69-charts.js" /tmp/loud-v217-extract/public/sw.js
+      - name: Copy public to repo root and push
+        run: |
+          set -euo pipefail
+          rsync -a --delete --exclude .git --exclude README.md --exclude .github /tmp/loud-v217-extract/public/ ./
+          rm -rf .github
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "Publish LOUD v217 (song batch 67)"
+            git push origin HEAD:main
+          fi
