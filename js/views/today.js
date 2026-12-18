@@ -4,7 +4,8 @@ import { detailTopbar, esc } from '../ui.js';
 import { icon } from '../icons.js';
 import { showToast } from '../toast.js';
 import { playSuccess } from '../sound.js';
-import { getDailyChallenge, getExtras, recordTodayComplete, TODAY_COINS } from '../extras.js';
+import { getDailyChallenge, getExtras, getThisWeek, recordTodayComplete, TODAY_COINS } from '../extras.js';
+import { readPracticeLog } from '../practice-timer.js';
 import { avatarBadgeMarkup } from '../shop.js';
 import { getGoalsSummary } from '../goals.js';
 import { store } from '../store.js';
@@ -162,10 +163,23 @@ function dailyPlanHref(state, id) {
   return item && item.href ? item.href : '#/today';
 }
 
-function dailyPlanCardHTML(state) {
+function weeklyPracticeMinutes(now = new Date()) {
+  const weekKeys = new Set(getThisWeek(now).map((day) => day.key));
+  return readPracticeLog().reduce((total, entry) => (
+    weekKeys.has(entry.date) ? total + entry.minutes : total
+  ), 0);
+}
+
+function dailyPlanWeekHTML(minutes) {
+  const text = minutes > 0 ? `${minutes} min this week` : 'No minutes logged yet this week';
+  return `<p class="daily-plan-week" data-daily-plan-week>${esc(text)}</p>`;
+}
+
+function dailyPlanCardHTML(state, now = new Date()) {
   const count = dailyPlanDoneCount(state);
   const percent = Math.round((count / DAILY_PLAN_TOTAL) * 100);
   const allDone = count === DAILY_PLAN_TOTAL;
+  const weekMinutes = weeklyPracticeMinutes(now);
   return `
     <div class="daily-plan-head">
       <div>
@@ -194,6 +208,7 @@ function dailyPlanCardHTML(state) {
         </li>`;
       }).join('')}
     </ul>
+    ${dailyPlanWeekHTML(weekMinutes)}
     <div class="daily-plan-foot">
       <p class="daily-plan-complete" data-daily-plan-complete role="status"${allDone ? '' : ' hidden'}>${icon('check')} <span>Plan complete.</span></p>
       <button type="button" class="daily-plan-shuffle" data-daily-plan-shuffle>${icon('reset')} Shuffle plan</button>
@@ -343,7 +358,7 @@ export function renderToday(view) {
     </section>
 
     <section class="sheet daily-plan-card" aria-labelledby="today-daily-plan-title" data-daily-plan-card>
-      ${dailyPlanCardHTML(dailyPlan)}
+      ${dailyPlanCardHTML(dailyPlan, now)}
     </section>
 
     <section class="sheet today-cotd-card" aria-labelledby="today-cotd-title" data-cotd-card>

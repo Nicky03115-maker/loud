@@ -181,6 +181,14 @@
   flex: 0 0 auto;
 }
 
+.daily-plan-week {
+  margin: 8px 2px 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
 .daily-plan-foot {
   display: flex;
   align-items: center;
