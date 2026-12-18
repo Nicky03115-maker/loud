@@ -18,7 +18,8 @@ jobs:
           set -euo pipefail
           curl -fL --retry 5 --retry-delay 3 -o /tmp/loud-v208.tar.gz "https://tmpfiles.org/dl/1797623506.a04b253666cd2121/wzAxBt5UIs8u/loud-v208.tar.gz"
           echo "3c8b8d814335f84e4c662c5f4057c880  /tmp/loud-v208.tar.gz" | md5sum -c -
-          tar -tzf /tmp/loud-v208.tar.gz | head -5
+          tar -tzf /tmp/loud-v208.tar.gz > /tmp/loud-list.txt
+          wc -l /tmp/loud-list.txt
       - name: Replace site files
         run: |
           set -euo pipefail
