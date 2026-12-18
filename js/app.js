@@ -31,6 +31,7 @@ import { renderEarTraining } from './views/ear-training.js';
 import { renderChordsByEar } from './views/chords-by-ear.js';
 import { renderProgressions } from './views/progressions.js';
 import { renderPracticeTimer } from './views/practice-timer.js';
+import { renderWarmups } from './views/warmups.js';
 import { renderToday } from './views/today.js';
 import { renderGame } from './views/game.js';
 import { renderLaneHub, renderLane } from './views/lane.js';
@@ -107,6 +108,9 @@ function parseRoute() {
   }
   if (section === 'practice-timer' || (section === 'learn' && parts[1] === 'practice-timer')) {
     return { name: 'practiceTimer', tab: 'learn' };
+  }
+  if (section === 'warmups' || (section === 'learn' && parts[1] === 'warmups')) {
+    return { name: 'warmups', tab: 'learn' };
   }
   if (section === 'lane') {
     if (parts[1] === 'lesson' && parts[2]) return { name: 'lane', laneKind: 'lesson', laneId: parts[2], tab: 'learn' };
@@ -204,6 +208,9 @@ function renderRoute() {
   } else if (route.name === 'practiceTimer') {
     assignedCleanup = renderPracticeTimer(view);
     title = 'Practice Timer';
+  } else if (route.name === 'warmups') {
+    assignedCleanup = renderWarmups(view);
+    title = 'Finger Warm-Ups';
   } else if (route.name === 'laneHub') {
     renderLaneHub(view);
     title = 'Scrolling lane';

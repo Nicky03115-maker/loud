@@ -273,6 +273,23 @@ export function renderLearn(view) {
       <p class="fineprint">A new challenge comes each day. It never blocks a lesson. No microphone needed.</p>
     </section>
 
+    <section class="learn-lane-card learn-trainer-card learn-warmups-card" aria-labelledby="learn-warmups-title" data-learn-warmups-card>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Before you play · Finger Warm-Ups</p>
+          <h2 id="learn-warmups-title">Wake up your hands.</h2>
+        </div>
+        <span class="tag tag-yellow">${icon('clock')} 1 to 3 min each</span>
+      </div>
+      <p>Five short warm-ups for small hands: stretches, spider walk, chord switches, picking and loose strums. You strum with your left hand and fret with your right hand. Each one has a timer.</p>
+      <div class="trainer-learn-facts" aria-hidden="true">
+        <span>5 warm-ups</span>
+        <span>Timer with a beep</span>
+        <span>Left-handed</span>
+      </div>
+      <a class="btn btn-primary btn-block" href="#/warmups" data-learn-warmups-open>Open Finger Warm-Ups ${icon('arrowRight')}</a>
+    </section>
+
     <section class="learn-lane-card learn-trainer-card" aria-labelledby="learn-trainer-title">
       <div class="section-head">
         <div>
@@ -449,6 +466,7 @@ export function renderLearn(view) {
           <div><dt>Chords by Ear</dt><dd>Five short listening levels to help you spot chords in songs. Start with Em or Am, then try major or minor, open chords, power chords and up or down. Each round has 10 questions. Tap Replay to hear the chord again. After a wrong answer, tap Play both to compare the chords. Best scores save for every level on this phone. The first finished round each day gives 3 coins. No guitar or microphone is needed.</dd></div>
           <div><dt>Rock Progressions</dt><dd>Ten famous chord loops from easy to harder. Pick one to see four chord diagrams and play along. Set the speed, pick a strum pattern, and tap Play for a 4-click count in. One chord lasts one bar. Some progressions link to real songs in the app. Left-handed diagrams follow your setting in Me. No guitar or microphone is needed.</dd></div>
           <div><dt>Practice Timer</dt><dd>Pick 5, 10, 15 or 20 minutes, or pick Open to count up. Tap Start, Pause, Resume or Finish. The timer keeps counting if your phone locks or the tab is hidden. Finish saves the session on this phone, rounded to the nearest minute. A session under 1 minute is not saved. The first saved session of 10 minutes or more each day gives 3 coins. Save 5 sessions to unlock the Focused badge. No microphone is needed.</dd></div>
+          <div><dt>Finger Warm-Ups</dt><dd>Five short warm-ups for small hands: stretches and hand shakes, spider walk, chord switch ladder, single-string picking and relaxed muted strums. You strum with your left hand and fret with your right hand. Each warm-up takes 1 to 3 minutes, has a Start and Pause timer with a beep when time is up, a round or step counter and a tip. No guitar or microphone is needed for the first one.</dd></div>
           <div><dt>Scrolling lane</dt><dd>Notes roll down to the line. Tap a lane or use the keys. Turn mic scoring off for silent practice.</dd></div>
         </dl>
       </div>
