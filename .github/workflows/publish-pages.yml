@@ -1,0 +1,39 @@
+name: Publish Pages v208
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download v208 bundle
+        run: |
+          set -euo pipefail
+          curl -fL --retry 5 --retry-delay 3 -o /tmp/loud-v208.tar.gz "https://tmpfiles.org/dl/1797623506.a04b253666cd2121/wzAxBt5UIs8u/loud-v208.tar.gz"
+          echo "3c8b8d814335f84e4c662c5f4057c880  /tmp/loud-v208.tar.gz" | md5sum -c -
+          tar -tzf /tmp/loud-v208.tar.gz | head -5
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v208.tar.gz -C .
+          grep -q "loud-shell-v208" sw.js
+          grep -q "v208 adds overall lesson progress" sw.js
+          grep -q "grade-overview-total" js/views/learn.js
+          grep -q "grade-overview-total" css/learn.css
+          test ! -e .github
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v208"
+          git push origin main
