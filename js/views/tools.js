@@ -640,10 +640,14 @@ function chordsMarkup() {
           <span><b class="is-mark">X</b> muted</span>
         </div>
         <div class="lib-controls">
-          <label class="song-field lib-field-wide">
-            <span class="song-field-label">Search</span>
-            <input class="lib-search" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="C#m7, E minor, power…" data-chord-search aria-label="Search chords by name or type">
-          </label>
+          <div class="lib-search-row">
+            <label class="song-field lib-search-field">
+              <span class="song-field-label">Search</span>
+              <input class="lib-search" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="C#m7, E minor, power…" data-chord-search aria-label="Search chords by name or type">
+            </label>
+            <button type="button" class="lib-random-btn" data-chord-random aria-label="Open a random chord that matches your filters">${icon('pick')}<span>Random chord</span></button>
+          </div>
+          <p class="lib-random-note" data-chord-random-note role="status" aria-live="polite" hidden></p>
           <div class="lib-letter-row lib-field-wide">
             <span class="song-field-label">Jump by letter</span>
             <div class="lib-letter-buttons" role="group" aria-label="Jump to chords by root letter">
@@ -715,9 +719,12 @@ function setupChordLibrary(view) {
   const quickButtons = Array.from(panel.querySelectorAll('[data-chord-filter]'));
   const stillBtn = panel.querySelector('[data-chord-still]');
   const letterButtons = Array.from(panel.querySelectorAll('[data-chord-letter]'));
-  if (!holder || !summary || !search || !typeSelect || !rootSelect || !easyInput || !leftyInput) return () => {};
+  const randomBtn = panel.querySelector('[data-chord-random]');
+  const randomNote = panel.querySelector('[data-chord-random-note]');
+  if (!holder || !summary || !search || !typeSelect || !rootSelect || !easyInput || !leftyInput || !randomBtn) return () => {};
 
   const state = { query: '', type: 'all', root: 'all', letter: 'all', easy: false, quick: 'all', still: stillToLearnOn };
+  let lastRandomId = '';
 
   // Build the chord-to-songs lookup once so the first Songs expand is quick.
   preloadChordSongs();
@@ -755,8 +762,7 @@ function setupChordLibrary(view) {
     });
   }
 
-  function render() {
-    syncControls();
+  function currentMatches() {
     const tokens = searchTokens(state.query);
     const marks = store.getChordMarks();
     let chords = CHORD_LIBRARY.filter((chord) => chordMatches(chord, state, tokens, marks));
@@ -779,6 +785,20 @@ function setupChordLibrary(view) {
       chords = chords.filter((chord) => !chordKnownInList(chord, knownList));
     }
     const knownEmpty = state.still && matchingBeforeStill.length > 0 && !chords.length;
+    return { chords, marks, knownEmpty };
+  }
+
+  function findChordCard(chordId) {
+    return Array.from(holder.querySelectorAll('[data-chord-card]')).find((card) => card.dataset.chordCard === chordId) || null;
+  }
+
+  function render() {
+    syncControls();
+    if (randomNote) {
+      randomNote.hidden = true;
+      randomNote.textContent = '';
+    }
+    const { chords, marks, knownEmpty } = currentMatches();
     const shapes = chordShapeCount(chords);
     holder.innerHTML = chordGroupsHTML(chords, marks, knownEmpty);
     const filtered = Boolean(state.query.trim()) || state.type !== 'all' || state.root !== 'all' || state.letter !== 'all' || state.easy || state.quick !== 'all' || state.still;
@@ -869,7 +889,7 @@ function setupChordLibrary(view) {
     if (!suggestLink) return;
     event.preventDefault();
     const chordId = suggestLink.dataset.chordSuggestLink;
-    const findCard = () => Array.from(holder.querySelectorAll('[data-chord-card]')).find((card) => card.dataset.chordCard === chordId) || null;
+    const findCard = () => findChordCard(chordId);
     let card = findCard();
     if (!card) {
       resetFilters();
@@ -879,6 +899,40 @@ function setupChordLibrary(view) {
     card.classList.add('is-suggested');
     card.scrollIntoView({ block: 'start' });
     window.setTimeout(() => card.classList.remove('is-suggested'), 1800);
+    card.setAttribute('tabindex', '-1');
+    card.focus({ preventScroll: true });
+  }
+
+  function onRandom() {
+    const { chords } = currentMatches();
+    if (!chords.length) {
+      if (randomNote) {
+        randomNote.textContent = 'No chords match your filters';
+        randomNote.hidden = false;
+      }
+      return;
+    }
+    let pool = chords;
+    if (pool.length > 1 && lastRandomId) {
+      const withoutLast = pool.filter((chord) => chord.id !== lastRandomId);
+      if (withoutLast.length) pool = withoutLast;
+    }
+    const chord = pool[Math.floor(Math.random() * pool.length)] || pool[0];
+    if (!chord) return;
+    lastRandomId = chord.id;
+    if (randomNote) {
+      randomNote.hidden = true;
+      randomNote.textContent = '';
+    }
+    let card = findChordCard(chord.id);
+    if (!card) {
+      render();
+      card = findChordCard(chord.id);
+    }
+    if (!card) return;
+    holder.querySelectorAll('.lib-chord.is-random-pick').forEach((item) => item.classList.remove('is-random-pick'));
+    card.classList.add('is-random-pick');
+    card.scrollIntoView({ block: 'start' });
     card.setAttribute('tabindex', '-1');
     card.focus({ preventScroll: true });
   }
@@ -1003,6 +1057,7 @@ function setupChordLibrary(view) {
   quickButtons.forEach((button) => button.addEventListener('click', onQuick));
   if (stillBtn) stillBtn.addEventListener('click', onStill);
   letterButtons.forEach((button) => button.addEventListener('click', onLetter));
+  randomBtn.addEventListener('click', onRandom);
   holder.addEventListener('click', onGroupsClick);
   if (suggestLink) suggestLink.addEventListener('click', onSuggest);
   render();
@@ -1015,6 +1070,7 @@ function setupChordLibrary(view) {
     quickButtons.forEach((button) => button.removeEventListener('click', onQuick));
     if (stillBtn) stillBtn.removeEventListener('click', onStill);
     letterButtons.forEach((button) => button.removeEventListener('click', onLetter));
+    randomBtn.removeEventListener('click', onRandom);
     holder.removeEventListener('click', onGroupsClick);
     if (suggestLink) suggestLink.removeEventListener('click', onSuggest);
   };

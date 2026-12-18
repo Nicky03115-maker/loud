@@ -1340,6 +1340,107 @@
   grid-column: 1 / -1;
 }
 
+/* Random chord picker */
+.lib-search-row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.lib-search-field {
+  min-width: 0;
+}
+
+.lib-random-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 46px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 107, 44, 0.55);
+  border-radius: 12px;
+  background: rgba(255, 90, 31, 0.13);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(11px, 3.1vw, 12.5px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.lib-random-btn .icon {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  color: var(--orange-hot);
+}
+
+.lib-random-btn:active {
+  transform: translateY(1px);
+}
+
+.lib-random-btn:focus-visible {
+  outline: 2px solid var(--orange-hot);
+  outline-offset: 2px;
+}
+
+.lib-random-note {
+  grid-column: 1 / -1;
+  margin: 0 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.lib-random-note[hidden] {
+  display: none;
+}
+
+@media (hover: hover) {
+  .lib-random-btn:hover {
+    border-color: var(--orange-hot);
+    background: rgba(255, 90, 31, 0.2);
+  }
+}
+
+html[data-theme="light"] .lib-random-btn,
+html[data-theme="contrast"] .lib-random-btn {
+  border-color: #9a3412;
+  background: #fff0e6;
+  color: #7c2d12;
+}
+
+html[data-theme="light"] .lib-random-btn .icon,
+html[data-theme="contrast"] .lib-random-btn .icon {
+  color: #7c2d12;
+}
+
+html[data-theme="light"] .lib-random-note,
+html[data-theme="contrast"] .lib-random-note {
+  border-color: rgba(0, 0, 0, 0.25);
+  background: #f7f7f7;
+  color: #333333;
+}
+
+.lib-chord.is-random-pick {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 2px rgba(255, 107, 44, 0.4);
+}
+
 .lib-search {
   width: 100%;
   min-height: 46px;
@@ -8499,6 +8600,13 @@ html[data-theme="contrast"] .tool-timer-pick:not(.is-active) small {
 .lib-chord.is-suggested {
   border-color: var(--orange);
   box-shadow: 0 0 0 2px rgba(255, 107, 44, 0.35);
+}
+
+@media print {
+  .lib-random-btn,
+  .lib-random-note {
+    display: none !important;
+  }
 }
 
 html[data-theme="light"] .lib-suggest,
