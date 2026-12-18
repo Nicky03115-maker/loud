@@ -4322,7 +4322,11 @@
 }
 
 .lib-quick-row .filter-btn[data-chord-filter="small"] {
-  grid-column: 1 / -1;
+  grid-column: span 1;
+}
+
+.lib-quick-row .filter-btn[data-chord-still] {
+  grid-column: span 2;
 }
 
 .lib-chord-tags {

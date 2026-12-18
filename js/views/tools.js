@@ -36,6 +36,9 @@ const FILTERS = [
   { id: 'small', label: 'Small hands' }
 ];
 
+// In-memory only: keeps the toggle on while moving between pages, with no saved key.
+let stillToLearnOn = false;
+
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
 
 const CHORD_CATEGORIES = [
@@ -489,8 +492,16 @@ function chordSongsPanelHTML(chord) {
   return `${note}<ul class="lib-songs-list">${rows}</ul>${more}`;
 }
 
-function chordGroupsHTML(chords, marks) {
+function chordGroupsHTML(chords, marks, knownEmpty = false) {
   if (!chords.length) {
+    if (knownEmpty) {
+      return `
+      <div class="song-empty lib-empty lib-empty-quiet" data-chord-empty="known">
+        <strong>You know every chord here</strong>
+        <p>Every chord in this view is in your known list. Clear the filters to see all chords.</p>
+        <button type="button" class="btn btn-secondary" data-chord-clear>Clear filters</button>
+      </div>`;
+    }
     return `
       <div class="song-empty lib-empty lib-empty-quiet">
         <strong>No chords match</strong>
@@ -679,6 +690,7 @@ function chordsMarkup() {
               ${FILTERS.map((filter) => (
                 `<button type="button" class="filter-btn${filter.id === 'all' ? ' is-active' : ''}" data-chord-filter="${filter.id}" aria-pressed="${filter.id === 'all' ? 'true' : 'false'}">${filter.label}</button>`
               )).join('')}
+              <button type="button" class="filter-btn lib-still-btn${stillToLearnOn ? ' is-active' : ''}" data-chord-still aria-pressed="${stillToLearnOn ? 'true' : 'false'}">Still to learn</button>
             </div>
           </div>
         </div>
@@ -702,10 +714,11 @@ function setupChordLibrary(view) {
   const handedStrings = panel.querySelector('[data-lib-handed-strings]');
   const suggestLink = panel.querySelector('[data-chord-suggest-link]');
   const quickButtons = Array.from(panel.querySelectorAll('[data-chord-filter]'));
+  const stillBtn = panel.querySelector('[data-chord-still]');
   const letterButtons = Array.from(panel.querySelectorAll('[data-chord-letter]'));
   if (!holder || !summary || !search || !typeSelect || !rootSelect || !easyInput || !leftyInput) return () => {};
 
-  const state = { query: '', type: 'all', root: 'all', letter: 'all', easy: false, quick: 'all' };
+  const state = { query: '', type: 'all', root: 'all', letter: 'all', easy: false, quick: 'all', still: stillToLearnOn };
 
   // Build the chord-to-songs lookup once so the first Songs expand is quick.
   preloadChordSongs();
@@ -732,6 +745,10 @@ function setupChordLibrary(view) {
       button.classList.toggle('is-active', on);
       button.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    if (stillBtn) {
+      stillBtn.classList.toggle('is-active', state.still);
+      stillBtn.setAttribute('aria-pressed', state.still ? 'true' : 'false');
+    }
     letterButtons.forEach((button) => {
       const on = button.dataset.chordLetter === state.letter;
       button.classList.toggle('is-active', on);
@@ -757,13 +774,21 @@ function setupChordLibrary(view) {
         if (exact.length) chords = exact;
       }
     }
+    const matchingBeforeStill = chords;
+    if (state.still) {
+      const knownList = readKnownChordList();
+      chords = chords.filter((chord) => !chordKnownInList(chord, knownList));
+    }
+    const knownEmpty = state.still && matchingBeforeStill.length > 0 && !chords.length;
     const shapes = chordShapeCount(chords);
-    holder.innerHTML = chordGroupsHTML(chords, marks);
-    const filtered = Boolean(state.query.trim()) || state.type !== 'all' || state.root !== 'all' || state.letter !== 'all' || state.easy || state.quick !== 'all';
+    holder.innerHTML = chordGroupsHTML(chords, marks, knownEmpty);
+    const filtered = Boolean(state.query.trim()) || state.type !== 'all' || state.root !== 'all' || state.letter !== 'all' || state.easy || state.quick !== 'all' || state.still;
     if (!filtered) {
       summary.textContent = `Showing all ${CHORD_LIBRARY_STATS.names} chords · ${CHORD_LIBRARY_STATS.shapes + EASY_SHAPE_COUNT} shapes`;
     } else if (!chords.length) {
-      summary.textContent = 'No chords match these filters';
+      summary.textContent = knownEmpty
+        ? `Showing 0 of ${CHORD_LIBRARY_STATS.names} chords · 0 shapes`
+        : 'No chords match these filters';
     } else {
       summary.textContent = `Showing ${chords.length} of ${CHORD_LIBRARY_STATS.names} chords · ${shapes} shapes`;
     }
@@ -776,6 +801,8 @@ function setupChordLibrary(view) {
     state.letter = 'all';
     state.easy = false;
     state.quick = 'all';
+    state.still = false;
+    stillToLearnOn = false;
     render();
   }
 
@@ -830,6 +857,12 @@ function setupChordLibrary(view) {
     state.quick = id;
     if (id === 'power') state.type = 'power';
     else if (state.type === 'power') state.type = 'all';
+    render();
+  }
+
+  function onStill() {
+    state.still = !state.still;
+    stillToLearnOn = state.still;
     render();
   }
 
@@ -969,9 +1002,11 @@ function setupChordLibrary(view) {
   easyInput.addEventListener('change', onEasy);
   leftyInput.addEventListener('change', onLefty);
   quickButtons.forEach((button) => button.addEventListener('click', onQuick));
+  if (stillBtn) stillBtn.addEventListener('click', onStill);
   letterButtons.forEach((button) => button.addEventListener('click', onLetter));
   holder.addEventListener('click', onGroupsClick);
   if (suggestLink) suggestLink.addEventListener('click', onSuggest);
+  render();
   return () => {
     search.removeEventListener('input', onSearch);
     typeSelect.removeEventListener('change', onType);
@@ -979,6 +1014,7 @@ function setupChordLibrary(view) {
     easyInput.removeEventListener('change', onEasy);
     leftyInput.removeEventListener('change', onLefty);
     quickButtons.forEach((button) => button.removeEventListener('click', onQuick));
+    if (stillBtn) stillBtn.removeEventListener('click', onStill);
     letterButtons.forEach((button) => button.removeEventListener('click', onLetter));
     holder.removeEventListener('click', onGroupsClick);
     if (suggestLink) suggestLink.removeEventListener('click', onSuggest);

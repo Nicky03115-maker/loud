@@ -69,7 +69,7 @@ function cleanKnownList(value) {
     const name = chordNameForKnown(raw);
     if (!name || name.length > 16 || out.includes(name)) continue;
     out.push(name);
-    if (out.length >= 80) break;
+    if (out.length >= CHORD_LIBRARY.length) break;
   }
   return out;
 }
