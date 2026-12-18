@@ -117,6 +117,30 @@ function calendarMarkup(calendar, extras) {
     </section>`;
 }
 
+function backupDateStamp(now = new Date()) {
+  const pad = (value) => String(value).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+function collectLoudBackup() {
+  const data = {};
+  for (let index = 0; index < localStorage.length; index += 1) {
+    const key = localStorage.key(index);
+    if (key && key.startsWith('loud.')) data[key] = localStorage.getItem(key);
+  }
+  return data;
+}
+
+function readBackupText(file) {
+  if (file && typeof file.text === 'function') return file.text();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(reader.error || new Error('Could not read file'));
+    reader.readAsText(file);
+  });
+}
+
 export function renderMe(view) {
   const total = LESSONS.length;
   const done = LESSONS.filter((lesson) => store.isDone(lesson.id)).length;
@@ -339,7 +363,22 @@ export function renderMe(view) {
       <p class="fineprint hidden-trigger" data-version-line>LOUD · Version 1.0 · Piece 1</p>
     </section>
 
-    ${done > 0 ? '<button type="button" class="btn btn-ghost btn-block reset-btn" data-reset-progress>Reset my progress</button>' : ''}`;
+    ${done > 0 ? '<button type="button" class="btn btn-ghost btn-block reset-btn" data-reset-progress>Reset my progress</button>' : ''}
+
+    <section class="sheet me-backup-card" aria-labelledby="me-backup-title" data-me-backup-card>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Backup</p>
+          <h2 id="me-backup-title">Back up my progress</h2>
+        </div>
+      </div>
+      <div class="me-backup-actions">
+        <button type="button" class="btn btn-primary" data-backup-save>${icon('download')} Save backup</button>
+        <button type="button" class="btn btn-secondary" data-backup-restore>${icon('reset')} Restore backup</button>
+      </div>
+      <input type="file" class="me-backup-file" accept=".json,application/json" data-backup-file hidden>
+      <p class="me-backup-help">Progress is saved on this device only. Save a backup before clearing Safari data or switching phones.</p>
+    </section>`;
 
   const leftSwitch = view.querySelector('[data-left-handed-toggle]');
   const leftState = view.querySelector('[data-left-handed-state]');
@@ -458,6 +497,81 @@ export function renderMe(view) {
       store.resetProgress();
       showToast('Progress reset. Fresh start!');
       window.location.hash = '#/learn';
+    });
+  }
+
+  const backupSave = view.querySelector('[data-backup-save]');
+  const backupRestore = view.querySelector('[data-backup-restore]');
+  const backupFile = view.querySelector('[data-backup-file]');
+  if (backupSave) {
+    backupSave.addEventListener('click', () => {
+      try {
+        const backup = collectLoudBackup();
+        const fileName = `loud-backup-${backupDateStamp()}.json`;
+        const blob = new Blob([`${JSON.stringify(backup, null, 2)}\n`], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Backup saved.', 'ok');
+      } catch (error) {
+        showToast('Could not save a backup here.', 'info');
+      }
+    });
+  }
+
+  if (backupRestore && backupFile) {
+    backupRestore.addEventListener('click', () => {
+      backupFile.value = '';
+      backupFile.click();
+    });
+    backupFile.addEventListener('change', async () => {
+      const file = backupFile.files && backupFile.files[0];
+      if (!file) return;
+      backupFile.value = '';
+      let data;
+      try {
+        const text = await readBackupText(file);
+        data = JSON.parse(text);
+      } catch (error) {
+        showToast('That file is not valid JSON.', 'info');
+        return;
+      }
+      if (!data || typeof data !== 'object' || Array.isArray(data)) {
+        showToast('That file is not a LOUD backup.', 'info');
+        return;
+      }
+      const keys = Object.keys(data);
+      const loudKeys = keys.filter((key) => key.startsWith('loud.'));
+      if (!loudKeys.length) {
+        showToast('That backup has no loud.* keys.', 'info');
+        return;
+      }
+      if (loudKeys.length !== keys.length) {
+        showToast('That backup has keys that are not loud.* keys.', 'info');
+        return;
+      }
+      if (loudKeys.some((key) => typeof data[key] !== 'string')) {
+        showToast('That backup has values that are not text.', 'info');
+        return;
+      }
+      const ok = window.confirm('Replace my saved progress with this backup?');
+      if (!ok) return;
+      try {
+        for (const key of Object.keys(localStorage)) {
+          if (key.startsWith('loud.')) localStorage.removeItem(key);
+        }
+        loudKeys.forEach((key) => localStorage.setItem(key, data[key]));
+      } catch (error) {
+        showToast('Could not restore this backup.', 'info');
+        return;
+      }
+      showToast('Backup restored.', 'ok');
+      window.setTimeout(() => window.location.reload(), 1600);
     });
   }
 
