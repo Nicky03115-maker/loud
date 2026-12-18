@@ -7813,3 +7813,259 @@ html[data-theme="contrast"] .lib-song-link:focus-visible .lib-song-title {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Compact Practice Timer on Tools                                     */
+/* ------------------------------------------------------------------ */
+
+.tool-timer-card {
+  margin-bottom: 14px;
+  padding: 13px 14px 12px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.tool-timer-head {
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+
+.tool-timer-head h2 {
+  font-size: 25px;
+  line-height: 1;
+}
+
+.tool-timer-head .tag {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+.tool-timer-readout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: 2px 0 10px;
+  padding: 9px 8px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 15px;
+  background: var(--card-2);
+  text-align: center;
+}
+
+.tool-timer-card[data-timer-phase="running"] .tool-timer-readout {
+  border-color: var(--accent-line);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.tool-timer-card[data-timer-phase="finished"] .tool-timer-readout {
+  border-color: var(--yellow);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.tool-timer-label {
+  color: var(--orange-hot);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.tool-timer-display {
+  display: block;
+  max-width: 100%;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(52px, 17vw, 68px);
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  line-height: 0.94;
+  letter-spacing: 0.01em;
+}
+
+.tool-timer-picks {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.tool-timer-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 6px 2px 5px;
+  border: 1px solid var(--line-strong);
+  border-radius: 11px;
+  background: var(--card-2);
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+
+.tool-timer-pick span {
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+
+.tool-timer-pick small {
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tool-timer-pick.is-active {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.tool-timer-pick.is-active span,
+.tool-timer-pick.is-active small {
+  color: var(--accent-ink);
+}
+
+.tool-timer-pick:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.tool-timer-pick.is-active:disabled {
+  opacity: 1;
+}
+
+.tool-timer-up {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--yellow);
+  border-radius: 12px;
+  background: var(--card-2);
+}
+
+.tool-timer-up strong {
+  color: var(--yellow);
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.tool-timer-up span {
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.tool-timer-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.tool-timer-actions .btn {
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  font-size: 15px;
+}
+
+.tool-timer-start,
+.tool-timer-log {
+  grid-column: 1 / -1;
+}
+
+.tool-timer-card[data-timer-phase="paused"] .tool-timer-start {
+  grid-column: auto;
+}
+
+.tool-timer-card[data-timer-phase="finished"] .tool-timer-reset {
+  grid-column: 1 / -1;
+}
+
+.tool-timer-status {
+  margin: 8px 0 0;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+
+.tool-timer-note {
+  margin: 6px 0 0;
+  line-height: 1.35;
+}
+
+html[data-theme="light"] .tool-timer-pick:not(.is-active),
+html[data-theme="contrast"] .tool-timer-pick:not(.is-active) {
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.45);
+  color: #0a0a0a;
+}
+
+html[data-theme="light"] .tool-timer-pick:not(.is-active) span,
+html[data-theme="contrast"] .tool-timer-pick:not(.is-active) span {
+  color: #0a0a0a;
+}
+
+html[data-theme="light"] .tool-timer-pick:not(.is-active) small,
+html[data-theme="contrast"] .tool-timer-pick:not(.is-active) small {
+  color: #444444;
+}
+
+@media (max-width: 360px) {
+  .tool-timer-card {
+    padding: 11px 10px 10px;
+  }
+
+  .tool-timer-head h2 {
+    font-size: 22px;
+  }
+
+  .tool-timer-picks {
+    gap: 4px;
+  }
+
+  .tool-timer-pick {
+    min-height: 44px;
+    padding: 5px 1px 4px;
+  }
+
+  .tool-timer-pick span {
+    font-size: 17px;
+  }
+
+  .tool-timer-pick small {
+    font-size: 9px;
+  }
+
+  .tool-timer-display {
+    font-size: 52px;
+  }
+
+  .tool-timer-actions .btn {
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tool-timer-pick {
+    transition: none;
+  }
+}

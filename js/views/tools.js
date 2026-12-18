@@ -13,6 +13,10 @@ import { setupTapTempo } from '../tap-tempo.js';
 import { setupChordListener } from '../chord-listener.js';
 import { chordTypeNoteNames, playChordShape } from '../chord-preview.js';
 import { songsForChord, preloadChordSongs } from '../chord-songs.js';
+import { showToast } from '../toast.js';
+import { playTimerChime } from '../sound.js';
+import { addPracticeSession, formatClock } from '../practice-timer.js';
+import { recordManualPracticeDay } from '../extras.js';
 
 const TOOL_TABS = [
   { id: 'tuner', label: 'Tuner', icon: 'wave' },
@@ -53,6 +57,9 @@ const CHORD_CATEGORIES = [
     note: 'Other shapes that do not fit the open, barre or power groups.'
   }
 ];
+
+const TOOL_TIMER_MINUTES = [1, 2, 5, 10, 15];
+const TOOL_TIMER_DEFAULT = 5;
 
 const TUNER_TICK_COUNT = 21;
 
@@ -160,6 +167,41 @@ function tunerMarkup() {
     </section>`;
 }
 
+function toolTimerMarkup() {
+  return `
+    <section class="sheet tool-timer-card" data-tool-timer data-timer-phase="idle" aria-labelledby="tool-timer-title">
+      <div class="section-head tool-timer-head">
+        <div>
+          <p class="eyebrow">Practice timer</p>
+          <h2 id="tool-timer-title">Focus for a few minutes</h2>
+        </div>
+        <span class="tag tag-ghost" data-tool-timer-tag>Ready</span>
+      </div>
+      <div class="tool-timer-readout">
+        <span class="tool-timer-label" data-tool-timer-label>Time left</span>
+        <strong class="tool-timer-display" data-tool-timer-display role="timer" aria-live="off">05:00</strong>
+      </div>
+      <div class="tool-timer-picks" role="group" aria-label="Pick practice timer minutes">
+        ${TOOL_TIMER_MINUTES.map((minutes) => `
+          <button type="button" class="tool-timer-pick${minutes === TOOL_TIMER_DEFAULT ? ' is-active' : ''}" data-tool-timer-minutes="${minutes}" aria-pressed="${minutes === TOOL_TIMER_DEFAULT ? 'true' : 'false'}">
+            <span>${minutes}</span><small>min</small>
+          </button>`).join('')}
+      </div>
+      <div class="tool-timer-up" data-tool-timer-up role="status" aria-live="polite" hidden>
+        <strong>Time is up!</strong>
+        <span data-tool-timer-up-sub>Nice work. Tap Log these minutes to save it.</span>
+      </div>
+      <div class="tool-timer-actions">
+        <button type="button" class="btn btn-primary tool-timer-start" data-tool-timer-start>Start</button>
+        <button type="button" class="btn btn-secondary tool-timer-pause" data-tool-timer-pause hidden>Pause</button>
+        <button type="button" class="btn btn-primary tool-timer-log" data-tool-timer-log hidden>Log these minutes</button>
+        <button type="button" class="btn btn-secondary tool-timer-reset" data-tool-timer-reset hidden>Reset</button>
+      </div>
+      <p class="fineprint tool-timer-status" data-tool-timer-status role="status" aria-live="polite">Pick 1 to 15 minutes, then tap Start.</p>
+      <p class="fineprint tool-timer-note">The timer runs while this page stays open. Practice is saved only when you tap Log these minutes.</p>
+    </section>`;
+}
+
 function metronomeMarkup(bpm) {
   const presets = [
     [60, 'Slow'],
@@ -208,6 +250,8 @@ function metronomeMarkup(bpm) {
           `<button type="button" class="quick-btn" data-quick="${value}"><strong>${value}</strong><span>${label}</span></button>`
         )).join('')}
       </div>
+
+      ${toolTimerMarkup()}
 
       <section class="sheet tap-tempo-card" data-tap-tempo aria-labelledby="tap-title">
         <div class="section-head">
@@ -856,6 +900,215 @@ function setupChordLibrary(view) {
   };
 }
 
+function setupToolTimer(view) {
+  const card = view.querySelector('[data-tool-timer]');
+  if (!card) return () => {};
+  const displayEl = card.querySelector('[data-tool-timer-display]');
+  const labelEl = card.querySelector('[data-tool-timer-label]');
+  const tagEl = card.querySelector('[data-tool-timer-tag]');
+  const upEl = card.querySelector('[data-tool-timer-up]');
+  const upSubEl = card.querySelector('[data-tool-timer-up-sub]');
+  const statusEl = card.querySelector('[data-tool-timer-status]');
+  const startBtn = card.querySelector('[data-tool-timer-start]');
+  const pauseBtn = card.querySelector('[data-tool-timer-pause]');
+  const resetBtn = card.querySelector('[data-tool-timer-reset]');
+  const logBtn = card.querySelector('[data-tool-timer-log]');
+  const picks = Array.from(card.querySelectorAll('[data-tool-timer-minutes]'));
+  if (!displayEl || !labelEl || !tagEl || !upEl || !upSubEl || !statusEl || !startBtn || !pauseBtn || !resetBtn || !logBtn) return () => {};
+
+  let selected = TOOL_TIMER_DEFAULT;
+  let phase = 'idle';
+  let totalMs = selected * 60000;
+  let remainingMs = totalMs;
+  let endAt = 0;
+  let intervalId = 0;
+  let pendingLogMinutes = 0;
+
+  function stopInterval() {
+    if (intervalId) {
+      window.clearInterval(intervalId);
+      intervalId = 0;
+    }
+  }
+
+  function startInterval() {
+    stopInterval();
+    intervalId = window.setInterval(tick, 250);
+  }
+
+  function paint() {
+    if (phase === 'running') remainingMs = Math.max(0, endAt - Date.now());
+    const shown = phase === 'idle' ? selected * 60000 : phase === 'finished' ? 0 : remainingMs;
+    displayEl.textContent = formatClock(shown, true);
+    displayEl.setAttribute('aria-label', `${Math.floor(shown / 60000)} minutes and ${Math.floor((shown % 60000) / 1000)} seconds`);
+    labelEl.textContent = phase === 'paused' ? 'Paused' : phase === 'finished' ? 'Time up' : 'Time left';
+    card.dataset.timerPhase = phase;
+    tagEl.textContent = phase === 'idle' ? 'Ready' : phase === 'running' ? 'Running' : phase === 'paused' ? 'Paused' : 'Time is up';
+    picks.forEach((button) => {
+      const on = Number(button.dataset.toolTimerMinutes) === selected;
+      button.classList.toggle('is-active', on);
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+      button.disabled = phase !== 'idle';
+    });
+    startBtn.hidden = !(phase === 'idle' || phase === 'paused');
+    startBtn.textContent = phase === 'paused' ? 'Resume' : 'Start';
+    pauseBtn.hidden = phase !== 'running';
+    resetBtn.hidden = phase === 'idle';
+    logBtn.hidden = pendingLogMinutes < 1;
+    logBtn.textContent = 'Log these minutes';
+    logBtn.setAttribute('aria-label', `Log these minutes (${pendingLogMinutes} ${pendingLogMinutes === 1 ? 'minute' : 'minutes'})`);
+    upEl.hidden = phase !== 'finished';
+  }
+
+  function finishTimer({ chime = true } = {}) {
+    stopInterval();
+    phase = 'finished';
+    remainingMs = 0;
+    endAt = 0;
+    pendingLogMinutes = Math.max(pendingLogMinutes, selected);
+    upSubEl.textContent = 'Nice work. Tap Log these minutes to save it.';
+    statusEl.textContent = 'Time is up! Practice is saved only when you tap Log these minutes.';
+    paint();
+    if (chime) playTimerChime();
+  }
+
+  function tick() {
+    if (phase !== 'running') return;
+    remainingMs = Math.max(0, endAt - Date.now());
+    if (remainingMs <= 0) {
+      finishTimer();
+      return;
+    }
+    paint();
+  }
+
+  function onStart() {
+    if (phase === 'paused') {
+      endAt = Date.now() + remainingMs;
+      phase = 'running';
+      statusEl.textContent = 'Timer running. Tap Pause to take a break.';
+      startInterval();
+      paint();
+      return;
+    }
+    if (phase !== 'idle') return;
+    pendingLogMinutes = 0;
+    totalMs = selected * 60000;
+    remainingMs = totalMs;
+    endAt = Date.now() + totalMs;
+    phase = 'running';
+    upEl.hidden = true;
+    statusEl.textContent = 'Timer running. Tap Pause to take a break.';
+    startInterval();
+    paint();
+  }
+
+  function onPause() {
+    if (phase !== 'running') return;
+    remainingMs = Math.max(0, endAt - Date.now());
+    stopInterval();
+    endAt = 0;
+    if (remainingMs <= 0) {
+      finishTimer();
+      return;
+    }
+    phase = 'paused';
+    statusEl.textContent = 'Paused. Tap Resume to keep going.';
+    paint();
+  }
+
+  function onReset() {
+    if (phase === 'idle') return;
+    if (phase !== 'finished') {
+      const left = phase === 'running' ? Math.max(0, endAt - Date.now()) : remainingMs;
+      const elapsed = Math.max(0, totalMs - left);
+      const fullMinutes = Math.floor(elapsed / 60000);
+      if (fullMinutes >= 1) pendingLogMinutes = Math.max(pendingLogMinutes, fullMinutes);
+    }
+    stopInterval();
+    endAt = 0;
+    phase = 'idle';
+    totalMs = selected * 60000;
+    remainingMs = totalMs;
+    if (pendingLogMinutes >= 1) {
+      statusEl.textContent = `Timer reset. You practiced ${pendingLogMinutes} full ${pendingLogMinutes === 1 ? 'minute' : 'minutes'}. Tap Log these minutes to save it.`;
+    } else {
+      statusEl.textContent = 'Timer reset. Pick 1 to 15 minutes, then tap Start.';
+    }
+    paint();
+  }
+
+  function onLog() {
+    if (pendingLogMinutes < 1) return;
+    const minutes = pendingLogMinutes;
+    const now = new Date();
+    const result = addPracticeSession(minutes, now);
+    if (!result.saved) {
+      statusEl.textContent = 'Could not save this practice session.';
+      showToast('Could not save this practice session.', 'info');
+      return;
+    }
+    recordManualPracticeDay(now);
+    pendingLogMinutes = 0;
+    const label = `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
+    if (phase === 'finished') upSubEl.textContent = `Saved ${label} of practice.`;
+    statusEl.textContent = `Saved ${label} of practice.`;
+    showToast(`Saved ${label} of practice.`, 'ok');
+    paint();
+  }
+
+  function onPick(event) {
+    const button = event.target && event.target.closest ? event.target.closest('[data-tool-timer-minutes]') : null;
+    if (!button || !card.contains(button) || phase !== 'idle') return;
+    const value = Number(button.dataset.toolTimerMinutes);
+    if (!TOOL_TIMER_MINUTES.includes(value)) return;
+    selected = value;
+    totalMs = selected * 60000;
+    remainingMs = totalMs;
+    statusEl.textContent = pendingLogMinutes >= 1
+      ? `Ready. ${selected} ${selected === 1 ? 'minute' : 'minutes'} selected. You still have ${pendingLogMinutes} full ${pendingLogMinutes === 1 ? 'minute' : 'minutes'} to log.`
+      : `Ready. ${selected} ${selected === 1 ? 'minute' : 'minutes'} timer.`;
+    paint();
+  }
+
+  function onVisibility() {
+    if (document.visibilityState === 'hidden') {
+      if (phase === 'running') {
+        remainingMs = Math.max(0, endAt - Date.now());
+        stopInterval();
+        endAt = 0;
+        if (remainingMs <= 0) {
+          finishTimer({ chime: false });
+        } else {
+          phase = 'paused';
+          statusEl.textContent = 'Timer paused when the screen went off. Tap Resume to keep going.';
+          paint();
+        }
+      }
+      return;
+    }
+    if (phase === 'paused' || phase === 'idle' || phase === 'finished') paint();
+  }
+
+  startBtn.addEventListener('click', onStart);
+  pauseBtn.addEventListener('click', onPause);
+  resetBtn.addEventListener('click', onReset);
+  logBtn.addEventListener('click', onLog);
+  picks.forEach((button) => button.addEventListener('click', onPick));
+  document.addEventListener('visibilitychange', onVisibility);
+  paint();
+
+  return () => {
+    stopInterval();
+    startBtn.removeEventListener('click', onStart);
+    pauseBtn.removeEventListener('click', onPause);
+    resetBtn.removeEventListener('click', onReset);
+    logBtn.removeEventListener('click', onLog);
+    picks.forEach((button) => button.removeEventListener('click', onPick));
+    document.removeEventListener('visibilitychange', onVisibility);
+  };
+}
+
 export function renderTools(view, tool) {
   const active = TOOL_TABS.some((tab) => tab.id === tool) ? tool : 'tuner';
 
@@ -903,7 +1156,9 @@ export function renderTools(view, tool) {
     const cleanupTap = setupTapTempo(view, {
       onSend: (bpm) => controller.setBpm(bpm)
     });
+    const cleanupTimer = setupToolTimer(view);
     return () => {
+      cleanupTimer();
       cleanupTap();
       controller.destroy();
     };
