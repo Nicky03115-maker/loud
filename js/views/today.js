@@ -4,7 +4,7 @@ import { detailTopbar, esc } from '../ui.js';
 import { icon } from '../icons.js';
 import { showToast } from '../toast.js';
 import { playSuccess } from '../sound.js';
-import { getDailyChallenge, getExtras, getThisWeek, recordManualPracticeDay, recordTodayComplete, TODAY_COINS } from '../extras.js';
+import { getBadges, getDailyChallenge, getExtras, getNextBadge, getThisWeek, recordManualPracticeDay, recordTodayComplete, TODAY_COINS } from '../extras.js';
 import { addPracticeSession, readPracticeLog } from '../practice-timer.js';
 import { avatarBadgeMarkup } from '../shop.js';
 import { prepareSongsSearch } from './songs.js';
@@ -41,6 +41,24 @@ import {
 const SONG_BY_ID = new Map(SONGS.map((song) => [String(song.id), song]));
 const STATUS_LABEL = new Map(SONG_STATUSES.map((status) => [status.id, status.label]));
 const LOG_PRACTICE_MINUTES = [5, 10, 15, 20, 30];
+
+function fmtBadgeCount(value) {
+  const number = Math.max(0, Math.round(Number(value) || 0));
+  return String(number).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+function nextBadgeHTML(badges) {
+  const next = getNextBadge(badges);
+  if (!next) return '';
+  const progress = `${fmtBadgeCount(next.current)} / ${fmtBadgeCount(next.target)}`;
+  return `
+    <a class="today-next-badge" href="#/me/badges" data-today-next-badge aria-label="Next badge: ${esc(next.name)}. ${esc(progress)} done. Open Badges.">
+      <span class="today-next-badge-icon" aria-hidden="true">${icon('trophy')}</span>
+      <span class="today-next-badge-line"><span class="today-next-badge-label">Next badge:</span> <strong data-today-next-badge-name>${esc(next.name)}</strong></span>
+      <span class="today-next-badge-progress" data-today-next-badge-progress>${esc(progress)}</span>
+      <span class="today-next-badge-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>`;
+}
 
 function recentSongsForToday() {
   const notes = getAllSongNotes();
@@ -361,6 +379,8 @@ export function renderToday(view) {
       <p class="page-lede">Four small steps. Tap Done when you finish each one. No microphone needed.</p>
       <div class="shop-badge-row">${avatarBadgeMarkup()}</div>
     </header>
+
+    ${nextBadgeHTML(getBadges())}
 
     <section class="sheet today-search-card" aria-label="Search songs" data-today-search-card>
       <form class="today-search-form" role="search" aria-label="Search songs" data-today-search-form>

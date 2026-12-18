@@ -1,6 +1,6 @@
 // Badges screen: every badge. Locked ones show how to unlock them.
 
-import { getBadges } from '../extras.js';
+import { getBadges, getNextBadge } from '../extras.js';
 import { detailTopbar, esc } from '../ui.js';
 import { icon } from '../icons.js';
 
@@ -14,8 +14,7 @@ export function renderBadges(view) {
   const unlocked = badges.filter((badge) => badge.unlocked).length;
   const total = badges.length;
   const percent = total ? Math.round((unlocked / total) * 100) : 0;
-  const locked = badges.filter((badge) => !badge.unlocked);
-  const next = locked.slice().sort((a, b) => (b.pct - a.pct) || (b.current - a.current))[0] || null;
+  const next = getNextBadge(badges);
 
   const cards = badges.map((badge) => {
     const state = badge.unlocked ? 'Unlocked' : 'Locked';

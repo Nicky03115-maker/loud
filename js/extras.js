@@ -900,3 +900,9 @@ export function getBadges() {
     };
   });
 }
+
+// The next locked badge, using the same order as the Badges page.
+export function getNextBadge(badges = getBadges()) {
+  const locked = badges.filter((badge) => !badge.unlocked);
+  return locked.slice().sort((a, b) => (b.pct - a.pct) || (b.current - a.current))[0] || null;
+}
