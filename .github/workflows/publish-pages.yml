@@ -1,0 +1,41 @@
+name: Publish Pages v210
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download v210 bundle
+        run: |
+          set -euo pipefail
+          curl -fL --retry 5 --retry-delay 3 -o /tmp/loud-v210.tar.gz "https://tmpfiles.org/dl/1797625249.296abe256a8cb766/wCAsBRWDIIc9/loud-v210.tar.gz"
+          echo "4017aa7ebf4f25729ee85f28b254d080  /tmp/loud-v210.tar.gz" | md5sum -c -
+          tar -tzf /tmp/loud-v210.tar.gz > /tmp/loud-list.txt
+          wc -l /tmp/loud-list.txt
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v210.tar.gz -C .
+          grep -q "loud-shell-v210" sw.js
+          grep -q "v210 adds a Random chord picker" sw.js
+          grep -q "data-chord-random" js/views/tools.js
+          grep -q "No chords match your filters" js/views/tools.js
+          grep -q "lib-random-btn" css/tools-songs.css
+          test ! -e .github
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v210"
+          git push origin main
