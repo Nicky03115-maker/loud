@@ -4,8 +4,8 @@ import { detailTopbar, esc } from '../ui.js';
 import { icon } from '../icons.js';
 import { showToast } from '../toast.js';
 import { playSuccess } from '../sound.js';
-import { getDailyChallenge, getExtras, getThisWeek, recordTodayComplete, TODAY_COINS } from '../extras.js';
-import { readPracticeLog } from '../practice-timer.js';
+import { getDailyChallenge, getExtras, getThisWeek, recordManualPracticeDay, recordTodayComplete, TODAY_COINS } from '../extras.js';
+import { addPracticeSession, readPracticeLog } from '../practice-timer.js';
 import { avatarBadgeMarkup } from '../shop.js';
 import { getGoalsSummary } from '../goals.js';
 import { store } from '../store.js';
@@ -38,6 +38,7 @@ import {
 
 const SONG_BY_ID = new Map(SONGS.map((song) => [String(song.id), song]));
 const STATUS_LABEL = new Map(SONG_STATUSES.map((status) => [status.id, status.label]));
+const LOG_PRACTICE_MINUTES = [5, 10, 15, 20, 30];
 
 function recentSongsForToday() {
   const notes = getAllSongNotes();
@@ -170,9 +171,12 @@ function weeklyPracticeMinutes(now = new Date()) {
   ), 0);
 }
 
+function practiceWeekText(minutes) {
+  return minutes > 0 ? `${minutes} min this week` : 'No minutes logged yet this week';
+}
+
 function dailyPlanWeekHTML(minutes) {
-  const text = minutes > 0 ? `${minutes} min this week` : 'No minutes logged yet this week';
-  return `<p class="daily-plan-week" data-daily-plan-week>${esc(text)}</p>`;
+  return `<p class="daily-plan-week" data-daily-plan-week>${esc(practiceWeekText(minutes))}</p>`;
 }
 
 function dailyPlanCardHTML(state, now = new Date()) {
@@ -208,7 +212,24 @@ function dailyPlanCardHTML(state, now = new Date()) {
         </li>`;
       }).join('')}
     </ul>
-    ${dailyPlanWeekHTML(weekMinutes)}
+    <div class="daily-plan-week-row">
+      ${dailyPlanWeekHTML(weekMinutes)}
+      <button type="button" class="daily-plan-log-btn" data-log-practice-open aria-expanded="false" aria-controls="daily-plan-log-panel">${icon('clock')} <span>Log practice</span></button>
+    </div>
+    <div class="daily-plan-log-panel" id="daily-plan-log-panel" data-log-practice-panel hidden>
+      <p class="log-practice-title" id="daily-plan-log-title">How many minutes?</p>
+      <p class="log-practice-note">Pick your minutes, then tap Done.</p>
+      <div class="log-practice-picks" role="group" aria-labelledby="daily-plan-log-title">
+        ${LOG_PRACTICE_MINUTES.map((minutes) => `
+          <button type="button" class="log-minute" data-log-practice-min="${minutes}" aria-pressed="false" aria-label="${minutes} minutes">
+            <strong>${minutes}</strong><span>min</span>
+          </button>`).join('')}
+      </div>
+      <div class="log-practice-actions">
+        <button type="button" class="btn btn-primary log-practice-done" data-log-practice-done disabled aria-disabled="true">Done</button>
+        <button type="button" class="btn btn-ghost log-practice-cancel" data-log-practice-cancel>Cancel</button>
+      </div>
+    </div>
     <div class="daily-plan-foot">
       <p class="daily-plan-complete" data-daily-plan-complete role="status"${allDone ? '' : ' hidden'}>${icon('check')} <span>Plan complete.</span></p>
       <button type="button" class="daily-plan-shuffle" data-daily-plan-shuffle>${icon('reset')} Shuffle plan</button>
@@ -477,6 +498,13 @@ export function renderToday(view) {
   const planChecks = planCard
     ? Array.from(planCard.querySelectorAll('[data-daily-plan-check]'))
     : [];
+  const planWeekEl = planCard ? planCard.querySelector('[data-daily-plan-week]') : null;
+  const logOpenBtn = planCard ? planCard.querySelector('[data-log-practice-open]') : null;
+  const logPanel = planCard ? planCard.querySelector('[data-log-practice-panel]') : null;
+  const logMinButtons = logPanel ? Array.from(logPanel.querySelectorAll('[data-log-practice-min]')) : [];
+  const logDoneBtn = logPanel ? logPanel.querySelector('[data-log-practice-done]') : null;
+  const logCancelBtn = logPanel ? logPanel.querySelector('[data-log-practice-cancel]') : null;
+  let logMinutes = 0;
   const cotdCard = view.querySelector('[data-cotd-card]');
   const cotdHear = cotdCard ? cotdCard.querySelector('[data-cotd-hear]') : null;
   if (cotdCard && cotdHear && cotd.shape) {
@@ -590,6 +618,74 @@ export function renderToday(view) {
       paintDailyPlan();
     });
   }
+
+  function paintLogPanel() {
+    logMinButtons.forEach((button) => {
+      const on = Number(button.dataset.logPracticeMin) === logMinutes;
+      button.classList.toggle('is-active', on);
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (logDoneBtn) {
+      const empty = logMinutes < 1;
+      logDoneBtn.disabled = empty;
+      logDoneBtn.setAttribute('aria-disabled', empty ? 'true' : 'false');
+    }
+  }
+
+  function openLogPanel() {
+    if (!logPanel) return;
+    logMinutes = 0;
+    logPanel.hidden = false;
+    if (logOpenBtn) {
+      logOpenBtn.setAttribute('aria-expanded', 'true');
+      logOpenBtn.classList.add('is-open');
+    }
+    paintLogPanel();
+  }
+
+  function closeLogPanel() {
+    logMinutes = 0;
+    if (logPanel) logPanel.hidden = true;
+    if (logOpenBtn) {
+      logOpenBtn.setAttribute('aria-expanded', 'false');
+      logOpenBtn.classList.remove('is-open');
+    }
+    paintLogPanel();
+  }
+
+  if (logOpenBtn && logPanel) {
+    logOpenBtn.addEventListener('click', () => {
+      if (logPanel.hidden) openLogPanel();
+      else closeLogPanel();
+    });
+  }
+
+  logMinButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      logMinutes = Number(button.dataset.logPracticeMin) || 0;
+      paintLogPanel();
+    });
+  });
+
+  if (logDoneBtn && logPanel) {
+    logDoneBtn.addEventListener('click', () => {
+      if (logMinutes < 1) return;
+      const minutes = logMinutes;
+      const practiceNow = new Date();
+      const result = addPracticeSession(minutes, practiceNow);
+      if (!result.saved) {
+        showToast('Could not save this practice session.', 'info');
+        return;
+      }
+      recordManualPracticeDay(practiceNow);
+      if (planWeekEl) planWeekEl.textContent = practiceWeekText(weeklyPracticeMinutes(new Date()));
+      closeLogPanel();
+      showToast(`Saved ${minutes} ${minutes === 1 ? 'minute' : 'minutes'} of practice.`, 'ok');
+      playSuccess();
+    });
+  }
+
+  if (logCancelBtn) logCancelBtn.addEventListener('click', closeLogPanel);
 
   tickButtons.forEach((button) => {
     button.addEventListener('click', () => {

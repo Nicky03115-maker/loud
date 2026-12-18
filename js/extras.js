@@ -499,6 +499,20 @@ export function recordPracticeFinish(minutes, now = new Date()) {
   };
 }
 
+// A manual practice log entry keeps the day for the streak. No coins or rewards.
+export function recordManualPracticeDay(now = new Date()) {
+  const today = dayKey(now);
+  if (state.practiceDays[today]) {
+    return { saved: true, newDay: false, streak: computeStreak(now) };
+  }
+  state.practiceDays[today] = Date.now();
+  pruneDays();
+  const streak = computeStreak(now);
+  state.bestStreak = Math.max(state.bestStreak, streak.current);
+  const saved = save();
+  return { saved, newDay: true, streak: computeStreak(now) };
+}
+
 // All four Today steps are ticked. Pays 5 coins once per day and keeps the practice day.
 export function recordTodayComplete(now = new Date()) {
   const day = touchToday(now);

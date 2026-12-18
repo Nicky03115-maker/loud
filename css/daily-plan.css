@@ -181,12 +181,171 @@
   flex: 0 0 auto;
 }
 
+.daily-plan-week-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin-top: 8px;
+}
+
 .daily-plan-week {
-  margin: 8px 2px 0;
+  margin: 0;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.35;
   overflow-wrap: anywhere;
+}
+
+.daily-plan-week-row .daily-plan-week {
+  flex: 1 1 120px;
+}
+
+.daily-plan-log-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 7px 10px;
+  border: 1px solid var(--accent-line);
+  border-radius: 11px;
+  background: var(--card-2);
+  color: var(--orange-hot);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.daily-plan-log-btn .icon {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+}
+
+.daily-plan-log-btn:active {
+  transform: translateY(1px);
+}
+
+.daily-plan-log-btn.is-open {
+  background: var(--accent-soft);
+}
+
+.daily-plan-log-btn:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+.daily-plan-log-panel {
+  margin-top: 9px;
+  padding: 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card-2);
+}
+
+.daily-plan-log-panel[hidden] {
+  display: none;
+}
+
+.log-practice-title {
+  margin: 0 0 2px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.log-practice-note {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.log-practice-picks {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.log-minute {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 5px 2px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--font-display);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.log-minute strong {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.log-minute span {
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.log-minute.is-active {
+  border-color: var(--orange);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--orange);
+}
+
+.log-minute.is-active span {
+  color: var(--ink-soft);
+}
+
+.log-minute:active {
+  transform: translateY(1px);
+}
+
+.log-minute:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+.log-practice-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.log-practice-actions .btn {
+  flex: 1 1 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  font-size: 16px;
+}
+
+.log-practice-actions .btn:disabled {
+  opacity: 0.48;
+  box-shadow: none;
 }
 
 .daily-plan-foot {
@@ -321,6 +480,77 @@ html[data-theme='light'] .daily-plan-shuffle {
   color: #111827;
 }
 
+html[data-theme='contrast'] .daily-plan-log-btn {
+  color: #0a0a0a;
+  border-color: #0a0a0a;
+  background: #ffffff;
+}
+
+html[data-theme='contrast'] .daily-plan-log-btn.is-open {
+  background: #ffe2cf;
+}
+
+html[data-theme='contrast'] .daily-plan-log-panel {
+  border-color: #0a0a0a;
+  background: #ffffff;
+}
+
+html[data-theme='contrast'] .log-practice-title,
+html[data-theme='contrast'] .log-minute {
+  color: #0a0a0a;
+}
+
+html[data-theme='contrast'] .log-practice-note,
+html[data-theme='contrast'] .log-minute span {
+  color: #333333;
+}
+
+html[data-theme='contrast'] .log-minute {
+  border-color: #0a0a0a;
+  background: #ffffff;
+}
+
+html[data-theme='contrast'] .log-minute.is-active {
+  border-color: #0a0a0a;
+  background: #ffe2cf;
+  box-shadow: inset 0 0 0 2px #0a0a0a;
+}
+
+html[data-theme='light'] .daily-plan-log-btn {
+  color: #0a0a0a;
+  border-color: #374151;
+  background: #ffffff;
+}
+
+html[data-theme='light'] .daily-plan-log-btn.is-open {
+  background: #fff1e8;
+}
+
+html[data-theme='light'] .daily-plan-log-panel {
+  border-color: #374151;
+  background: #ffffff;
+}
+
+html[data-theme='light'] .log-practice-title,
+html[data-theme='light'] .log-minute {
+  color: #111827;
+}
+
+html[data-theme='light'] .log-practice-note {
+  color: #4b5563;
+}
+
+html[data-theme='light'] .log-minute {
+  border-color: #374151;
+  background: #ffffff;
+}
+
+html[data-theme='light'] .log-minute.is-active {
+  border-color: #c2410c;
+  background: #fff1e8;
+  box-shadow: inset 0 0 0 1px #c2410c;
+}
+
 @media (max-width: 360px) {
   .daily-plan-card {
     padding: 12px;
@@ -356,11 +586,41 @@ html[data-theme='light'] .daily-plan-shuffle {
     padding: 6px;
     font-size: 13px;
   }
+
+  .daily-plan-log-btn {
+    padding: 7px 8px;
+    font-size: 12px;
+  }
+
+  .daily-plan-log-panel {
+    padding: 8px;
+  }
+
+  .log-practice-picks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .log-minute {
+    min-height: 46px;
+  }
+
+  .log-minute strong {
+    font-size: 17px;
+  }
+
+  .log-practice-actions .btn {
+    min-height: 44px;
+    padding: 8px 6px;
+    font-size: 15px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .daily-plan-open,
-  .daily-plan-shuffle {
+  .daily-plan-shuffle,
+  .daily-plan-log-btn,
+  .log-minute {
     transition: none;
   }
 }
