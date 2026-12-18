@@ -236,6 +236,14 @@ export function renderLearn(view) {
           <h2 id="grade-overview-title">Grade overview</h2>
         </div>
       </div>
+      ${count > 0 ? `
+      <div class="grade-overview-total" data-grade-overall-progress>
+        <div class="grade-overview-total-head">
+          <span class="grade-overview-total-label" data-grade-overall-label>${count} of ${total} lessons done</span>
+          <span class="grade-overview-total-percent">${percent}%</span>
+        </div>
+        <div class="progress grade-overview-total-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${count}" aria-label="${count} of ${total} lessons done" data-grade-overall-bar><span style="width:${percent}%" data-grade-overall-fill></span></div>
+      </div>` : ''}
       <ol class="grade-overview-list">
         ${gradeOverviewItems}
       </ol>
