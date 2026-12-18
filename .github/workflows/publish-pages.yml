@@ -12,12 +12,12 @@ jobs:
           ref: main
       - name: Download build
         run: |
-          curl -fL -A "Mozilla/5.0" "https://tmpfiles.org/dl/1797604391.0e602a4112fe5b26/wFAkBFnZAuZS/loud-v181c.tar.gz" -o /tmp/loud-v181c.tar.gz
-          echo "7818014d91d952a9bd7f61567233950f  /tmp/loud-v181c.tar.gz" | md5sum -c -
+          curl -fL -A "Mozilla/5.0" "https://tmpfiles.org/dl/1797604514.b1d6b4fef65495da/wCA3Bynsg6pO/loud-v181d.tar.gz" -o /tmp/loud-v181d.tar.gz
+          echo "a376083b2a773e9c06af2f305ff62752  /tmp/loud-v181d.tar.gz" | md5sum -c -
       - name: Replace repo root with public build
         run: |
           find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name README.md -exec rm -rf {} +
-          tar -xzf /tmp/loud-v181c.tar.gz -C .
+          tar -xzf /tmp/loud-v181d.tar.gz -C .
       - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
