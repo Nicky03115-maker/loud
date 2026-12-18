@@ -7,7 +7,7 @@ import { detailTopbar, esc } from '../ui.js';
 import { icon } from '../icons.js';
 import { playBeep } from '../sound.js';
 
-const WARMUPS = [
+export const WARMUPS = [
   {
     id: 'stretches',
     title: 'Finger stretches and hand shakes',

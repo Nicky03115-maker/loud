@@ -17,6 +17,17 @@ import {
   TODAY_STEP_IDS,
   TODAY_TOTAL
 } from '../today.js';
+import {
+  DAILY_PLAN_LABELS,
+  DAILY_PLAN_MINUTES,
+  DAILY_PLAN_STEP_IDS,
+  DAILY_PLAN_TOTAL,
+  dailyPlanDoneCount,
+  getDailyPlan,
+  shuffleDailyPlan,
+  syncDailyPlanSong,
+  toggleDailyPlanStep
+} from '../daily-plan.js';
 
 function dateLabel(now = new Date()) {
   try {
@@ -81,6 +92,58 @@ function stepInfo(state, id) {
     action: 'Open song',
     href: todayStepHref(state, id)
   };
+}
+
+function dailyPlanPick(state, id) {
+  const items = state.items;
+  if (id === 'warmup') return items.warmup.title || 'Finger Warm-Up';
+  if (id === 'changes') return `${items.changes.a} → ${items.changes.b}`;
+  if (id === 'learn') return items.learn.number ? `Lesson ${items.learn.number}: ${items.learn.title}` : items.learn.title;
+  if (id === 'play') return items.play.artist ? `"${items.play.title}" by ${items.play.artist}` : `"${items.play.title}"`;
+  return '';
+}
+
+function dailyPlanHref(state, id) {
+  const item = state.items[id];
+  return item && item.href ? item.href : '#/today';
+}
+
+function dailyPlanCardHTML(state) {
+  const count = dailyPlanDoneCount(state);
+  const percent = Math.round((count / DAILY_PLAN_TOTAL) * 100);
+  const allDone = count === DAILY_PLAN_TOTAL;
+  return `
+    <div class="daily-plan-head">
+      <div>
+        <p class="eyebrow">Daily Practice Plan</p>
+        <h2 id="today-daily-plan-title">About 10 minutes</h2>
+      </div>
+      <span class="tag tag-yellow" data-daily-plan-count>${count} of ${DAILY_PLAN_TOTAL} done</span>
+    </div>
+    <div class="progress daily-plan-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${DAILY_PLAN_TOTAL}" aria-valuenow="${count}" aria-label="Daily Practice Plan progress" data-daily-plan-progress><span style="width:${percent}%" data-daily-plan-progress-fill></span></div>
+    <ul class="daily-plan-list">
+      ${DAILY_PLAN_STEP_IDS.map((id) => {
+        const done = Boolean(state.ticks[id]);
+        return `
+        <li class="daily-plan-row${done ? ' is-done' : ''}" data-daily-plan-step="${id}">
+          <label class="daily-plan-check" for="daily-plan-${id}">
+            <input class="daily-plan-check-input" type="checkbox" id="daily-plan-${id}" data-daily-plan-check="${id}" aria-label="Mark ${esc(DAILY_PLAN_LABELS[id])} done"${done ? ' checked' : ''}>
+          </label>
+          <div class="daily-plan-copy">
+            <div class="daily-plan-row-top">
+              <strong>${esc(DAILY_PLAN_LABELS[id])}</strong>
+              <span class="daily-plan-time">${DAILY_PLAN_MINUTES[id]} min</span>
+            </div>
+            <p class="daily-plan-pick" data-daily-plan-pick="${id}">${esc(dailyPlanPick(state, id))}</p>
+          </div>
+          <a class="daily-plan-open" href="${esc(dailyPlanHref(state, id))}" data-daily-plan-open="${id}" aria-label="Open ${esc(DAILY_PLAN_LABELS[id])}">Open ${icon('arrowRight')}</a>
+        </li>`;
+      }).join('')}
+    </ul>
+    <div class="daily-plan-foot">
+      <p class="daily-plan-complete" data-daily-plan-complete role="status"${allDone ? '' : ' hidden'}>${icon('check')} <span>Plan complete.</span></p>
+      <button type="button" class="daily-plan-shuffle" data-daily-plan-shuffle>${icon('reset')} Shuffle plan</button>
+    </div>`;
 }
 
 function songOfDayCardHTML(song, poolCount) {
@@ -153,6 +216,7 @@ export function renderToday(view) {
   let state = getToday(now);
   let doneCount = todayDoneCount(state);
   let coinInfo = doneCount === TODAY_TOTAL ? recordTodayComplete(now) : null;
+  let dailyPlan = getDailyPlan(now);
   const daily = getDailyChallenge(now);
   const extras = getExtras(now);
   const setlist = store.getSetlist();
@@ -201,6 +265,10 @@ export function renderToday(view) {
           <p data-today-celebrate-line></p>
         </div>
       </div>
+    </section>
+
+    <section class="sheet daily-plan-card" aria-labelledby="today-daily-plan-title" data-daily-plan-card>
+      ${dailyPlanCardHTML(dailyPlan)}
     </section>
 
     <section class="sheet today-sotd-card" aria-labelledby="today-sotd-title" data-sotd-card>
@@ -304,12 +372,23 @@ export function renderToday(view) {
   const celebrateTitle = view.querySelector('[data-today-celebrate-title]');
   const celebrateLine = view.querySelector('[data-today-celebrate-line]');
   const tickButtons = new Map(Array.from(view.querySelectorAll('[data-today-tick]')).map((button) => [button.dataset.todayTick, button]));
+  const planCard = view.querySelector('[data-daily-plan-card]');
+  const planCount = planCard ? planCard.querySelector('[data-daily-plan-count]') : null;
+  const planProgress = planCard ? planCard.querySelector('[data-daily-plan-progress]') : null;
+  const planFill = planCard ? planCard.querySelector('[data-daily-plan-progress-fill]') : null;
+  const planComplete = planCard ? planCard.querySelector('[data-daily-plan-complete]') : null;
+  const planShuffle = planCard ? planCard.querySelector('[data-daily-plan-shuffle]') : null;
+  const planChecks = planCard
+    ? Array.from(planCard.querySelectorAll('[data-daily-plan-check]'))
+    : [];
   const sotdCard = view.querySelector('[data-sotd-card]');
   if (sotdCard) {
     sotdCard.addEventListener('click', (event) => {
       const shuffleBtn = event.target.closest('[data-sotd-shuffle]');
       if (!shuffleBtn) return;
       const next = shuffleSongOfDay(new Date());
+      dailyPlan = syncDailyPlanSong(next.song, new Date());
+      paintDailyPlan();
       sotdCard.innerHTML = songOfDayCardHTML(next.song, next.pool.length);
       const nextShuffle = sotdCard.querySelector('[data-sotd-shuffle]');
       if (nextShuffle) nextShuffle.focus();
@@ -361,6 +440,49 @@ export function renderToday(view) {
     });
   }
 
+  function paintDailyPlan() {
+    if (!planCard) return;
+    const count = dailyPlanDoneCount(dailyPlan);
+    const percent = Math.round((count / DAILY_PLAN_TOTAL) * 100);
+    if (planCount) planCount.textContent = `${count} of ${DAILY_PLAN_TOTAL} done`;
+    if (planProgress) planProgress.setAttribute('aria-valuenow', String(count));
+    if (planFill) planFill.style.width = `${percent}%`;
+    if (planComplete) planComplete.hidden = count !== DAILY_PLAN_TOTAL;
+    planChecks.forEach((checkbox) => {
+      const id = checkbox.dataset.dailyPlanCheck;
+      const done = Boolean(dailyPlan.ticks[id]);
+      checkbox.checked = done;
+      const row = checkbox.closest('[data-daily-plan-step]');
+      if (row) row.classList.toggle('is-done', done);
+    });
+    DAILY_PLAN_STEP_IDS.forEach((id) => {
+      const pick = planCard.querySelector(`[data-daily-plan-pick="${id}"]`);
+      if (pick) pick.textContent = dailyPlanPick(dailyPlan, id);
+      const link = planCard.querySelector(`[data-daily-plan-open="${id}"]`);
+      if (link) link.setAttribute('href', dailyPlanHref(dailyPlan, id));
+    });
+  }
+
+  planChecks.forEach((checkbox) => {
+    checkbox.addEventListener('change', () => {
+      const before = dailyPlanDoneCount(dailyPlan);
+      dailyPlan = toggleDailyPlanStep(checkbox.dataset.dailyPlanCheck, new Date());
+      const after = dailyPlanDoneCount(dailyPlan);
+      paintDailyPlan();
+      if (after === DAILY_PLAN_TOTAL && before < DAILY_PLAN_TOTAL) {
+        showToast('Daily Practice Plan complete!', 'ok');
+        playSuccess();
+      }
+    });
+  });
+
+  if (planShuffle) {
+    planShuffle.addEventListener('click', () => {
+      dailyPlan = shuffleDailyPlan(new Date());
+      paintDailyPlan();
+    });
+  }
+
   tickButtons.forEach((button) => {
     button.addEventListener('click', () => {
       state = toggleTodayStep(button.dataset.todayTick, new Date());
@@ -381,6 +503,7 @@ export function renderToday(view) {
   });
 
   paint();
+  paintDailyPlan();
 
   if (coinInfo && coinInfo.todayCoins > 0) {
     showToast(`All ${TODAY_TOTAL} done! +${coinInfo.todayCoins} coins.`, 'ok');

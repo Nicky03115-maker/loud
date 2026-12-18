@@ -58,8 +58,10 @@ function chordSlotMarkup(slot) {
     </article>`;
 }
 
-export function renderChordChanges(view) {
-  let chosenConfig = chordChangesPair('em-c');
+export function renderChordChanges(view, options = {}) {
+  const wantedPair = options && typeof options.pairId === 'string' ? options.pairId : '';
+  const selectedPair = CHORD_CHANGE_PRACTICE_PAIRS.find((pair) => pair.id === wantedPair);
+  let chosenConfig = selectedPair || chordChangesPair('em-c');
   let activePair = chosenConfig;
   let phase = 'idle';
   let changes = 0;
@@ -88,7 +90,7 @@ export function renderChordChanges(view) {
         </div>
         <div class="cc-pair-grid" role="group" aria-label="Chord pairs">
           ${CHORD_CHANGES_PAIRS.map((pair) => `
-            <button type="button" class="cc-pair${pair.id === 'em-c' ? ' is-active' : ''}" data-cc-pair="${pair.id}" aria-pressed="${pair.id === 'em-c' ? 'true' : 'false'}">
+            <button type="button" class="cc-pair${pair.id === chosenConfig.id ? ' is-active' : ''}" data-cc-pair="${pair.id}" aria-pressed="${pair.id === chosenConfig.id ? 'true' : 'false'}">
               ${pairMarkup(pair)}
             </button>`).join('')}
         </div>

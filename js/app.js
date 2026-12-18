@@ -86,7 +86,10 @@ function parseRoute() {
   if (section === 'setlist') return { name: 'setlist', tab: 'songs' };
   if (section === 'lesson') return { name: 'lesson', id: parts[1] || '', tab: 'learn' };
   if (section === 'riff') return { name: 'riff', id: parts[1] || '', tab: 'learn' };
-  if (section === 'chordchanges' || (section === 'learn' && parts[1] === 'chordchanges')) return { name: 'chordChanges', tab: 'learn' };
+  if (section === 'chordchanges' || (section === 'learn' && parts[1] === 'chordchanges')) {
+    const offset = section === 'chordchanges' ? 1 : 2;
+    return { name: 'chordChanges', pairId: parts[offset] || '', tab: 'learn' };
+  }
   if (section === 'chord-trainer' || (section === 'learn' && parts[1] === 'chord-trainer')) {
     const offset = section === 'chord-trainer' ? 1 : 2;
     return { name: 'chordTrainer', pairA: parts[offset] || '', pairB: parts[offset + 1] || '', tab: 'learn' };
@@ -191,7 +194,7 @@ function renderRoute() {
       ({ title } = renderMissing());
     }
   } else if (route.name === 'chordChanges') {
-    assignedCleanup = renderChordChanges(view);
+    assignedCleanup = renderChordChanges(view, { pairId: route.pairId || '' });
     title = 'Chord Change Challenge';
   } else if (route.name === 'chordTrainer') {
     assignedCleanup = renderChordTrainer(view, { pairA: route.pairA, pairB: route.pairB });
