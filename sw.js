@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v200 adds an Easy way to play every chord and two-finger power chords.
-const CACHE_VERSION = 'loud-shell-v200';
+// v201 adds song batch 59: 100 more songs across five new lanes.
+const CACHE_VERSION = 'loud-shell-v201';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -209,6 +209,8 @@ const APP_SHELL = [
   './js/song-expansion59-charts.js',
   './js/song-expansion60-defs.js',
   './js/song-expansion60-charts.js',
+  './js/song-expansion61-defs.js',
+  './js/song-expansion61-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
