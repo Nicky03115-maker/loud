@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v190 adds 100 songs in expansion 56 (song batch 54).
-const CACHE_VERSION = 'loud-shell-v190';
+// v191 adds a Tuner button to the Tuning row on song pages.
+const CACHE_VERSION = 'loud-shell-v191';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

@@ -1464,8 +1464,11 @@ export function renderSong(view, song, options = {}) {
             <div class="fact-value">${difficultyPips(song.difficulty.level, bucket)}<span class="song-diff" data-diff="${bucket.toLowerCase()}">${esc(diff.text)}</span></div>
             <span class="fact-sub">Level ${song.difficulty.level} out of 5</span>
           </div>
-          <div class="song-fact">
-            <span class="fact-label">Tuning</span>
+          <div class="song-fact song-fact-tuning">
+            <div class="fact-label-row">
+              <span class="fact-label">Tuning</span>
+              <a class="song-tuner-btn" href="#/tools/tuner" data-song-tuner aria-label="Open the tuner to tune your guitar">${icon('wave')}<span>Tuner</span></a>
+            </div>
             <div class="fact-value"><strong>${esc(song.tuning.name)}</strong></div>
             <span class="fact-sub">${esc(song.tuning.notes)}</span>
           </div>

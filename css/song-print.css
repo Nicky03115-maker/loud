@@ -286,3 +286,9 @@
     border-right: 0;
   }
 }
+
+@media print {
+  .song-tuner-btn {
+    display: none !important;
+  }
+}
