@@ -1,6 +1,6 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-const CACHE_VERSION = 'loud-shell-v185';
+const CACHE_VERSION = 'loud-shell-v186';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -192,6 +192,8 @@ const APP_SHELL = [
   './js/song-expansion52-charts.js',
   './js/song-expansion53-defs.js',
   './js/song-expansion53-charts.js',
+  './js/song-expansion54-defs.js',
+  './js/song-expansion54-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
