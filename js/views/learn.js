@@ -131,6 +131,12 @@ function gradeStats(grade) {
   };
 }
 
+function gradeStatus(stats) {
+  if (!stats.total || stats.done === 0) return { key: 'not-started', label: 'Not started' };
+  if (stats.done >= stats.total) return { key: 'done', label: 'Done' };
+  return { key: 'in-progress', label: 'In progress' };
+}
+
 export function renderLearn(view) {
   const total = LESSONS.length;
   const count = doneCount();
@@ -171,7 +177,34 @@ export function renderLearn(view) {
   const weekDots = extras.week.map((item) => `
     <span class="streak-day${item.done ? ' is-done' : ''}${item.today ? ' is-today' : ''}" title="${esc(item.label)}"></span>`).join('');
 
-  const grades = [...new Set(LESSONS.map(gradeOf))];
+  const grades = [...new Set(LESSONS.map(gradeOf))].sort((a, b) => a - b);
+  const gradeSummary = grades.map((grade) => ({ grade, ...gradeStats(grade) }));
+  const currentGrade = gradeSummary.find((item) => item.done < item.total)?.grade ?? null;
+  const gradeOverviewItems = gradeSummary.map((stats) => {
+    const { grade, done, total: gradeTotal, percent: gradePercent } = stats;
+    const status = gradeStatus(stats);
+    const isCurrent = grade === currentGrade;
+    return `
+      <li class="grade-overview-row${isCurrent ? ' is-current' : ''}${status.key === 'done' ? ' is-done' : ''}" data-grade-row="${grade}"${isCurrent ? ' aria-current="true"' : ''}>
+        <div class="grade-overview-row-head">
+          <span class="grade-overview-grade">
+            <span class="grade-overview-name">Grade ${grade}</span>
+            ${isCurrent ? '<span class="tag tag-yellow grade-here-tag" data-grade-here>You are here</span>' : ''}
+          </span>
+          <span class="grade-overview-count" data-grade-count>${done}/${gradeTotal} done</span>
+        </div>
+        <div class="progress grade-overview-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${gradeTotal}" aria-valuenow="${done}" aria-label="Grade ${grade} progress"><span style="width:${gradePercent}%"></span></div>
+        <div class="grade-overview-row-foot">
+          <span class="grade-overview-note">${esc(GRADE_NOTES[grade] || 'Keep going')}</span>
+          <span class="grade-overview-status" data-grade-status="${status.key}">${status.label}</span>
+        </div>
+      </li>`;
+  }).join('');
+  const overviewNextHref = allDone ? '#/songs' : `#/lesson/${nextLesson.id}`;
+  const overviewNextTitle = allDone ? 'All grades done · Pick a song' : esc(nextLesson.title);
+  const overviewNextMeta = allDone
+    ? 'Free play'
+    : `Grade ${gradeOf(nextLesson)} · Lesson ${nextLesson.number} · ${nextLesson.minutes} min`;
   const courseItems = [];
   let lastGrade = 0;
   LESSONS.forEach((lesson) => {
@@ -196,6 +229,23 @@ export function renderLearn(view) {
 
   view.innerHTML = `
     ${topbar('Offline ready')}
+    <section class="sheet grade-overview-card" aria-labelledby="grade-overview-title" data-grade-overview>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Course map</p>
+          <h2 id="grade-overview-title">Grade overview</h2>
+        </div>
+      </div>
+      <ol class="grade-overview-list">
+        ${gradeOverviewItems}
+      </ol>
+      <a class="grade-overview-next" href="${overviewNextHref}" data-grade-next-link>
+        <span class="grade-overview-next-label">Next up</span>
+        <span class="grade-overview-next-title">${overviewNextTitle} ${icon('arrowRight')}</span>
+        <span class="grade-overview-next-meta">${esc(overviewNextMeta)}</span>
+      </a>
+    </section>
+
     <header class="page-head home-head">
       <div class="home-intro">
         <p class="eyebrow">Hey Nicky · ${esc(day)}</p>
