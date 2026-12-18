@@ -8236,20 +8236,20 @@ html[data-theme="contrast"] .lib-suggest-title span {
 /* ------------------------------------------------------------------ */
 
 .chord-read-card {
-  margin-bottom: 14px;
-  padding: 13px 14px 12px;
+  margin-bottom: 12px;
+  padding: 11px 13px 10px;
   border-radius: var(--radius-lg);
 }
 
 .chord-read-card .section-head {
-  margin-bottom: 7px;
+  margin-bottom: 5px;
 }
 
 .chord-read-card h2 {
   margin: 0;
   color: var(--ink);
   font-family: var(--font-display);
-  font-size: clamp(22px, 7vw, 28px);
+  font-size: clamp(20px, 6.3vw, 24px);
   font-weight: 900;
   line-height: 1;
   letter-spacing: 0.006em;
@@ -8257,23 +8257,23 @@ html[data-theme="contrast"] .lib-suggest-title span {
 }
 
 .chord-read-intro {
-  margin: 0 0 9px;
+  margin: 0 0 7px;
   color: var(--ink-soft);
   font-size: 12.5px;
-  line-height: 1.42;
+  line-height: 1.36;
 }
 
 .chord-read-list {
   display: grid;
-  gap: 6px;
+  gap: 5px;
   margin: 0;
 }
 
 .chord-read-list > div {
   display: grid;
-  grid-template-columns: 66px minmax(0, 1fr);
+  grid-template-columns: 62px minmax(0, 1fr);
   gap: 8px;
-  padding-top: 6px;
+  padding-top: 5px;
   border-top: 1px solid var(--line);
 }
 
@@ -8286,10 +8286,10 @@ html[data-theme="contrast"] .lib-suggest-title span {
   margin: 0;
   color: var(--orange-hot);
   font-family: var(--font-display);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 800;
-  line-height: 1.5;
-  letter-spacing: 0.055em;
+  line-height: 1.45;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
@@ -8298,7 +8298,7 @@ html[data-theme="contrast"] .lib-suggest-title span {
   margin: 0;
   color: var(--ink-soft);
   font-size: 12.5px;
-  line-height: 1.4;
+  line-height: 1.36;
 }
 
 .chord-read-list dd b {
@@ -8326,16 +8326,16 @@ html[data-theme="contrast"] .lib-suggest-title span {
 
 @media (max-width: 360px) {
   .chord-read-card {
-    padding: 12px 12px 11px;
+    padding: 10px 12px 9px;
   }
 
   .chord-read-list > div {
-    grid-template-columns: 58px minmax(0, 1fr);
+    grid-template-columns: 56px minmax(0, 1fr);
     gap: 7px;
   }
 
   .chord-read-list dt {
-    font-size: 10.5px;
+    font-size: 10px;
   }
 
   .chord-read-list dd,

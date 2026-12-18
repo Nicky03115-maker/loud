@@ -372,13 +372,13 @@ function chordReadCardMarkup() {
           <h2 id="chord-read-title">How to read a chord diagram</h2>
         </div>
       </div>
-      <p class="chord-read-intro">A chord diagram is a small map of the guitar neck. The lines going down are strings. The spaces between the flat lines are frets.</p>
+      <p class="chord-read-intro">A chord diagram is a small map of the guitar neck. The lines going down are strings. The gaps between the flat lines are frets.</p>
       <dl class="chord-read-list">
-        <div><dt>Strings</dt><dd>Right-handed view: thick low E is on the left and thin high e is on the right. Left-handed mode flips the strings, so thin high e is on the left.</dd></div>
-        <div><dt>Fingers</dt><dd><b>T</b> thumb, <b>1</b> index, <b>2</b> middle, <b>3</b> ring, <b>4</b> pinky. The number sits on the dot where that finger presses.</dd></div>
+        <div><dt>Strings</dt><dd>Right-handed: thick low E on the left, thin high e on the right. Left-handed mode flips the picture.</dd></div>
+        <div><dt>Fingers</dt><dd><b>T</b> thumb, <b>1</b> index, <b>2</b> middle, <b>3</b> ring, <b>4</b> pinky. The number sits on the dot for that finger.</dd></div>
         <div><dt>Nut</dt><dd>The thick line at the top is the nut. It is the small bar at the top of the neck.</dd></div>
-        <div><dt>Dots</dt><dd>A dot in a fret space shows where to press that string.</dd></div>
-        <div><dt>O and X</dt><dd><b class="is-mark">O</b> means play the string open. <b class="is-mark">X</b> means do not play that string.</dd></div>
+        <div><dt>Dots</dt><dd>A dot in a fret space shows where to press.</dd></div>
+        <div><dt>O and X</dt><dd><b class="is-mark">O</b> means play the string open. <b class="is-mark">X</b> means do not play it.</dd></div>
       </dl>
     </section>`;
 }

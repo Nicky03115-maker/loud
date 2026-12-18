@@ -1,5 +1,6 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
+// v187 includes the Tools chord diagram reading card.
 const CACHE_VERSION = 'loud-shell-v187';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
