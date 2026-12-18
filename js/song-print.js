@@ -168,6 +168,8 @@ function printSongMarkup(song, offset) {
 function printView() {
   const oldProgressPrint = document.getElementById('progress-print-view');
   if (oldProgressPrint) oldProgressPrint.remove();
+  const oldPracticeLogPrint = document.getElementById('practice-log-print-view');
+  if (oldPracticeLogPrint) oldPracticeLogPrint.remove();
   let el = document.getElementById('song-print-view');
   if (!el) {
     el = document.createElement('div');

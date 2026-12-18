@@ -1,5 +1,6 @@
-// Printable My Progress report. Reads saved data on this phone.
-// Builds a clean print-only sheet. No coins, no microphone, no new rewards.
+// Printable My Progress report and blank Weekly Practice Log.
+// Builds clean print-only sheets. No coins, no microphone, no new rewards.
+// The weekly log is blank and reads no saved data.
 
 import { LESSONS } from './data.js';
 import { CHORD_CHANGE_PRACTICE_PAIRS } from './chord-changes.js';
@@ -14,6 +15,7 @@ const OPENED_KEY = 'loud.songOpened.v1';
 const KNOWN_CHORDS_KEY = 'loud.knownChords.v1';
 const CHORD_CHANGES_KEY = 'loud.chordChanges.v1';
 const MAX_LESSON_NAMES = 24;
+const PRACTICE_LOG_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 function readJson(key) {
   try {
@@ -253,11 +255,68 @@ function printView() {
   return el;
 }
 
+export function practiceLogMarkup() {
+  const rows = PRACTICE_LOG_DAYS.map((day) => `
+    <div class="practice-log-row" data-practice-log-day="${day}">
+      <span class="practice-log-day">${day}</span>
+      <span class="practice-log-cell" data-practice-log-date></span>
+      <span class="practice-log-cell" data-practice-log-what></span>
+      <span class="practice-log-cell" data-practice-log-minutes></span>
+      <span class="practice-log-cell practice-log-check-cell"><span class="practice-log-checkbox" role="img" aria-label="Check box"></span></span>
+    </div>`).join('');
+  return `
+    <article class="practice-log-sheet" data-practice-log-sheet>
+      <header class="practice-log-head">
+        <h1 class="practice-log-title">Weekly Practice Log</h1>
+        <p class="practice-log-week">
+          <span class="practice-log-week-label">Week of</span>
+          <span class="practice-log-week-line" aria-hidden="true"></span>
+        </p>
+      </header>
+      <div class="practice-log-table">
+        <div class="practice-log-headings">
+          <span class="practice-log-head-day">Day</span>
+          <span class="practice-log-head-date">Date</span>
+          <span class="practice-log-head-what">What to practice</span>
+          <span class="practice-log-head-minutes">Minutes</span>
+          <span class="practice-log-head-check">Done</span>
+        </div>
+        <div class="practice-log-rows" data-practice-log-rows>
+          ${rows}
+        </div>
+      </div>
+    </article>`;
+}
+
+function practiceLogView() {
+  const oldProgressPrint = document.getElementById('progress-print-view');
+  if (oldProgressPrint) oldProgressPrint.remove();
+  const oldSongPrint = document.getElementById('song-print-view');
+  if (oldSongPrint) oldSongPrint.remove();
+  let el = document.getElementById('practice-log-print-view');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'practice-log-print-view';
+    el.className = 'practice-log-view';
+    el.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(el);
+  }
+  return el;
+}
+
 export function showProgressPrint(now = new Date()) {
   const oldSongPrint = document.getElementById('song-print-view');
   if (oldSongPrint) oldSongPrint.remove();
+  const oldPracticeLogPrint = document.getElementById('practice-log-print-view');
+  if (oldPracticeLogPrint) oldPracticeLogPrint.remove();
   const el = printView();
   el.innerHTML = progressPrintMarkup(buildProgressPrintData(now));
+  return el;
+}
+
+export function showPracticeLogPrint() {
+  const el = practiceLogView();
+  el.innerHTML = practiceLogMarkup();
   return el;
 }
 
@@ -265,16 +324,25 @@ export function progressPrintButtonMarkup() {
   return `
     <div class="progress-print-row" data-progress-print-row>
       <button type="button" class="progress-print-btn" data-progress-print>${icon('print')}<span>Print my progress</span></button>
+      <button type="button" class="progress-print-btn" data-practice-log-print>${icon('print')}<span>Print practice log</span></button>
     </div>`;
 }
 
 export function bindProgressPrint(view) {
   const btn = view.querySelector('[data-progress-print]');
-  if (!btn) return () => {};
+  const logBtn = view.querySelector('[data-practice-log-print]');
   const onPrint = () => {
     showProgressPrint();
     window.print();
   };
-  btn.addEventListener('click', onPrint);
-  return () => btn.removeEventListener('click', onPrint);
+  const onLogPrint = () => {
+    showPracticeLogPrint();
+    window.print();
+  };
+  btn?.addEventListener('click', onPrint);
+  logBtn?.addEventListener('click', onLogPrint);
+  return () => {
+    btn?.removeEventListener('click', onPrint);
+    logBtn?.removeEventListener('click', onLogPrint);
+  };
 }
