@@ -7253,17 +7253,32 @@ html[data-theme='contrast'] .trainer-diagram .fret-finger {
   font-weight: 700;
 }
 
-.cotd-hear {
-  min-height: 44px;
-  padding: 8px 12px;
-  font-size: 14px;
+.cotd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 6px;
 }
 
-.cotd-hear .icon {
-  width: 15px;
-  height: 15px;
+.cotd-actions .btn {
+  min-height: 42px;
+  padding: 7px 9px;
+  font-size: 12.5px;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.cotd-hear .icon,
+.cotd-know .icon {
+  width: 14px;
+  height: 14px;
   flex: 0 0 auto;
+}
+
+.cotd-know.is-known {
+  border-color: rgba(85, 224, 139, 0.55);
+  background: rgba(85, 224, 139, 0.14);
+  color: var(--green);
 }
 
 .cotd-diagram {
@@ -7934,6 +7949,13 @@ html[data-theme='contrast'] .today-recent-arrow {
   }
   .cotd-title {
     font-size: 30px;
+  }
+  .cotd-actions {
+    gap: 5px;
+  }
+  .cotd-actions .btn {
+    padding: 7px 8px;
+    font-size: 12px;
   }
   .cotd-diagram .chord-svg {
     max-width: 86px;

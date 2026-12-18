@@ -2,6 +2,8 @@
 // This page only reads saved progress. The only new save is recent songs.
 
 import { LESSONS, SONGS } from '../data.js';
+import { CHORD_LIBRARY } from '../chord-library.js';
+import { readKnownChordList } from '../known-chords-filter.js';
 import { RIFF_COURSE } from '../riff-course.js';
 import { store } from '../store.js';
 import { getBadges, getExtras, getThisWeek, removePracticeDay } from '../extras.js';
@@ -76,6 +78,7 @@ export function renderMyProgress(view) {
   const riffsPassed = RIFF_COURSE.filter((riff) => store.isRiffPassed(riff.id)).length;
   const trainer = trainerBestInfo();
   const practice = getPracticeSummary(now);
+  const knownChordsCount = readKnownChordList().length;
   const totalDays = extras.totalDays;
   const thisWeekDone = week.filter((day) => day.done).length;
   const recent = getRecentSongs();
@@ -194,6 +197,11 @@ export function renderMyProgress(view) {
           <span class="stat-label">Songs learned</span>
           <strong data-mp-value="songs-learned">${songsLearned}<small>/${readyTotal}</small></strong>
           <span class="mp-tile-sub">marked learned</span>
+        </div>
+        <div class="stat-card mp-tile" data-mp-stat="known-chords">
+          <span class="stat-label">Chords I know</span>
+          <strong data-mp-value="known-chords">${knownChordsCount}<small>/${CHORD_LIBRARY.length}</small></strong>
+          <span class="mp-tile-sub">in your chord list</span>
         </div>
         <div class="stat-card mp-tile" data-mp-stat="lessons-done">
           <span class="stat-label">Lessons done</span>

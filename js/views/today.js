@@ -15,6 +15,7 @@ import { getRecentSongs } from '../recent-songs.js';
 import { getAllSongNotes, SONG_STATUSES } from '../song-notes.js';
 import { SONGS } from '../data.js';
 import { chordTip, getChordOfDay, shapeLabel } from '../chord-of-day.js';
+import { chordKnownInList, readKnownChordList } from '../known-chords-filter.js';
 import { chordDiagram } from '../diagrams.js';
 import { playChordShape } from '../chord-preview.js';
 import {
@@ -240,6 +241,7 @@ function dailyPlanCardHTML(state, now = new Date()) {
 function chordOfDayCardHTML(cotd) {
   if (!cotd || !cotd.chord || !cotd.shape) return '';
   const { chord, shape, song } = cotd;
+  const known = chordKnownInList(chord, readKnownChordList());
   const line = song
     ? `Used in <a class="cotd-song-link" href="#/songs/${encodeURIComponent(song.id)}" data-cotd-song-link>${esc(song.title)}</a> by ${esc(song.artist)}.`
     : esc(chordTip(shape));
@@ -249,7 +251,10 @@ function chordOfDayCardHTML(cotd) {
         <p class="eyebrow">Chord of the Day</p>
         <h2 class="cotd-title" id="today-cotd-title" data-cotd-title>${esc(chord.name)}</h2>
         <p class="cotd-meta" data-cotd-meta>${esc(chord.full)} · <b>${esc(shapeLabel(shape))}</b></p>
-        <button type="button" class="btn btn-secondary cotd-hear" data-cotd-hear aria-label="Hear ${esc(chord.name)} chord">${icon('play')} Hear it</button>
+        <div class="cotd-actions">
+          <button type="button" class="btn btn-secondary cotd-hear" data-cotd-hear aria-label="Hear ${esc(chord.name)} chord">${icon('play')} Hear it</button>
+          <button type="button" class="btn btn-secondary cotd-know${known ? ' is-known' : ''}" data-cotd-know data-cotd-known="${known ? 'true' : 'false'}" aria-pressed="${known ? 'true' : 'false'}" aria-label="${known ? `${esc(chord.name)} is in Chords I know. Tap to remove it.` : `I know this one: add ${esc(chord.name)} to Chords I know.`}">${known ? `${icon('check')} <span>Known</span>` : '<span>I know this one</span>'}</button>
+        </div>
       </div>
       <div class="cotd-diagram" data-cotd-diagram>${chordDiagram(shape.diagram)}</div>
     </div>
@@ -538,6 +543,49 @@ export function renderToday(view) {
         showToast(store.getSoundOn()
           ? 'This phone could not play the sound. Read the diagram instead.'
           : 'Sound is off. Turn it on in Me to hear chords.');
+      }
+    });
+  }
+  const cotdKnow = cotdCard ? cotdCard.querySelector('[data-cotd-know]') : null;
+  function paintCotdKnow(known) {
+    if (!cotdKnow || !cotd || !cotd.chord) return;
+    const chord = cotd.chord;
+    cotdKnow.classList.toggle('is-known', known);
+    cotdKnow.classList.toggle('is-on', known);
+    cotdKnow.dataset.cotdKnown = known ? 'true' : 'false';
+    cotdKnow.setAttribute('aria-pressed', known ? 'true' : 'false');
+    cotdKnow.setAttribute('aria-label', known
+      ? `${chord.name} is in Chords I know. Tap to remove it.`
+      : `I know this one: add ${chord.name} to Chords I know.`);
+    cotdKnow.innerHTML = known ? `${icon('check')} <span>Known</span>` : '<span>I know this one</span>';
+  }
+  if (cotdCard && cotdKnow && cotd && cotd.chord) {
+    cotdKnow.addEventListener('click', () => {
+      const chord = cotd.chord;
+      let storedRaw = null;
+      try {
+        const raw = window.localStorage.getItem('loud.knownChords.v1');
+        if (raw !== null) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) storedRaw = parsed;
+          else if (parsed && Array.isArray(parsed.chords)) storedRaw = parsed.chords;
+        }
+      } catch {
+        storedRaw = null;
+      }
+      const current = storedRaw === null
+        ? readKnownChordList()
+        : storedRaw.filter((entry) => typeof entry === 'string' && entry.trim()).map((entry) => entry.trim());
+      const known = chordKnownInList(chord, current);
+      const next = known
+        ? current.filter((entry) => !chordKnownInList(chord, [entry]))
+        : [...current, chord.id];
+      const saved = store.setKnownChords(next);
+      paintCotdKnow(!known);
+      if (!saved) {
+        showToast('This browser did not let the app save that chord.', 'info');
+      } else {
+        showToast(known ? `${chord.name} removed from Chords I know.` : `${chord.name} added to Chords I know.`, 'ok');
       }
     });
   }

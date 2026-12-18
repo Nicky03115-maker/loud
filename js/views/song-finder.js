@@ -4,6 +4,7 @@ import { store } from '../store.js';
 import { detailTopbar, esc } from '../ui.js';
 import { icon } from '../icons.js';
 import { difficultyInfo, simpleKeyLabel } from '../song-tools.js';
+import { chordIdForKnown, chordNameForKnown } from '../known-chords-filter.js';
 import {
   FINDER_CHORDS,
   FINDER_CHORD_SET,
@@ -53,10 +54,26 @@ function songRowMarkup(item) {
 }
 
 export function renderSongFinder(view) {
-  const saved = store.getKnownChords().filter((name) => FINDER_CHORD_SET.has(name));
+  const saved = Array.from(new Set(
+    store.getKnownChords()
+      .map((entry) => chordNameForKnown(entry))
+      .filter((name) => FINDER_CHORD_SET.has(name))
+  ));
   const savedSet = new Set(saved);
   let selected = FINDER_CHORDS.filter((chord) => savedSet.has(chord.name)).map((chord) => chord.name);
   let includeOneNew = false;
+
+  const saveKnown = (names) => {
+    const picked = new Set(names);
+    const others = [];
+    store.getKnownChords().forEach((entry) => {
+      const name = chordNameForKnown(entry);
+      if (!name || picked.has(name) || FINDER_CHORD_SET.has(name) || others.includes(name)) return;
+      others.push(name);
+    });
+    const merged = [...names, ...others].map((name) => chordIdForKnown(name) || name);
+    return store.setKnownChords(merged);
+  };
 
   view.innerHTML = `
     ${detailTopbar('#/songs', 'Songs', '<span class="tag tag-ghost">Chord finder</span>')}
@@ -210,21 +227,21 @@ export function renderSongFinder(view) {
     if (next.has(name)) next.delete(name);
     else next.add(name);
     selected = FINDER_CHORDS.filter((chord) => next.has(chord.name)).map((chord) => chord.name);
-    store.setKnownChords(selected);
+    saveKnown(selected);
     syncPickerState();
     render();
   });
 
   presetBtn.addEventListener('click', () => {
     selected = PRESET_KNOWN_CHORDS.slice();
-    store.setKnownChords(selected);
+    saveKnown(selected);
     syncPickerState();
     render();
   });
 
   clearBtn.addEventListener('click', () => {
     selected = [];
-    store.setKnownChords(selected);
+    saveKnown(selected);
     syncPickerState();
     render();
   });

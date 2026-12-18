@@ -4333,6 +4333,30 @@
   gap: 5px;
 }
 
+.lib-known-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 8px 4px;
+  border: 1px solid rgba(85, 224, 139, 0.55);
+  border-radius: 999px;
+  background: rgba(85, 224, 139, 0.14);
+  color: var(--green);
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lib-known-badge .icon {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+}
+
 .lib-small-hands-badge {
   display: inline-block;
   padding: 5px 8px 4px;
@@ -4416,6 +4440,10 @@
 }
 
 .lib-chord.is-learned {
+  border-color: rgba(85, 224, 139, 0.32);
+}
+
+.lib-chord.is-known {
   border-color: rgba(85, 224, 139, 0.32);
 }
 

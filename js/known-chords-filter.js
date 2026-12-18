@@ -1,9 +1,44 @@
 // Loose chord matching for the "Chords I know" song filter.
 // Reads loud.knownChords.v1, falls back to the starter open chords, and checks
 // the chords in the main chart (or the easy version when asked).
+// Saved chord ids use the Chords page format (root:type, like E:minor) and
+// older saved chord names (like Em) still work.
+
+import { CHORD_LIBRARY } from './chord-library.js';
 
 export const STARTER_KNOWN_CHORDS = ['Em', 'C', 'Am', 'G', 'A', 'D', 'E'];
 const KNOWN_CHORDS_KEY = 'loud.knownChords.v1';
+const CHORD_BY_ID = new Map(CHORD_LIBRARY.map((chord) => [chord.id, chord]));
+const CHORD_BY_NAME = new Map(CHORD_LIBRARY.map((chord) => [chord.name, chord]));
+
+export function chordIdForKnown(raw) {
+  const value = typeof raw === 'string' ? raw.trim() : '';
+  if (!value) return '';
+  if (CHORD_BY_ID.has(value)) return value;
+  const chord = CHORD_BY_NAME.get(value);
+  return chord ? chord.id : '';
+}
+
+export function chordNameForKnown(raw) {
+  const value = typeof raw === 'string' ? raw.trim() : '';
+  if (!value) return '';
+  const id = chordIdForKnown(value);
+  return id ? CHORD_BY_ID.get(id).name : value;
+}
+
+export function chordKnownInList(chordOrRef, entries) {
+  const list = Array.isArray(entries) ? entries : readKnownChordList();
+  const ref = chordOrRef && typeof chordOrRef === 'object' ? chordOrRef : null;
+  const rawRef = ref ? (ref.id || ref.name || '') : chordOrRef;
+  const targetId = chordIdForKnown(rawRef);
+  const targetName = targetId ? CHORD_BY_ID.get(targetId).name : chordNameForKnown(rawRef);
+  if (!targetName) return false;
+  return list.some((raw) => {
+    const id = chordIdForKnown(raw);
+    if (id) return targetId ? id === targetId : CHORD_BY_ID.get(id).name === targetName;
+    return chordNameForKnown(raw) === targetName;
+  });
+}
 
 const ROOT_CANON = {
   C: 'C', 'C#': 'C#', Db: 'C#',
@@ -16,7 +51,7 @@ const ROOT_CANON = {
 // Loose name: slash bass ignored (D/F# -> D), extensions ignored (Cadd9 -> C),
 // minor quality kept (Em7 -> Em), N.C. ignored.
 export function looseChordName(name) {
-  const raw = String(name || '').trim();
+  const raw = chordNameForKnown(name);
   if (!raw || /^(n\.?c\.?|no ?chord)$/i.test(raw)) return '';
   const base = raw.split('/')[0].trim();
   const match = base.match(/^([A-G][#b]?)(.*)$/);
@@ -31,7 +66,7 @@ function cleanKnownList(value) {
   const source = Array.isArray(value) ? value : (value && Array.isArray(value.chords) ? value.chords : []);
   const out = [];
   for (const raw of source) {
-    const name = typeof raw === 'string' ? raw.trim() : '';
+    const name = chordNameForKnown(raw);
     if (!name || name.length > 16 || out.includes(name)) continue;
     out.push(name);
     if (out.length >= 80) break;
@@ -43,9 +78,11 @@ function cleanKnownList(value) {
 export function readKnownChordList() {
   try {
     const raw = window.localStorage.getItem(KNOWN_CHORDS_KEY);
-    const parsed = raw ? JSON.parse(raw) : null;
-    const list = cleanKnownList(parsed);
-    if (list.length) return list;
+    if (raw !== null) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return cleanKnownList(parsed);
+      if (parsed && Array.isArray(parsed.chords)) return cleanKnownList(parsed.chords);
+    }
   } catch {
     // Fall through to the starter set.
   }
@@ -54,11 +91,11 @@ export function readKnownChordList() {
 
 export function knownChordSet(names) {
   const set = new Set();
-  (Array.isArray(names) ? names : []).forEach((name) => {
+  const list = Array.isArray(names) ? names : STARTER_KNOWN_CHORDS;
+  list.forEach((name) => {
     const clean = looseChordName(name);
     if (clean) set.add(clean);
   });
-  if (!set.size) STARTER_KNOWN_CHORDS.forEach((name) => set.add(looseChordName(name)));
   return set;
 }
 
@@ -130,7 +167,7 @@ export function createKnownChordsMatcher(songs) {
 
   return {
     prepare(names, options = {}) {
-      const list = Array.isArray(names) && names.length ? names.slice() : STARTER_KNOWN_CHORDS.slice();
+      const list = Array.isArray(names) ? names.slice() : STARTER_KNOWN_CHORDS.slice();
       const easy = Boolean(options.easy);
       const key = `${easy ? 'easy' : 'main'}|${list.join('\u0001')}`;
       if (key === cacheKey) return cache;

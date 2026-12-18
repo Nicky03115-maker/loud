@@ -2058,6 +2058,22 @@ html[data-theme="contrast"] .lib-chord.is-learned {
   border-color: #0b6b3a;
 }
 
+html[data-theme="contrast"] .lib-known-badge {
+  background: #e4f5ec;
+  border-color: #0b6b3a;
+  color: #0b6b3a;
+}
+
+html[data-theme="contrast"] .lib-chord.is-known {
+  border-color: #0b6b3a;
+}
+
+html[data-theme="contrast"] .cotd-know.is-known {
+  background: #e4f5ec;
+  border-color: #0b6b3a;
+  color: #0b6b3a;
+}
+
 html[data-theme="contrast"] .lib-shape {
   background: #f7f7f7;
   border-color: rgba(0, 0, 0, 0.3);

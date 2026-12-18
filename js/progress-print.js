@@ -6,6 +6,7 @@ import { LESSONS } from './data.js';
 import { CHORD_CHANGE_PRACTICE_PAIRS } from './chord-changes.js';
 import { dayKey, getBadges, getExtras } from './extras.js';
 import { getAllSongNotes } from './song-notes.js';
+import { chordNameForKnown } from './known-chords-filter.js';
 import { store } from './store.js';
 import { esc } from './ui.js';
 import { icon } from './icons.js';
@@ -41,7 +42,7 @@ function readKnownChordNames() {
   const source = Array.isArray(saved) ? saved : (saved && Array.isArray(saved.chords) ? saved.chords : []);
   const out = [];
   for (const raw of source) {
-    const name = typeof raw === 'string' ? raw.trim() : '';
+    const name = chordNameForKnown(raw);
     if (!name || name.length > 16 || out.includes(name)) continue;
     out.push(name);
     if (out.length >= 80) break;
@@ -185,6 +186,7 @@ function sectionsMarkup(data) {
     parts.push(`
       <section class="progress-print-section" data-progress-print-section="chords">
         <h2>Chords I know</h2>
+        <p class="progress-print-line" data-progress-print-known-total><strong>Total chords:</strong> ${data.knownChords.length}</p>
         <p class="progress-print-chords" data-progress-print-chords>${data.knownChords.map(esc).join(' · ')}</p>
       </section>`);
   }

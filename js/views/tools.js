@@ -17,7 +17,7 @@ import { showToast } from '../toast.js';
 import { playTimerChime } from '../sound.js';
 import { addPracticeSession, formatClock } from '../practice-timer.js';
 import { recordManualPracticeDay } from '../extras.js';
-import { knownChordSet, looseChordName, readKnownChordList } from '../known-chords-filter.js';
+import { chordKnownInList, knownChordSet, looseChordName, readKnownChordList } from '../known-chords-filter.js';
 import { isSmallHandChord } from '../chord-of-day.js';
 
 const TOOL_TABS = [
@@ -415,20 +415,21 @@ function barreNote(shape) {
   return `Barre: finger ${barre.finger} across ${count} ${count === 1 ? 'string' : 'strings'}, ${range}, at fret ${barre.fret}.`;
 }
 
-function chordCardHTML(chord, marks) {
+function chordCardHTML(chord, marks, known = false) {
   const shapes = chordShapes(chord);
   const ways = shapes.length === 1 ? '1 way' : `${shapes.length} ways`;
   const starred = Boolean(marks.starred[chord.id]);
   const learned = Boolean(marks.learned[chord.id]);
   const smallHand = isSmallHandChord(chord);
   return `
-    <article class="lib-chord${starred ? ' is-starred' : ''}${learned ? ' is-learned' : ''}${smallHand ? ' is-small-hand' : ''}" data-chord-card="${esc(chord.id)}">
+    <article class="lib-chord${starred ? ' is-starred' : ''}${learned ? ' is-learned' : ''}${known ? ' is-known' : ''}${smallHand ? ' is-small-hand' : ''}" data-chord-card="${esc(chord.id)}"${known ? ' data-chord-known="true"' : ''}>
       <header class="lib-chord-head">
         <div class="lib-chord-title">
           <h3>${esc(chord.name)}</h3>
           <p class="lib-chord-full">${esc(chord.full)}</p>
         </div>
         <div class="lib-chord-tags">
+          ${known ? `<span class="lib-known-badge" data-chord-known-tick="${esc(chord.id)}" title="${esc(chord.name)} is in Chords I know">${icon('check')} Known</span>` : ''}
           ${smallHand ? '<span class="lib-small-hands-badge" data-small-hands-badge>Small hands</span>' : ''}
           <span class="lib-way-count">${ways}</span>
         </div>
@@ -497,6 +498,7 @@ function chordGroupsHTML(chords, marks) {
         <button type="button" class="btn btn-secondary" data-chord-clear>Clear filters</button>
       </div>`;
   }
+  const knownList = readKnownChordList();
   return CHORD_CATEGORIES.map((category) => {
     const group = chords.filter((chord) => chordCategory(chord) === category.id);
     if (!group.length) return '';
@@ -507,7 +509,7 @@ function chordGroupsHTML(chords, marks) {
           <span class="group-count">${group.length}</span>
         </div>
         <p class="group-note">${esc(category.note)}</p>
-        <div class="lib-chord-list">${group.map((chord) => chordCardHTML(chord, marks)).join('')}</div>
+        <div class="lib-chord-list">${group.map((chord) => chordCardHTML(chord, marks, chordKnownInList(chord, knownList))).join('')}</div>
       </section>`;
   }).join('');
 }

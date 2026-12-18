@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v192 adds 100 songs in expansion 57 (song batch 55).
-const CACHE_VERSION = 'loud-shell-v192';
+// v193 adds the I know this one toggle on the Chord of the Day card.
+const CACHE_VERSION = 'loud-shell-v193';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
