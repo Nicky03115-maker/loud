@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v214 adds Print this lesson on lesson pages.
-const CACHE_VERSION = 'loud-shell-v214';
+// v215 adds song batch 66 (106 songs).
+const CACHE_VERSION = 'loud-shell-v215';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -225,6 +225,8 @@ const APP_SHELL = [
   './js/song-expansion66-charts.js',
   './js/song-expansion67-defs.js',
   './js/song-expansion67-charts.js',
+  './js/song-expansion68-defs.js',
+  './js/song-expansion68-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
