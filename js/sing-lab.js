@@ -63,7 +63,8 @@ const HIT_SONG_IDS = [
   'diamond-eyes', 'sextape', 'digital-bath',
   'got-the-life', 'blind', 'falling-away-from-me', 'freak-on-a-leash', 'make-me-bad',
   'chop-suey', 'toxicity', 'aerials', 'lonely-day',
-  'sober', 'schism', 'lateralus', 'the-pot', 'forty-six-and-2', 'parabola', 'stinkfist', 'aenema'
+  'sober', 'schism', 'lateralus', 'the-pot', 'forty-six-and-2', 'parabola', 'stinkfist', 'aenema',
+  'everything-i-need'
 ];
 
 function emptyLabState() {
