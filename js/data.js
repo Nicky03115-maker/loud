@@ -74,6 +74,31 @@ export const CHORDS = {
     frets: [0, 2, 2, 0, 3, 0], fingers: [0, 2, 3, 0, 4, 0],
     tip: 'Two fingers and the little finger. Strum all 6 strings.'
   },
+  G9: {
+    id: 'G9', name: 'G9', full: 'G nine', group: 'open',
+    frets: [3, 0, 3, 0, 0, -1], fingers: [1, 0, 2, 0, 0, 0],
+    tip: 'Two fingers. Let the open strings ring. Mute the thin e string.'
+  },
+  Em9: {
+    id: 'Em9', name: 'Em9', full: 'E minor nine', group: 'open',
+    frets: [0, 2, 0, 0, 0, 2], fingers: [0, 1, 0, 0, 0, 2],
+    tip: 'Two fingers. Strum all 6 strings and let them ring.'
+  },
+  A9: {
+    id: 'A9', name: 'A9', full: 'A nine', group: 'open',
+    frets: [-1, 0, 2, 4, 2, 3], fingers: [0, 0, 1, 4, 2, 3],
+    tip: 'Skip the thick E string. Strum 5 strings for a bright ninth chord.'
+  },
+  Am9: {
+    id: 'Am9', name: 'Am9', full: 'A minor nine', group: 'open',
+    frets: [-1, 0, 2, 4, 1, 3], fingers: [0, 0, 2, 4, 1, 3],
+    tip: 'Skip the thick E string. Strum 5 strings for a warm minor ninth chord.'
+  },
+  D9: {
+    id: 'D9', name: 'D9', full: 'D nine', group: 'open',
+    frets: [-1, 5, 4, 5, 5, -1], fingers: [0, 2, 1, 3, 4, 0], startFret: 4,
+    tip: 'Start at fret 4. Skip the thick E and thin e strings.'
+  },
   'G/F#': {
     id: 'G/F#', name: 'G/F#', full: 'G over F sharp', group: 'open',
     frets: [2, 2, 0, 0, 0, 3], fingers: [2, 1, 0, 0, 0, 3],
