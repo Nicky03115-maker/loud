@@ -290,6 +290,15 @@ export function renderLearn(view) {
       <a class="btn btn-primary btn-block" href="#/warmups" data-learn-warmups-open>Open Finger Warm-Ups ${icon('arrowRight')}</a>
     </section>
 
+    <a class="trainer-tools-link capo-h-link" href="#/capo" data-learn-capo-link>
+      <span class="trainer-tools-icon" aria-hidden="true">${icon('pick')}</span>
+      <span class="trainer-tools-copy">
+        <strong>Capo Helper</strong>
+        <span>Pick a capo fret. See the chord each shape sounds like and find your key.</span>
+      </span>
+      <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+
     <section class="learn-lane-card learn-trainer-card" aria-labelledby="learn-trainer-title">
       <div class="section-head">
         <div>

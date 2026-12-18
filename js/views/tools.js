@@ -448,6 +448,14 @@ function chordsMarkup() {
   const lefty = store.getLeftHanded();
   return `
     <section class="tool-panel" aria-label="Chords" data-chord-library>
+      <a class="trainer-tools-link" href="#/capo" data-chords-capo-link>
+        <span class="trainer-tools-icon" aria-hidden="true">${icon('pick')}</span>
+        <span class="trainer-tools-copy">
+          <strong>Capo Helper</strong>
+          <span>Pick a capo fret. See the real chord for each shape and find your key.</span>
+        </span>
+        <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+      </a>
       <a class="trainer-tools-link" href="#/chord-quiz" data-chord-quiz-tools-link>
         <span class="trainer-tools-icon" aria-hidden="true">${icon('star')}</span>
         <span class="trainer-tools-copy">
