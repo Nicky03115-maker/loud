@@ -2,9 +2,11 @@
 // Builds a clean print-only view and a plain .txt file. Chords only.
 // No lyrics, no rewards, no microphone, no coins.
 
+import { easyChordFor } from './data.js';
+import { chordDiagram } from './diagrams.js';
 import { esc } from './ui.js';
 import { icon } from './icons.js';
-import { difficultyInfo, keyInfo, transposeChordName } from './song-tools.js';
+import { difficultyInfo, keyInfo, transposeChordName, transposedChordsForSong } from './song-tools.js';
 
 function cleanBars(bars) {
   return (Array.isArray(bars) ? bars : [])
@@ -68,6 +70,22 @@ function diffLabel(song) {
   return `${info.text} · Level ${level} out of 5`;
 }
 
+function bpmLabel(song) {
+  const raw = Number(song && song.bpm);
+  if (!Number.isFinite(raw) || raw <= 0) return 'Not noted';
+  return `${Math.round(raw)} BPM`;
+}
+
+function printChord(refs, sections) {
+  const chartNames = [];
+  sections.forEach((section) => section.bars.forEach((bar) => bar.forEach((name) => {
+    if (!chartNames.includes(name)) chartNames.push(name);
+  })));
+  const byName = new Map();
+  refs.forEach((chord) => { if (chord && chord.name && !byName.has(chord.name)) byName.set(chord.name, chord); });
+  return chartNames.map((name) => byName.get(name)).filter(Boolean);
+}
+
 export function printDataForSong(song, offset = 0) {
   const steps = Math.round(Number(offset) || 0);
   const title = String((song && song.title) || '').trim() || 'Song';
@@ -82,10 +100,12 @@ export function printDataForSong(song, offset = 0) {
     title,
     artist,
     key: keyLabel(song, steps),
+    bpm: bpmLabel(song),
     capo: capoLabel(song),
     tuning: tuningLabel(song),
     difficulty: diffLabel(song),
     offset: steps,
+    chords: printChord(transposedChordsForSong(song, steps), sections),
     sections
   };
 }
@@ -137,6 +157,25 @@ function printBarsMarkup(bars) {
   return rows.join('');
 }
 
+function printChordsMarkup(chords) {
+  if (!chords.length) return '';
+  const names = chords.map((chord) => chord.name);
+  return `
+      <section class="song-print-chords" aria-label="Chord diagrams">
+        <h2 class="song-print-chords-title">Chord diagrams</h2>
+        <div class="song-print-chord-strip" aria-label="Chord diagrams for ${esc(names.join(', '))}">
+          ${chords.map((chord) => {
+            const shape = easyChordFor(chord) || chord;
+            return `
+            <figure class="song-print-chord-card" data-print-chord="${esc(chord.name)}">
+              <figcaption class="song-print-chord-name">${esc(chord.name)}</figcaption>
+              <div class="chord-diagram">${chordDiagram(shape)}</div>
+            </figure>`;
+          }).join('')}
+        </div>
+      </section>`;
+}
+
 function printSongMarkup(song, offset) {
   const data = printDataForSong(song, offset);
   const idAttr = data.id ? ` data-print-song="${esc(data.id)}"` : '';
@@ -147,11 +186,13 @@ function printSongMarkup(song, offset) {
         <p class="song-print-artist">${esc(data.artist)}</p>
         <dl class="song-print-facts">
           <div><dt>Key</dt><dd>${esc(data.key)}</dd></div>
+          <div><dt>BPM</dt><dd>${esc(data.bpm)}</dd></div>
           <div><dt>Capo</dt><dd>${esc(data.capo)}</dd></div>
           <div><dt>Tuning</dt><dd>${esc(data.tuning)}</dd></div>
           <div><dt>Difficulty</dt><dd>${esc(data.difficulty)}</dd></div>
         </dl>
       </header>
+      ${printChordsMarkup(data.chords)}
       <div class="song-print-sections">
         ${data.sections.map((section) => `
           <section class="song-print-section">
@@ -166,6 +207,8 @@ function printSongMarkup(song, offset) {
 }
 
 function printView() {
+  const oldLessonPrint = document.getElementById('lesson-print-view');
+  if (oldLessonPrint) oldLessonPrint.remove();
   const oldProgressPrint = document.getElementById('progress-print-view');
   if (oldProgressPrint) oldProgressPrint.remove();
   const oldPracticeLogPrint = document.getElementById('practice-log-print-view');
@@ -204,8 +247,8 @@ export function showSetlistPrint(title, songs) {
 
 export function songExportMarkup() {
   return `
-    <div class="song-export-row" data-song-export-row role="group" aria-label="Print and save chord chart">
-      <button type="button" class="song-export-btn" data-song-print>${icon('print')}<span>Print</span></button>
+    <div class="song-export-row" data-song-export-row role="group" aria-label="Print this song and save chord chart">
+      <button type="button" class="song-export-btn" data-song-print>${icon('print')}<span>Print this song</span></button>
       <button type="button" class="song-export-btn" data-song-save-text>${icon('download')}<span>Save as text</span></button>
     </div>`;
 }
