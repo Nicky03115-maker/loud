@@ -810,10 +810,8 @@ function setupChordLibrary(view) {
       card = findCard();
     }
     if (!card) return;
-    const rect = card.getBoundingClientRect();
-    const targetTop = rect.top + window.scrollY - Math.max(0, (window.innerHeight - rect.height) / 2);
-    window.scrollTo(0, Math.max(0, targetTop));
     card.classList.add('is-suggested');
+    card.scrollIntoView({ block: 'center' });
     window.setTimeout(() => card.classList.remove('is-suggested'), 1800);
     card.setAttribute('tabindex', '-1');
     card.focus({ preventScroll: true });
