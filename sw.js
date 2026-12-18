@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v187 includes the Tools chord diagram reading card.
-const CACHE_VERSION = 'loud-shell-v187';
+// v188 adds song batch 53 (100 songs).
+const CACHE_VERSION = 'loud-shell-v188';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -195,6 +195,8 @@ const APP_SHELL = [
   './js/song-expansion53-charts.js',
   './js/song-expansion54-defs.js',
   './js/song-expansion54-charts.js',
+  './js/song-expansion55-defs.js',
+  './js/song-expansion55-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
