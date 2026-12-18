@@ -1,0 +1,145 @@
+/* Chord chart text size setting: Small, Medium and Large.
+   Changes chord names on song pages and on the print sheet. */
+
+:root {
+  --chord-chart-size: 27px;
+  --chord-chart-size-mobile: 23px;
+  --chord-chart-gap: 4px 12px;
+  --print-chord-size: 12pt;
+}
+
+html[data-chord-text='small'] {
+  --chord-chart-size: 21px;
+  --chord-chart-size-mobile: 18px;
+  --chord-chart-gap: 4px 9px;
+  --print-chord-size: 10pt;
+}
+
+html[data-chord-text='large'] {
+  --chord-chart-size: 35px;
+  --chord-chart-size-mobile: 29px;
+  --chord-chart-gap: 5px 14px;
+  --print-chord-size: 14pt;
+}
+
+.wc-chords {
+  gap: var(--chord-chart-gap);
+}
+
+.wc-chord {
+  font-size: var(--chord-chart-size);
+}
+
+@media (max-width: 360px) {
+  .wc-chord {
+    font-size: var(--chord-chart-size-mobile);
+  }
+}
+
+@media print {
+  html[data-chord-text='small'] #song-print-view .song-print-bar {
+    font-size: 10pt;
+  }
+
+  html[data-chord-text='large'] #song-print-view .song-print-bar {
+    font-size: 14pt;
+  }
+
+  html[data-chord-text='small'] #song-print-view .song-print-chord,
+  html[data-chord-text='large'] #song-print-view .song-print-chord {
+    font-size: inherit;
+  }
+}
+
+/* Chord chart text size picker in Me. */
+.chord-text-setting {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.chord-text-setting .eyebrow {
+  margin: 0 0 5px;
+  color: var(--orange);
+}
+
+.chord-text-label {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+}
+
+.chord-text-copy {
+  margin: 0 0 11px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.chord-text-picker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 8px;
+}
+
+.chord-text-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card-2);
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chord-text-btn.is-active {
+  border-color: var(--orange);
+  background: var(--card-3);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--orange);
+}
+
+.chord-text-btn:active {
+  transform: translateY(1px);
+}
+
+.chord-text-btn:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.chord-text-state {
+  margin: 0;
+}
+
+@media (hover: hover) {
+  .chord-text-btn:hover {
+    border-color: var(--orange);
+    color: var(--ink);
+  }
+}
+
+@media (max-width: 360px) {
+  .chord-text-picker {
+    gap: 6px;
+  }
+  .chord-text-btn {
+    padding: 8px 4px;
+    font-size: 13px;
+  }
+}

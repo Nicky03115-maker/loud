@@ -22,8 +22,20 @@ const SHRED_MOVES = [
   { riff: 'Grrrr-CHUG!', move: 'Duck face riff', tip: 'Pull the face of a rock star and nod slowly.' }
 ];
 
+const CHORD_TEXT_OPTIONS = [
+  { id: 'small', label: 'Small' },
+  { id: 'medium', label: 'Medium' },
+  { id: 'large', label: 'Large' }
+];
+const CHORD_TEXT_STATES = {
+  small: 'Small. Chord names use less space on song pages and print sheets.',
+  medium: 'Medium. Chord names use the normal size on song pages and print sheets.',
+  large: 'Large. Chord names are bigger on song pages and print sheets.'
+};
+
 function lookMarkup(look, unlockedPacks = []) {
   const themes = [...LOOK_THEMES, ...unlockedPacks];
+  const chordTextSize = look.chordTextSize || 'medium';
   return `
     <section class="sheet look-card" aria-labelledby="look-title" data-look-card>
       <div class="section-head">
@@ -52,6 +64,18 @@ function lookMarkup(look, unlockedPacks = []) {
         <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
       </label>
       <p class="fineprint" data-big-text-state>${look.bigText ? 'On. Text and buttons are larger.' : 'Off. Normal text size.'}</p>
+      <div class="chord-text-setting" data-chord-text-setting>
+        <p class="eyebrow">Chord chart text</p>
+        <p class="chord-text-label" id="chord-text-label">Chord chart size</p>
+        <p class="chord-text-copy" id="chord-text-copy">Change the chord names in the song chord chart and on printed chord sheets.</p>
+        <div class="chord-text-picker" role="group" aria-labelledby="chord-text-label">
+          ${CHORD_TEXT_OPTIONS.map((option) => {
+            const on = chordTextSize === option.id;
+            return `<button type="button" class="chord-text-btn${on ? ' is-active' : ''}" data-chord-text-size="${option.id}" aria-pressed="${on ? 'true' : 'false'}">${esc(option.label)}</button>`;
+          }).join('')}
+        </div>
+        <p class="fineprint chord-text-state" data-chord-text-state aria-live="polite">${esc(CHORD_TEXT_STATES[chordTextSize] || CHORD_TEXT_STATES.medium)}</p>
+      </div>
     </section>`;
 }
 
@@ -374,6 +398,24 @@ export function renderMe(view) {
       showToast(on ? 'Bigger text on.' : 'Bigger text off.', saved ? 'ok' : 'info');
     });
   }
+
+  const chordButtons = [...view.querySelectorAll('[data-chord-text-size]')];
+  const chordState = view.querySelector('[data-chord-text-state]');
+  chordButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const size = button.dataset.chordTextSize;
+      const saved = store.setChordTextSize(size);
+      const current = store.getChordTextSize();
+      chordButtons.forEach((item) => {
+        const on = item.dataset.chordTextSize === current;
+        item.classList.toggle('is-active', on);
+        item.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      if (chordState) chordState.textContent = CHORD_TEXT_STATES[current] || CHORD_TEXT_STATES.medium;
+      const label = CHORD_TEXT_OPTIONS.find((option) => option.id === current);
+      showToast(`Chord chart text: ${label ? label.label : 'Medium'}.${saved ? '' : ' This browser did not save it.'}`, saved ? 'ok' : 'info');
+    });
+  });
 
   const shredBtn = view.querySelector('[data-shred-btn]');
   const shredResult = view.querySelector('[data-shred-result]');

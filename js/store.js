@@ -89,6 +89,7 @@ const ALL_LOOK_THEMES = [...LOOK_THEMES, ...SHOP_THEMES];
 const CORE_THEME_IDS = new Set(LOOK_THEMES.map((item) => item.id));
 const LEGACY_PACK_IDS = new Set(['toxic', 'sunset', 'ocean', 'gold']);
 export const BIG_TEXT_SCALE = 1.12;
+export const CHORD_TEXT_SIZES = ['small', 'medium', 'large'];
 
 function read(key) {
   try {
@@ -382,7 +383,8 @@ function readRhythmTap() {
 function readLook() {
   const saved = read(LOOK_KEY);
   const theme = saved && ALL_LOOK_THEMES.some((item) => item.id === saved.theme) ? saved.theme : 'dark';
-  return { theme, bigText: Boolean(saved && saved.bigText) };
+  const chordTextSize = saved && CHORD_TEXT_SIZES.includes(saved.chordTextSize) ? saved.chordTextSize : 'medium';
+  return { theme, bigText: Boolean(saved && saved.bigText), chordTextSize };
 }
 
 function clampCents(value) {
@@ -629,6 +631,7 @@ function applyLook() {
   root.dataset.theme = look.theme;
   root.dataset.themeKind = CORE_THEME_IDS.has(look.theme) ? 'core' : LEGACY_PACK_IDS.has(look.theme) ? 'shop' : 'new';
   root.dataset.bigText = look.bigText ? 'on' : 'off';
+  root.dataset.chordText = look.chordTextSize;
   root.style.colorScheme = look.theme === 'contrast' || look.theme === 'light' ? 'light' : 'dark';
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
@@ -969,6 +972,17 @@ export const store = {
 
   setBigText(on) {
     look = { ...look, bigText: Boolean(on) };
+    applyLook();
+    return write(LOOK_KEY, look);
+  },
+
+  getChordTextSize() {
+    return look.chordTextSize;
+  },
+
+  setChordTextSize(size) {
+    if (!CHORD_TEXT_SIZES.includes(size)) return false;
+    look = { ...look, chordTextSize: size };
     applyLook();
     return write(LOOK_KEY, look);
   },
