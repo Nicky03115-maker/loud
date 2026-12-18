@@ -2,7 +2,7 @@
 // plus one song page with chords, easy acoustic version, practice chart and lane.
 
 import { resolveChord, RIFF_NOTE, SONGS } from '../data.js';
-import { normalizeName, songKey } from '../playlist.js';
+import { artistKey, normalizeName, songKey } from '../playlist.js';
 import { store } from '../store.js';
 import { chordGrid, detailTopbar, difficultyPips, esc, topbar } from '../ui.js';
 import { CHORD_LIBRARY } from '../chord-library.js';
@@ -97,7 +97,7 @@ function allSongEntries() {
 function bandGroups(entries) {
   const map = new Map();
   for (const entry of entries) {
-    const key = normalizeName(entry.artist).replace(/^the /, '');
+    const key = artistKey(entry.artist);
     if (!map.has(key)) {
       map.set(key, { key, name: entry.chart ? entry.chart.artist : entry.artist, entries: [] });
     }
@@ -1378,6 +1378,40 @@ export function renderSongs(view) {
   syncKnownNote(initial.matchCount);
 }
 
+function songMoreMarkup(song) {
+  const key = artistKey(song.artist);
+  const others = SONGS
+    .filter((item) => item.id !== song.id && artistKey(item.artist) === key)
+    .sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base' }));
+  if (!others.length) return '';
+  const list = others.slice(0, 8);
+  return `
+    <details class="song-more" data-song-more>
+      <summary class="song-more-btn">
+        <span class="song-more-icon" aria-hidden="true">${icon('songs')}</span>
+        <span class="song-more-label">More from ${esc(song.artist)}</span>
+        <span class="song-more-chevron" aria-hidden="true">${icon('arrowRight')}</span>
+      </summary>
+      <nav class="song-more-panel" aria-label="More songs from ${esc(song.artist)}">
+        <ul class="song-more-list">
+          ${list.map((item) => {
+            const meta = [item.key, item.bpm ? `${Math.round(Number(item.bpm))} BPM` : ''].filter(Boolean).join(' · ');
+            return `
+            <li>
+              <a class="song-more-link" href="#/songs/${encodeURIComponent(item.id)}" data-song-more-link="${esc(item.id)}">
+                <span class="song-more-song">
+                  <span class="song-more-title">${esc(item.title)}</span>
+                  ${meta ? `<span class="song-more-meta">${esc(meta)}</span>` : ''}
+                </span>
+                <span class="song-more-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+              </a>
+            </li>`;
+          }).join('')}
+        </ul>
+      </nav>
+    </details>`;
+}
+
 function songFingeringsMarkup(song, chords) {
   const names = [...new Set(chords.map((chord) => normalizeChordName(chord.name)))];
   const blocks = names.map((name) => {
@@ -1456,6 +1490,7 @@ export function renderSong(view, song, options = {}) {
       <header class="song-hero">
         <p class="eyebrow">${esc(song.artist)}</p>
         <h1>${esc(song.title)}</h1>
+        ${songMoreMarkup(song)}
         ${songExportMarkup(song)}
         <p class="song-hero-blurb">${esc(song.blurb)}</p>
         <p class="song-listen"><span class="listen-label">Listen for</span>${esc(song.listen)}</p>

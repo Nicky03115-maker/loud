@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v205 adds song batch 61: 100 songs across five lanes.
-const CACHE_VERSION = 'loud-shell-v205';
+// v206 adds a More from [band] panel on song pages.
+const CACHE_VERSION = 'loud-shell-v206';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
