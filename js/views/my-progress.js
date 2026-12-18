@@ -11,6 +11,7 @@ import { getGoalsSummary } from '../goals.js';
 import { detailTopbar, esc } from '../ui.js';
 import { icon } from '../icons.js';
 import { avatarBadgeMarkup } from '../shop.js';
+import { bindProgressPrint, progressPrintButtonMarkup } from '../progress-print.js';
 
 const READY_SONGS = SONGS.filter((song) => song.fullSong);
 
@@ -88,6 +89,7 @@ export function renderMyProgress(view) {
       <p class="eyebrow">My progress</p>
       <h1 class="page-title">My progress.</h1>
       <p class="page-lede">Look how far you have come. Every song, lesson and practice day adds up. This page reads what already saves on this phone.</p>
+      ${progressPrintButtonMarkup()}
       <div class="shop-badge-row">${avatarBadgeMarkup()}</div>
     </header>
 
@@ -209,6 +211,8 @@ export function renderMyProgress(view) {
 
   const pickButton = view.querySelector('[data-pick-random]');
   const pickResult = view.querySelector('[data-pick-result]');
+
+  bindProgressPrint(view);
 
   if (pickButton) {
     pickButton.addEventListener('click', () => {

@@ -57,6 +57,13 @@ export function getSongNote(id) {
   return entry ? { ...entry } : { status: '', note: '' };
 }
 
+export function getAllSongNotes() {
+  const all = readAll();
+  const out = {};
+  for (const [id, entry] of Object.entries(all)) out[id] = { ...entry };
+  return out;
+}
+
 export function isLearningSong(id) {
   return getSongNote(id).status === 'learning';
 }
