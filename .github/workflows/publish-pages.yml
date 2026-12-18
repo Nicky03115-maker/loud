@@ -1,0 +1,45 @@
+name: Publish LOUD pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout live branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v206 build
+        run: |
+          set -euo pipefail
+          PAGE="$(curl -sL https://tmpfiles.org/wrAuB65LwAZ7/loud-v206.tar.gz)"
+          URL="$(printf '%s' "$PAGE" | grep -oE 'https://tmpfiles\.org/dl/[0-9]+\.[a-f0-9]+/wrAuB65LwAZ7/loud-v206\.tar\.gz' | head -n 1)"
+          test -n "$URL"
+          curl -L --fail -s "$URL" -o /tmp/loud-v206.tar.gz
+          echo "8a34d325616f2b0c98e37a22ae835ee8  /tmp/loud-v206.tar.gz" | md5sum -c -
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v206.tar.gz -C .
+          test -f sw.js
+          grep -q "loud-shell-v206" sw.js
+          grep -q "songMoreMarkup" js/views/songs.js
+          grep -q "song-more-panel" css/tools-songs.css
+          grep -q "song-more" css/song-print.css
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v206" || echo "No changes to publish"
+          git push origin HEAD:main
