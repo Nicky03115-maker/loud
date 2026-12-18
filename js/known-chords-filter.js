@@ -78,11 +78,9 @@ function cleanKnownList(value) {
 export function readKnownChordList() {
   try {
     const raw = window.localStorage.getItem(KNOWN_CHORDS_KEY);
-    if (raw !== null) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) return cleanKnownList(parsed);
-      if (parsed && Array.isArray(parsed.chords)) return cleanKnownList(parsed.chords);
-    }
+    const parsed = raw ? JSON.parse(raw) : null;
+    const list = cleanKnownList(parsed);
+    if (list.length) return list;
   } catch {
     // Fall through to the starter set.
   }

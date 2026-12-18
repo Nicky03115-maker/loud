@@ -573,13 +573,14 @@ export function renderToday(view) {
       } catch {
         storedRaw = null;
       }
-      const current = storedRaw === null
-        ? readKnownChordList()
+      const stored = storedRaw === null
+        ? []
         : storedRaw.filter((entry) => typeof entry === 'string' && entry.trim()).map((entry) => entry.trim());
+      const current = stored.length ? stored : readKnownChordList();
       const known = chordKnownInList(chord, current);
       const next = known
         ? current.filter((entry) => !chordKnownInList(chord, [entry]))
-        : [...current, chord.id];
+        : [...stored, chord.id];
       const saved = store.setKnownChords(next);
       paintCotdKnow(!known);
       if (!saved) {
