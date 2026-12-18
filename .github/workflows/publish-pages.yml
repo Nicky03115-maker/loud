@@ -1,0 +1,24 @@
+name: Publish LOUD site
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download and extract site
+        run: |
+          curl -L --fail --retry 5 -o /tmp/loud-v139.tar.gz "https://tmpfiles.org/dl/1797575940.53f02b5277d9f916/wrA6GQPYnSw3/loud-v139.tar.gz"
+          echo "d2f7935ae5b4a131022035ce3a19a3a8  /tmp/loud-v139.tar.gz" | md5sum -c -
+          tar -xzf /tmp/loud-v139.tar.gz -C .
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v139" || echo "No changes"
+          git push origin main
