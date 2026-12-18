@@ -1,0 +1,42 @@
+name: Temp publish LOUD v219
+on:
+  workflow_dispatch:
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Fetch and validate archive
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 -o /tmp/loud-v219.tar.gz "https://tmpfiles.org/dl/1797635448.0a404f98be53a51a/wPAvBfX6eMDg/loud-v219.tar.gz"
+          echo "9c66cd606218e5fa66017236de1aed38  /tmp/loud-v219.tar.gz" | md5sum -c -
+          rm -rf /tmp/loud-extract && mkdir -p /tmp/loud-extract
+          tar -xzf /tmp/loud-v219.tar.gz -C /tmp/loud-extract
+          test -f /tmp/loud-extract/public/sw.js
+          grep -q "loud-shell-v219" /tmp/loud-extract/public/sw.js
+          test -f /tmp/loud-extract/public/js/song-expansion70-defs.js
+          test -f /tmp/loud-extract/public/js/song-expansion70-charts.js
+      - name: Publish public to repo root
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          shopt -s dotglob
+          for item in *; do
+            case "$item" in
+              .git|.github|README.md) ;;
+              *) rm -rf -- "$item" ;;
+            esac
+          done
+          cp -a /tmp/loud-extract/public/. .
+          rm -rf .github
+          git add -A
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "Publish LOUD v219"
+          git push origin HEAD:main
