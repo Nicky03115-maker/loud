@@ -16,7 +16,7 @@ jobs:
       - name: Download archive and publish
         run: |
           set -euo pipefail
-          curl -fsSL -o /tmp/loud.tar.gz "https://tmpfiles.org/dl/wSAmBVnMjOhp/loud-v182.tar.gz"
+          curl -fsSL -o /tmp/loud.tar.gz "https://tmpfiles.org/dl/1797605306.7e71a9ca5f54651a/wSAmBVnMjOhp/loud-v182.tar.gz"
           echo "440c83769e1f2cb09f72e6399c54608f  /tmp/loud.tar.gz" | md5sum -c -
           find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name README.md -exec rm -rf {} +
           tar -xzf /tmp/loud.tar.gz -C .
