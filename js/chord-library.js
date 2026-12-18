@@ -39,10 +39,93 @@ export const LIBRARY_TYPES = [
   { id: 'dim', suffix: 'dim', label: 'dim', full: 'diminished', intervals: [0, 3, 6], required: [0, 3, 6] },
   { id: 'aug', suffix: 'aug', label: 'aug', full: 'augmented', intervals: [0, 4, 8], required: [0, 4, 8] },
   { id: 'dim7', suffix: 'dim7', label: 'dim7', full: 'diminished seven', intervals: [0, 3, 6, 9], required: [0, 3, 6, 9] },
-  { id: 'm7b5', suffix: 'm7b5', label: 'm7b5', full: 'minor seven flat five', intervals: [0, 3, 6, 10], required: [0, 3, 6, 10] }
+  { id: 'm7b5', suffix: 'm7b5', label: 'm7b5', full: 'minor seven flat five', intervals: [0, 3, 6, 10], required: [0, 3, 6, 10] },
+  { id: 'm9', suffix: 'm9', label: 'm9', full: 'minor nine', intervals: [0, 2, 3, 7, 10], required: [0, 2, 3, 10] },
+  { id: 'mmaj7', suffix: 'mmaj7', label: 'mmaj7', full: 'minor major seven', intervals: [0, 3, 7, 11], required: [0, 3, 7, 11] }
 ];
 
 const TYPE_ORDER = Object.fromEntries(LIBRARY_TYPES.map((type, index) => [type.id, index]));
+
+// Extra small-hand shapes for common barre-heavy chords. Each one is checked
+// against the chord recipe below before it joins the library.
+// frets and fingers run from string 6 (low E) to string 1 (high e).
+const SMALL_HAND_SHAPES = {
+  'B:major': {
+    frets: [-1, 2, 4, 4, 4, -1], fingers: [0, '1', '2', '3', '4', 0],
+    tip: 'Play the 4 middle strings: A, D, G and B. No barre needed.'
+  },
+  'B:minor': {
+    frets: [-1, 2, 4, 4, 3, -1], fingers: [0, '1', '3', '4', '2', 0],
+    tip: 'Play the 4 middle strings: A, D, G and B. No barre needed.'
+  },
+  'Bb:major': {
+    frets: [-1, -1, 3, 3, 3, 1], fingers: [0, 0, '2', '3', '4', '1'],
+    tip: 'Play the 4 thin strings: D, G, B and thin e. No barre needed.'
+  },
+  'Bb:minor': {
+    frets: [-1, -1, 3, 3, 2, 1], fingers: [0, 0, '3', '4', '2', '1'],
+    tip: 'Play the 4 thin strings: D, G, B and thin e. No barre needed.'
+  },
+  'C#:major': {
+    frets: [-1, -1, 3, 1, 2, 1], fingers: [0, 0, '3', '1', '2', '1'],
+    barre: { fret: 1, from: 3, to: 1, finger: '1' },
+    tip: 'Mini barre: finger 1 across strings G, B and thin e at fret 1.'
+  },
+  'C#:minor': {
+    frets: [-1, -1, 2, 1, 2, 0], fingers: [0, 0, '2', '1', '3', 0],
+    tip: 'Play the 4 thin strings: D, G, B and thin e. Leave thin e open.'
+  },
+  'D:nine': {
+    frets: [-1, 5, 4, 5, 5, -1], fingers: [0, '2', '1', '3', '4', 0],
+    tip: 'Play the 4 middle strings: A, D, G and B. No barre needed.'
+  },
+  'D:m9': {
+    frets: [-1, 5, 3, 5, 5, -1], fingers: [0, '2', '1', '3', '4', 0],
+    tip: 'Play the 4 middle strings: A, D, G and B. No barre needed.'
+  },
+  'Eb:sus2': {
+    frets: [-1, -1, 3, 3, 4, -1], fingers: [0, 0, '1', '2', '3', 0],
+    tip: 'Play the 3 middle strings: D, G and B. No barre needed.'
+  },
+  'Eb:m9': {
+    frets: [-1, 6, 4, 6, 6, -1], fingers: [0, '2', '1', '3', '4', 0],
+    tip: 'Play the 4 middle strings: A, D, G and B. No barre needed.'
+  },
+  'Eb:major': {
+    frets: [-1, -1, 5, 3, 4, 3], fingers: [0, 0, '3', '1', '2', '1'],
+    barre: { fret: 3, from: 3, to: 1, finger: '1' },
+    tip: 'Mini barre: finger 1 across strings G, B and thin e at fret 3.'
+  },
+  'F:minor': {
+    frets: [-1, -1, 3, 1, 1, 1], fingers: [0, 0, '3', '1', '1', '1'],
+    barre: { fret: 1, from: 3, to: 1, finger: '1' },
+    tip: 'Mini barre: finger 1 across strings G, B and thin e at fret 1.'
+  },
+  'F#:major': {
+    frets: [-1, -1, 4, 3, 2, 2], fingers: [0, 0, '4', '3', '1', '1'],
+    barre: { fret: 2, from: 2, to: 1, finger: '1' },
+    tip: 'Mini barre: finger 1 across B and thin e at fret 2.'
+  },
+  'F#:minor': {
+    frets: [-1, -1, 4, 2, 2, 2], fingers: [0, 0, '3', '1', '1', '1'],
+    barre: { fret: 2, from: 3, to: 1, finger: '1' },
+    tip: 'Mini barre: finger 1 across strings G, B and thin e at fret 2.'
+  },
+  'G:minor': {
+    frets: [-1, -1, 0, 3, 3, 3], fingers: [0, 0, 0, '1', '2', '3'],
+    tip: 'Leave the D string open. Use fingers 1, 2 and 3 on the 3 thin strings.'
+  },
+  'Ab:major': {
+    frets: [-1, -1, 6, 5, 4, 4], fingers: [0, 0, '4', '3', '1', '1'],
+    barre: { fret: 4, from: 2, to: 1, finger: '1' },
+    tip: 'Mini barre: finger 1 across B and thin e at fret 4.'
+  },
+  'Ab:minor': {
+    frets: [-1, -1, 6, 4, 4, 4], fingers: [0, 0, '3', '1', '1', '1'],
+    barre: { fret: 4, from: 3, to: 1, finger: '1' },
+    tip: 'Mini barre: finger 1 across strings G, B and thin e at fret 4.'
+  }
+};
 
 function mod(value, base = 12) {
   return ((value % base) + base) % base;
@@ -168,6 +251,95 @@ function applyPowerFingers(frets, result) {
     result.barre = null;
     result.thumb = false;
   }
+}
+
+function validateAuthoredShape(def, rootPc, type) {
+  const frets = def.frets;
+  const fingers = def.fingers;
+  if (!Array.isArray(frets) || frets.length !== 6 || !Array.isArray(fingers) || fingers.length !== 6) return null;
+  const allowed = new Set(type.intervals);
+  const required = type.required;
+  const soundingIndexes = [];
+  let openCount = 0;
+  let frettedCount = 0;
+  let minFret = Infinity;
+  let maxFret = -Infinity;
+  for (let i = 0; i < 6; i += 1) {
+    const fret = frets[i];
+    if (!Number.isInteger(fret) || fret < -1 || fret > MAX_FRET) return null;
+    if (fret >= 0) soundingIndexes.push(i);
+    if (fret === 0) openCount += 1;
+    if (fret > 0) {
+      frettedCount += 1;
+      if (fret < minFret) minFret = fret;
+      if (fret > maxFret) maxFret = fret;
+    }
+    const finger = fingers[i];
+    if (fret > 0) {
+      if (!['T', '1', '2', '3', '4'].includes(String(finger))) return null;
+    } else if (finger !== 0) {
+      return null;
+    }
+  }
+  if (soundingIndexes.length < 3 || frettedCount < 1) return null;
+  if (frettedCount && maxFret - minFret > MAX_SPAN) return null;
+  const bassIndex = soundingIndexes[0];
+  const highestString = soundingIndexes[soundingIndexes.length - 1];
+  if (soundingIndexes.length !== highestString - bassIndex + 1) return null;
+  const found = new Set();
+  for (const index of soundingIndexes) {
+    const interval = mod(OPEN_PCS[index] + frets[index] - rootPc, 12);
+    if (!allowed.has(interval)) return null;
+    found.add(interval);
+  }
+  if (!required.every((interval) => found.has(interval))) return null;
+
+  const barre = def.barre || null;
+  if (barre) {
+    if (!barre.finger || !['1', '2', '3', '4'].includes(String(barre.finger))) return null;
+    if (!Number.isInteger(barre.fret) || barre.fret !== minFret) return null;
+    if (barre.from > 6 || barre.to < 1 || barre.from < barre.to) return null;
+    for (let stringNo = barre.to; stringNo <= barre.from; stringNo += 1) {
+      const i = 6 - stringNo;
+      if (frets[i] < barre.fret) return null;
+      if (frets[i] === barre.fret && String(fingers[i]) !== String(barre.finger)) return null;
+    }
+  }
+  const labels = uniqueLabels(fingers);
+  if (labels.size > 5) return null;
+  if (labels.size === 5 && !labels.has('T')) return null;
+
+  const coversAll = type.intervals.every((interval) => found.has(interval));
+  const hasOpen = openCount > 0;
+  const baseFret = hasOpen ? 1 : (barre ? barre.fret : minFret);
+  const span = frettedCount ? maxFret - minFret : 0;
+  return {
+    frets: frets.slice(),
+    fingers: fingers.slice(),
+    barre,
+    source: 'small',
+    tip: def.tip || '',
+    metrics: {
+      openCount,
+      frettedCount,
+      mutedCount: 6 - soundingIndexes.length,
+      sounding: soundingIndexes.length,
+      minFret: frettedCount ? minFret : 0,
+      maxFret: frettedCount ? maxFret : 0,
+      span,
+      baseFret,
+      fingersUsed: labels.size,
+      thumb: labels.has('T'),
+      barre: Boolean(barre),
+      barreFret: barre ? barre.fret : 0,
+      coversAll,
+      hasOpen,
+      bassIndex,
+      highestString,
+      barreFrom: barre ? barre.from : 0,
+      barreTo: barre ? barre.to : 0
+    }
+  };
 }
 
 function validateShape(frets, rootPc, type, source) {
@@ -516,11 +688,34 @@ function shapeKey(shape) {
   return shape.frets.join(',');
 }
 
+function easeScore(shape) {
+  const m = shape.metrics;
+  let score = 0;
+  if (m.hasOpen) score += 24;
+  score -= m.fingersUsed * 10;
+  if (m.thumb) score -= 28;
+  if (m.barre) score -= 16;
+  score -= Math.max(0, m.maxFret - 3) * 8;
+  score -= Math.max(0, m.maxFret - 5) * 6;
+  score -= m.span * 5;
+  score += m.sounding * 2;
+  score -= m.mutedCount;
+  if (m.sounding === 3) score -= 2;
+  if (shape.source === 'small') score += 45;
+  return score;
+}
+
 function describeShape(shape, chordName, orderIndex) {
   const m = shape.metrics;
   let label;
   let position;
-  if (m.hasOpen) {
+  if (shape.source === 'small') {
+    label = 'Small-hand';
+    position = m.minFret === m.maxFret
+      ? `Small-hand · fret ${m.minFret}`
+      : `Small-hand · frets ${m.minFret}–${m.maxFret}`;
+    if (m.hasOpen) position = m.maxFret === 0 ? 'Small-hand' : `Small-hand · frets 0–${m.maxFret}`;
+  } else if (m.hasOpen) {
     label = 'Open';
     position = m.minFret === m.maxFret ? `Open · fret ${m.minFret}` : `Open · frets ${m.minFret}–${m.maxFret}`;
   } else if (m.barre) {
@@ -545,8 +740,12 @@ function describeShape(shape, chordName, orderIndex) {
     fingers: shape.fingers,
     barre: shape.barre,
     startFret,
+    smallHand: shape.source === 'small',
+    tip: shape.tip || '',
+    ease: easeScore(shape),
     diagram: {
       name: `${chordName} (${position})`,
+      variant: shape.source === 'small' ? 'Small-hand' : '',
       frets: shape.frets,
       fingers: shape.fingers,
       barre: shape.barre,
@@ -626,6 +825,8 @@ function buildChord(root, type) {
     || (a.metrics.hasOpen === b.metrics.hasOpen ? 0 : (a.metrics.hasOpen ? -1 : 1)));
 
   const name = `${root.name}${type.suffix}`;
+  const smallDef = SMALL_HAND_SHAPES[`${root.name}:${type.id}`];
+  const smallShape = smallDef ? validateAuthoredShape(smallDef, root.pc, type) : null;
   const full = `${root.spoken[0]} ${type.fullName || type.full}`;
   const searchParts = [
     name,
@@ -642,7 +843,16 @@ function buildChord(root, type) {
   if (type.id === 'minor') searchParts.push('minor');
   const searchText = searchParts.join(' ').toLowerCase();
 
-  const shapes = chosen.map((shape, index) => describeShape(shape, name, index));
+  const described = chosen.map((shape, index) => describeShape(shape, name, index));
+  if (smallShape) described.unshift(describeShape(smallShape, name, -1));
+
+  // Put the easiest shape first. It is the default for beginners.
+  let defaultIndex = 0;
+  for (let i = 1; i < described.length; i += 1) {
+    if (described[i].ease > described[defaultIndex].ease) defaultIndex = i;
+  }
+  const shapes = [described[defaultIndex], ...described.filter((_, index) => index !== defaultIndex)];
+  shapes.forEach((shape, index) => { shape.isDefault = index === 0; });
 
   const hasOpen = shapes.some((shape) => shape.label === 'Open');
   const hasBarre = shapes.some((shape) => shape.barre);
@@ -683,6 +893,7 @@ export const CHORD_LIBRARY = buildLibrary();
 export const CHORD_LIBRARY_STATS = {
   names: CHORD_LIBRARY.length,
   shapes: CHORD_LIBRARY.reduce((total, chord) => total + chord.shapes.length, 0),
+  smallHandShapes: CHORD_LIBRARY.reduce((total, chord) => total + chord.shapes.filter((shape) => shape.smallHand).length, 0),
   roots: LIBRARY_ROOTS.length,
   types: LIBRARY_TYPES.length
 };

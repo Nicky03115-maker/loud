@@ -39,7 +39,7 @@ const CHORD_CATEGORIES = [
   {
     id: 'barre',
     label: 'Barre chords',
-    note: 'A barre chord uses one finger laid flat across more than one string. Your index finger does the barre.'
+    note: 'A barre chord uses one finger laid flat across more than one string. Your index finger does the barre. Cards marked Start here may show a small-hand shape that skips the barre.'
   },
   {
     id: 'power',
@@ -267,11 +267,53 @@ function chordMatches(chord, state, tokens, marks) {
 
 function chordShapes(chord) {
   const easy = easyChordFor(chord.name);
-  if (!easy) return chord.shapes;
-  return [
-    { position: 'Easy', isEasy: true, diagram: easy },
-    ...chord.shapes.map((shape, index) => ({ ...shape, isFull: index === 0 }))
-  ];
+  if (easy) {
+    return [
+      { position: 'Easy', isEasy: true, isDefault: true, diagram: easy },
+      ...chord.shapes.map((shape, index) => ({
+        ...shape,
+        isDefault: false,
+        smallHand: Boolean(shape.smallHand),
+        isFull: index === 0
+      }))
+    ];
+  }
+  const shapes = chord.shapes.map((shape, index) => ({
+    ...shape,
+    isDefault: Boolean(shape.isDefault) || index === 0
+  }));
+  const defaultIndex = shapes.findIndex((shape) => shape.isDefault);
+  if (defaultIndex <= 0) return shapes;
+  return [shapes[defaultIndex], ...shapes.filter((_, index) => index !== defaultIndex)];
+}
+
+function shapeSwitchLabel(shape, shapeIndex = 0) {
+  let label;
+  if (shape.isDefault) label = 'Start here';
+  else if (shape.smallHand) label = 'Small hand';
+  else if (shape.isFull) label = 'Full';
+  else if (shape.barre) label = `Barre ${shape.barre.fret}`;
+  else if (shape.label === 'Higher voicing') label = `Higher ${shape.startFret}`;
+  else if (shape.label === 'Open') label = 'Open';
+  else if (shape.label === 'First position') label = `Frets ${shape.startFret}`;
+  else if (shape.label === 'Voicing') label = 'Voicing';
+  else if (shape.isEasy) label = 'Easy';
+  else label = shape.position || 'Shape';
+  return shapeIndex > 0 ? `${shapeIndex + 1} · ${label}` : label;
+}
+
+function stringName(stringNo) {
+  return ['e', 'B', 'G', 'D', 'A', 'E'][stringNo - 1] || '';
+}
+
+function barreNote(shape) {
+  const barre = shape.barre;
+  if (!barre) return '';
+  const count = Math.abs(barre.from - barre.to) + 1;
+  const range = count > 1
+    ? `${stringName(Math.max(barre.from, barre.to))} to ${stringName(Math.min(barre.from, barre.to))}`
+    : stringName(barre.from);
+  return `Barre: finger ${barre.finger} across ${count} ${count === 1 ? 'string' : 'strings'}, ${range}, at fret ${barre.fret}.`;
 }
 
 function chordCardHTML(chord, marks) {
@@ -292,16 +334,29 @@ function chordCardHTML(chord, marks) {
         <button type="button" class="lib-mark-btn is-star${starred ? ' is-on' : ''}" data-chord-star="${esc(chord.id)}" aria-pressed="${starred ? 'true' : 'false'}" aria-label="${starred ? 'Unstar' : 'Star'} ${esc(chord.name)}">${icon('star')}<span>${starred ? 'Starred' : 'Star'}</span></button>
         <button type="button" class="lib-mark-btn is-learn${learned ? ' is-on' : ''}" data-chord-learn="${esc(chord.id)}" aria-pressed="${learned ? 'true' : 'false'}" aria-label="${learned ? 'Unmark learned' : 'Mark learned'} ${esc(chord.name)}">${icon('check')}<span>Learned</span></button>
       </div>
+      <div class="lib-shape-switch" role="group" aria-label="Choose a ${esc(chord.name)} fingering">
+        ${shapes.map((shape, shapeIndex) => {
+          const active = shapeIndex === 0;
+          const switchLabel = shapeSwitchLabel(shape, shapeIndex);
+          return `<button type="button" class="lib-shape-switch-btn${active ? ' is-active' : ''}${shape.isDefault ? ' is-default' : ''}" data-chord-shape-select="${esc(chord.id)}" data-shape-index="${shapeIndex}" aria-pressed="${active ? 'true' : 'false'}" aria-label="Fingering ${shapeIndex + 1} of ${shapes.length}: ${esc(switchLabel)}">${esc(switchLabel)}</button>`;
+        }).join('')}
+      </div>
       <div class="lib-shapes">
         ${shapes.map((shape, shapeIndex) => {
-          const variant = shape.isEasy ? 'Easy' : shape.isFull ? 'Full' : '';
+          const active = shapeIndex === 0;
+          const variant = shape.isDefault ? 'Start here' : shape.isFull ? 'Full' : '';
+          const positionText = shape.isEasy ? 'Easy shape' : shape.position;
           return `
-          <figure class="lib-shape${shape.isEasy ? ' is-easy' : ''}${shape.isFull ? ' is-full' : ''}">
-            <figcaption class="lib-shape-pos${variant ? ' has-variant' : ''}">${variant ? `<span class="chord-variant-label">${variant}</span>` : ''}${shape.isEasy ? '' : `<span class="lib-shape-pos-text">${esc(shape.position)}</span>`}</figcaption>
-            <button type="button" class="lib-shape-play" data-chord-play="${esc(chord.id)}" data-shape-index="${shapeIndex}" aria-label="Play ${esc(chord.name)}, ${variant || esc(shape.position)}, hear it and see the notes">
+          <figure class="lib-shape${shape.isEasy ? ' is-easy' : ''}${shape.isFull ? ' is-full' : ''}${shape.isDefault ? ' is-default' : ''}${shape.smallHand ? ' is-small-hand' : ''}${active ? ' is-active' : ''}" data-shape-index="${shapeIndex}">
+            <figcaption class="lib-shape-pos${variant ? ' has-variant' : ''}">
+              ${variant ? `<span class="chord-variant-label${shape.isDefault ? ' is-default' : ''}">${variant}</span>` : ''}
+              <span class="lib-shape-pos-text">${esc(positionText)}</span>
+            </figcaption>
+            <button type="button" class="lib-shape-play" data-chord-play="${esc(chord.id)}" data-shape-index="${shapeIndex}" aria-label="Play ${esc(chord.name)}, ${esc(shapeSwitchLabel(shape, shapeIndex))}, hear it and see the notes">
               <span class="lib-shape-diagram">${chordDiagram(shape.diagram)}</span>
               <span class="lib-play-hint">${icon('play')} Tap to hear</span>
             </button>
+            ${shape.barre ? `<p class="lib-shape-barre-note">${esc(barreNote(shape))}</p>` : ''}
           </figure>`;
         }).join('')}
       </div>
@@ -421,7 +476,7 @@ function chordsMarkup() {
       <div class="sheet chord-lib-head">
         <p class="eyebrow">Chord library</p>
         <h2>${CHORD_LIBRARY_STATS.names} chords · ${CHORD_LIBRARY_STATS.shapes + EASY_SHAPE_COUNT} shapes</h2>
-        <p class="section-copy">Every root note in 16 chord types. Groups: open, barre, power and the rest. Each card gives real ways to play it. Tap a shape to hear it and see its notes. Strings run from <span data-lib-handed-strings>${lefty ? 'thin e on the left to thick E on the right' : 'thick E on the left to thin e on the right'}</span>.</p>
+        <p class="section-copy">Every root note in ${CHORD_LIBRARY_STATS.types} chord types. Groups: open, barre, power and the rest. Each card gives real ways to play it. Start here marks the easiest shape for beginners. Use the fingering buttons to switch, or tap a shape to hear it and see its notes. Barre shapes show which finger to lay flat and where. Strings run from <span data-lib-handed-strings>${lefty ? 'thin e on the left to thick E on the right' : 'thick E on the left to thin e on the right'}</span>.</p>
         <div class="finger-legend" role="group" aria-label="Finger labels and diagram key">
           <span><b>T</b> thumb</span>
           <span><b>1</b> index</span>
@@ -626,6 +681,48 @@ function setupChordLibrary(view) {
     render();
   }
 
+  function selectShape(card, index) {
+    if (!card) return;
+    const figures = Array.from(card.querySelectorAll('.lib-shape'));
+    const buttons = Array.from(card.querySelectorAll('[data-chord-shape-select]'));
+    figures.forEach((figure, figureIndex) => figure.classList.toggle('is-active', figureIndex === index));
+    buttons.forEach((button) => {
+      const on = Number(button.dataset.shapeIndex) === index;
+      button.classList.toggle('is-active', on);
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function playShape(card, index) {
+    if (!card) return;
+    const chord = libraryChord(card.dataset.chordCard);
+    if (!chord) return;
+    const shapes = chordShapes(chord);
+    const shape = shapes[index] || shapes[0];
+    if (!shape) return;
+    selectShape(card, index);
+    const played = playChordShape(shape.diagram);
+    const words = chordTypeNoteNames(chord);
+    const notesEl = card.querySelector('[data-chord-notes]');
+    if (!notesEl) return;
+    const shapeWord = shape.isEasy
+      ? 'Easy shape'
+      : shape.isFull
+        ? 'Full shape'
+        : shape.smallHand
+          ? 'Small-hand shape'
+          : shape.position || 'Shape';
+    let soundNote = '';
+    if (!played) {
+      soundNote = store.getSoundOn()
+        ? ' This phone could not play the sound. Read the notes instead.'
+        : ' Sound is off. Turn it on in Me to hear chords.';
+    }
+    const barreText = shape.barre ? ` ${barreNote(shape)}` : '';
+    notesEl.hidden = false;
+    notesEl.textContent = `${chord.full} · ${shapeWord} notes: ${words.join(', ')}.${barreText}${soundNote}`;
+  }
+
   function onGroupsClick(event) {
     if (event.target.closest('[data-chord-clear]')) {
       resetFilters();
@@ -656,27 +753,17 @@ function setupChordLibrary(view) {
       return;
     }
 
+    const selectBtn = event.target.closest('[data-chord-shape-select]');
+    if (selectBtn) {
+      const card = selectBtn.closest('[data-chord-card]');
+      playShape(card, Number(selectBtn.dataset.shapeIndex) || 0);
+      return;
+    }
+
     const playBtn = event.target.closest('[data-chord-play]');
     if (playBtn) {
-      const chord = libraryChord(playBtn.dataset.chordPlay);
-      if (!chord) return;
-      const shapes = chordShapes(chord);
-      const shape = shapes[Number(playBtn.dataset.shapeIndex) || 0] || shapes[0];
-      if (!shape) return;
-      const played = playChordShape(shape.diagram);
-      const words = chordTypeNoteNames(chord);
       const card = playBtn.closest('[data-chord-card]');
-      const notesEl = card ? card.querySelector('[data-chord-notes]') : null;
-      if (!notesEl) return;
-      const shapeWord = shape.isEasy ? 'Easy shape' : shape.isFull ? 'Full shape' : shape.position || 'Shape';
-      let soundNote = '';
-      if (!played) {
-        soundNote = store.getSoundOn()
-          ? ' This phone could not play the sound. Read the notes instead.'
-          : ' Sound is off. Turn it on in Me to hear chords.';
-      }
-      notesEl.hidden = false;
-      notesEl.textContent = `${chord.full} · ${shapeWord} notes: ${words.join(', ')}.${soundNote}`;
+      playShape(card, Number(playBtn.dataset.shapeIndex) || 0);
     }
   }
 

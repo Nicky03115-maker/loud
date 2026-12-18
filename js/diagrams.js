@@ -104,7 +104,7 @@ export function chordDiagram(chord) {
     const x2 = Math.max(xs[fromIndex], xs[toIndex]) + 9.5;
     const y = centerY(barre.fret) - 8.5;
     parts.push(`<rect class="fret-barre" x="${x1}" y="${y}" width="${x2 - x1}" height="17" rx="8.5" />`);
-    parts.push(`<text class="fret-finger" x="${(x1 + x2) / 2}" y="${y + 12.6}" text-anchor="middle">${barre.finger}</text>`);
+    parts.push(`<text class="fret-finger" x="${(x1 + x2) / 2}" y="${y + 13.2}" text-anchor="middle">${barre.finger}</text>`);
   }
 
   // Finger dots
@@ -122,7 +122,7 @@ export function chordDiagram(chord) {
     parts.push(`<circle class="fret-dot" cx="${x}" cy="${y}" r="9.6" />`);
     const finger = fingers[index];
     if (finger) {
-      parts.push(`<text class="fret-finger" x="${x}" y="${y + 4.2}" text-anchor="middle">${finger}</text>`);
+      parts.push(`<text class="fret-finger" x="${x}" y="${y + 4.9}" text-anchor="middle">${finger}</text>`);
     }
   }
 
