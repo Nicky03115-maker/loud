@@ -58,6 +58,7 @@ const BROWSER = {
   filters: { artist: '', difficulty: '', tuning: '', key: '', status: '', learned: false, favourite: false, new: false, known: false }
 };
 const MAX_KEY_STEPS = 6;
+const BAND_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const CHART_BY_KEY = new Map();
 SONGS.forEach((song) => { CHART_BY_KEY.set(songKey(song.artist, song.title), song); });
 const LIB_BY_NAME = new Map(CHORD_LIBRARY.map((chord) => [chord.name, chord]));
@@ -94,6 +95,15 @@ function allSongEntries() {
   }));
 }
 
+function bandSortKey(name) {
+  return artistKey(name);
+}
+
+function bandLetterFor(name) {
+  const first = bandSortKey(name).charAt(0).toUpperCase();
+  return first >= 'A' && first <= 'Z' ? first : '';
+}
+
 function bandGroups(entries) {
   const map = new Map();
   for (const entry of entries) {
@@ -105,7 +115,7 @@ function bandGroups(entries) {
     if (entry.chart) group.name = entry.chart.artist;
     group.entries.push(entry);
   }
-  return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
+  return [...map.values()].sort((a, b) => bandSortKey(a.name).localeCompare(bandSortKey(b.name)) || a.name.localeCompare(b.name));
 }
 
 function searchText(entry) {
@@ -388,12 +398,21 @@ function bandsHTML() {
   const groups = bandGroups(matching).map((group) => ({ ...group, songs: group.entries }));
   const ready = matching.filter((entry) => entry.chart).length;
   const active = filterStateActive();
-  const html = groups.length
+  const lettersWithBands = new Set(groups.map((group) => bandLetterFor(group.name)).filter(Boolean));
+  const index = `
+    <nav class="band-index" data-band-index aria-label="Jump to bands by letter">
+      ${BAND_LETTERS.map((letter) => {
+        const has = lettersWithBands.has(letter);
+        return `<button type="button" class="band-index-btn" data-band-jump="${letter}"${has ? '' : ' disabled'} aria-label="${has ? `Jump to bands starting with ${letter}` : `No bands starting with ${letter}`}">${letter}</button>`;
+      }).join('')}
+    </nav>`;
+  const html = index + (groups.length
     ? groups.map((group) => {
       const groupReady = group.songs.filter((entry) => entry.chart).length;
       const groupPct = group.songs.length ? Math.round((groupReady / group.songs.length) * 100) : 0;
+      const letter = bandLetterFor(group.name);
       return `
-        <details class="band-group" data-band-group="${esc(group.key)}"${active ? ' open' : ''}>
+        <details class="band-group" data-band-group="${esc(group.key)}"${letter ? ` data-band-letter="${letter}"` : ''}${active ? ' open' : ''}>
           <summary>
             <span class="band-group-name">${esc(group.name)}</span>
             <span class="band-group-meta">${groupReady} ready · ${group.songs.length} ${group.songs.length === 1 ? 'song' : 'songs'}</span>
@@ -405,7 +424,7 @@ function bandsHTML() {
           </div>
         </details>`;
     }).join('')
-    : noMatchHTML();
+    : noMatchHTML());
   const count = active
     ? `${matching.length} ${matching.length === 1 ? 'song matches' : 'songs match'} in ${groups.length} ${groups.length === 1 ? 'band' : 'bands'} · ${ready} ready`
     : `${groups.length} bands · ${all.length} songs · ${all.filter((entry) => entry.chart).length} ready`;
@@ -1351,6 +1370,14 @@ export function renderSongs(view) {
   }
 
   listEl.addEventListener('click', (event) => {
+    const jump = event.target.closest('[data-band-jump]');
+    if (jump) {
+      if (jump.disabled) return;
+      const letter = jump.dataset.bandJump;
+      const target = letter ? listEl.querySelector(`.band-group[data-band-letter="${letter}"]`) : null;
+      if (target) target.scrollIntoView({ block: 'start', inline: 'nearest', behavior: 'auto' });
+      return;
+    }
     const btn = event.target.closest('[data-song-fav]');
     if (!btn) return;
     event.preventDefault();
