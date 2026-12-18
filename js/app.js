@@ -5,6 +5,7 @@ import { getRiff } from './riff-course.js';
 import { icon } from './icons.js';
 import { topbar } from './ui.js';
 import { showToast } from './toast.js';
+import { initUpdateNotice } from './update-notice.js';
 import { installTapSounds } from './sound.js';
 import { store } from './store.js';
 import { renderLearn, renderLesson } from './views/learn.js';
@@ -340,12 +341,6 @@ tabbar.addEventListener('click', (event) => {
   if (link.getAttribute('href') === window.location.hash) window.scrollTo(0, 0);
 });
 
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {
-      // The app still works online without the offline cache.
-    });
-  });
-}
+initUpdateNotice();
 
 renderRoute();

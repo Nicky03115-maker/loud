@@ -1,6 +1,6 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-const CACHE_VERSION = 'loud-shell-v156';
+const CACHE_VERSION = 'loud-shell-v157';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -27,11 +27,13 @@ const APP_SHELL = [
   './css/chord-text.css',
   './css/scales.css',
   './css/progress-print.css',
+  './css/update-notice.css',
   './css/chord-changes.css',
   './css/capo-helper.css',
   './css/progression-builder.css',
   './css/daily-plan.css',
   './js/app.js',
+  './js/update-notice.js',
   './js/chord-library.js',
   './js/chord-of-day.js',
   './js/chord-listener.js',
@@ -251,6 +253,17 @@ self.addEventListener('activate', (event) => {
       .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_VERSION).map((key) => caches.delete(key))))
       .then(() => self.clients.claim())
   );
+});
+
+self.addEventListener('message', (event) => {
+  const data = event.data || {};
+  if (data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+    return;
+  }
+  if (data.type === 'GET_VERSION' && event.ports && event.ports[0]) {
+    event.ports[0].postMessage({ type: 'VERSION', version: CACHE_VERSION });
+  }
 });
 
 self.addEventListener('fetch', (event) => {
