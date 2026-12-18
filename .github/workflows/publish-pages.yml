@@ -1,0 +1,31 @@
+name: Publish LOUD v164
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download build
+        run: |
+          curl -fL -A "Mozilla/5.0" "https://tmpfiles.org/dl/1797594095.4cf1cd2a6a510bbc/wvA3BQfnQ4wx/loud-v164.tar.gz" -o /tmp/loud-v164.tar.gz
+          echo "cce63a390b0516ad618f4e3da29b9b73  /tmp/loud-v164.tar.gz" | md5sum -c -
+      - name: Replace repo root with public build
+        run: |
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v164.tar.gz -C .
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v164"
+          git push origin HEAD:main
