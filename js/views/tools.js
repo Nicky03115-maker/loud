@@ -1,7 +1,6 @@
 // Tools tab: tuner with tunings, metronome with tap tempo, chord listener and chord library.
 
 import { CHORD_LIBRARY, CHORD_LIBRARY_STATS, LIBRARY_ROOTS, LIBRARY_TYPES, libraryChord } from '../chord-library.js';
-import { EASY_SHAPES, easyChordFor } from '../data.js';
 import { chordDiagram } from '../diagrams.js';
 import { esc, topbar } from '../ui.js';
 import { icon } from '../icons.js';
@@ -28,6 +27,7 @@ const TOOL_TABS = [
 
 const FILTERS = [
   { id: 'all', label: 'All' },
+  { id: 'easy', label: 'Easy way' },
   { id: 'open', label: 'Open' },
   { id: 'power', label: 'Power' },
   { id: 'barre', label: 'Barre' },
@@ -78,10 +78,8 @@ function rulerTicks() {
   )).join('');
 }
 
-const EASY_SHAPE_COUNT = Object.keys(EASY_SHAPES).length;
-
 function chordShapeCount(chords) {
-  return chords.reduce((total, chord) => total + chord.shapes.length + (easyChordFor(chord.name) ? 1 : 0), 0);
+  return chords.reduce((total, chord) => total + chordShapes(chord).length, 0);
 }
 
 function tunerMarkup() {
@@ -314,6 +312,7 @@ function chordMatches(chord, state, tokens, marks) {
   if (state.quick === 'starred' && !marks.starred[chord.id]) return false;
   if (state.quick === 'learned' && !marks.learned[chord.id]) return false;
   if (state.quick === 'small' && !isSmallHandChord(chord)) return false;
+  if (state.quick === 'easy' && !chord.shapes.some((shape) => shape.isEasy)) return false;
   const words = chord.searchText.split(/\s+/);
   return tokens.every((token) => {
     if (/^[a-g]$/.test(token)) return chord.root.toLowerCase().startsWith(token);
@@ -322,25 +321,23 @@ function chordMatches(chord, state, tokens, marks) {
 }
 
 function chordShapes(chord) {
-  const easy = easyChordFor(chord.name);
-  if (easy) {
-    return [
-      { position: 'Easy', isEasy: true, isDefault: true, diagram: easy },
-      ...chord.shapes.map((shape, index) => ({
-        ...shape,
-        isDefault: false,
-        smallHand: Boolean(shape.smallHand),
-        isFull: index === 0
-      }))
-    ];
-  }
-  const shapes = chord.shapes.map((shape, index) => ({
+  const shapes = chord.shapes.map((shape) => ({
     ...shape,
-    isDefault: Boolean(shape.isDefault) || index === 0
+    isEasy: Boolean(shape.isEasy),
+    smallHand: Boolean(shape.smallHand),
+    isFull: false,
+    isDefault: false
   }));
-  const defaultIndex = shapes.findIndex((shape) => shape.isDefault);
-  if (defaultIndex <= 0) return shapes;
-  return [shapes[defaultIndex], ...shapes.filter((_, index) => index !== defaultIndex)];
+  const hasEasy = shapes.some((shape) => shape.isEasy);
+  const easyIndex = shapes.findIndex((shape) => shape.isEasy);
+  const ordered = easyIndex > 0
+    ? [shapes[easyIndex], ...shapes.filter((_, index) => index !== easyIndex)]
+    : shapes;
+  return ordered.map((shape, index) => ({
+    ...shape,
+    isEasy: Boolean(shape.isEasy) && index === 0,
+    isDefault: hasEasy ? (index === 0 && Boolean(shape.isEasy)) : index === 0
+  }));
 }
 
 function suggestedNextChord() {
@@ -391,7 +388,7 @@ function chordReadCardMarkup() {
 
 function shapeSwitchLabel(shape, shapeIndex = 0) {
   let label;
-  if (shape.isDefault) label = 'Start here';
+  if (shape.isEasy) label = 'Easy way';
   else if (shape.smallHand) label = 'Small hand';
   else if (shape.isFull) label = 'Full';
   else if (shape.barre) label = `Barre ${shape.barre.fret}`;
@@ -399,7 +396,7 @@ function shapeSwitchLabel(shape, shapeIndex = 0) {
   else if (shape.label === 'Open') label = 'Open';
   else if (shape.label === 'First position') label = `Frets ${shape.startFret}`;
   else if (shape.label === 'Voicing') label = 'Voicing';
-  else if (shape.isEasy) label = 'Easy';
+  else if (shape.isDefault) label = 'Start here';
   else label = shape.position || 'Shape';
   return shapeIndex > 0 ? `${shapeIndex + 1} · ${label}` : label;
 }
@@ -425,7 +422,7 @@ function chordCardHTML(chord, marks, known = false) {
   const learned = Boolean(marks.learned[chord.id]);
   const smallHand = isSmallHandChord(chord);
   return `
-    <article class="lib-chord${starred ? ' is-starred' : ''}${learned ? ' is-learned' : ''}${known ? ' is-known' : ''}${smallHand ? ' is-small-hand' : ''}" data-chord-card="${esc(chord.id)}"${known ? ' data-chord-known="true"' : ''}>
+    <article class="lib-chord${starred ? ' is-starred' : ''}${learned ? ' is-learned' : ''}${known ? ' is-known' : ''}${smallHand ? ' is-small-hand' : ''}" data-chord-card="${esc(chord.id)}"${known ? ' data-chord-known="true"' : ''}${shapes.some((shape) => shape.isEasy) ? ' data-chord-easy="true"' : ''}>
       <header class="lib-chord-head">
         <div class="lib-chord-title">
           <h3>${esc(chord.name)}</h3>
@@ -452,12 +449,12 @@ function chordCardHTML(chord, marks, known = false) {
       <div class="lib-shapes">
         ${shapes.map((shape, shapeIndex) => {
           const active = shapeIndex === 0;
-          const variant = shape.isDefault ? 'Start here' : shape.isFull ? 'Full' : '';
-          const positionText = shape.isEasy ? 'Easy shape' : shape.position;
+          const variant = shape.isEasy ? 'Easy' : shape.isFull ? 'Full' : '';
+          const positionText = shape.isEasy ? 'Easy way' : shape.position;
           return `
-          <figure class="lib-shape${shape.isEasy ? ' is-easy' : ''}${shape.isFull ? ' is-full' : ''}${shape.isDefault ? ' is-default' : ''}${shape.smallHand ? ' is-small-hand' : ''}${active ? ' is-active' : ''}" data-shape-index="${shapeIndex}">
+          <figure class="lib-shape${shape.isEasy ? ' is-easy is-easy-way' : ''}${shape.isFull ? ' is-full' : ''}${shape.isDefault ? ' is-default' : ''}${shape.smallHand ? ' is-small-hand' : ''}${active ? ' is-active' : ''}" data-shape-index="${shapeIndex}"${shape.isEasy ? ' data-easy-shape="true"' : ''}>
             <figcaption class="lib-shape-pos${variant ? ' has-variant' : ''}">
-              ${variant ? `<span class="chord-variant-label${shape.isDefault ? ' is-default' : ''}">${variant}</span>` : ''}
+              ${variant ? `<span class="chord-variant-label${shape.isEasy ? ' is-easy lib-easy-tag' : ' is-default'}"${shape.isEasy ? ' data-easy-tag' : ''}>${variant}</span>` : ''}
               <span class="lib-shape-pos-text">${esc(positionText)}</span>
             </figcaption>
             <button type="button" class="lib-shape-play" data-chord-play="${esc(chord.id)}" data-shape-index="${shapeIndex}" aria-label="Play ${esc(chord.name)}, ${esc(shapeSwitchLabel(shape, shapeIndex))}, hear it and see the notes">
@@ -468,6 +465,7 @@ function chordCardHTML(chord, marks, known = false) {
           </figure>`;
         }).join('')}
       </div>
+      ${chord.type === 'power' && shapes[0] && shapes[0].isEasy && shapes[0].tip ? `<p class="lib-shape-tip lib-easy-tip" data-easy-tip>${esc(shapes[0].tip)}</p>` : ''}
       <p class="lib-chord-notes" data-chord-notes="${esc(chord.id)}" aria-live="polite" hidden></p>
       <div class="lib-chord-songs" id="chord-songs-${esc(chord.id)}" data-chord-songs-panel="${esc(chord.id)}" hidden></div>
     </article>`;
@@ -628,9 +626,10 @@ function chordsMarkup() {
       ${chordListenerMarkup()}
       <div class="sheet chord-lib-head">
         <p class="eyebrow">Chord library</p>
-        <h2>${CHORD_LIBRARY_STATS.names} chords · ${CHORD_LIBRARY_STATS.shapes + EASY_SHAPE_COUNT} shapes</h2>
+        <h2>${CHORD_LIBRARY_STATS.names} chords · ${CHORD_LIBRARY_STATS.shapes} shapes</h2>
+        <p class="lib-easy-line" data-chord-easy-line><strong>Every chord has an easy way to play it</strong> · <span data-chord-easy-count>${CHORD_LIBRARY_STATS.easyChords} of ${CHORD_LIBRARY_STATS.names} chords have an Easy way</span></p>
         ${chordSuggestMarkup()}
-        <p class="section-copy">Every root note in ${CHORD_LIBRARY_STATS.types} chord types. Groups: open, barre, power and the rest. Each card gives real ways to play it. Start here marks the easiest shape for beginners. Use the fingering buttons to switch, or tap a shape to hear it and see its notes. Barre shapes show which finger to lay flat and where. Strings run from <span data-lib-handed-strings>${lefty ? 'thin e on the left to thick E on the right' : 'thick E on the left to thin e on the right'}</span>.</p>
+        <p class="section-copy">Every root note in ${CHORD_LIBRARY_STATS.types} chord types. Groups: open, barre, power and the rest. Each card gives real ways to play it. Easy way marks the easiest shape for beginners and always comes first. Use the fingering buttons to switch, or tap a shape to hear it and see its notes. Barre shapes show which finger to lay flat and where. Strings run from <span data-lib-handed-strings>${lefty ? 'thin e on the left to thick E on the right' : 'thick E on the left to thin e on the right'}</span>.</p>
         <div class="finger-legend" role="group" aria-label="Finger labels and diagram key">
           <span><b>T</b> thumb</span>
           <span><b>1</b> index</span>
@@ -694,7 +693,7 @@ function chordsMarkup() {
             </div>
           </div>
         </div>
-        <p class="lib-summary" data-chord-summary aria-live="polite">Showing all ${CHORD_LIBRARY_STATS.names} chords · ${CHORD_LIBRARY_STATS.shapes + EASY_SHAPE_COUNT} shapes</p>
+        <p class="lib-summary" data-chord-summary aria-live="polite">Showing all ${CHORD_LIBRARY_STATS.names} chords · ${CHORD_LIBRARY_STATS.shapes} shapes</p>
       </div>
       <div data-chord-groups>${chordGroupsHTML(CHORD_LIBRARY, store.getChordMarks())}</div>
     </section>`;
@@ -784,7 +783,7 @@ function setupChordLibrary(view) {
     holder.innerHTML = chordGroupsHTML(chords, marks, knownEmpty);
     const filtered = Boolean(state.query.trim()) || state.type !== 'all' || state.root !== 'all' || state.letter !== 'all' || state.easy || state.quick !== 'all' || state.still;
     if (!filtered) {
-      summary.textContent = `Showing all ${CHORD_LIBRARY_STATS.names} chords · ${CHORD_LIBRARY_STATS.shapes + EASY_SHAPE_COUNT} shapes`;
+      summary.textContent = `Showing all ${CHORD_LIBRARY_STATS.names} chords · ${CHORD_LIBRARY_STATS.shapes} shapes`;
     } else if (!chords.length) {
       summary.textContent = knownEmpty
         ? `Showing 0 of ${CHORD_LIBRARY_STATS.names} chords · 0 shapes`
@@ -849,7 +848,7 @@ function setupChordLibrary(view) {
   function onQuick(event) {
     const id = event.currentTarget.dataset.chordFilter;
     if (!FILTERS.some((filter) => filter.id === id)) return;
-    if (id === 'small' && state.quick === 'small') {
+    if ((id === 'small' && state.quick === 'small') || (id === 'easy' && state.quick === 'easy')) {
       state.quick = 'all';
       render();
       return;
@@ -909,7 +908,7 @@ function setupChordLibrary(view) {
     const notesEl = card.querySelector('[data-chord-notes]');
     if (!notesEl) return;
     const shapeWord = shape.isEasy
-      ? 'Easy shape'
+      ? 'Easy way'
       : shape.isFull
         ? 'Full shape'
         : shape.smallHand

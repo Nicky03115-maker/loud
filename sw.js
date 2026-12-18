@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v199 adds the Metronome button on song pages.
-const CACHE_VERSION = 'loud-shell-v199';
+// v200 adds an Easy way to play every chord and two-finger power chords.
+const CACHE_VERSION = 'loud-shell-v200';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

@@ -127,6 +127,73 @@ const SMALL_HAND_SHAPES = {
   }
 };
 
+// Hand-picked easy ways that must be in the library for every chord that
+// needs one. The rest are chosen from the checked open and movable shapes.
+// Power chords use two fingers only: finger 1 for the root and finger 3 across
+// the next two strings. The tip on every power chord tells you how to move it.
+const EASY_SHAPE_DEFS = {
+  'C:major': {
+    frets: [-1, -1, 2, 0, 1, 0], fingers: [0, 0, '2', 0, '1', 0],
+    tip: 'Easy 2-finger C. Finger 2 on the D string at fret 2 and finger 1 on the B string at fret 1. Strum the 4 thinnest strings.'
+  },
+  'F:major': {
+    frets: [-1, -1, 3, 2, 1, -1], fingers: [0, 0, '3', '2', '1', 0],
+    tip: 'Easy 3-finger F with no barre. Use fingers 3, 2 and 1. Strum the D, G and B strings.'
+  },
+  'G:major': {
+    frets: [3, 2, 0, 0, 0, -1], fingers: ['2', '1', 0, 0, 0, 0],
+    tip: 'Easy 2-finger G. Use fingers 2 and 1. Leave off the thin e string and strum the 5 thickest strings.'
+  },
+  'C:power': {
+    frets: [-1, 3, 5, 5, -1, -1], fingers: [0, '1', '3', '3', 0, 0],
+    tip: 'Easy 2-finger C5. Finger 1 on A fret 3, finger 3 across D and G at fret 5. Move the same shape up or down the neck to play other power chords.'
+  },
+  'C#:power': {
+    frets: [-1, 4, 6, 6, -1, -1], fingers: [0, '1', '3', '3', 0, 0],
+    tip: 'Easy 2-finger C#5. Finger 1 on A fret 4, finger 3 across D and G at fret 6. Move the same shape up or down the neck to play other power chords.'
+  },
+  'D:power': {
+    frets: [-1, -1, 0, 2, 3, -1], fingers: [0, 0, 0, '1', '2', 0],
+    tip: 'Easy 2-finger D5. Use the open D string, finger 1 on G fret 2 and finger 2 on B fret 3. Move the same shape up or down the neck to play other power chords.'
+  },
+  'Eb:power': {
+    frets: [-1, 6, 8, 8, -1, -1], fingers: [0, '1', '3', '3', 0, 0],
+    tip: 'Easy 2-finger Eb5. Finger 1 on A fret 6, finger 3 across D and G at fret 8. Move the same shape up or down the neck to play other power chords.'
+  },
+  'E:power': {
+    frets: [0, 2, 2, -1, -1, -1], fingers: [0, '1', '3', 0, 0, 0],
+    tip: 'Easy 2-finger E5. Leave the low E string open, finger 1 on A fret 2 and finger 3 on D fret 2. Move the same shape up or down the neck to play other power chords.'
+  },
+  'F:power': {
+    frets: [1, 3, 3, -1, -1, -1], fingers: ['1', '3', '3', 0, 0, 0],
+    tip: 'Easy 2-finger F5. Finger 1 on low E fret 1, finger 3 across A and D at fret 3. Move the same shape up or down the neck to play other power chords.'
+  },
+  'F#:power': {
+    frets: [2, 4, 4, -1, -1, -1], fingers: ['1', '3', '3', 0, 0, 0],
+    tip: 'Easy 2-finger F#5. Finger 1 on low E fret 2, finger 3 across A and D at fret 4. Move the same shape up or down the neck to play other power chords.'
+  },
+  'G:power': {
+    frets: [3, 5, 5, -1, -1, -1], fingers: ['1', '3', '3', 0, 0, 0],
+    tip: 'Easy 2-finger G5. Finger 1 on low E fret 3, finger 3 across A and D at fret 5. Move the same shape up or down the neck to play other power chords.'
+  },
+  'Ab:power': {
+    frets: [4, 6, 6, -1, -1, -1], fingers: ['1', '3', '3', 0, 0, 0],
+    tip: 'Easy 2-finger Ab5. Finger 1 on low E fret 4, finger 3 across A and D at fret 6. Move the same shape up or down the neck to play other power chords.'
+  },
+  'A:power': {
+    frets: [-1, 0, 2, 2, -1, -1], fingers: [0, 0, '1', '3', 0, 0],
+    tip: 'Easy 2-finger A5. Leave the A string open, finger 1 on D fret 2 and finger 3 on G fret 2. Move the same shape up or down the neck to play other power chords.'
+  },
+  'Bb:power': {
+    frets: [-1, 1, 3, 3, -1, -1], fingers: [0, '1', '3', '3', 0, 0],
+    tip: 'Easy 2-finger Bb5. Finger 1 on A fret 1, finger 3 across D and G at fret 3. Move the same shape up or down the neck to play other power chords.'
+  },
+  'B:power': {
+    frets: [-1, 2, 4, 4, -1, -1], fingers: [0, '1', '3', '3', 0, 0],
+    tip: 'Easy 2-finger B5. Finger 1 on A fret 2, finger 3 across D and G at fret 4. Move the same shape up or down the neck to play other power chords.'
+  }
+};
+
 function mod(value, base = 12) {
   return ((value % base) + base) % base;
 }
@@ -814,6 +881,75 @@ function pickCandidates(candidates, openCands) {
   return picked;
 }
 
+function easyShapeInfo(shape) {
+  const labels = uniqueLabels(shape.fingers || []);
+  const frets = shape.frets || [];
+  const fretted = frets.filter((fret) => fret > 0);
+  const minFret = fretted.length ? Math.min(...fretted) : 0;
+  const maxFret = fretted.length ? Math.max(...fretted) : 0;
+  const barreLen = shape.barre ? Math.abs(shape.barre.from - shape.barre.to) + 1 : 0;
+  return {
+    fingersUsed: labels.size,
+    thumb: labels.has('T'),
+    span: fretted.length ? maxFret - minFret : 0,
+    maxFret,
+    hasOpen: frets.includes(0),
+    barreLen,
+    sounding: frets.filter((fret) => fret >= 0).length
+  };
+}
+
+// Score easy candidates for an 11-year-old with small hands. Fewer fingers and
+// no barre come first. Small barres of 4 strings or fewer are allowed only
+// when they beat every open and no-barre shape. No shape may stretch over
+// more than 3 frets.
+function easyCandidateScore(shape) {
+  const info = easyShapeInfo(shape);
+  if (info.thumb || info.fingersUsed > 4 || info.span > 3 || info.barreLen > 4) return -Infinity;
+  let score = 0;
+  if (info.hasOpen) score += 16;
+  score -= info.fingersUsed * 24;
+  if (info.barreLen) score -= 8 + info.barreLen * 2;
+  score -= Math.max(0, info.maxFret - 2) * 3;
+  score -= Math.max(0, info.maxFret - 5) * 5;
+  score -= info.span * 4;
+  score += info.sounding * 2;
+  return score;
+}
+
+function compareEasyCandidates(a, b) {
+  if (b.score !== a.score) return b.score - a.score;
+  const ia = easyShapeInfo(a.shape);
+  const ib = easyShapeInfo(b.shape);
+  return ia.fingersUsed - ib.fingersUsed
+    || ia.barreLen - ib.barreLen
+    || ia.maxFret - ib.maxFret
+    || ib.sounding - ia.sounding;
+}
+
+function pickEasyCandidate(candidates) {
+  const byFrets = new Map();
+  for (const shape of candidates) {
+    const score = easyCandidateScore(shape);
+    if (score === -Infinity) continue;
+    const key = shape.frets.join(',');
+    const entry = { shape, score };
+    const current = byFrets.get(key);
+    if (!current || compareEasyCandidates(entry, current) < 0) byFrets.set(key, entry);
+  }
+  const best = [...byFrets.values()].sort(compareEasyCandidates)[0];
+  return best ? best.shape : null;
+}
+
+function easyTipFor(shape, chordName) {
+  const info = easyShapeInfo(shape);
+  if (info.barreLen) {
+    return `Easy small-barre ${chordName} shape. Keep finger ${shape.barre.finger} flat across the marked strings.`;
+  }
+  if (info.hasOpen) return `Easy ${info.fingersUsed}-finger open ${chordName} shape. Let the open strings ring.`;
+  return `Easy ${info.fingersUsed}-finger ${chordName} shape with no barre.`;
+}
+
 function buildChord(root, type) {
   const openCands = openCandidates(root.pc, type);
   const movableCands = movableCandidates(root.pc, type);
@@ -843,21 +979,62 @@ function buildChord(root, type) {
   if (type.id === 'minor') searchParts.push('minor');
   const searchText = searchParts.join(' ').toLowerCase();
 
+  // Pick exactly one Easy way for every chord. Use an authored easy shape when
+  // one is defined, otherwise the easiest checked open or movable shape.
+  const chordKey = `${root.name}:${type.id}`;
+  let easyRaw = null;
+  const easyDef = EASY_SHAPE_DEFS[chordKey];
+  if (easyDef) {
+    const checked = validateAuthoredShape(easyDef, root.pc, type);
+    if (checked) easyRaw = { ...checked, source: 'easy', tip: easyDef.tip || '' };
+  }
+  if (!easyRaw) {
+    const easyPool = [...openCands, ...movableCands, ...(smallShape ? [smallShape] : [])];
+    easyRaw = pickEasyCandidate(easyPool);
+  }
+  if (!easyRaw) easyRaw = chosen[0];
+
   const described = chosen.map((shape, index) => describeShape(shape, name, index));
   if (smallShape) described.unshift(describeShape(smallShape, name, -1));
 
-  // Put the easiest shape first. It is the default for beginners.
-  let defaultIndex = 0;
-  for (let i = 1; i < described.length; i += 1) {
-    if (described[i].ease > described[defaultIndex].ease) defaultIndex = i;
+  const baseEasy = describeShape(easyRaw, name, -1);
+  const easyShape = {
+    ...baseEasy,
+    label: 'Easy',
+    position: 'Easy way',
+    tip: easyRaw.tip || easyTipFor(easyRaw, name),
+    source: 'easy',
+    isEasy: true,
+    isDefault: true,
+    diagram: {
+      ...baseEasy.diagram,
+      name: `${name} (Easy way)`,
+      variant: 'Easy'
+    }
+  };
+  const existingIndex = described.findIndex((shape) => shape.frets.join(',') === easyShape.frets.join(','));
+  if (existingIndex >= 0) {
+    const old = described[existingIndex];
+    easyShape.smallHand = Boolean(old.smallHand || easyRaw.source === 'small');
+    described[existingIndex] = easyShape;
+  } else {
+    described.unshift(easyShape);
   }
-  const shapes = [described[defaultIndex], ...described.filter((_, index) => index !== defaultIndex)];
-  shapes.forEach((shape, index) => { shape.isDefault = index === 0; });
 
-  const hasOpen = shapes.some((shape) => shape.label === 'Open');
+  // The Easy way is always first and is the only default shape.
+  const shapes = [easyShape, ...described.filter((shape) => shape !== easyShape)];
+  shapes.forEach((shape, index) => {
+    shape.isDefault = index === 0;
+    shape.isEasy = index === 0;
+    shape.easy = index === 0;
+  });
+
+  const hasOpen = shapes.some((shape) => shape.label === 'Open' || (shape.isEasy && shape.frets.includes(0)));
   const hasBarre = shapes.some((shape) => shape.barre);
-  const easyOpen = chosen.some((shape) => {
+  const easyOpenPool = [...chosen, ...(easyRaw ? [easyRaw] : [])];
+  const easyOpen = easyOpenPool.some((shape) => {
     const m = shape.metrics;
+    if (!m) return false;
     return m.hasOpen && !m.barre && !m.thumb && m.fingersUsed <= 3 && m.maxFret <= 3;
   });
 
@@ -893,6 +1070,8 @@ export const CHORD_LIBRARY = buildLibrary();
 export const CHORD_LIBRARY_STATS = {
   names: CHORD_LIBRARY.length,
   shapes: CHORD_LIBRARY.reduce((total, chord) => total + chord.shapes.length, 0),
+  easyShapes: CHORD_LIBRARY.reduce((total, chord) => total + chord.shapes.filter((shape) => shape.isEasy).length, 0),
+  easyChords: CHORD_LIBRARY.filter((chord) => chord.shapes.some((shape) => shape.isEasy)).length,
   smallHandShapes: CHORD_LIBRARY.reduce((total, chord) => total + chord.shapes.filter((shape) => shape.smallHand).length, 0),
   roots: LIBRARY_ROOTS.length,
   types: LIBRARY_TYPES.length
