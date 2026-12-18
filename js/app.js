@@ -26,6 +26,7 @@ import { renderChordTrainer } from './views/trainer.js';
 import { renderChordChanges } from './views/chord-changes.js';
 import { renderChordQuiz } from './views/chord-quiz.js';
 import { renderFretboard } from './views/fretboard.js';
+import { renderScales } from './views/scales.js';
 import { renderStrumming } from './views/strumming.js';
 import { renderRhythmTap } from './views/rhythm-tap.js';
 import { renderEarTraining } from './views/ear-training.js';
@@ -127,6 +128,7 @@ function parseRoute() {
     return { name: 'laneHub', tab: 'learn' };
   }
   if (section === 'fretboard') return { name: 'fretboard', tab: 'tools' };
+  if (section === 'scales') return { name: 'scales', tab: 'learn' };
   if (section === 'tools') return { name: 'tools', tool: parts[1] || 'tuner', tab: 'tools' };
   if (section === 'songs' || section === 'song') {
     if (parts[1] && parts[2] === 'set') return { name: 'song', id: parts[1], tab: 'songs', setMode: true };
@@ -240,6 +242,9 @@ function renderRoute() {
   } else if (route.name === 'fretboard') {
     assignedCleanup = renderFretboard(view);
     title = 'Fretboard map';
+  } else if (route.name === 'scales') {
+    assignedCleanup = renderScales(view);
+    title = 'Scale Explorer';
   } else if (route.name === 'tools') {
     assignedCleanup = renderTools(view, route.tool);
     title = 'Tools';

@@ -480,6 +480,14 @@ function chordsMarkup() {
         </span>
         <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
       </a>
+      <a class="trainer-tools-link scale-tools-link" href="#/scales" data-chords-scales-link>
+        <span class="trainer-tools-icon" aria-hidden="true">${icon('grid')}</span>
+        <span class="trainer-tools-copy">
+          <strong>Scale Explorer</strong>
+          <span>Pick a root and a scale. See every note on the neck from open strings to fret 12.</span>
+        </span>
+        <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+      </a>
       ${chordListenerMarkup()}
       <div class="sheet chord-lib-head">
         <p class="eyebrow">Chord library</p>

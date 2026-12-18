@@ -308,6 +308,15 @@ export function renderLearn(view) {
       <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
     </a>
 
+    <a class="trainer-tools-link scale-tools-link" href="#/scales" data-learn-scales-link>
+      <span class="trainer-tools-icon" aria-hidden="true">${icon('grid')}</span>
+      <span class="trainer-tools-copy">
+        <strong>Scale Explorer</strong>
+        <span>Pick a root and a scale. See every note on the neck from open strings to fret 12.</span>
+      </span>
+      <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+
     <section class="learn-lane-card learn-trainer-card" aria-labelledby="learn-trainer-title">
       <div class="section-head">
         <div>
