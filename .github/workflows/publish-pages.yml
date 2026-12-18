@@ -27,4 +27,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git diff --cached --quiet && echo "No changes" || (git commit -m "Publish LOUD v149" && git push HEAD:main)
+          git diff --cached --quiet && echo "No changes" || (git commit -m "Publish LOUD v149" && git push origin HEAD:main)
