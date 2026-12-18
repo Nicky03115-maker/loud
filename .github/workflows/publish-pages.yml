@@ -1,0 +1,31 @@
+name: Publish LOUD v148
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download and verify build
+        run: |
+          curl -fsSL "https://tmpfiles.org/dl/1797583255.c2b57f2bba842183/wUAmGy8wjJww/loud-v148.tar.gz" -o /tmp/loud-v148.tar.gz
+          echo "950e24848faf9a4d932dfac1b87c434d  /tmp/loud-v148.tar.gz" | md5sum -c -
+      - name: Replace repo root with LOUD public files
+        run: |
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github -exec rm -rf {} +
+          tar -xzf /tmp/loud-v148.tar.gz -C .
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v148"
+          git push origin HEAD:main
