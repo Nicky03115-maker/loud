@@ -8069,3 +8069,164 @@ html[data-theme="contrast"] .tool-timer-pick:not(.is-active) small {
     transition: none;
   }
 }
+
+/* Suggested next chord line in the chord library */
+.lib-suggest {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.lib-suggest:hover {
+  border-color: var(--orange);
+}
+
+.lib-suggest:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.lib-suggest-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.lib-suggest-kicker {
+  color: var(--orange-hot);
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lib-suggest-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.lib-suggest-title strong {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.lib-suggest-title span {
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.lib-suggest-diagram {
+  display: grid;
+  flex: 0 0 46px;
+  place-items: center;
+  width: 46px;
+  height: 58px;
+}
+
+.lib-suggest-diagram .chord-svg {
+  width: 46px;
+  height: 58px;
+}
+
+.lib-suggest-go {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 3px;
+  padding: 7px 8px;
+  border-radius: 999px;
+  background: var(--orange);
+  color: #1a0a02;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lib-suggest-go .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.lib-chord.is-suggested {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 2px rgba(255, 107, 44, 0.35);
+}
+
+html[data-theme="light"] .lib-suggest,
+html[data-theme="contrast"] .lib-suggest {
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.35);
+  color: #111827;
+}
+
+html[data-theme="light"] .lib-suggest-kicker,
+html[data-theme="contrast"] .lib-suggest-kicker {
+  color: #9a2d08;
+}
+
+html[data-theme="light"] .lib-suggest-title strong,
+html[data-theme="contrast"] .lib-suggest-title strong {
+  color: #0a0a0a;
+}
+
+html[data-theme="light"] .lib-suggest-title span,
+html[data-theme="contrast"] .lib-suggest-title span {
+  color: #333333;
+}
+
+@media (max-width: 360px) {
+  .lib-suggest {
+    gap: 6px;
+    padding: 7px 8px;
+  }
+
+  .lib-suggest-kicker {
+    font-size: 9.5px;
+  }
+
+  .lib-suggest-title strong {
+    font-size: 22px;
+  }
+
+  .lib-suggest-title span {
+    font-size: 11px;
+  }
+
+  .lib-suggest-diagram {
+    flex-basis: 36px;
+    width: 36px;
+    height: 45px;
+  }
+
+  .lib-suggest-diagram .chord-svg {
+    width: 36px;
+    height: 45px;
+  }
+
+  .lib-suggest-go {
+    padding: 6px 7px;
+    font-size: 10px;
+  }
+}

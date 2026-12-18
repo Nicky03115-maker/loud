@@ -17,6 +17,7 @@ import { showToast } from '../toast.js';
 import { playTimerChime } from '../sound.js';
 import { addPracticeSession, formatClock } from '../practice-timer.js';
 import { recordManualPracticeDay } from '../extras.js';
+import { knownChordSet, looseChordName, readKnownChordList } from '../known-chords-filter.js';
 
 const TOOL_TABS = [
   { id: 'tuner', label: 'Tuner', icon: 'wave' },
@@ -60,6 +61,8 @@ const CHORD_CATEGORIES = [
 
 const TOOL_TIMER_MINUTES = [1, 2, 5, 10, 15];
 const TOOL_TIMER_DEFAULT = 5;
+
+const SUGGEST_NEXT_ORDER = ['Em', 'C', 'Am', 'G', 'A', 'D', 'E', 'F', 'Dm', 'Bm'];
 
 const TUNER_TICK_COUNT = 21;
 
@@ -334,6 +337,32 @@ function chordShapes(chord) {
   return [shapes[defaultIndex], ...shapes.filter((_, index) => index !== defaultIndex)];
 }
 
+function suggestedNextChord() {
+  const known = knownChordSet(readKnownChordList());
+  const isKnown = (chord) => known.has(looseChordName(chord.name));
+  const byName = new Map(CHORD_LIBRARY.map((chord) => [chord.name, chord]));
+  for (const name of SUGGEST_NEXT_ORDER) {
+    const chord = byName.get(name);
+    if (chord && !isKnown(chord)) return chord;
+  }
+  return CHORD_LIBRARY.find((chord) => !isKnown(chord)) || null;
+}
+
+function chordSuggestMarkup() {
+  const chord = suggestedNextChord();
+  if (!chord) return '';
+  const shape = chordShapes(chord)[0];
+  return `
+    <a class="lib-suggest" href="#/tools/chords" data-chord-suggest data-chord-suggest-link="${esc(chord.id)}" aria-label="Suggested next chord: ${esc(chord.name)}. Go to the ${esc(chord.name)} chord card.">
+      <span class="lib-suggest-copy">
+        <span class="lib-suggest-kicker">Suggested next chord</span>
+        <span class="lib-suggest-title"><strong>${esc(chord.name)}</strong><span>${esc(chord.full)}</span></span>
+      </span>
+      ${shape ? `<span class="lib-suggest-diagram" aria-hidden="true">${chordDiagram(shape.diagram)}</span>` : ''}
+      <span class="lib-suggest-go">View card ${icon('arrowRight')}</span>
+    </a>`;
+}
+
 function shapeSwitchLabel(shape, shapeIndex = 0) {
   let label;
   if (shape.isDefault) label = 'Start here';
@@ -560,6 +589,7 @@ function chordsMarkup() {
       <div class="sheet chord-lib-head">
         <p class="eyebrow">Chord library</p>
         <h2>${CHORD_LIBRARY_STATS.names} chords · ${CHORD_LIBRARY_STATS.shapes + EASY_SHAPE_COUNT} shapes</h2>
+        ${chordSuggestMarkup()}
         <p class="section-copy">Every root note in ${CHORD_LIBRARY_STATS.types} chord types. Groups: open, barre, power and the rest. Each card gives real ways to play it. Start here marks the easiest shape for beginners. Use the fingering buttons to switch, or tap a shape to hear it and see its notes. Barre shapes show which finger to lay flat and where. Strings run from <span data-lib-handed-strings>${lefty ? 'thin e on the left to thick E on the right' : 'thick E on the left to thin e on the right'}</span>.</p>
         <div class="finger-legend" role="group" aria-label="Finger labels and diagram key">
           <span><b>T</b> thumb</span>
@@ -641,6 +671,7 @@ function setupChordLibrary(view) {
   const leftyInput = panel.querySelector('[data-chord-lefty]');
   const handedCopy = panel.querySelector('[data-lib-handed-copy]');
   const handedStrings = panel.querySelector('[data-lib-handed-strings]');
+  const suggestLink = panel.querySelector('[data-chord-suggest-link]');
   const quickButtons = Array.from(panel.querySelectorAll('[data-chord-filter]'));
   const letterButtons = Array.from(panel.querySelectorAll('[data-chord-letter]'));
   if (!holder || !summary || !search || !typeSelect || !rootSelect || !easyInput || !leftyInput) return () => {};
@@ -768,6 +799,25 @@ function setupChordLibrary(view) {
     render();
   }
 
+  function onSuggest(event) {
+    if (!suggestLink) return;
+    event.preventDefault();
+    const chordId = suggestLink.dataset.chordSuggestLink;
+    const findCard = () => Array.from(holder.querySelectorAll('[data-chord-card]')).find((card) => card.dataset.chordCard === chordId) || null;
+    let card = findCard();
+    if (!card) {
+      resetFilters();
+      card = findCard();
+    }
+    if (!card) return;
+    const reduceMotion = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+    card.classList.add('is-suggested');
+    window.setTimeout(() => card.classList.remove('is-suggested'), 1800);
+    card.setAttribute('tabindex', '-1');
+    card.focus({ preventScroll: true });
+  }
+
   function selectShape(card, index) {
     if (!card) return;
     const figures = Array.from(card.querySelectorAll('.lib-shape'));
@@ -888,6 +938,7 @@ function setupChordLibrary(view) {
   quickButtons.forEach((button) => button.addEventListener('click', onQuick));
   letterButtons.forEach((button) => button.addEventListener('click', onLetter));
   holder.addEventListener('click', onGroupsClick);
+  if (suggestLink) suggestLink.addEventListener('click', onSuggest);
   return () => {
     search.removeEventListener('input', onSearch);
     typeSelect.removeEventListener('change', onType);
@@ -897,6 +948,7 @@ function setupChordLibrary(view) {
     quickButtons.forEach((button) => button.removeEventListener('click', onQuick));
     letterButtons.forEach((button) => button.removeEventListener('click', onLetter));
     holder.removeEventListener('click', onGroupsClick);
+    if (suggestLink) suggestLink.removeEventListener('click', onSuggest);
   };
 }
 
