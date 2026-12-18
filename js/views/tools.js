@@ -811,7 +811,7 @@ function setupChordLibrary(view) {
     }
     if (!card) return;
     card.classList.add('is-suggested');
-    card.scrollIntoView({ block: 'center' });
+    card.scrollIntoView({ block: 'start' });
     window.setTimeout(() => card.classList.remove('is-suggested'), 1800);
     card.setAttribute('tabindex', '-1');
     card.focus({ preventScroll: true });
