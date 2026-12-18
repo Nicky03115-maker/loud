@@ -4295,3 +4295,90 @@ html[data-theme='contrast'] .prog-diagram .fret-finger {
     font-size: 12px;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Recent practice card on My Progress                                */
+/* ------------------------------------------------------------------ */
+
+.mp-practice-card {
+  margin-bottom: 16px;
+  border-radius: var(--radius-lg);
+}
+
+.mp-practice-card .section-head {
+  align-items: flex-start;
+  margin-bottom: 6px;
+}
+
+.mp-practice-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mp-practice-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 42px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+
+.mp-practice-row:first-child {
+  border-top: 0;
+}
+
+.mp-practice-text {
+  min-width: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.mp-practice-remove {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mp-practice-remove:hover,
+.mp-practice-remove:focus-visible {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.mp-practice-empty {
+  margin: 2px 0 0;
+}
+
+@media (max-width: 340px) {
+  .mp-practice-row {
+    min-height: 40px;
+    gap: 8px;
+    padding: 5px 0;
+  }
+
+  .mp-practice-text {
+    font-size: 13.5px;
+  }
+
+  .mp-practice-remove {
+    width: 30px;
+    height: 30px;
+    font-size: 18px;
+  }
+}

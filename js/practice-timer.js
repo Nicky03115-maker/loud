@@ -52,6 +52,17 @@ export function writePracticeLog(entries) {
   }
 }
 
+export function removePracticeEntry(index) {
+  const entries = readPracticeLog();
+  const at = Number(index);
+  if (!Number.isInteger(at) || at < 0 || at >= entries.length) {
+    return { saved: true, removed: null, entries };
+  }
+  const [removed] = entries.splice(at, 1);
+  const saved = writePracticeLog(entries);
+  return { saved, removed, entries: saved ? entries : readPracticeLog() };
+}
+
 export function addPracticeSession(minutes, now = new Date()) {
   const value = Math.max(1, Math.round(Number(minutes) || 0));
   if (!Number.isFinite(value) || value < 1) {

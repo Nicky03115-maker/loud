@@ -499,6 +499,16 @@ export function recordPracticeFinish(minutes, now = new Date()) {
   };
 }
 
+// Remove a practice day when its last logged session is deleted.
+export function removePracticeDay(dateKey) {
+  if (!dateKey || !state.practiceDays || !state.practiceDays[dateKey]) {
+    return { saved: true, changed: false, streak: computeStreak() };
+  }
+  delete state.practiceDays[dateKey];
+  const saved = save();
+  return { saved, changed: true, streak: computeStreak() };
+}
+
 // A manual practice log entry keeps the day for the streak. No coins or rewards.
 export function recordManualPracticeDay(now = new Date()) {
   const today = dayKey(now);

@@ -4,13 +4,14 @@
 import { LESSONS, SONGS } from '../data.js';
 import { RIFF_COURSE } from '../riff-course.js';
 import { store } from '../store.js';
-import { getBadges, getExtras, getThisWeek } from '../extras.js';
-import { getPracticeSummary } from '../practice-timer.js';
+import { getBadges, getExtras, getThisWeek, removePracticeDay } from '../extras.js';
+import { getPracticeSummary, removePracticeEntry } from '../practice-timer.js';
 import { getRecentSongs } from '../recent-songs.js';
 import { getGoalsSummary } from '../goals.js';
 import { detailTopbar, esc } from '../ui.js';
 import { icon } from '../icons.js';
 import { avatarBadgeMarkup } from '../shop.js';
+import { showToast } from '../toast.js';
 import { bindProgressPrint, progressPrintButtonMarkup } from '../progress-print.js';
 import { getSongStatusCounts } from '../song-notes.js';
 import { prepareSongsStatusFilter } from './songs.js';
@@ -26,6 +27,17 @@ function fmt(value) {
 
 function dayWord(count) {
   return count === 1 ? 'day' : 'days';
+}
+
+function recentPracticeLabel(dateKey) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateKey));
+  if (!match) return String(dateKey || '');
+  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12, 0, 0, 0);
+  try {
+    return new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).format(date);
+  } catch {
+    return `${match[2]}/${match[3]}`;
+  }
 }
 
 function trainerBestInfo() {
@@ -101,6 +113,21 @@ export function renderMyProgress(view) {
   }));
   const weekTotalMinutes = weekMinutes.reduce((total, day) => total + day.minutes, 0);
   const weekPeakMinutes = Math.max(1, ...weekMinutes.map((day) => day.minutes));
+  const recentPractice = practice.entries
+    .map((entry, index) => ({ ...entry, index }))
+    .sort((a, b) => (a.date === b.date ? b.index - a.index : (a.date < b.date ? 1 : -1)))
+    .slice(0, 10);
+  const recentPracticeMarkup = recentPractice.length
+    ? `<ul class="mp-practice-list" data-mp-practice-list>${recentPractice.map((entry) => {
+        const label = recentPracticeLabel(entry.date);
+        return `
+          <li class="mp-practice-row" data-mp-practice-row data-practice-date="${esc(entry.date)}" data-practice-minutes="${entry.minutes}">
+            <span class="mp-practice-text">${esc(label)} · ${entry.minutes} min</span>
+            <button type="button" class="mp-practice-remove" data-mp-practice-remove="${entry.index}" aria-label="Remove practice entry: ${esc(label)}, ${entry.minutes} min" title="Remove practice entry">×</button>
+          </li>`;
+      }).join('')}</ul>`
+    : '<p class="mp-empty mp-practice-empty" data-mp-practice-empty>No practice logged yet. Use Log practice on Today.</p>';
+
   const weekMinutesMarkup = weekMinutes.map((day) => {
     const percent = day.minutes > 0 ? Math.max(8, Math.round((day.minutes / weekPeakMinutes) * 100)) : 0;
     const label = `${day.label}: ${day.minutes} ${day.minutes === 1 ? 'minute' : 'minutes'} practiced`;
@@ -225,6 +252,16 @@ export function renderMyProgress(view) {
       <p class="mp-minutes-line" data-mp-minutes-total>${fmt(weekTotalMinutes)} min this week</p>
     </section>
 
+    <section class="sheet mp-practice-card" aria-labelledby="mp-practice-title" data-mp-practice>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Practice log</p>
+          <h2 id="mp-practice-title">Recent practice</h2>
+        </div>
+      </div>
+      ${recentPracticeMarkup}
+    </section>
+
     <section class="sheet mp-week-card" aria-labelledby="mp-week-title" data-mp-week>
       <div class="mp-week-head">
         <p class="eyebrow">Practice days</p>
@@ -274,6 +311,24 @@ export function renderMyProgress(view) {
   view.querySelectorAll('[data-mp-status-chip]').forEach((chip) => {
     chip.addEventListener('click', () => {
       prepareSongsStatusFilter(chip.dataset.mpStatusChip);
+    });
+  });
+
+  view.querySelectorAll('[data-mp-practice-remove]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const index = Number(button.dataset.mpPracticeRemove);
+      if (!Number.isInteger(index)) return;
+      const ok = window.confirm('Remove this practice entry?');
+      if (!ok) return;
+      const result = removePracticeEntry(index);
+      if (!result.removed || !result.saved) {
+        showToast('Could not remove this entry.', 'info');
+        return;
+      }
+      const dayStillLogged = result.entries.some((entry) => entry.date === result.removed.date);
+      if (!dayStillLogged) removePracticeDay(result.removed.date);
+      showToast('Practice entry removed.', 'ok');
+      renderMyProgress(view);
     });
   });
 
