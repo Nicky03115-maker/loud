@@ -1,0 +1,27 @@
+name: Publish LOUD v178
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download build
+        run: |
+          curl -fL -A "Mozilla/5.0" "https://tmpfiles.org/dl/1797602004.43c891a008db0fb9/wcAqBAZ3aRPh/loud-v178.tar.gz" -o /tmp/loud-v178.tar.gz
+          echo "c3219b1b515c364c4d6671e78da80264  /tmp/loud-v178.tar.gz" | md5sum -c -
+      - name: Replace repo root with public build
+        run: |
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v178.tar.gz -C .
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v178"
+          git push origin HEAD:main
