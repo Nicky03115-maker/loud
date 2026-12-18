@@ -12,6 +12,7 @@ import { store } from '../store.js';
 import { setupTapTempo } from '../tap-tempo.js';
 import { setupChordListener } from '../chord-listener.js';
 import { chordTypeNoteNames, playChordShape } from '../chord-preview.js';
+import { songsForChord, preloadChordSongs } from '../chord-songs.js';
 
 const TOOL_TABS = [
   { id: 'tuner', label: 'Tuner', icon: 'wave' },
@@ -333,6 +334,7 @@ function chordCardHTML(chord, marks) {
       <div class="lib-mark-row" role="group" aria-label="Mark ${esc(chord.name)}">
         <button type="button" class="lib-mark-btn is-star${starred ? ' is-on' : ''}" data-chord-star="${esc(chord.id)}" aria-pressed="${starred ? 'true' : 'false'}" aria-label="${starred ? 'Unstar' : 'Star'} ${esc(chord.name)}">${icon('star')}<span>${starred ? 'Starred' : 'Star'}</span></button>
         <button type="button" class="lib-mark-btn is-learn${learned ? ' is-on' : ''}" data-chord-learn="${esc(chord.id)}" aria-pressed="${learned ? 'true' : 'false'}" aria-label="${learned ? 'Unmark learned' : 'Mark learned'} ${esc(chord.name)}">${icon('check')}<span>Learned</span></button>
+        <button type="button" class="lib-mark-btn lib-songs-btn" data-chord-songs="${esc(chord.id)}" aria-expanded="false" aria-controls="chord-songs-${esc(chord.id)}" aria-label="Show songs with ${esc(chord.name)}">${icon('songs')}<span>Songs</span></button>
       </div>
       <div class="lib-shape-switch" role="group" aria-label="Choose a ${esc(chord.name)} fingering">
         ${shapes.map((shape, shapeIndex) => {
@@ -361,7 +363,27 @@ function chordCardHTML(chord, marks) {
         }).join('')}
       </div>
       <p class="lib-chord-notes" data-chord-notes="${esc(chord.id)}" aria-live="polite" hidden></p>
+      <div class="lib-chord-songs" id="chord-songs-${esc(chord.id)}" data-chord-songs-panel="${esc(chord.id)}" hidden></div>
     </article>`;
+}
+
+function chordSongsPanelHTML(chord) {
+  const match = songsForChord(chord.name);
+  const note = '<p class="lib-songs-note">Slash bass and extensions count as the base chord. Am7 counts as Am, not A.</p>';
+  if (!match.total) {
+    return `${note}<p class="lib-songs-empty">No songs yet</p>`;
+  }
+  const rows = match.songs.map((song) => `
+    <li class="lib-song-item">
+      <a class="lib-song-link" href="#/songs/${encodeURIComponent(song.id)}" data-chord-song="${esc(song.id)}">
+        <span class="lib-song-title">${esc(song.title)}</span>
+        <span class="lib-song-artist">${esc(song.artist)}</span>
+      </a>
+    </li>`).join('');
+  const more = match.more > 0
+    ? `<p class="lib-songs-more" data-chord-songs-more>+${match.more.toLocaleString('en-US')} more</p>`
+    : '';
+  return `${note}<ul class="lib-songs-list">${rows}</ul>${more}`;
 }
 
 function chordGroupsHTML(chords, marks) {
@@ -579,6 +601,9 @@ function setupChordLibrary(view) {
 
   const state = { query: '', type: 'all', root: 'all', letter: 'all', easy: false, quick: 'all' };
 
+  // Build the chord-to-songs lookup once so the first Songs expand is quick.
+  preloadChordSongs();
+
   function syncControls() {
     if (typeSelect.value !== state.type) typeSelect.value = state.type;
     if (rootSelect.value !== state.root) rootSelect.value = state.root;
@@ -766,6 +791,32 @@ function setupChordLibrary(view) {
         markBtn.setAttribute('aria-label', `${next ? 'Unmark learned' : 'Mark learned'} ${name}`);
       }
       if ((state.quick === 'starred' && isStar && !next) || (state.quick === 'learned' && !isStar && !next)) render();
+      return;
+    }
+
+    const songsBtn = event.target.closest('[data-chord-songs]');
+    if (songsBtn) {
+      const card = songsBtn.closest('[data-chord-card]');
+      const panel = card ? card.querySelector('[data-chord-songs-panel]') : null;
+      const chord = libraryChord(songsBtn.dataset.chordSongs);
+      if (panel && chord) {
+        const open = songsBtn.getAttribute('aria-expanded') === 'true';
+        if (open) {
+          songsBtn.setAttribute('aria-expanded', 'false');
+          songsBtn.setAttribute('aria-label', `Show songs with ${chord.name}`);
+          songsBtn.classList.remove('is-open');
+          panel.hidden = true;
+        } else {
+          if (!panel.dataset.loaded) {
+            panel.innerHTML = chordSongsPanelHTML(chord);
+            panel.dataset.loaded = '1';
+          }
+          songsBtn.setAttribute('aria-expanded', 'true');
+          songsBtn.setAttribute('aria-label', `Hide songs with ${chord.name}`);
+          songsBtn.classList.add('is-open');
+          panel.hidden = false;
+        }
+      }
       return;
     }
 

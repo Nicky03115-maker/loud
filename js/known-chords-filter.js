@@ -77,15 +77,19 @@ function easyChordNames(song) {
   return out;
 }
 
-function chartChordNames(song) {
-  const out = [];
+export function chartChordDetails(song) {
+  const loose = [];
   const seen = new Set();
+  const bases = new Set();
   const add = (raw) => {
-    const name = typeof raw === 'string' ? raw : (raw && raw.name);
+    const name = typeof raw === 'string' ? raw.trim() : (raw && raw.name ? String(raw.name).trim() : '');
+    if (!name) return;
+    const base = name.split('/')[0].trim();
+    if (base) bases.add(base.toUpperCase());
     const clean = looseChordName(name);
     if (!clean || seen.has(clean)) return;
     seen.add(clean);
-    out.push(clean);
+    loose.push(clean);
   };
   if (song && Array.isArray(song.sections) && song.sections.length) {
     song.sections.forEach((section) => {
@@ -98,7 +102,11 @@ function chartChordNames(song) {
   } else if (song && Array.isArray(song.chords)) {
     song.chords.forEach((chord) => add(chord));
   }
-  return out;
+  return { loose, bases };
+}
+
+export function chartChordNames(song) {
+  return chartChordDetails(song).loose;
 }
 
 // Build the chord index once, then cache the matching ids for the active set.
