@@ -8250,3 +8250,126 @@ html[data-theme="contrast"] .grade-overview-next {
     padding: 4px 5px 3px;
   }
 }
+
+/* Today compact song search */
+.today-search-card {
+  margin-bottom: 12px;
+  padding: 9px 10px;
+  border-color: var(--line-strong);
+}
+
+.today-search-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.today-search-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  color: var(--orange-hot);
+}
+
+.today-search-icon .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.today-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 11px;
+  background: var(--card-2);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.today-search-input::placeholder {
+  color: var(--dim);
+}
+
+.today-search-input:focus-visible {
+  border-color: var(--orange);
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.today-search-btn {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 7px 10px;
+  border: 1px solid var(--accent-line);
+  border-radius: 11px;
+  background: var(--accent-soft);
+  color: var(--orange-hot);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.today-search-btn:active {
+  transform: translateY(1px);
+}
+
+.today-search-btn:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+html[data-theme="contrast"] .today-search-card,
+html[data-theme="light"] .today-search-card {
+  border-color: rgba(0, 0, 0, 0.5);
+}
+
+html[data-theme="contrast"] .today-search-btn,
+html[data-theme="light"] .today-search-btn {
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.55);
+  color: #0a0a0a;
+}
+
+@media (max-width: 360px) {
+  .today-search-card {
+    padding: 7px 8px;
+  }
+
+  .today-search-form {
+    gap: 5px;
+  }
+
+  .today-search-icon {
+    display: none;
+  }
+
+  .today-search-input {
+    padding: 0 8px;
+    font-size: 16px;
+  }
+
+  .today-search-btn {
+    padding: 7px 8px;
+    font-size: 12px;
+  }
+}

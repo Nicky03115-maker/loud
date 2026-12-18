@@ -7,6 +7,7 @@ import { playSuccess } from '../sound.js';
 import { getDailyChallenge, getExtras, getThisWeek, recordManualPracticeDay, recordTodayComplete, TODAY_COINS } from '../extras.js';
 import { addPracticeSession, readPracticeLog } from '../practice-timer.js';
 import { avatarBadgeMarkup } from '../shop.js';
+import { prepareSongsSearch } from './songs.js';
 import { getGoalsSummary } from '../goals.js';
 import { store } from '../store.js';
 import { getSongOfDay, shuffleSongOfDay, songOfDayMeta } from '../song-of-the-day.js';
@@ -356,6 +357,14 @@ export function renderToday(view) {
       <div class="shop-badge-row">${avatarBadgeMarkup()}</div>
     </header>
 
+    <section class="sheet today-search-card" aria-label="Search songs" data-today-search-card>
+      <form class="today-search-form" role="search" aria-label="Search songs" data-today-search-form>
+        <span class="today-search-icon" aria-hidden="true">${icon('songs')}</span>
+        <input id="today-song-search" class="today-search-input" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="Search songs or bands" aria-label="Search song, band or artist" data-today-search>
+        <button type="submit" class="today-search-btn" data-today-search-submit>Search</button>
+      </form>
+    </section>
+
     <section class="sheet today-summary-card" aria-labelledby="today-summary-title">
       <div class="today-summary-body">
         <div class="ring today-ring" style="--p:0%" data-today-ring role="img" aria-label="0 of ${TODAY_TOTAL} steps done">
@@ -475,6 +484,21 @@ export function renderToday(view) {
     </a>
 
     <p class="today-daily-line" data-today-daily>${icon('bolt')} <span>Optional daily challenge: <a href="#/learn">${esc(daily.title)}</a>${daily.done ? ' · done today' : ''}</span></p>`;
+
+  const searchForm = view.querySelector('[data-today-search-form]');
+  const searchInput = view.querySelector('[data-today-search]');
+  if (searchForm && searchInput) {
+    searchForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const query = searchInput.value.trim();
+      if (!query) {
+        searchInput.focus();
+        return;
+      }
+      prepareSongsSearch(query);
+      window.location.hash = '#/songs';
+    });
+  }
 
   const ring = view.querySelector('[data-today-ring]');
   const ringCount = view.querySelector('[data-today-ring-count]');

@@ -136,6 +136,12 @@ export function prepareSongsStatusFilter(status) {
   BROWSER.filters = { ...emptyFilters(), status: STATUS_FILTERS.has(status) ? status : '' };
 }
 
+export function prepareSongsSearch(query) {
+  BROWSER.view = 'all';
+  BROWSER.query = String(query || '').trim();
+  BROWSER.filters = emptyFilters();
+}
+
 let ENTRY_CACHE = null;
 let NOTE_STATUS_BY_ID = null;
 function songEntries() {
