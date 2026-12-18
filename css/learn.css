@@ -7206,6 +7206,99 @@ html[data-theme='contrast'] .trainer-diagram .fret-finger {
 
 /* Today page */
 
+.today-cotd-card {
+  margin-bottom: 16px;
+  padding: 14px;
+  border-color: var(--accent-line);
+  background: linear-gradient(160deg, var(--accent-soft), var(--card) 62%);
+}
+
+.cotd-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px;
+  gap: 10px;
+  align-items: center;
+}
+
+.cotd-copy {
+  min-width: 0;
+}
+
+.cotd-copy .eyebrow {
+  margin: 0 0 3px;
+  color: var(--orange-hot);
+  font-size: 11.5px;
+}
+
+.cotd-title {
+  margin: 0 0 2px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+
+.cotd-meta {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.cotd-meta b {
+  color: var(--orange-hot);
+  font-weight: 700;
+}
+
+.cotd-hear {
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 14px;
+  gap: 6px;
+}
+
+.cotd-hear .icon {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+}
+
+.cotd-diagram {
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.cotd-diagram .chord-svg {
+  display: block;
+  width: 100%;
+  max-width: 104px;
+  height: auto;
+}
+
+.cotd-line {
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.cotd-song-link {
+  color: var(--orange-hot);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .today-sotd-card {
   margin-bottom: 16px;
   padding: 16px;
@@ -7685,6 +7778,19 @@ html[data-theme='contrast'] .learn-today-card.is-done {
 }
 
 @media (max-width: 360px) {
+  .today-cotd-card {
+    padding: 12px;
+  }
+  .cotd-main {
+    grid-template-columns: minmax(0, 1fr) 86px;
+    gap: 8px;
+  }
+  .cotd-title {
+    font-size: 30px;
+  }
+  .cotd-diagram .chord-svg {
+    max-width: 86px;
+  }
   .today-summary-card {
     padding: 13px;
   }

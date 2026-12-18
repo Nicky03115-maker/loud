@@ -9,6 +9,9 @@ import { avatarBadgeMarkup } from '../shop.js';
 import { getGoalsSummary } from '../goals.js';
 import { store } from '../store.js';
 import { getSongOfDay, shuffleSongOfDay, songOfDayMeta } from '../song-of-the-day.js';
+import { chordTip, getChordOfDay, shapeLabel } from '../chord-of-day.js';
+import { chordDiagram } from '../diagrams.js';
+import { playChordShape } from '../chord-preview.js';
 import {
   getToday,
   todayDoneCount,
@@ -146,6 +149,25 @@ function dailyPlanCardHTML(state) {
     </div>`;
 }
 
+function chordOfDayCardHTML(cotd) {
+  if (!cotd || !cotd.chord || !cotd.shape) return '';
+  const { chord, shape, song } = cotd;
+  const line = song
+    ? `Used in <a class="cotd-song-link" href="#/songs/${encodeURIComponent(song.id)}" data-cotd-song-link>${esc(song.title)}</a> by ${esc(song.artist)}.`
+    : esc(chordTip(shape));
+  return `
+    <div class="cotd-main">
+      <div class="cotd-copy">
+        <p class="eyebrow">Chord of the Day</p>
+        <h2 class="cotd-title" id="today-cotd-title" data-cotd-title>${esc(chord.name)}</h2>
+        <p class="cotd-meta" data-cotd-meta>${esc(chord.full)} · <b>${esc(shapeLabel(shape))}</b></p>
+        <button type="button" class="btn btn-secondary cotd-hear" data-cotd-hear aria-label="Hear ${esc(chord.name)} chord">${icon('play')} Hear it</button>
+      </div>
+      <div class="cotd-diagram" data-cotd-diagram>${chordDiagram(shape.diagram)}</div>
+    </div>
+    <p class="cotd-line" data-cotd-line>${line}</p>`;
+}
+
 function songOfDayCardHTML(song, poolCount) {
   if (!song) return '';
   const meta = songOfDayMeta(song);
@@ -225,6 +247,7 @@ export function renderToday(view) {
   const date = dateLabel(now);
   const yesterday = state.yesterday;
   const sotd = getSongOfDay(now);
+  const cotd = getChordOfDay(now);
   const steps = TODAY_STEP_IDS.map((id, index) => ({
     id,
     index,
@@ -269,6 +292,10 @@ export function renderToday(view) {
 
     <section class="sheet daily-plan-card" aria-labelledby="today-daily-plan-title" data-daily-plan-card>
       ${dailyPlanCardHTML(dailyPlan)}
+    </section>
+
+    <section class="sheet today-cotd-card" aria-labelledby="today-cotd-title" data-cotd-card>
+      ${chordOfDayCardHTML(cotd)}
     </section>
 
     <section class="sheet today-sotd-card" aria-labelledby="today-sotd-title" data-sotd-card>
@@ -381,6 +408,18 @@ export function renderToday(view) {
   const planChecks = planCard
     ? Array.from(planCard.querySelectorAll('[data-daily-plan-check]'))
     : [];
+  const cotdCard = view.querySelector('[data-cotd-card]');
+  const cotdHear = cotdCard ? cotdCard.querySelector('[data-cotd-hear]') : null;
+  if (cotdCard && cotdHear && cotd.shape) {
+    cotdHear.addEventListener('click', () => {
+      const played = playChordShape(cotd.shape.diagram);
+      if (!played) {
+        showToast(store.getSoundOn()
+          ? 'This phone could not play the sound. Read the diagram instead.'
+          : 'Sound is off. Turn it on in Me to hear chords.');
+      }
+    });
+  }
   const sotdCard = view.querySelector('[data-sotd-card]');
   if (sotdCard) {
     sotdCard.addEventListener('click', (event) => {
