@@ -7306,6 +7306,122 @@ html[data-theme='contrast'] .trainer-diagram .fret-finger {
   background: linear-gradient(160deg, var(--accent-soft), var(--card) 58%);
 }
 
+.today-recent-card {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-color: var(--line-strong);
+}
+
+.today-recent-card .today-recent-title {
+  margin: 0 0 2px;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.today-recent-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.today-recent-list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.today-recent-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px 0;
+  color: var(--ink);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.today-recent-link:active {
+  color: var(--orange-hot);
+}
+
+.today-recent-link:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.today-recent-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.today-recent-copy strong {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.today-recent-copy small {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.today-recent-status {
+  flex: 0 0 auto;
+  padding: 3px 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card-2);
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.today-recent-status[data-today-recent-status='learning'] {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--orange-hot);
+}
+
+.today-recent-status[data-today-recent-status='almost'] {
+  border-color: rgba(255, 212, 71, 0.55);
+  background: rgba(255, 212, 71, 0.12);
+  color: var(--yellow);
+}
+
+.today-recent-status[data-today-recent-status='got-it'] {
+  border-color: rgba(85, 224, 139, 0.5);
+  background: rgba(85, 224, 139, 0.12);
+  color: var(--green);
+}
+
+.today-recent-arrow {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: var(--muted);
+}
+
+.today-recent-arrow .icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
 .sotd-head {
   min-width: 0;
 }
@@ -7777,7 +7893,38 @@ html[data-theme='contrast'] .learn-today-card.is-done {
   border-color: #0b6b3a;
 }
 
+html[data-theme='contrast'] .today-recent-link,
+html[data-theme='contrast'] .today-recent-copy strong {
+  color: #0a0a0a;
+}
+
+html[data-theme='contrast'] .today-recent-copy small {
+  color: #333333;
+}
+
+html[data-theme='contrast'] .today-recent-status[data-today-recent-status='almost'] {
+  border-color: #6b4a00;
+  background: #fff8e1;
+  color: #6b4a00;
+}
+
+html[data-theme='contrast'] .today-recent-status[data-today-recent-status='got-it'] {
+  border-color: #0b6b3a;
+  background: #e4f5ec;
+  color: #0b6b3a;
+}
+
+html[data-theme='contrast'] .today-recent-arrow {
+  color: #962504;
+}
+
 @media (max-width: 360px) {
+  .today-recent-card {
+    padding: 10px 12px;
+  }
+  .today-recent-link {
+    gap: 8px;
+  }
   .today-cotd-card {
     padding: 12px;
   }

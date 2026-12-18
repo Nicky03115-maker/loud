@@ -9,6 +9,9 @@ import { avatarBadgeMarkup } from '../shop.js';
 import { getGoalsSummary } from '../goals.js';
 import { store } from '../store.js';
 import { getSongOfDay, shuffleSongOfDay, songOfDayMeta } from '../song-of-the-day.js';
+import { getRecentSongs } from '../recent-songs.js';
+import { getAllSongNotes, SONG_STATUSES } from '../song-notes.js';
+import { SONGS } from '../data.js';
 import { chordTip, getChordOfDay, shapeLabel } from '../chord-of-day.js';
 import { chordDiagram } from '../diagrams.js';
 import { playChordShape } from '../chord-preview.js';
@@ -31,6 +34,54 @@ import {
   syncDailyPlanSong,
   toggleDailyPlanStep
 } from '../daily-plan.js';
+
+const SONG_BY_ID = new Map(SONGS.map((song) => [String(song.id), song]));
+const STATUS_LABEL = new Map(SONG_STATUSES.map((status) => [status.id, status.label]));
+
+function recentSongsForToday() {
+  const notes = getAllSongNotes();
+  const out = [];
+  const seen = new Set();
+  for (const item of getRecentSongs()) {
+    const id = String(item && item.id || '');
+    if (!id || seen.has(id)) continue;
+    const song = SONG_BY_ID.get(id);
+    if (!song) continue;
+    seen.add(id);
+    out.push({
+      id: song.id,
+      title: song.title,
+      artist: song.artist,
+      status: notes[song.id] && STATUS_LABEL.has(notes[song.id].status) ? notes[song.id].status : ''
+    });
+    if (out.length >= 3) break;
+  }
+  return out;
+}
+
+function recentSongsCardHTML(items) {
+  if (!items.length) return '';
+  return `
+    <section class="sheet today-recent-card" aria-labelledby="today-recent-title" data-today-recent>
+      <h2 class="today-recent-title" id="today-recent-title">Jump back in</h2>
+      <ol class="today-recent-list">
+        ${items.map((item) => {
+          const label = STATUS_LABEL.get(item.status) || '';
+          return `
+          <li data-today-recent-item="${esc(item.id)}">
+            <a class="today-recent-link" href="#/songs/${encodeURIComponent(item.id)}" data-today-recent-song="${esc(item.id)}">
+              <span class="today-recent-copy">
+                <strong>${esc(item.title)}</strong>
+                <small>${esc(item.artist)}</small>
+              </span>
+              ${label ? `<span class="today-recent-status" data-today-recent-status="${esc(item.status)}">${esc(label)}</span>` : ''}
+              <span class="today-recent-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+            </a>
+          </li>`;
+        }).join('')}
+      </ol>
+    </section>`;
+}
 
 function dateLabel(now = new Date()) {
   try {
@@ -248,6 +299,7 @@ export function renderToday(view) {
   const yesterday = state.yesterday;
   const sotd = getSongOfDay(now);
   const cotd = getChordOfDay(now);
+  const recentSongs = recentSongsForToday();
   const steps = TODAY_STEP_IDS.map((id, index) => ({
     id,
     index,
@@ -301,6 +353,8 @@ export function renderToday(view) {
     <section class="sheet today-sotd-card" aria-labelledby="today-sotd-title" data-sotd-card>
       ${songOfDayCardHTML(sotd.song, sotd.pool.length)}
     </section>
+
+    ${recentSongsCardHTML(recentSongs)}
 
     <section class="today-steps-section" aria-labelledby="today-steps-title">
       <div class="section-head">
