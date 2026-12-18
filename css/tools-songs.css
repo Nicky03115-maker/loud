@@ -8230,3 +8230,116 @@ html[data-theme="contrast"] .lib-suggest-title span {
     font-size: 10px;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* How to read a chord diagram card on Tools                          */
+/* ------------------------------------------------------------------ */
+
+.chord-read-card {
+  margin-bottom: 14px;
+  padding: 13px 14px 12px;
+  border-radius: var(--radius-lg);
+}
+
+.chord-read-card .section-head {
+  margin-bottom: 7px;
+}
+
+.chord-read-card h2 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(22px, 7vw, 28px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.006em;
+  text-transform: uppercase;
+}
+
+.chord-read-intro {
+  margin: 0 0 9px;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  line-height: 1.42;
+}
+
+.chord-read-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.chord-read-list > div {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr);
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.chord-read-list > div:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.chord-read-list dt {
+  margin: 0;
+  color: var(--orange-hot);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+
+.chord-read-list dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.chord-read-list dd b {
+  display: inline-grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 3px;
+  border-radius: 50%;
+  background: var(--orange);
+  color: #1a0a02;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  vertical-align: 1px;
+}
+
+.chord-read-list dd b.is-mark {
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  background: var(--card-3);
+  color: var(--ink);
+}
+
+@media (max-width: 360px) {
+  .chord-read-card {
+    padding: 12px 12px 11px;
+  }
+
+  .chord-read-list > div {
+    grid-template-columns: 58px minmax(0, 1fr);
+    gap: 7px;
+  }
+
+  .chord-read-list dt {
+    font-size: 10.5px;
+  }
+
+  .chord-read-list dd,
+  .chord-read-intro {
+    font-size: 12px;
+  }
+}
