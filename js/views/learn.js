@@ -307,6 +307,23 @@ export function renderLearn(view) {
       <a class="btn btn-primary btn-block" href="#/chord-trainer">Open Chord Change Trainer ${icon('arrowRight')}</a>
     </section>
 
+    <section class="learn-lane-card learn-trainer-card learn-changes-card" aria-labelledby="learn-changes-title" data-learn-changes-card>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">New · Chord Change Challenge</p>
+          <h2 id="learn-changes-title">One minute. How many changes?</h2>
+        </div>
+        <span class="tag tag-yellow">${icon('clock')} 60 sec</span>
+      </div>
+      <p>Pick a pair, tap on each clean change, and see your best score. No microphone needed.</p>
+      <div class="trainer-learn-facts" aria-hidden="true">
+        <span>Em → C · G → C</span>
+        <span>8 pairs + random</span>
+        <span>Best scores saved</span>
+      </div>
+      <a class="btn btn-primary btn-block" href="#/chordchanges" data-learn-changes-open>Open Chord Change Challenge ${icon('arrowRight')}</a>
+    </section>
+
     <section class="learn-lane-card learn-trainer-card learn-quiz-card" aria-labelledby="learn-quiz-title" data-learn-quiz-card>
       <div class="section-head">
         <div>

@@ -1,0 +1,604 @@
+/* One-Minute Chord Change Challenge. Uses the app theme variables. */
+
+.cc-head {
+  margin-bottom: 18px;
+}
+
+.cc-head .page-title {
+  font-size: clamp(40px, 12vw, 56px);
+  line-height: 0.94;
+}
+
+.cc-picker-card,
+.cc-challenge-card,
+.cc-best-card {
+  margin: 0 0 16px;
+  padding: 16px;
+}
+
+.cc-picker-card .section-head,
+.cc-challenge-card .section-head,
+.cc-best-card .section-head {
+  margin-bottom: 10px;
+}
+
+/* Pair picker */
+
+.cc-pair-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 4px 0 10px;
+}
+
+.cc-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+  justify-content: space-between;
+  min-width: 0;
+  min-height: 76px;
+  padding: 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--card-2);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cc-pair.is-active {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+
+.cc-pair:disabled {
+  cursor: default;
+  opacity: 0.58;
+}
+
+.cc-pair-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.cc-pair-main small {
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.cc-pair-main strong {
+  font-weight: 800;
+}
+
+.cc-pair-arrow {
+  color: var(--orange);
+  font-size: 19px;
+  line-height: 1;
+}
+
+.cc-pair-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 6px;
+  min-width: 0;
+}
+
+.cc-diff {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.cc-diff-easy {
+  color: var(--green);
+}
+
+.cc-diff-medium {
+  color: var(--yellow);
+}
+
+.cc-diff-mixed {
+  color: var(--orange);
+}
+
+.cc-pair-best {
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.cc-picker-note {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* Challenge card */
+
+.cc-challenge-card {
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+.cc-challenge-card[data-state='countdown'],
+.cc-challenge-card[data-state='running'] {
+  border-color: var(--accent-line);
+}
+
+.cc-chord-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 6px;
+  align-items: start;
+  margin: 4px 0 10px;
+}
+
+.cc-chord-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 10px 6px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card-2);
+}
+
+.cc-slot-label {
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.cc-chord-name {
+  margin: 2px 0 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(34px, 12vw, 48px);
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  line-height: 0.88;
+  text-align: center;
+}
+
+.cc-chord-full {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.cc-diagram {
+  width: 100%;
+  max-width: 158px;
+  margin: 7px auto 3px;
+}
+
+.cc-diagram .chord-svg {
+  width: 100%;
+  height: auto;
+}
+
+.cc-shape-note {
+  margin: 0;
+  color: var(--dim);
+  font-size: 11.5px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.cc-chord-arrow {
+  align-self: center;
+  padding-top: 24px;
+  color: var(--orange);
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.cc-change-tip {
+  margin: 4px 0 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.cc-change-tip strong {
+  color: var(--ink);
+}
+
+.cc-pair-best-line {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.cc-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 8px;
+}
+
+.cc-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 9px 8px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card-2);
+  text-align: center;
+}
+
+.cc-stat > span {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.cc-stat strong {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(38px, 15vw, 54px);
+  font-weight: 900;
+  line-height: 0.95;
+}
+
+.cc-stat-count strong {
+  color: var(--orange);
+}
+
+.cc-stat small {
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.cc-progress {
+  margin: 0 0 4px;
+}
+
+.cc-status {
+  margin: 8px 0 10px;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.cc-actions {
+  margin-bottom: 8px;
+}
+
+.cc-tap-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 142px;
+  padding: 14px 12px;
+  border: 2px solid var(--line-strong);
+  border-radius: 20px;
+  background: var(--card-2);
+  color: var(--ink);
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.cc-tap-btn:disabled {
+  cursor: default;
+  opacity: 0.56;
+}
+
+.cc-challenge-card[data-state='running'] .cc-tap-btn {
+  border-color: var(--orange);
+  background: linear-gradient(180deg, var(--orange-hot), var(--orange));
+  color: var(--accent-ink);
+  opacity: 1;
+}
+
+.cc-tap-btn:not(:disabled):active {
+  transform: scale(0.985);
+}
+
+.cc-tap-top {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+  text-align: center;
+}
+
+.cc-tap-count {
+  font-family: var(--font-display);
+  font-size: 56px;
+  font-weight: 900;
+  line-height: 0.9;
+}
+
+.cc-tap-sub {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  opacity: 0.88;
+  text-align: center;
+}
+
+.cc-undo {
+  display: block;
+  min-height: 40px;
+  margin: 4px auto 0;
+  padding: 6px 10px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.cc-undo:disabled {
+  cursor: default;
+  opacity: 0.42;
+  text-decoration: none;
+}
+
+/* Result */
+
+.cc-result {
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid var(--accent-line);
+  border-radius: 16px;
+  background: var(--accent-soft);
+}
+
+.cc-result h3 {
+  margin: 8px 0 4px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(32px, 10vw, 44px);
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  line-height: 0.96;
+}
+
+.cc-result-pair {
+  margin: 4px 0 6px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.cc-result-best {
+  margin: 0 0 8px;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.cc-result-tip {
+  margin: 0;
+  padding: 9px 10px;
+  border-left: 3px solid var(--orange);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.cc-result-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.cc-result-actions .btn {
+  min-width: 0;
+  padding-left: 8px;
+  padding-right: 8px;
+  text-align: center;
+}
+
+/* 3-2-1 lead-in overlay */
+
+.cc-lead {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 18px;
+  background: var(--bg);
+  text-align: center;
+}
+
+.cc-lead-label {
+  color: var(--orange);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.cc-lead-num {
+  color: var(--orange);
+  font-family: var(--font-display);
+  font-size: clamp(96px, 34vw, 156px);
+  font-weight: 900;
+  line-height: 0.8;
+}
+
+.cc-lead-sub {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+/* Best scores */
+
+.cc-best-top {
+  margin: 0 0 8px;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.cc-best-list {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.cc-best-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--card-2);
+  font-size: 13.5px;
+  line-height: 1.3;
+}
+
+.cc-best-row.is-current {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+
+.cc-best-row span {
+  min-width: 0;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.cc-best-row strong {
+  color: var(--orange);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Light and high contrast theme tags stay easy to read. */
+
+html[data-theme='light'] .cc-diff-easy,
+html[data-theme='contrast'] .cc-diff-easy {
+  color: #0a6b34;
+}
+
+html[data-theme='light'] .cc-diff-medium,
+html[data-theme='contrast'] .cc-diff-medium {
+  color: #7a5a00;
+}
+
+html[data-theme='light'] .cc-diff-mixed,
+html[data-theme='contrast'] .cc-diff-mixed {
+  color: #9a3000;
+}
+
+@media (max-width: 360px) {
+  .cc-picker-card,
+  .cc-challenge-card,
+  .cc-best-card {
+    padding: 12px;
+  }
+
+  .cc-pair-grid {
+    gap: 6px;
+  }
+
+  .cc-pair {
+    padding: 8px;
+  }
+
+  .cc-pair-main {
+    font-size: 22px;
+    gap: 4px;
+  }
+
+  .cc-chord-card {
+    padding: 8px 4px;
+  }
+
+  .cc-chord-arrow {
+    font-size: 20px;
+    padding-top: 18px;
+  }
+
+  .cc-result-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .cc-tap-top {
+    font-size: 18px;
+  }
+}

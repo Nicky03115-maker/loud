@@ -1,0 +1,502 @@
+// One-Minute Chord Change Challenge: pick a pair, get a 3-2-1 count in,
+// tap for each clean change in 60 seconds, then save your best score on this phone.
+// No microphone, no coins, no reward game. Just a quiet practice tool.
+
+import {
+  CHORD_CHANGES_COUNTDOWN_MS,
+  CHORD_CHANGES_PAIRS,
+  CHORD_CHANGES_ROUND_MS,
+  CHORD_CHANGE_PRACTICE_PAIRS,
+  chordChangesPair,
+  chordChangesTip,
+  randomChordPair
+} from '../chord-changes.js';
+import { changeTip, trainerChordByName } from '../chord-trainer.js';
+import { chordDiagram } from '../diagrams.js';
+import { store } from '../store.js';
+import { detailTopbar, esc } from '../ui.js';
+import { icon } from '../icons.js';
+import { playBeep } from '../sound.js';
+
+const DEFAULT_HINT = 'Ready. Tap Start for a 3-2-1 count in.';
+const SHAPES = new Map();
+
+function chordInfo(name) {
+  if (!SHAPES.has(name)) SHAPES.set(name, trainerChordByName(name));
+  return SHAPES.get(name);
+}
+
+function pairLabel(pair) {
+  return `${pair.a} → ${pair.b}`;
+}
+
+function pairMarkup(pair) {
+  if (pair.random) {
+    return `
+      <span class="cc-pair-main"><strong>Random</strong><small>pair</small></span>
+      <span class="cc-pair-meta">
+        <span class="cc-diff cc-diff-${pair.difficultyClass}">${esc(pair.difficulty)}</span>
+        <span class="cc-pair-best" data-cc-card-best>Any of 8</span>
+      </span>`;
+  }
+  return `
+    <span class="cc-pair-main"><strong>${esc(pair.a)}</strong><span class="cc-pair-arrow" aria-hidden="true">→</span><strong>${esc(pair.b)}</strong></span>
+    <span class="cc-pair-meta">
+      <span class="cc-diff cc-diff-${pair.difficultyClass}">${esc(pair.difficulty)}</span>
+      <span class="cc-pair-best" data-cc-card-best>Best: 0</span>
+    </span>`;
+}
+
+function chordSlotMarkup(slot) {
+  return `
+    <article class="cc-chord-card" data-cc-slot="${slot}">
+      <span class="cc-slot-label">Chord ${slot === 'a' ? '1' : '2'}</span>
+      <h3 class="cc-chord-name" data-cc-name="${slot}"></h3>
+      <p class="cc-chord-full" data-cc-full="${slot}"></p>
+      <div class="cc-diagram" data-cc-diagram="${slot}"></div>
+      <p class="cc-shape-note" data-cc-shape="${slot}"></p>
+    </article>`;
+}
+
+export function renderChordChanges(view) {
+  let chosenConfig = chordChangesPair('em-c');
+  let activePair = chosenConfig;
+  let phase = 'idle';
+  let changes = 0;
+  let runToken = 0;
+  let countdownLeft = 3;
+  let countdownTimer = 0;
+  let clockTimer = 0;
+  let endAt = 0;
+
+  view.innerHTML = `
+    ${detailTopbar('#/learn', 'Learn', `<span class="tag tag-yellow">${icon('clock')} 60 seconds</span>`)}
+    <div class="cc-page" data-chord-changes>
+      <header class="page-head cc-head">
+        <p class="eyebrow">Chord Change Challenge</p>
+        <h1 class="page-title">One minute. <span class="hero-hot">How many changes?</span></h1>
+        <p class="page-lede">Pick a pair. Tap on each clean change. Keep the beat and see your best score. No microphone needed.</p>
+      </header>
+
+      <section class="sheet cc-picker-card" aria-labelledby="cc-picker-title" data-cc-picker>
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Step 1 · Pick a pair</p>
+            <h2 id="cc-picker-title">Choose your chords</h2>
+          </div>
+          <span class="tag tag-ghost" data-cc-picked-tag>Em → C</span>
+        </div>
+        <div class="cc-pair-grid" role="group" aria-label="Chord pairs">
+          ${CHORD_CHANGES_PAIRS.map((pair) => `
+            <button type="button" class="cc-pair${pair.id === 'em-c' ? ' is-active' : ''}" data-cc-pair="${pair.id}" aria-pressed="${pair.id === 'em-c' ? 'true' : 'false'}">
+              ${pairMarkup(pair)}
+            </button>`).join('')}
+        </div>
+        <p class="cc-picker-note">Random picks one of the 8 pairs for you. Best scores save on this phone.</p>
+      </section>
+
+      <section class="sheet cc-challenge-card" data-cc-stage data-state="idle" aria-labelledby="cc-challenge-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Step 2 · 60 seconds</p>
+            <h2 id="cc-challenge-title">Your challenge</h2>
+          </div>
+          <span class="tag tag-ghost" data-cc-state-tag>Ready</span>
+        </div>
+
+        <div class="cc-chord-pair">
+          ${chordSlotMarkup('a')}
+          <span class="cc-chord-arrow" aria-hidden="true">→</span>
+          ${chordSlotMarkup('b')}
+        </div>
+        <p class="cc-change-tip"><strong>Change tip:</strong> <span data-cc-tip></span></p>
+        <p class="cc-pair-best-line" data-cc-pair-best>Best for Em → C: 0 changes</p>
+
+        <div class="cc-stats">
+          <div class="cc-stat cc-stat-time">
+            <span>Time left</span>
+            <strong data-cc-time role="timer" aria-live="off">60</strong>
+            <small>seconds</small>
+          </div>
+          <div class="cc-stat cc-stat-count">
+            <span>Clean changes</span>
+            <strong data-cc-count aria-live="polite">0</strong>
+            <small>in 60 seconds</small>
+          </div>
+        </div>
+        <div class="progress cc-progress" role="progressbar" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0" aria-label="Challenge time" data-cc-progress-bar><span data-cc-progress style="width:0%"></span></div>
+        <p class="cc-status" data-cc-status role="status" aria-live="polite">${DEFAULT_HINT}</p>
+
+        <div class="cc-actions">
+          <button type="button" class="btn btn-primary btn-block cc-start-btn" data-cc-start aria-pressed="false">${icon('play')} Start challenge</button>
+        </div>
+
+        <button type="button" class="cc-tap-btn" data-cc-tap disabled aria-disabled="true">
+          <span class="cc-tap-top">TAP ON EACH CLEAN CHANGE</span>
+          <strong class="cc-tap-count" data-cc-tap-count>0</strong>
+          <span class="cc-tap-sub">Count it only when both chords sound clean</span>
+        </button>
+        <button type="button" class="cc-undo" data-cc-undo disabled>Undo last</button>
+
+        <div class="cc-result" data-cc-result hidden>
+          <span class="tag tag-yellow">${icon('check')} Time is up</span>
+          <h3 data-cc-result-score>0 changes in a minute</h3>
+          <p class="cc-result-pair" data-cc-result-pair></p>
+          <p class="cc-result-best" data-cc-result-best></p>
+          <p class="cc-result-tip" data-cc-result-tip></p>
+          <div class="cc-result-actions">
+            <button type="button" class="btn btn-primary" data-cc-again>Try again</button>
+            <button type="button" class="btn btn-secondary" data-cc-pick-another>Pick another pair</button>
+          </div>
+        </div>
+
+        <div class="cc-lead" data-cc-lead hidden aria-live="assertive">
+          <span class="cc-lead-label">Get ready</span>
+          <strong class="cc-lead-num" data-cc-lead-num>3</strong>
+          <span class="cc-lead-sub">First clean change starts after the beep</span>
+        </div>
+      </section>
+
+      <section class="sheet cc-best-card" aria-labelledby="cc-best-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Saved on this phone</p>
+            <h2 id="cc-best-title">Your best scores</h2>
+          </div>
+          <span class="tag tag-ghost" data-cc-page-best>No scores yet</span>
+        </div>
+        <p class="cc-best-top" data-cc-best-top>No scores yet. Finish a round and your best saves here.</p>
+        <ul class="cc-best-list" data-cc-best-list></ul>
+        <p class="fineprint">Only your best number of clean changes for each pair is saved on this phone. This is a quiet practice tool. No coins and no rewards.</p>
+      </section>
+    </div>`;
+
+  const stageEl = view.querySelector('[data-cc-stage]');
+  const pickerEl = view.querySelector('[data-cc-picker]');
+  const pairButtons = Array.from(view.querySelectorAll('[data-cc-pair]'));
+  const pickedTagEl = view.querySelector('[data-cc-picked-tag]');
+  const stateTagEl = view.querySelector('[data-cc-state-tag]');
+  const pairBestEl = view.querySelector('[data-cc-pair-best]');
+  const tipEl = view.querySelector('[data-cc-tip]');
+  const timeEl = view.querySelector('[data-cc-time]');
+  const countEl = view.querySelector('[data-cc-count]');
+  const progressBarEl = view.querySelector('[data-cc-progress-bar]');
+  const progressFillEl = view.querySelector('[data-cc-progress]');
+  const statusEl = view.querySelector('[data-cc-status]');
+  const startBtn = view.querySelector('[data-cc-start]');
+  const tapBtn = view.querySelector('[data-cc-tap]');
+  const tapCountEl = view.querySelector('[data-cc-tap-count]');
+  const undoBtn = view.querySelector('[data-cc-undo]');
+  const resultEl = view.querySelector('[data-cc-result]');
+  const resultScoreEl = view.querySelector('[data-cc-result-score]');
+  const resultPairEl = view.querySelector('[data-cc-result-pair]');
+  const resultBestEl = view.querySelector('[data-cc-result-best]');
+  const resultTipEl = view.querySelector('[data-cc-result-tip]');
+  const againBtn = view.querySelector('[data-cc-again]');
+  const pickAnotherBtn = view.querySelector('[data-cc-pick-another]');
+  const leadEl = view.querySelector('[data-cc-lead]');
+  const leadNumEl = view.querySelector('[data-cc-lead-num]');
+  const pageBestEl = view.querySelector('[data-cc-page-best]');
+  const bestTopEl = view.querySelector('[data-cc-best-top]');
+  const bestListEl = view.querySelector('[data-cc-best-list]');
+  const slotEls = {
+    a: {
+      name: view.querySelector('[data-cc-name="a"]'),
+      full: view.querySelector('[data-cc-full="a"]'),
+      diagram: view.querySelector('[data-cc-diagram="a"]'),
+      shape: view.querySelector('[data-cc-shape="a"]')
+    },
+    b: {
+      name: view.querySelector('[data-cc-name="b"]'),
+      full: view.querySelector('[data-cc-full="b"]'),
+      diagram: view.querySelector('[data-cc-diagram="b"]'),
+      shape: view.querySelector('[data-cc-shape="b"]')
+    }
+  };
+
+  function isBusy() {
+    return phase === 'countdown' || phase === 'running';
+  }
+
+  function paintPair() {
+    const chords = { a: chordInfo(activePair.a), b: chordInfo(activePair.b) };
+    ['a', 'b'].forEach((slot) => {
+      const chord = chords[slot];
+      slotEls[slot].name.textContent = chord.name;
+      slotEls[slot].full.textContent = chord.full;
+      slotEls[slot].diagram.innerHTML = chordDiagram(chord.diagram);
+      slotEls[slot].shape.textContent = chord.shapeLabel;
+    });
+    tipEl.textContent = changeTip(chords.a, chords.b);
+    pickedTagEl.textContent = chosenConfig.random
+      ? `Random: ${pairLabel(activePair)}`
+      : pairLabel(activePair);
+  }
+
+  function refreshScores() {
+    const data = store.getChordChanges();
+    const best = data.best || {};
+    pairButtons.forEach((button) => {
+      const id = button.dataset.ccPair;
+      const pair = chordChangesPair(id);
+      const on = id === chosenConfig.id;
+      button.classList.toggle('is-active', on);
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+      button.disabled = isBusy();
+      const cardBest = button.querySelector('[data-cc-card-best]');
+      if (cardBest && !pair.random) {
+        const score = Number(best[id] || 0);
+        cardBest.textContent = `Best: ${score}`;
+      }
+    });
+
+    const scored = CHORD_CHANGE_PRACTICE_PAIRS
+      .map((pair) => ({ pair, score: Number(best[pair.id] || 0) }))
+      .sort((x, y) => y.score - x.score || CHORD_CHANGE_PRACTICE_PAIRS.indexOf(x.pair) - CHORD_CHANGE_PRACTICE_PAIRS.indexOf(y.pair));
+    const top = scored[0];
+    if (top && top.score > 0) {
+      pageBestEl.textContent = `Top best: ${top.score}`;
+      bestTopEl.textContent = `Your best so far: ${top.score} ${top.score === 1 ? 'change' : 'changes'} on ${pairLabel(top.pair)}.`;
+    } else {
+      pageBestEl.textContent = 'No scores yet';
+      bestTopEl.textContent = 'No scores yet. Finish a round and your best saves here.';
+    }
+
+    bestListEl.innerHTML = CHORD_CHANGE_PRACTICE_PAIRS.map((pair) => {
+      const score = Number(best[pair.id] || 0);
+      const current = pair.id === activePair.id ? ' is-current' : '';
+      return `
+        <li class="cc-best-row${current}">
+          <span>${esc(pairLabel(pair))}</span>
+          <strong>${score} ${score === 1 ? 'change' : 'changes'}</strong>
+        </li>`;
+    }).join('');
+
+    const pairBest = Number(best[activePair.id] || 0);
+    pairBestEl.textContent = `Best for ${pairLabel(activePair)}: ${pairBest} ${pairBest === 1 ? 'change' : 'changes'}`;
+  }
+
+  function paintControls() {
+    countEl.textContent = String(changes);
+    tapCountEl.textContent = String(changes);
+    tapBtn.disabled = phase !== 'running';
+    tapBtn.setAttribute('aria-disabled', phase === 'running' ? 'false' : 'true');
+    undoBtn.disabled = phase !== 'running' || changes <= 0;
+    undoBtn.setAttribute('aria-disabled', phase === 'running' && changes > 0 ? 'false' : 'true');
+    startBtn.hidden = phase === 'done';
+    if (phase === 'running' || phase === 'countdown') {
+      startBtn.className = 'btn btn-stop btn-block cc-start-btn';
+      startBtn.setAttribute('aria-pressed', 'true');
+      startBtn.innerHTML = `${icon('pause')} Stop`;
+    } else {
+      startBtn.className = 'btn btn-primary btn-block cc-start-btn';
+      startBtn.setAttribute('aria-pressed', 'false');
+      startBtn.innerHTML = `${icon('play')} Start challenge`;
+    }
+  }
+
+  function stopTimers() {
+    if (countdownTimer) {
+      window.clearTimeout(countdownTimer);
+      countdownTimer = 0;
+    }
+    if (clockTimer) {
+      window.clearInterval(clockTimer);
+      clockTimer = 0;
+    }
+  }
+
+  function paintIdle(message = DEFAULT_HINT) {
+    phase = 'idle';
+    changes = 0;
+    stageEl.dataset.state = 'idle';
+    stateTagEl.textContent = 'Ready';
+    timeEl.textContent = '60';
+    progressFillEl.style.width = '0%';
+    progressBarEl.setAttribute('aria-valuenow', '0');
+    statusEl.textContent = message;
+    resultEl.hidden = true;
+    leadEl.hidden = true;
+    paintPair();
+    paintControls();
+    refreshScores();
+  }
+
+  function paintCountdown(count) {
+    stageEl.dataset.state = 'countdown';
+    stateTagEl.textContent = 'Get ready';
+    leadEl.hidden = false;
+    leadNumEl.textContent = String(count);
+    timeEl.textContent = '60';
+    progressFillEl.style.width = '0%';
+    progressBarEl.setAttribute('aria-valuenow', '0');
+    statusEl.textContent = `Get ready... ${count}`;
+    resultEl.hidden = true;
+    paintControls();
+    refreshScores();
+  }
+
+  function paintRunning() {
+    stageEl.dataset.state = 'running';
+    stateTagEl.textContent = 'Running';
+    leadEl.hidden = true;
+    statusEl.textContent = 'Tap on each clean change. Keep going.';
+    resultEl.hidden = true;
+    paintControls();
+    refreshScores();
+  }
+
+  function paintDone(result, score) {
+    phase = 'done';
+    stageEl.dataset.state = 'done';
+    stateTagEl.textContent = 'Time is up';
+    timeEl.textContent = '0';
+    progressFillEl.style.width = '100%';
+    progressBarEl.setAttribute('aria-valuenow', '60');
+    resultEl.hidden = false;
+    resultScoreEl.textContent = `${score} ${score === 1 ? 'change' : 'changes'} in a minute`;
+    resultPairEl.textContent = chosenConfig.random
+      ? `${pairLabel(activePair)} · random pick`
+      : `Chord pair: ${pairLabel(activePair)}`;
+    resultBestEl.textContent = result.newBest
+      ? `New best for this pair! Saved: ${result.best} ${result.best === 1 ? 'change' : 'changes'}.`
+      : `Best for this pair: ${result.best} ${result.best === 1 ? 'change' : 'changes'}.`;
+    resultTipEl.textContent = chordChangesTip(score);
+    statusEl.textContent = `Time is up. You made ${score} ${score === 1 ? 'change' : 'changes'}.`;
+    leadEl.hidden = true;
+    paintControls();
+    refreshScores();
+  }
+
+  function finishRound() {
+    if (phase !== 'running') return;
+    phase = 'done';
+    stopTimers();
+    runToken += 1;
+    timeEl.textContent = '0';
+    const score = changes;
+    playBeep();
+    const result = store.recordChordChangesRound(activePair.id, score);
+    paintDone(result, score);
+  }
+
+  function updateClock() {
+    if (phase !== 'running') return;
+    const leftMs = Math.max(0, endAt - performance.now());
+    const elapsed = CHORD_CHANGES_ROUND_MS - leftMs;
+    const percent = Math.min(100, Math.round((elapsed / CHORD_CHANGES_ROUND_MS) * 100));
+    timeEl.textContent = String(Math.max(0, Math.ceil(leftMs / 1000)));
+    progressFillEl.style.width = `${percent}%`;
+    progressBarEl.setAttribute('aria-valuenow', String(Math.min(60, Math.round(elapsed / 1000))));
+    if (leftMs <= 0) finishRound();
+  }
+
+  function beginRun(token) {
+    if (token !== runToken) return;
+    phase = 'running';
+    changes = 0;
+    endAt = performance.now() + CHORD_CHANGES_ROUND_MS;
+    paintRunning();
+    playBeep();
+    updateClock();
+    clockTimer = window.setInterval(updateClock, 100);
+  }
+
+  function nextCountdown(token) {
+    if (token !== runToken || phase !== 'countdown') return;
+    countdownLeft -= 1;
+    if (countdownLeft <= 0) {
+      beginRun(token);
+      return;
+    }
+    paintCountdown(countdownLeft);
+    countdownTimer = window.setTimeout(() => nextCountdown(token), CHORD_CHANGES_COUNTDOWN_MS);
+  }
+
+  function startRound() {
+    if (isBusy()) return;
+    stopTimers();
+    runToken += 1;
+    const token = runToken;
+    phase = 'countdown';
+    countdownLeft = 3;
+    changes = 0;
+    endAt = 0;
+    paintCountdown(3);
+    countdownTimer = window.setTimeout(() => nextCountdown(token), CHORD_CHANGES_COUNTDOWN_MS);
+  }
+
+  function stopRound() {
+    const wasBusy = isBusy();
+    stopTimers();
+    runToken += 1;
+    paintIdle(wasBusy ? 'Stopped. No score saved. Tap Start to try again.' : DEFAULT_HINT);
+  }
+
+  function onStart() {
+    if (isBusy()) stopRound();
+    else startRound();
+  }
+
+  function onTap() {
+    if (phase !== 'running') return;
+    changes = Math.min(999, changes + 1);
+    paintControls();
+  }
+
+  function onUndo() {
+    if (phase !== 'running' || changes <= 0) return;
+    changes -= 1;
+    paintControls();
+  }
+
+  function onAgain() {
+    if (isBusy()) return;
+    startRound();
+  }
+
+  function onPickAnother() {
+    stopTimers();
+    runToken += 1;
+    paintIdle('Pick a new pair above, then tap Start.');
+    try {
+      pickerEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch { /* older browsers still keep the pair picker at the top */ }
+    const activeBtn = pairButtons.find((button) => button.dataset.ccPair === chosenConfig.id);
+    if (activeBtn) activeBtn.focus({ preventScroll: true });
+  }
+
+  function onPairClick(event) {
+    if (isBusy()) return;
+    const button = event.currentTarget;
+    const config = chordChangesPair(button.dataset.ccPair);
+    if (config.random) {
+      activePair = randomChordPair(activePair.id);
+      chosenConfig = config;
+    } else {
+      chosenConfig = config;
+      activePair = config;
+    }
+    paintIdle(DEFAULT_HINT);
+  }
+
+  pairButtons.forEach((button) => button.addEventListener('click', onPairClick));
+  startBtn.addEventListener('click', onStart);
+  tapBtn.addEventListener('click', onTap);
+  undoBtn.addEventListener('click', onUndo);
+  againBtn.addEventListener('click', onAgain);
+  pickAnotherBtn.addEventListener('click', onPickAnother);
+
+  paintIdle();
+
+  return () => {
+    stopTimers();
+    runToken += 1;
+    pairButtons.forEach((button) => button.removeEventListener('click', onPairClick));
+    startBtn.removeEventListener('click', onStart);
+    tapBtn.removeEventListener('click', onTap);
+    undoBtn.removeEventListener('click', onUndo);
+    againBtn.removeEventListener('click', onAgain);
+    pickAnotherBtn.removeEventListener('click', onPickAnother);
+  };
+}

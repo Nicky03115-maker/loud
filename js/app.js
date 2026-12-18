@@ -23,6 +23,7 @@ import { renderCalibrationHub, renderTunerCalibration, renderChordCalibration } 
 import { renderGear } from './views/gear.js';
 import { renderBadges } from './views/badges.js';
 import { renderChordTrainer } from './views/trainer.js';
+import { renderChordChanges } from './views/chord-changes.js';
 import { renderChordQuiz } from './views/chord-quiz.js';
 import { renderFretboard } from './views/fretboard.js';
 import { renderStrumming } from './views/strumming.js';
@@ -84,6 +85,7 @@ function parseRoute() {
   if (section === 'setlist') return { name: 'setlist', tab: 'songs' };
   if (section === 'lesson') return { name: 'lesson', id: parts[1] || '', tab: 'learn' };
   if (section === 'riff') return { name: 'riff', id: parts[1] || '', tab: 'learn' };
+  if (section === 'chordchanges' || (section === 'learn' && parts[1] === 'chordchanges')) return { name: 'chordChanges', tab: 'learn' };
   if (section === 'chord-trainer' || (section === 'learn' && parts[1] === 'chord-trainer')) {
     const offset = section === 'chord-trainer' ? 1 : 2;
     return { name: 'chordTrainer', pairA: parts[offset] || '', pairB: parts[offset + 1] || '', tab: 'learn' };
@@ -184,6 +186,9 @@ function renderRoute() {
     } else {
       ({ title } = renderMissing());
     }
+  } else if (route.name === 'chordChanges') {
+    assignedCleanup = renderChordChanges(view);
+    title = 'Chord Change Challenge';
   } else if (route.name === 'chordTrainer') {
     assignedCleanup = renderChordTrainer(view, { pairA: route.pairA, pairB: route.pairB });
     title = 'Chord Change Trainer';

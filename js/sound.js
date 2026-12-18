@@ -98,6 +98,30 @@ export function playStep() {
   addTone(c, { freq: 1108.73, start: now + 0.07, duration: 0.14, type: 'triangle', gain: 0.03 });
 }
 
+// The short two-note beep used by warm-up timers and the Chord Change Challenge.
+export function playBeep() {
+  if (!store.getSoundOn() || micIsActive()) return;
+  const c = getContext();
+  if (!c) return;
+  const now = c.currentTime + 0.02;
+  [
+    [880, 0, 0.16, 0.06],
+    [1174.66, 0.18, 0.26, 0.055]
+  ].forEach(([freq, delay, duration, gain]) => {
+    const osc = c.createOscillator();
+    const gainNode = c.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, now + delay);
+    gainNode.gain.setValueAtTime(0.0001, now + delay);
+    gainNode.gain.exponentialRampToValueAtTime(gain, now + delay + 0.015);
+    gainNode.gain.exponentialRampToValueAtTime(0.0001, now + delay + duration);
+    osc.connect(gainNode);
+    gainNode.connect(master);
+    osc.start(now + delay);
+    osc.stop(now + delay + duration + 0.03);
+  });
+}
+
 // A short, soft two-note chime for a finished Practice Timer target.
 export function playTimerChime() {
   if (!store.getSoundOn() || micIsActive()) return;

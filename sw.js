@@ -1,6 +1,6 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-const CACHE_VERSION = 'loud-shell-v132';
+const CACHE_VERSION = 'loud-shell-v133';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -22,6 +22,7 @@ const APP_SHELL = [
   './css/tuner.css',
   './css/warmups.css',
   './css/theme-packs.css',
+  './css/chord-changes.css',
   './js/app.js',
   './js/chord-library.js',
   './js/chord-listener.js',
@@ -30,6 +31,7 @@ const APP_SHELL = [
   './js/chord-quiz.js',
   './js/chords-by-ear.js',
   './js/chord-trainer.js',
+  './js/chord-changes.js',
   './js/data.js',
   './js/diagrams.js',
   './js/drum-beat.js',
@@ -135,6 +137,7 @@ const APP_SHELL = [
   './js/views/today.js',
   './js/views/tools.js',
   './js/views/trainer.js',
+  './js/views/chord-changes.js',
   './js/views/chord-quiz.js',
   './js/views/fretboard.js',
   './js/views/ear-training.js',

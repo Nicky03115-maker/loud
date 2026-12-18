@@ -5,6 +5,7 @@
 
 import { detailTopbar, esc } from '../ui.js';
 import { icon } from '../icons.js';
+import { playBeep } from '../sound.js';
 
 const WARMUPS = [
   {
@@ -118,52 +119,6 @@ const WARMUPS = [
     }
   }
 ];
-
-let audioCtx = null;
-
-function ensureAudio() {
-  if (typeof window === 'undefined') return null;
-  const AudioCtor = window.AudioContext || window.webkitAudioContext;
-  if (!AudioCtor) return null;
-  if (!audioCtx) {
-    try {
-      audioCtx = new AudioCtor();
-    } catch {
-      return null;
-    }
-  }
-  if (audioCtx.state === 'suspended') {
-    try {
-      const resumed = audioCtx.resume();
-      if (resumed && typeof resumed.catch === 'function') resumed.catch(() => {});
-    } catch { /* the timer still works without sound */ }
-  }
-  return audioCtx;
-}
-
-function playBeep() {
-  const c = ensureAudio();
-  if (!c) return;
-  try {
-    const now = c.currentTime + 0.02;
-    [
-      [880, 0, 0.16, 0.06],
-      [1174.66, 0.18, 0.26, 0.055]
-    ].forEach(([freq, delay, duration, gain]) => {
-      const osc = c.createOscillator();
-      const gainNode = c.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, now + delay);
-      gainNode.gain.setValueAtTime(0.0001, now + delay);
-      gainNode.gain.exponentialRampToValueAtTime(gain, now + delay + 0.015);
-      gainNode.gain.exponentialRampToValueAtTime(0.0001, now + delay + duration);
-      osc.connect(gainNode);
-      gainNode.connect(c.destination);
-      osc.start(now + delay);
-      osc.stop(now + delay + duration + 0.03);
-    });
-  } catch { /* sound can fail on old browsers */ }
-}
 
 function formatClock(ms) {
   const total = Math.max(0, Math.ceil(ms / 1000));
@@ -366,7 +321,6 @@ export function renderWarmups(view) {
         count = 0;
         paintCounter();
       }
-      ensureAudio();
       running = true;
       remainingAtStart = remaining;
       runStartedAt = performance.now();
@@ -391,12 +345,5 @@ export function renderWarmups(view) {
 
   return () => {
     stopFunctions.forEach((stop) => stop());
-    if (audioCtx) {
-      try {
-        const closing = audioCtx.close();
-        if (closing && typeof closing.catch === 'function') closing.catch(() => {});
-      } catch { /* audio cleanup should never block a page change */ }
-      audioCtx = null;
-    }
   };
 }
