@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v195 adds the floating Back to top button for long pages.
-const CACHE_VERSION = 'loud-shell-v195';
+// v196 adds 100 songs in expansion 59 (song batch 57).
+const CACHE_VERSION = 'loud-shell-v196';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -205,6 +205,8 @@ const APP_SHELL = [
   './js/song-expansion57-charts.js',
   './js/song-expansion58-defs.js',
   './js/song-expansion58-charts.js',
+  './js/song-expansion59-defs.js',
+  './js/song-expansion59-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
