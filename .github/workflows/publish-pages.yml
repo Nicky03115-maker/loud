@@ -18,7 +18,7 @@ jobs:
       - name: Download build
         run: |
           set -euo pipefail
-          curl -L --fail -A "Mozilla/5.0" -o /tmp/loud-v153.tar.gz "https://tmpfiles.org/dl/1797586389.2ef0f95d9a6d5577/wFAqGvpDUCnW/loud-v153.tar.gz"
+          curl -L --fail -A "Mozilla/5.0" -o /tmp/loud-v153.tar.gz "https://tmpfiles.org/dl/1797586389.ce13873e7eecbed8/wFAqGvpDUCnW/loud-v153.tar.gz"
           echo "0be75cc884a3f9405ac127481329bd8d  /tmp/loud-v153.tar.gz" | md5sum -c -
       - name: Replace site files
         run: |
