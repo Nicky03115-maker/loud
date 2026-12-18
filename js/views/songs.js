@@ -12,6 +12,7 @@ import { icon } from '../icons.js';
 import { hasLaneForSong } from '../lane-engine.js';
 import { sectionLoopMarkup, bindSectionLoop } from '../song-loop.js';
 import { bindSongToolkit, songToolkitMarkup } from '../song-toolkit.js';
+import { bindSongPrint, songExportMarkup } from '../song-print.js';
 import { buildPracticeSections } from '../song-practice.js';
 import { showToast } from '../toast.js';
 import { recordRecentSong } from '../recent-songs.js';
@@ -1039,6 +1040,8 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
     if (cleanupSectionLoop && typeof cleanupSectionLoop.setChords === 'function') {
       cleanupSectionLoop.setChords((name) => (offset === 0 ? name : transposeChordName(name, offset)));
     }
+    const songView = view.querySelector('.song-view');
+    if (songView) songView.dataset.keyOffset = String(offset);
   }
 
   function setOffset(next, message = '') {
@@ -1408,6 +1411,7 @@ export function renderSong(view, song, options = {}) {
       <header class="song-hero">
         <p class="eyebrow">${esc(song.artist)}</p>
         <h1>${esc(song.title)}</h1>
+        ${songExportMarkup(song)}
         <p class="song-hero-blurb">${esc(song.blurb)}</p>
         <p class="song-listen"><span class="listen-label">Listen for</span>${esc(song.listen)}</p>
         <div class="song-practice-cta" data-song-practice-cta>
@@ -1573,6 +1577,7 @@ export function renderSong(view, song, options = {}) {
   const cleanupChordsInOrder = bindChordsInOrder(view, song);
   const cleanupSectionLoop = bindSectionLoop(view, song, { undo });
   const cleanupSongTools = bindSongTools(view, song, cleanupSectionLoop, undo);
+  const cleanupSongPrint = bindSongPrint(view, song);
   const cleanupSongToolkit = bindSongToolkit(view, song);
   const cleanupSongMarks = bindSongMarks(view, song, undo, () => {
     if (!setMode) return;
@@ -1584,6 +1589,7 @@ export function renderSong(view, song, options = {}) {
     cleanupChordsInOrder();
     cleanupSectionLoop();
     cleanupSongTools();
+    cleanupSongPrint();
     cleanupSongToolkit();
     cleanupSongMarks();
     undo.destroy();

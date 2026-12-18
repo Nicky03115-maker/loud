@@ -21,6 +21,8 @@ export const ICONS = {
   wave: svg('<path d="M3 12h3l2.2-6 3.6 12 3-9 2 3H21"/>'),
   metro: svg('<path d="M9.2 3h5.6l4.2 18H5L9.2 3Z"/><path d="m12 16 4.3-9.2"/>'),
   grid: svg('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/>'),
+  print: svg('<path d="M7 8V4h10v4"/><rect x="4" y="8" width="16" height="9" rx="2"/><path d="M7 14h10v6H7z"/>'),
+  download: svg('<path d="M12 4v10M8 11l4 4 4-4M5 19h14"/>'),
   bolt: `<svg class="icon icon-bolt" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.2 1.8 4.2 13.4h6L8.6 22.2 20 10.2h-6.6l-.2-8.4Z" fill="currentColor"/></svg>`,
   flame: svg('<path d="M12 3c.6 3.4 5.4 5.5 5.4 10.2A5.4 5.4 0 0 1 12 18.9a5.4 5.4 0 0 1-5.4-5.7C6.6 10.2 9 8.8 9.8 6.5c1 1 1.6 2 1.8 3.1.8-1.8.7-4.3.4-6.6Z"/><path d="M12 18.9c-1.6 0-2.8-1.2-2.8-2.8 0-1.4 1-2.2 1.6-3.4.8.6 1.2 1.3 1.3 2.1.4-.4.9-.7 1.4-.8.8.6 1.3 1.4 1.3 2.2 0 1.5-1.2 2.7-2.8 2.7Z"/>'),
   coin: svg('<circle cx="12" cy="12" r="8.5"/><path d="m12 7.3 1.4 2.9 3.2.4-2.3 2.2.6 3.2-2.9-1.6-2.9 1.6.6-3.2-2.3-2.2 3.2-.4L12 7.3Z"/>'),

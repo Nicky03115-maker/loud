@@ -4,6 +4,7 @@ import { SONGS } from '../data.js';
 import { store } from '../store.js';
 import { detailTopbar, esc } from '../ui.js';
 import { icon } from '../icons.js';
+import { bindSetlistPrint } from '../song-print.js';
 
 const SONG_BY_ID = new Map(SONGS.map((song) => [song.id, song]));
 const MAX_RESULTS = 20;
@@ -131,6 +132,7 @@ export function renderSetlist(view) {
       </label>
       <p id="setlist-top-title" class="setlist-total" data-setlist-total>${esc(totalLine(initialItems))}</p>
       <div data-setlist-start-wrap>${startMarkup(initialItems)}</div>
+      <button type="button" class="song-export-btn setlist-print-btn" data-setlist-print${initialItems.length ? '' : ' disabled'}>${icon('print')}<span>Print setlist</span></button>
       <p class="setlist-status" data-setlist-status role="status" aria-live="polite"></p>
     </section>
 
@@ -160,6 +162,7 @@ export function renderSetlist(view) {
   const searchInput = view.querySelector('[data-setlist-search]');
   const resultCount = view.querySelector('[data-setlist-result-count]');
   const resultsEl = view.querySelector('[data-setlist-results]');
+  const printBtn = view.querySelector('[data-setlist-print]');
 
   function setMessage(text) {
     if (statusEl) statusEl.textContent = text;
@@ -179,6 +182,7 @@ export function renderSetlist(view) {
     if (nameInput && document.activeElement !== nameInput) nameInput.value = current.name;
     if (totalEl) totalEl.textContent = totalLine(items);
     if (startWrap) startWrap.innerHTML = startMarkup(items);
+    if (printBtn) printBtn.disabled = items.length === 0;
     if (listWrap) listWrap.innerHTML = listMarkup(items);
     paintResults();
   }
@@ -258,8 +262,13 @@ export function renderSetlist(view) {
     nameInput.addEventListener('keydown', onNameKey);
   }
   paintResults();
+  const cleanupSetlistPrint = bindSetlistPrint(view, {
+    getTitle: () => store.getSetlist().name,
+    getSongs: () => itemsFor(store.getSetlist())
+  });
 
   return () => {
+    cleanupSetlistPrint();
     view.removeEventListener('click', onClick);
     if (searchInput) searchInput.removeEventListener('input', onSearch);
     if (nameInput) {
