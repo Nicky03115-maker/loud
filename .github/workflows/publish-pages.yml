@@ -1,0 +1,44 @@
+name: Publish LOUD v213
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download and verify archive
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://tmpfiles.org/dl/1797628412.3092b4bfbd1c9075/wXAeBL7repgM/loud-v213.tar.gz" -o /tmp/loud-v213.tar.gz
+          echo "5028b109d88b0859fcacb862e3e47507  /tmp/loud-v213.tar.gz" | md5sum -c -
+          rm -rf /tmp/loud-site
+          mkdir -p /tmp/loud-site
+          tar -xzf /tmp/loud-v213.tar.gz -C /tmp/loud-site
+          test -f /tmp/loud-site/index.html
+          test -f /tmp/loud-site/sw.js
+          test -f /tmp/loud-site/js/song-expansion67-defs.js
+          test -f /tmp/loud-site/js/song-expansion67-charts.js
+          test ! -e /tmp/loud-site/.github
+          grep -q "loud-shell-v213" /tmp/loud-site/sw.js
+          grep -q "song-expansion67-defs.js" /tmp/loud-site/sw.js
+          grep -q "song-expansion67-charts.js" /tmp/loud-site/sw.js
+      - name: Publish files to main
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name README.md -exec rm -rf {} +
+          rsync -a /tmp/loud-site/ ./
+          git add -A
+          git rm -rf --ignore-unmatch .github
+          test ! -e .github
+          git commit -m "Publish LOUD v213"
+          git push origin main
