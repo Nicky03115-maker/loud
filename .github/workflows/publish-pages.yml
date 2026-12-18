@@ -1,0 +1,34 @@
+name: Publish LOUD v138
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: ${{ !contains(github.event.head_commit.message, 'Publish built LOUD site') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and extract site
+        run: |
+          set -euo pipefail
+          curl -fsSL https://tmpfiles.org/wJATG9mg2l46/loud-v138.tar.gz -o /tmp/page.html
+          URL=$(grep -oE 'https://tmpfiles\.org/dl/[^"]+' /tmp/page.html | head -1)
+          curl -fsSL "$URL" -o /tmp/loud.tar.gz
+          echo "29c1158868de46233e465bb166fa1343  /tmp/loud.tar.gz" | md5sum -c -
+          tar -xzf /tmp/loud.tar.gz -C .
+          rm -rf .github
+
+      - name: Commit and push site
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish built LOUD site"
+          git push origin main
