@@ -6,6 +6,7 @@ import { icon } from './icons.js';
 import { topbar } from './ui.js';
 import { showToast } from './toast.js';
 import { initUpdateNotice } from './update-notice.js';
+import { initBackToTop } from './back-to-top.js';
 import { installTapSounds } from './sound.js';
 import { store } from './store.js';
 import { renderLearn, renderLesson } from './views/learn.js';
@@ -51,6 +52,7 @@ const TABS = [
 
 const view = document.getElementById('view');
 const tabbar = document.getElementById('tabbar');
+const backToTop = initBackToTop();
 let cleanup = null;
 
 tabbar.innerHTML = TABS.map((tab) => `
@@ -316,9 +318,16 @@ function renderRoute() {
 
   cleanup = typeof assignedCleanup === 'function' ? assignedCleanup : null;
   view.dataset.route = route.name;
+  const showBackToTop = route.name === 'songs'
+    || route.name === 'learn'
+    || route.name === 'song'
+    || route.name === 'myProgress'
+    || (route.name === 'tools' && route.tool === 'chords');
+  view.dataset.backToTop = showBackToTop ? 'on' : 'off';
   setActiveTab(route.tab);
   document.title = `${title} · LOUD`;
   window.scrollTo(0, 0);
+  backToTop.setEnabled(showBackToTop);
   view.classList.remove('page-enter');
   void view.offsetWidth;
   view.classList.add('page-enter');

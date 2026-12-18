@@ -1,0 +1,61 @@
+/* Quiet back-to-top button for long pages. It sits above the floating tab bar. */
+
+.back-to-top {
+  position: fixed;
+  z-index: 45;
+  right: max(16px, calc((100vw - var(--app-w)) / 2 + 18px));
+  bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 24px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card-2);
+  color: var(--ink);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.back-to-top[hidden] {
+  display: none !important;
+}
+
+.back-to-top:active {
+  transform: translateY(1px);
+}
+
+.back-to-top:focus-visible {
+  outline: 2px solid var(--orange-hot);
+  outline-offset: 2px;
+}
+
+/* Leave room below the last control so the floating button does not cover it. */
+.view[data-back-to-top="on"] {
+  padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 108px);
+}
+
+@media (max-width: 350px) {
+  .back-to-top {
+    right: 12px;
+    min-height: 42px;
+    padding: 9px 12px;
+    font-size: 12.5px;
+  }
+}
+
+@media print {
+  .back-to-top {
+    display: none !important;
+  }
+}
