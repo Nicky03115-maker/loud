@@ -1,0 +1,141 @@
+// Loose chord matching for the "Chords I know" song filter.
+// Reads loud.knownChords.v1, falls back to the starter open chords, and checks
+// the chords in the main chart (or the easy version when asked).
+
+export const STARTER_KNOWN_CHORDS = ['Em', 'C', 'Am', 'G', 'A', 'D', 'E'];
+const KNOWN_CHORDS_KEY = 'loud.knownChords.v1';
+
+const ROOT_CANON = {
+  C: 'C', 'C#': 'C#', Db: 'C#',
+  D: 'D', 'D#': 'Eb', Eb: 'Eb',
+  E: 'E', F: 'F', 'F#': 'F#', Gb: 'F#',
+  G: 'G', 'G#': 'Ab', Ab: 'Ab',
+  A: 'A', 'A#': 'Bb', Bb: 'Bb', B: 'B'
+};
+
+// Loose name: slash bass ignored (D/F# -> D), extensions ignored (Cadd9 -> C),
+// minor quality kept (Em7 -> Em), N.C. ignored.
+export function looseChordName(name) {
+  const raw = String(name || '').trim();
+  if (!raw || /^(n\.?c\.?|no ?chord)$/i.test(raw)) return '';
+  const base = raw.split('/')[0].trim();
+  const match = base.match(/^([A-G][#b]?)(.*)$/);
+  if (!match) return base;
+  const root = ROOT_CANON[match[1]] || match[1];
+  const suffix = match[2] || '';
+  const minor = /^m(?!aj)/.test(suffix);
+  return `${root}${minor ? 'm' : ''}`;
+}
+
+function cleanKnownList(value) {
+  const source = Array.isArray(value) ? value : (value && Array.isArray(value.chords) ? value.chords : []);
+  const out = [];
+  for (const raw of source) {
+    const name = typeof raw === 'string' ? raw.trim() : '';
+    if (!name || name.length > 16 || out.includes(name)) continue;
+    out.push(name);
+    if (out.length >= 80) break;
+  }
+  return out;
+}
+
+// Read straight from localStorage so a chord picker change is seen at once.
+export function readKnownChordList() {
+  try {
+    const raw = window.localStorage.getItem(KNOWN_CHORDS_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    const list = cleanKnownList(parsed);
+    if (list.length) return list;
+  } catch {
+    // Fall through to the starter set.
+  }
+  return STARTER_KNOWN_CHORDS.slice();
+}
+
+export function knownChordSet(names) {
+  const set = new Set();
+  (Array.isArray(names) ? names : []).forEach((name) => {
+    const clean = looseChordName(name);
+    if (clean) set.add(clean);
+  });
+  if (!set.size) STARTER_KNOWN_CHORDS.forEach((name) => set.add(looseChordName(name)));
+  return set;
+}
+
+function easyChordNames(song) {
+  const out = [];
+  const seen = new Set();
+  const add = (raw) => {
+    const name = typeof raw === 'string' ? raw : (raw && raw.name);
+    const clean = looseChordName(name);
+    if (!clean || seen.has(clean)) return;
+    seen.add(clean);
+    out.push(clean);
+  };
+  const list = song && song.easyVersion && Array.isArray(song.easyVersion.chords) ? song.easyVersion.chords : [];
+  list.forEach(add);
+  return out;
+}
+
+function chartChordNames(song) {
+  const out = [];
+  const seen = new Set();
+  const add = (raw) => {
+    const name = typeof raw === 'string' ? raw : (raw && raw.name);
+    const clean = looseChordName(name);
+    if (!clean || seen.has(clean)) return;
+    seen.add(clean);
+    out.push(clean);
+  };
+  if (song && Array.isArray(song.sections) && song.sections.length) {
+    song.sections.forEach((section) => {
+      (section.bars || []).forEach((bar) => {
+        (bar || []).forEach(add);
+      });
+    });
+  } else if (song && Array.isArray(song.progression) && song.progression.length) {
+    song.progression.forEach((bar) => (bar || []).forEach(add));
+  } else if (song && Array.isArray(song.chords)) {
+    song.chords.forEach((chord) => add(chord));
+  }
+  return out;
+}
+
+// Build the chord index once, then cache the matching ids for the active set.
+export function createKnownChordsMatcher(songs) {
+  let index = null;
+  let cacheKey = '';
+  let cache = { list: STARTER_KNOWN_CHORDS.slice(), allowed: knownChordSet(STARTER_KNOWN_CHORDS), ids: new Set() };
+
+  function ensureIndex() {
+    if (index) return index;
+    index = new Map();
+    (Array.isArray(songs) ? songs : []).forEach((song) => {
+      if (!song || !song.id) return;
+      index.set(song.id, {
+        main: chartChordNames(song),
+        easy: easyChordNames(song)
+      });
+    });
+    return index;
+  }
+
+  return {
+    prepare(names, options = {}) {
+      const list = Array.isArray(names) && names.length ? names.slice() : STARTER_KNOWN_CHORDS.slice();
+      const easy = Boolean(options.easy);
+      const key = `${easy ? 'easy' : 'main'}|${list.join('\u0001')}`;
+      if (key === cacheKey) return cache;
+      const allowed = knownChordSet(list);
+      const ids = new Set();
+      ensureIndex().forEach((entry, id) => {
+        const chords = easy ? entry.easy : entry.main;
+        if (!chords.length) return;
+        if (chords.every((name) => allowed.has(name))) ids.add(id);
+      });
+      cache = { list, allowed, ids };
+      cacheKey = key;
+      return cache;
+    }
+  };
+}

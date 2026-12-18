@@ -5256,6 +5256,55 @@
   background: rgba(255, 90, 31, 0.18);
 }
 
+/* Chords I know filter note above the song list */
+.known-filter-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.known-filter-note[hidden] {
+  display: none;
+}
+
+.known-filter-set {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.known-filter-set strong {
+  color: var(--ink);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.known-filter-count {
+  color: var(--muted);
+}
+
+.known-filter-change {
+  color: var(--orange-hot);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (max-width: 360px) {
+  .known-filter-note {
+    padding: 9px 10px;
+    font-size: 12.5px;
+  }
+}
+
 .song-fingerings {
   margin-top: 14px;
   border: 1px solid var(--line);
