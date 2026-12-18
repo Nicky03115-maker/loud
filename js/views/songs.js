@@ -57,6 +57,57 @@ const BROWSER = {
   query: '',
   filters: { artist: '', difficulty: '', tuning: '', key: '', status: '', learned: false, favourite: false, new: false, known: false }
 };
+const RECENT_SEARCH_KEY = 'loud.recentSearches.v1';
+const RECENT_SEARCH_LIMIT = 5;
+
+function normalizeRecentSearches(value) {
+  if (!Array.isArray(value)) return [];
+  const list = [];
+  const seen = new Set();
+  value.forEach((item) => {
+    if (typeof item !== 'string') return;
+    const query = item.trim();
+    if (!query) return;
+    const folded = query.toLowerCase();
+    if (seen.has(folded)) return;
+    seen.add(folded);
+    list.push(query);
+  });
+  return list.slice(0, RECENT_SEARCH_LIMIT);
+}
+
+function readRecentSearches() {
+  try {
+    const raw = localStorage.getItem(RECENT_SEARCH_KEY);
+    if (!raw) return [];
+    return normalizeRecentSearches(JSON.parse(raw));
+  } catch {
+    return [];
+  }
+}
+
+function saveRecentSearches(list) {
+  const clean = normalizeRecentSearches(list);
+  try {
+    localStorage.setItem(RECENT_SEARCH_KEY, JSON.stringify(clean));
+  } catch {
+    // Storage can be blocked in private mode. Keep the in-memory list usable.
+  }
+  return clean;
+}
+
+function recordRecentSearch(raw) {
+  const query = String(raw || '').trim();
+  const current = readRecentSearches();
+  if (!query) return current;
+  const folded = query.toLowerCase();
+  return saveRecentSearches([query, ...current.filter((item) => item.toLowerCase() !== folded)]);
+}
+
+function clearRecentSearches() {
+  return saveRecentSearches([]);
+}
+
 const MAX_KEY_STEPS = 6;
 const BAND_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const CHART_BY_KEY = new Map();
@@ -1205,6 +1256,7 @@ export function renderSongs(view) {
   const setlist = store.getSetlist();
   const setlistCount = setlist.songs.length;
   prepareKnownFilter();
+  let recentSearches = readRecentSearches();
   const initial = browserParts();
   const initialProgress = browserProgress();
   const activeCount = activeFilterCount();
@@ -1260,6 +1312,13 @@ export function renderSongs(view) {
         <span class="song-search-label">Search</span>
         <input id="song-search-input" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="Search song, band or artist" value="${esc(BROWSER.query)}" data-song-search aria-label="Search song, band or artist">
       </label>
+      <div class="recent-searches" data-recent-searches role="group" aria-label="Recent searches" hidden>
+        <div class="recent-searches-head">
+          <span class="recent-searches-label">Recent searches</span>
+          <button type="button" class="recent-searches-clear" data-recent-searches-clear>Clear</button>
+        </div>
+        <div class="recent-searches-chips" data-recent-searches-chips></div>
+      </div>
       <div class="song-views" role="tablist" aria-label="Song views">
         <button type="button" class="song-view-btn${BROWSER.view === 'all' ? ' is-active' : ''}" role="tab" aria-selected="${BROWSER.view === 'all' ? 'true' : 'false'}" data-song-view="all">
           All songs <span class="song-view-count">${entries.length}</span>
@@ -1336,6 +1395,9 @@ export function renderSongs(view) {
   const listEl = view.querySelector('[data-song-list]');
   const countEl = view.querySelector('[data-song-count]');
   const searchInput = view.querySelector('[data-song-search]');
+  const recentEl = view.querySelector('[data-recent-searches]');
+  const recentChipsEl = view.querySelector('[data-recent-searches-chips]');
+  const recentClearEl = view.querySelector('[data-recent-searches-clear]');
   const tabs = [...view.querySelectorAll('[data-song-view]')];
   const filterEls = [...view.querySelectorAll('[data-song-filter]')];
   const toggleEls = [...view.querySelectorAll('[data-song-filter-toggle]')];
@@ -1357,6 +1419,29 @@ export function renderSongs(view) {
     if (knownCountEl) {
       knownCountEl.textContent = `${matchCount} ${matchCount === 1 ? 'song matches' : 'songs match'}`;
     }
+  };
+
+  let recentSearchTimer = 0;
+
+  const renderRecentSearches = () => {
+    if (!recentEl || !recentChipsEl) return;
+    recentChipsEl.innerHTML = recentSearches.map((query) => `
+      <button type="button" class="recent-search-chip" data-recent-search="${esc(query)}" title="${esc(query)}">${esc(query)}</button>`).join('');
+    recentEl.hidden = recentSearches.length === 0 || BROWSER.query.trim() !== '';
+  };
+
+  const cancelRecentSearchTimer = () => {
+    if (!recentSearchTimer) return;
+    window.clearTimeout(recentSearchTimer);
+    recentSearchTimer = 0;
+  };
+
+  const commitRecentSearch = (raw) => {
+    cancelRecentSearchTimer();
+    const query = String(raw || '').trim();
+    if (!query) return;
+    recentSearches = recordRecentSearch(query);
+    if (view.isConnected) renderRecentSearches();
   };
 
   const syncControls = () => {
@@ -1395,6 +1480,7 @@ export function renderSongs(view) {
       tab.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     syncControls();
+    renderRecentSearches();
   };
 
   tabs.forEach((tab) => {
@@ -1406,8 +1492,46 @@ export function renderSongs(view) {
 
   searchInput.addEventListener('input', () => {
     BROWSER.query = searchInput.value;
+    cancelRecentSearchTimer();
     refresh();
+    const query = BROWSER.query.trim();
+    if (!query) return;
+    recentSearchTimer = window.setTimeout(() => {
+      recentSearchTimer = 0;
+      commitRecentSearch(query);
+    }, 650);
   });
+
+  searchInput.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    commitRecentSearch(searchInput.value);
+  });
+
+  searchInput.addEventListener('change', () => {
+    commitRecentSearch(searchInput.value);
+  });
+
+  if (recentChipsEl) {
+    recentChipsEl.addEventListener('click', (event) => {
+      const chip = event.target.closest('[data-recent-search]');
+      if (!chip) return;
+      const query = chip.dataset.recentSearch || '';
+      if (!query.trim()) return;
+      cancelRecentSearchTimer();
+      BROWSER.query = query;
+      searchInput.value = query;
+      refresh();
+    });
+  }
+
+  if (recentClearEl) {
+    recentClearEl.addEventListener('click', () => {
+      cancelRecentSearchTimer();
+      recentSearches = clearRecentSearches();
+      renderRecentSearches();
+    });
+  }
 
   filterEls.forEach((el) => {
     el.addEventListener('change', () => {
@@ -1471,6 +1595,7 @@ export function renderSongs(view) {
 
   syncControls();
   syncKnownNote(initial.matchCount);
+  renderRecentSearches();
 }
 
 function songMoreMarkup(song) {

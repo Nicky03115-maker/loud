@@ -3678,6 +3678,109 @@ html[data-theme="contrast"] .lib-random-note {
   outline-offset: 2px;
 }
 
+.recent-searches {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.recent-searches[hidden] {
+  display: none;
+}
+
+.recent-searches-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.recent-searches-label {
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.recent-searches-clear {
+  min-height: 32px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.recent-searches-clear:hover,
+.recent-searches-clear:focus-visible {
+  color: var(--orange);
+}
+
+.recent-searches-clear:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 1px;
+}
+
+.recent-searches-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.recent-search-chip {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 6px 11px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.recent-search-chip:hover {
+  border-color: rgba(255, 128, 64, 0.55);
+  color: var(--ink);
+}
+
+.recent-search-chip:focus-visible {
+  border-color: var(--orange);
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.recent-search-chip:active {
+  transform: scale(0.98);
+}
+
+html[data-theme="light"] .recent-search-chip,
+html[data-theme="contrast"] .recent-search-chip {
+  border-color: rgba(0, 0, 0, 0.35);
+  background: #ffffff;
+  color: #111827;
+}
+
 .song-views {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -8808,7 +8911,8 @@ html[data-theme="contrast"] .tool-timer-pick:not(.is-active) small {
   .band-index,
   .quick-grid,
   .tap-tempo-card,
-  .song-know {
+  .song-know,
+  .recent-searches {
     display: none !important;
   }
 }
