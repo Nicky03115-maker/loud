@@ -5,7 +5,7 @@ import { EASY_SHAPES, easyChordFor } from '../data.js';
 import { chordDiagram } from '../diagrams.js';
 import { esc, topbar } from '../ui.js';
 import { icon } from '../icons.js';
-import { createTuner, tuningNotesHTML } from '../tuner.js';
+import { createReferenceNotes, createTuner, referenceNotesMarkup, tuningNotesHTML } from '../tuner.js';
 import { TUNINGS, getTuning } from '../tuner-engine.js';
 import { createMetronome } from '../metronome.js';
 import { store } from '../store.js';
@@ -145,6 +145,8 @@ function tunerMarkup() {
           <button type="button" class="btn btn-secondary btn-block tuner-auto-btn" data-tuner-auto aria-pressed="false">${icon('wave')} <span data-tuner-auto-label>Auto tune</span></button>
         </div>
       </div>
+
+      ${referenceNotesMarkup()}
 
       <div class="sheet strip-card">
         <div class="section-head">
@@ -886,7 +888,11 @@ export function renderTools(view, tool) {
 
   if (active === 'tuner') {
     const controller = createTuner(view.querySelector('[data-tuner]'));
-    return () => controller.destroy();
+    const referenceNotes = createReferenceNotes(view.querySelector('[data-reference-notes]'));
+    return () => {
+      controller.destroy();
+      referenceNotes.destroy();
+    };
   }
 
   if (active === 'metronome') {

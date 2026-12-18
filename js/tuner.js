@@ -8,6 +8,7 @@ import { store } from './store.js';
 import { icon } from './icons.js';
 import { playSuccess } from './sound.js';
 import { recordTunerString } from './extras.js';
+import { primeAudio } from './mic.js';
 
 const PITCH_OPTIONS = { minFreq: 50, maxFreq: 1200 };
 const DETECT_EVERY_MS = 80;
@@ -122,6 +123,156 @@ export function tuningNotesHTML(tuning) {
   return tuning.strings.map((item, index) => (
     `<span class="tuning-note-chip"><small>${TUNING_ORDINALS[index] || ''}</small><strong>${esc(item.name)}</strong></span>`
   )).join('');
+}
+
+// Open strings in the order the tuner shows them for a left-handed player:
+// string 1 (thin high e) on the left, string 6 (low E) on the right.
+const REFERENCE_NOTES = [
+  { id: 'high-e', label: 'high e', number: 1, hz: 329.63, text: '329.63' },
+  { id: 'b', label: 'B', number: 2, hz: 246.94, text: '246.94' },
+  { id: 'g', label: 'G', number: 3, hz: 196, text: '196' },
+  { id: 'd', label: 'D', number: 4, hz: 146.83, text: '146.83' },
+  { id: 'a', label: 'A', number: 5, hz: 110, text: '110' },
+  { id: 'low-e', label: 'low E', number: 6, hz: 82.41, text: '82.41' }
+];
+
+export function referenceNotesMarkup() {
+  const buttons = REFERENCE_NOTES.map((note) => `
+    <button type="button" class="reference-note-btn" data-reference-note="${note.id}" data-ref-string="${note.number}" data-note="${esc(note.label)}" data-frequency="${note.hz}" aria-label="Play ${esc(note.label)}, ${note.text} hertz" aria-pressed="false">
+      <strong>${esc(note.label)}</strong>
+      <span>${note.text} Hz</span>
+    </button>`).join('');
+
+  return `
+      <section class="sheet reference-notes-card" data-reference-notes aria-labelledby="reference-notes-title">
+        <div class="section-head reference-notes-head">
+          <h2 id="reference-notes-title">Reference notes</h2>
+        </div>
+        <p class="reference-notes-line">Tap a string to hear it, then match it with your tuner.</p>
+        <div class="reference-notes-grid" role="group" aria-label="Open string reference notes">${buttons}
+        </div>
+      </section>`;
+}
+
+export function createReferenceNotes(root) {
+  if (!root) return { destroy() {} };
+  const buttons = Array.from(root.querySelectorAll('[data-reference-note]'));
+  let active = null;
+
+  function clearButton(button) {
+    if (!button) return;
+    button.classList.remove('is-playing');
+    button.setAttribute('aria-pressed', 'false');
+  }
+
+  function disconnect(entry) {
+    if (!entry) return;
+    try { entry.osc.disconnect(); } catch { /* already gone */ }
+    try { entry.gain.disconnect(); } catch { /* already gone */ }
+    if (entry.filter) {
+      try { entry.filter.disconnect(); } catch { /* already gone */ }
+    }
+  }
+
+  // Fade the current note out before stopping it so there is no click or pop.
+  function stopActive(fade = 0.05) {
+    if (!active) return;
+    const entry = active;
+    active = null;
+    clearButton(entry.button);
+    const now = typeof entry.ctx.currentTime === 'number' ? entry.ctx.currentTime : 0;
+    try {
+      const gainParam = entry.gain.gain;
+      if (typeof gainParam.cancelAndHoldAtTime === 'function') gainParam.cancelAndHoldAtTime(now);
+      else gainParam.cancelScheduledValues(now);
+      const level = Math.max(Number(gainParam.value) || 0, 0.0001);
+      gainParam.setValueAtTime(level, now);
+      gainParam.exponentialRampToValueAtTime(0.0001, now + fade);
+    } catch { /* stop below is enough */ }
+    try { entry.osc.stop(now + fade + 0.02); } catch { try { entry.osc.stop(); } catch { /* already stopped */ } }
+    entry.osc.addEventListener('ended', () => disconnect(entry), { once: true });
+  }
+
+  function play(button) {
+    const frequency = Number(button.dataset.frequency);
+    if (!Number.isFinite(frequency) || frequency <= 0) return;
+
+    // Always stop the last reference note before starting the new one.
+    stopActive(0.05);
+
+    // Called inside the tap so iPhone Safari unlocks audio on the first press.
+    const ctx = primeAudio();
+    if (!ctx || typeof ctx.createOscillator !== 'function' || typeof ctx.createGain !== 'function') return;
+
+    try {
+      if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+        const resumed = ctx.resume();
+        if (resumed && typeof resumed.catch === 'function') resumed.catch(() => {});
+      }
+
+      const now = typeof ctx.currentTime === 'number' ? ctx.currentTime : 0;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      let filter = null;
+      if (typeof ctx.createBiquadFilter === 'function') {
+        filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(Math.max(900, Math.min(3200, frequency * 8)), now);
+        filter.Q.setValueAtTime(0.7, now);
+      }
+
+      osc.type = 'triangle';
+      osc.frequency.value = frequency;
+      osc.frequency.setValueAtTime(frequency, now);
+
+      const attack = 0.025;
+      const duration = 2.5;
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.24, now + attack);
+      gain.gain.exponentialRampToValueAtTime(0.16, now + attack + 0.18);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(gain);
+      if (filter) {
+        gain.connect(filter);
+        filter.connect(ctx.destination);
+      } else {
+        gain.connect(ctx.destination);
+      }
+
+      osc.start(now);
+      osc.stop(now + duration + 0.08);
+
+      const entry = { ctx, osc, gain, filter, button };
+      active = entry;
+      button.classList.add('is-playing');
+      button.setAttribute('aria-pressed', 'true');
+      osc.addEventListener('ended', () => {
+        if (active === entry) {
+          active = null;
+          clearButton(button);
+        }
+        disconnect(entry);
+      }, { once: true });
+    } catch { /* no audio available; leave the tuner untouched */ }
+  }
+
+  function onClick(event) {
+    const button = event.target.closest('[data-reference-note]');
+    if (!button || !root.contains(button)) return;
+    play(button);
+  }
+
+  root.addEventListener('click', onClick);
+
+  return {
+    destroy() {
+      root.removeEventListener('click', onClick);
+      stopActive(0.03);
+      buttons.forEach(clearButton);
+    }
+  };
 }
 
 export function createTuner(root) {
