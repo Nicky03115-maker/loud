@@ -7619,6 +7619,65 @@ html[data-theme='contrast'] .trainer-diagram .fret-finger {
   height: 14px;
 }
 
+.today-tip-card {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-color: var(--line);
+  background: var(--card);
+}
+
+.today-tip-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.today-tip-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: var(--yellow);
+}
+
+.today-tip-icon .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.today-tip-card .today-tip-eyebrow {
+  margin: 0;
+  color: var(--yellow);
+  font-size: 11.5px;
+}
+
+.today-tip-text {
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.today-tip-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+.today-tip-card .today-tip-btn {
+  min-height: 44px;
+  padding: 7px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  gap: 6px;
+}
+
+.today-tip-card .today-tip-btn .icon {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+}
+
 .today-summary-card {
   margin-bottom: 16px;
   padding: 16px;
@@ -8041,6 +8100,12 @@ html[data-theme='contrast'] .today-recent-arrow {
   }
   .today-next-badge-progress {
     font-size: 12px;
+  }
+  .today-tip-card {
+    padding: 10px 12px;
+  }
+  .today-tip-text {
+    font-size: 14px;
   }
   .today-summary-card {
     padding: 13px;

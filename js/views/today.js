@@ -9,6 +9,7 @@ import { addPracticeSession, readPracticeLog } from '../practice-timer.js';
 import { avatarBadgeMarkup } from '../shop.js';
 import { prepareSongsSearch } from './songs.js';
 import { getGoalsSummary } from '../goals.js';
+import { GUITAR_TIPS, getTipOfDay } from '../tip-of-day.js';
 import { store } from '../store.js';
 import { getSongOfDay, shuffleSongOfDay, songOfDayMeta } from '../song-of-the-day.js';
 import { getRecentSongs } from '../recent-songs.js';
@@ -58,6 +59,20 @@ function nextBadgeHTML(badges) {
       <span class="today-next-badge-progress" data-today-next-badge-progress>${esc(progress)}</span>
       <span class="today-next-badge-arrow" aria-hidden="true">${icon('arrowRight')}</span>
     </a>`;
+}
+
+function tipOfDayCardHTML(text) {
+  return `
+    <section class="sheet today-tip-card" aria-labelledby="today-tip-title" data-today-tip-card>
+      <div class="today-tip-head">
+        <span class="today-tip-icon" aria-hidden="true">${icon('bolt')}</span>
+        <p class="eyebrow today-tip-eyebrow" id="today-tip-title">Tip of the Day</p>
+      </div>
+      <p class="today-tip-text" data-today-tip-text aria-live="polite" aria-atomic="true">${esc(text)}</p>
+      <div class="today-tip-foot">
+        <button type="button" class="btn btn-secondary today-tip-btn" data-today-tip-next aria-label="Show another guitar tip">${icon('reset')} <span>Another tip</span></button>
+      </div>
+    </section>`;
 }
 
 function recentSongsForToday() {
@@ -346,6 +361,7 @@ function celebrateCopy(reward) {
 
 export function renderToday(view) {
   const now = new Date();
+  let tipOffset = 0;
   let state = getToday(now);
   let doneCount = todayDoneCount(state);
   let coinInfo = doneCount === TODAY_TOTAL ? recordTodayComplete(now) : null;
@@ -389,6 +405,8 @@ export function renderToday(view) {
         <button type="submit" class="today-search-btn" data-today-search-submit>Search</button>
       </form>
     </section>
+
+    ${tipOfDayCardHTML(getTipOfDay(now, tipOffset))}
 
     <section class="sheet today-summary-card" aria-labelledby="today-summary-title">
       <div class="today-summary-body">
@@ -522,6 +540,15 @@ export function renderToday(view) {
       }
       prepareSongsSearch(query);
       window.location.hash = '#/songs';
+    });
+  }
+
+  const tipNextBtn = view.querySelector('[data-today-tip-next]');
+  const tipTextEl = view.querySelector('[data-today-tip-text]');
+  if (tipNextBtn && tipTextEl) {
+    tipNextBtn.addEventListener('click', () => {
+      tipOffset = (tipOffset + 1) % GUITAR_TIPS.length;
+      tipTextEl.textContent = getTipOfDay(now, tipOffset);
     });
   }
 

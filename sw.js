@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v203 adds song batch 60: 100 songs across five lanes.
-const CACHE_VERSION = 'loud-shell-v203';
+// v204 adds a Tip of the Day card on Today.
+const CACHE_VERSION = 'loud-shell-v204';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -221,6 +221,7 @@ const APP_SHELL = [
   './js/store.js',
   './js/strumming-patterns.js',
   './js/tap-tempo.js',
+  './js/tip-of-day.js',
   './js/toast.js',
   './js/today.js',
   './js/tuner-engine.js',
