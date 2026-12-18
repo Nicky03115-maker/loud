@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v215 adds song batch 66 (106 songs).
-const CACHE_VERSION = 'loud-shell-v215';
+// v216 makes the Tap tempo button set the metronome tempo right away.
+const CACHE_VERSION = 'loud-shell-v216';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

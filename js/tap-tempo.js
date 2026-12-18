@@ -1,5 +1,5 @@
-// Tap tempo: tap the pad in time with a song. The app averages the gaps and
-// sends the beats per minute straight to the metronome.
+// Tap tempo: tap the button in time with a song. The app averages the gaps and
+// sets the metronome BPM right away, without stopping a click that is playing.
 
 const MIN_BPM = 40;
 const MAX_BPM = 220;
@@ -13,9 +13,8 @@ export function setupTapTempo(scope, options = {}) {
   const numEl = root.querySelector('[data-tap-num]');
   const countEl = root.querySelector('[data-tap-count]');
   const statusEl = root.querySelector('[data-tap-status]');
-  const sendBtn = root.querySelector('[data-tap-send]');
   const resetBtn = root.querySelector('[data-tap-reset]');
-  if (!pad || !numEl || !statusEl || !sendBtn) return () => {};
+  if (!pad || !numEl || !statusEl) return () => {};
 
   let taps = [];
   let bpm = 0;
@@ -23,21 +22,13 @@ export function setupTapTempo(scope, options = {}) {
   function paint() {
     const count = taps.length;
     if (countEl) countEl.textContent = count ? `${count} ${count === 1 ? 'tap' : 'taps'}` : 'No taps yet';
-    if (bpm) {
-      numEl.textContent = String(bpm);
-      sendBtn.disabled = false;
-      if (sendBtn.dataset.baseLabel) sendBtn.textContent = `Send ${bpm} BPM to Metronome`;
-    } else {
-      numEl.textContent = '--';
-      sendBtn.disabled = true;
-      if (sendBtn.dataset.baseLabel) sendBtn.textContent = sendBtn.dataset.baseLabel;
-    }
+    numEl.textContent = bpm ? String(bpm) : '--';
   }
 
   function reset(message) {
     taps = [];
     bpm = 0;
-    if (statusEl) statusEl.textContent = message || 'Tap the pad in time with the song. Tap 3 or 4 times.';
+    if (statusEl) statusEl.textContent = message || 'Tap the button in time with the song. Tap 3 or 4 times.';
     paint();
   }
 
@@ -69,37 +60,21 @@ export function setupTapTempo(scope, options = {}) {
       return;
     }
     bpm = Math.round(raw);
-    if (statusEl) statusEl.textContent = `Got it: ${bpm} beats per minute. Tap more to make it steadier.`;
+    if (typeof options.onBpm === 'function') options.onBpm(bpm);
+    if (statusEl) statusEl.textContent = `Metronome set to ${bpm} BPM. Tap more to keep it steady.`;
     paint();
   }
 
-  function send() {
-    if (!bpm) return;
-    const value = bpm;
-    if (typeof options.onSend === 'function') options.onSend(value);
-    if (statusEl) statusEl.textContent = `Metronome is now ${value} BPM. Tap Start click to play along.`;
-    sendBtn.textContent = `Sent ${value} BPM`;
-    const metro = scope.querySelector('.metro-card');
-    if (metro && typeof metro.scrollIntoView === 'function') {
-      const reduce = typeof window.matchMedia === 'function'
-        && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      metro.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-    }
-  }
-
   function onReset() {
-    reset();
+    reset('Taps cleared. Tap 3 or 4 times to set the tempo.');
   }
 
   pad.addEventListener('click', tap);
-  sendBtn.addEventListener('click', send);
   if (resetBtn) resetBtn.addEventListener('click', onReset);
-  if (sendBtn && !sendBtn.dataset.baseLabel) sendBtn.dataset.baseLabel = sendBtn.textContent;
   reset();
 
   return () => {
     pad.removeEventListener('click', tap);
-    sendBtn.removeEventListener('click', send);
     if (resetBtn) resetBtn.removeEventListener('click', onReset);
   };
 }

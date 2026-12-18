@@ -4342,6 +4342,14 @@ html[data-theme="contrast"] .lib-random-note {
 
 /* Tap tempo --------------------------------------------------------- */
 
+.tap-live {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(88px, auto);
+  gap: 10px;
+  align-items: stretch;
+  margin: 2px 0 10px;
+}
+
 .tap-pad {
   display: flex;
   flex-direction: column;
@@ -4349,9 +4357,10 @@ html[data-theme="contrast"] .lib-random-note {
   justify-content: center;
   gap: 4px;
   width: 100%;
-  min-height: 124px;
-  margin: 2px 0 10px;
-  padding: 14px;
+  height: 100%;
+  min-height: 132px;
+  margin: 0;
+  padding: 12px 8px;
   border: 2px dashed rgba(255, 128, 64, 0.55);
   border-radius: 18px;
   background:
@@ -4400,17 +4409,24 @@ html[data-theme="contrast"] .lib-random-note {
 
 .tap-readout {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: center;
   justify-content: center;
-  gap: 6px;
-  margin: 2px 0 2px;
+  gap: 2px;
+  min-width: 88px;
+  margin: 0;
+  padding: 8px 6px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card-2);
+  text-align: center;
 }
 
 .tap-readout strong {
   color: var(--yellow);
   font-family: var(--font-display);
-  font-size: clamp(48px, 14vw, 60px);
+  font-size: clamp(42px, 12.5vw, 58px);
   font-weight: 900;
   line-height: 1;
 }
@@ -4418,21 +4434,46 @@ html[data-theme="contrast"] .lib-random-note {
 .tap-readout > span {
   color: var(--muted);
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
 .tap-readout small {
-  flex: 0 0 100%;
+  flex: 0 0 auto;
   color: var(--dim);
   font-family: var(--font-display);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.05em;
   text-align: center;
   text-transform: uppercase;
+  white-space: nowrap;
+}
+
+@media (max-width: 360px) {
+  .tap-live {
+    grid-template-columns: minmax(0, 1fr) 88px;
+    gap: 8px;
+  }
+  .tap-pad {
+    min-height: 124px;
+    padding: 10px 6px;
+  }
+  .tap-pad > span:last-child {
+    font-size: 12px;
+  }
+  .tap-readout {
+    min-width: 0;
+    padding: 6px 4px;
+  }
+  .tap-readout strong {
+    font-size: 44px;
+  }
+  .tap-readout small {
+    font-size: 10px;
+  }
 }
 
 .tap-status {
@@ -8666,7 +8707,9 @@ html[data-theme="contrast"] .tool-timer-pick:not(.is-active) small {
 @media print {
   .lib-random-btn,
   .lib-random-note,
-  .band-index {
+  .band-index,
+  .quick-grid,
+  .tap-tempo-card {
     display: none !important;
   }
 }

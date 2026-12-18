@@ -263,22 +263,23 @@ function metronomeMarkup(bpm) {
         <div class="section-head">
           <div>
             <p class="eyebrow">Tap tempo</p>
-            <h2 id="tap-title">Find a song's speed</h2>
+            <h2 id="tap-title">Tap to set the tempo</h2>
           </div>
         </div>
-        <p class="section-copy">Tap the pad in time with the song. Tap 3 or 4 times. LOUD shows the beats per minute (BPM) and sends it to the metronome.</p>
-        <button type="button" class="tap-pad" data-tap-pad>
-          <span class="tap-pad-icon" aria-hidden="true">${icon('metro')}</span>
-          <strong>Tap here</strong>
-          <span>Tap on every beat</span>
-        </button>
-        <div class="tap-readout" aria-live="polite">
-          <strong data-tap-num>--</strong><span>BPM</span>
-          <small data-tap-count>No taps yet</small>
+        <p class="section-copy">Tap the button in time with the song. Tap 3 or 4 times. LOUD sets the metronome tempo to the tapped beats per minute (BPM) right away.</p>
+        <div class="tap-live">
+          <button type="button" class="tap-pad" data-tap-pad aria-label="Tap in time to set the metronome tempo">
+            <span class="tap-pad-icon" aria-hidden="true">${icon('metro')}</span>
+            <strong>Tap</strong>
+            <span>Tap on every beat</span>
+          </button>
+          <div class="tap-readout" aria-live="polite">
+            <strong data-tap-num>--</strong><span>BPM</span>
+            <small data-tap-count>No taps yet</small>
+          </div>
         </div>
-        <p class="tap-status" data-tap-status role="status" aria-live="polite">Tap the pad in time with the song. Tap 3 or 4 times.</p>
+        <p class="tap-status" data-tap-status role="status" aria-live="polite">Tap in time with the song. Tap 3 or 4 times.</p>
         <div class="tap-actions">
-          <button type="button" class="btn btn-primary btn-block" data-tap-send disabled>Send to Metronome</button>
           <button type="button" class="btn btn-ghost btn-block" data-tap-reset>Reset taps</button>
         </div>
       </section>
@@ -1332,7 +1333,7 @@ export function renderTools(view, tool) {
       onChange: (bpm) => store.setMetronomeBpm(bpm)
     });
     const cleanupTap = setupTapTempo(view, {
-      onSend: (bpm) => controller.setBpm(bpm)
+      onBpm: (bpm) => controller.setBpm(bpm)
     });
     const cleanupTimer = setupToolTimer(view);
     return () => {
