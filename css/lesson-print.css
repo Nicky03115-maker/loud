@@ -1,0 +1,603 @@
+/* Print this lesson: screen button and print-only lesson sheet. */
+
+.lesson-print-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.lesson-print-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  max-width: 100%;
+  padding: 7px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card-2);
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lesson-print-btn .icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  color: var(--accent);
+}
+
+.lesson-print-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.lesson-print-btn:active {
+  transform: translateY(1px);
+}
+
+@media (hover: hover) {
+  .lesson-print-btn:hover {
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+}
+
+@media (max-width: 360px) {
+  .lesson-print-row {
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .lesson-print-btn {
+    min-height: 36px;
+    padding: 7px 10px;
+    font-size: 12.5px;
+  }
+}
+
+/* Print-only lesson sheet. Hidden on screen. */
+.lesson-print-view {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 12mm 11mm;
+  }
+
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  html body .app {
+    display: none !important;
+  }
+
+  .lesson-print-row,
+  .lesson-print-btn {
+    display: none !important;
+  }
+
+  html body #lesson-print-view.lesson-print-view {
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+    color: #000 !important;
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 10.5pt;
+    line-height: 1.35;
+  }
+
+  #lesson-print-view * {
+    color: #000 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  .lesson-print-sheet {
+    display: block;
+  }
+
+  .lesson-print-head {
+    margin: 0 0 4mm;
+    padding: 0 0 3mm;
+    border-bottom: 2px solid #000;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .lesson-print-kicker {
+    margin: 0 0 1.5mm;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 8.5pt;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .lesson-print-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.5mm 4mm;
+    margin: 0 0 2.5mm;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 9.5pt;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .lesson-print-grade {
+    display: inline-block;
+    padding: 0.8mm 2.5mm;
+    border: 1pt solid #000;
+    border-radius: 999px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .lesson-print-title {
+    margin: 0 0 2mm;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 22pt;
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: 0;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  .lesson-print-subtitle {
+    margin: 0 0 1.5mm;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11pt;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .lesson-print-intro {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10pt;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .lesson-print-section-title {
+    margin: 0 0 2.5mm;
+    padding: 0 0 1mm;
+    border-bottom: 1px solid #000;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12pt;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .lesson-print-steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lesson-print-step {
+    margin: 0 0 3.5mm;
+    padding: 0 0 3.5mm;
+    border-bottom: 0.5pt solid #000;
+  }
+
+  .lesson-print-step:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .lesson-print-step-head {
+    display: flex;
+    align-items: baseline;
+    gap: 2mm;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .lesson-print-step-n {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 6mm;
+    height: 6mm;
+    border: 1pt solid #000;
+    border-radius: 50%;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 9pt;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .lesson-print-step h3 {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11.5pt;
+    font-weight: 800;
+    line-height: 1.2;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  .lesson-print-step-text {
+    margin: 1.2mm 0 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10pt;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .lesson-print-pattern {
+    margin-top: 2mm;
+    padding: 1.8mm 2.2mm;
+    border: 0.5pt solid #000;
+    border-radius: 1.2mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .lesson-print-pattern-label {
+    display: block;
+    margin-bottom: 1mm;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 8pt;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  .lesson-print-pattern-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.2mm;
+  }
+
+  .lesson-print-pattern-item {
+    display: inline-block;
+    padding: 0.6mm 1.8mm;
+    border: 0.5pt solid #000;
+    border-radius: 0.8mm;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 9.5pt;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .lesson-print-tab-lines {
+    margin: 0;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 8pt;
+    line-height: 1.3;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .lesson-print-tips {
+    margin-top: 2mm;
+    padding: 1.8mm 2.2mm;
+    border: 0.5pt solid #000;
+    border-radius: 1.2mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .lesson-print-tips p {
+    margin: 0.6mm 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 9pt;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .lesson-print-tips p:first-child {
+    margin-top: 0;
+  }
+
+  .lesson-print-tips p:last-child {
+    margin-bottom: 0;
+  }
+
+  .lesson-print-strip {
+    margin-top: 2.5mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .lesson-print-strip .string-strip-wrap {
+    margin: 0;
+    padding: 2mm 2.5mm;
+    border: 0.5pt solid #000;
+    border-radius: 1.5mm;
+    background: transparent;
+  }
+
+  .lesson-print-strip .string-strip {
+    gap: 2mm;
+    align-items: end;
+  }
+
+  .lesson-print-strip .string-cell {
+    gap: 1mm;
+  }
+
+  .lesson-print-strip .string-line {
+    display: block;
+    height: 7mm;
+    max-width: 2mm;
+    margin: 0 auto;
+    border-radius: 1mm;
+    background: #000 !important;
+    box-shadow: none !important;
+  }
+
+  .lesson-print-strip .string-cell strong {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11pt;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  .lesson-print-strip .string-cell small {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 7pt;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .lesson-print-strip .strip-caption {
+    margin: 1.5mm 0 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 9pt;
+    line-height: 1.35;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .lesson-print-diagrams {
+    margin-top: 2.5mm;
+  }
+
+  .lesson-print-diagrams .chord-grid,
+  .lesson-print-diagrams .chord-grid.has-easy-chord,
+  .lesson-print-diagrams .chord-grid.has-easy-chord.is-single {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5mm;
+    margin: 0;
+  }
+
+  .lesson-print-diagrams .chord-grid.is-single {
+    grid-template-columns: minmax(0, 72mm);
+  }
+
+  .lesson-print-diagrams .chord-card,
+  .lesson-print-diagrams .chord-card.has-easy {
+    grid-column: auto;
+    min-width: 0;
+    padding: 2mm;
+    border: 0.5pt solid #000;
+    border-radius: 1.5mm;
+    background: transparent;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .lesson-print-diagrams .chord-card.is-compact {
+    padding: 2mm;
+    border-radius: 1.5mm;
+    background: transparent;
+  }
+
+  .lesson-print-diagrams .chord-head,
+  .lesson-print-diagrams .chord-card.is-compact .chord-head {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5mm 2mm;
+    padding: 0 0 1mm;
+  }
+
+  .lesson-print-diagrams .chord-head h3,
+  .lesson-print-diagrams .chord-card.is-compact .chord-head h3 {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11pt;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  .lesson-print-diagrams .chord-full,
+  .lesson-print-diagrams .chord-card.is-compact .chord-full {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 7.5pt;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .lesson-print-diagrams .chord-variants,
+  .lesson-print-diagrams .chord-card.is-compact .chord-variants {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 1.5mm;
+    margin-top: 0;
+  }
+
+  .lesson-print-diagrams .chord-variant {
+    min-width: 0;
+    padding: 1.2mm 1mm;
+    border: 0.5pt solid #000;
+    border-radius: 1mm;
+    background: transparent;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .lesson-print-diagrams .chord-variant-label,
+  .lesson-print-diagrams .chord-card.is-compact .chord-variant-label {
+    align-self: flex-start;
+    margin: 0 0 0.8mm;
+    padding: 0;
+    border-radius: 0;
+    background: transparent !important;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 7pt;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: 0.05em;
+  }
+
+  .lesson-print-diagrams .chord-variant .chord-diagram,
+  .lesson-print-diagrams .chord-card.is-compact .chord-variant .chord-diagram {
+    width: 100%;
+    max-width: 28mm;
+    margin: 0 auto;
+    padding-top: 0;
+  }
+
+  .lesson-print-diagrams .chord-card > .chord-diagram {
+    width: 100%;
+    max-width: 34mm;
+    margin: 1mm auto 0;
+    padding-top: 0;
+  }
+
+  .lesson-print-diagrams .chord-variant-tip {
+    margin: 1mm 0 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 7pt;
+    line-height: 1.25;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .lesson-print-diagrams .chord-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  #lesson-print-view .chord-svg .fret-line,
+  #lesson-print-view .chord-svg .fret-string {
+    fill: none !important;
+    stroke: #444 !important;
+    stroke-linecap: round;
+  }
+
+  #lesson-print-view .chord-svg .nut {
+    stroke: #000 !important;
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+
+  #lesson-print-view .chord-svg .fret-number {
+    fill: #000 !important;
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: 700;
+  }
+
+  #lesson-print-view .chord-svg .open-mark,
+  #lesson-print-view .chord-svg .mute-mark {
+    fill: none !important;
+    stroke: #000 !important;
+    stroke-width: 2.2;
+  }
+
+  #lesson-print-view .chord-svg .fret-dot,
+  #lesson-print-view .chord-svg .fret-barre {
+    fill: #000 !important;
+  }
+
+  #lesson-print-view .chord-svg .fret-finger {
+    fill: #fff !important;
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: 700;
+  }
+
+  #lesson-print-view .chord-svg .fret-string-name {
+    fill: #000 !important;
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: 700;
+  }
+
+  .lesson-print-drill {
+    margin-top: 4mm;
+    padding: 3mm;
+    border: 0.75pt solid #000;
+    border-radius: 2mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .lesson-print-drill h2 {
+    margin: 0 0 1.5mm;
+    padding: 0 0 1mm;
+    border-bottom: 1px solid #000;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12pt;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .lesson-print-drill h3 {
+    margin: 0 0 1mm;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11pt;
+    font-weight: 800;
+    line-height: 1.2;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  .lesson-print-drill p {
+    margin: 0.8mm 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 9.5pt;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .lesson-print-drill-tip {
+    margin-top: 1.5mm;
+  }
+}

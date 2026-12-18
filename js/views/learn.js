@@ -12,6 +12,7 @@ import { stepListenMarkup, listenCoachMarkup, setupLessonListening } from '../le
 import { hasLaneForLesson } from '../lane-engine.js';
 import { getDailyChallenge, getExtras, recordDailyChallenge, recordLessonDone, recordTodayComplete, RIFF_COINS } from '../extras.js';
 import { getToday, todayDoneCount, todayNextStep, TODAY_STEP_LABELS, TODAY_TOTAL } from '../today.js';
+import { bindLessonPrint, lessonPrintButtonMarkup } from '../lesson-print.js';
 
 function pad(number) {
   return String(number).padStart(2, '0');
@@ -694,6 +695,8 @@ export function renderLesson(view, lesson) {
         <p class="lesson-intro">${esc(lesson.intro)}</p>
       </header>
 
+      ${lessonPrintButtonMarkup()}
+
       ${listenCoachMarkup(lesson)}
 
       <ol class="steps-card">
@@ -738,6 +741,7 @@ export function renderLesson(view, lesson) {
     </article>`;
 
   const drillController = createDrill(view, drill, { lessonId: lesson.id });
+  const destroyLessonPrint = bindLessonPrint(view, lesson);
   const card = view.querySelector('[data-finish-card]');
   const finishBtn = view.querySelector('[data-finish-btn]');
   const undoBtn = view.querySelector('[data-undo-btn]');
@@ -822,6 +826,7 @@ export function renderLesson(view, lesson) {
   });
 
   return () => {
+    destroyLessonPrint();
     listenController.destroy();
     drillController.destroy();
     finishBtn.removeEventListener('click', onFinish);
