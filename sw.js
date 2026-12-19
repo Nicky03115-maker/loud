@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v226 adds Practice mode on the Chords page and removes quiz rewards.
-const CACHE_VERSION = 'loud-shell-v226';
+// v227 adds song batch 72 with 100 new songs across five lanes.
+const CACHE_VERSION = 'loud-shell-v227';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -237,6 +237,8 @@ const APP_SHELL = [
   './js/song-expansion72-charts.js',
   './js/song-expansion73-defs.js',
   './js/song-expansion73-charts.js',
+  './js/song-expansion74-defs.js',
+  './js/song-expansion74-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
