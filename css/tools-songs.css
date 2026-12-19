@@ -6369,6 +6369,11 @@ html[data-theme="contrast"] .lib-song-link:focus-visible .lib-song-title {
   background: rgba(255, 90, 31, 0.18);
 }
 
+.song-filter-chip[data-song-filter-toggle='recent'].is-on {
+  border-color: rgba(255, 128, 64, 0.7);
+  background: rgba(255, 90, 31, 0.18);
+}
+
 /* Chords I know filter note above the song list */
 .known-filter-note,
 .known-play-line {
@@ -9124,7 +9129,8 @@ html[data-theme="contrast"] .tool-timer-pick:not(.is-active) small {
   .known-play-line,
   .known-filter-note,
   .song-filter-chip[data-song-filter-toggle='known'],
-  .song-filter-chip[data-song-filter-toggle='fewChords'] {
+  .song-filter-chip[data-song-filter-toggle='fewChords'],
+  .song-filter-chip[data-song-filter-toggle='recent'] {
     display: none !important;
   }
 }

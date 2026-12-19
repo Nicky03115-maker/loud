@@ -17,6 +17,14 @@ import { bindSongNotes, getAllSongNotes, getSongStatusCounts, songNotesMarkup } 
 import { buildPracticeSections } from '../song-practice.js';
 import { showToast } from '../toast.js';
 import { recordRecentSong } from '../recent-songs.js';
+import { EXPANSION82_DEFS } from '../song-expansion82-defs.js';
+import { EXPANSION81_DEFS } from '../song-expansion81-defs.js';
+import { EXPANSION80_DEFS } from '../song-expansion80-defs.js';
+import { EXPANSION79_DEFS } from '../song-expansion79-defs.js';
+import { EXPANSION78_DEFS } from '../song-expansion78-defs.js';
+import { EXPANSION77_DEFS } from '../song-expansion77-defs.js';
+import { EXPANSION76_DEFS } from '../song-expansion76-defs.js';
+import { EXPANSION75_DEFS } from '../song-expansion75-defs.js';
 import {
   capoFinderFor,
   difficultyInfo,
@@ -57,8 +65,33 @@ const BROWSER = {
   query: '',
   bandQuery: '',
   bandPlay: false,
-  filters: { artist: '', difficulty: '', tuning: '', key: '', status: '', learned: false, favourite: false, new: false, known: false, fewChords: false }
+  filters: { artist: '', difficulty: '', tuning: '', key: '', status: '', learned: false, favourite: false, new: false, known: false, fewChords: false, recent: false }
 };
+
+// Recently added: the newest songs from the latest song-expansion files, newest first.
+// Add each new expansion at the front. Inside a file, later rows were added later.
+const RECENT_ADDED_FILES = [
+  EXPANSION82_DEFS,
+  EXPANSION81_DEFS,
+  EXPANSION80_DEFS,
+  EXPANSION79_DEFS,
+  EXPANSION78_DEFS,
+  EXPANSION77_DEFS,
+  EXPANSION76_DEFS,
+  EXPANSION75_DEFS
+];
+const RECENT_ADDED_LIMIT = 100;
+const RECENT_ADDED_IDS = (() => {
+  const ids = [];
+  for (const defs of RECENT_ADDED_FILES) {
+    for (let index = defs.length - 1; index >= 0 && ids.length < RECENT_ADDED_LIMIT; index -= 1) {
+      ids.push(defs[index][0]);
+    }
+    if (ids.length >= RECENT_ADDED_LIMIT) break;
+  }
+  return ids;
+})();
+const RECENT_ADDED_RANK = new Map(RECENT_ADDED_IDS.map((id, index) => [id, index]));
 const RECENT_SEARCH_KEY = 'loud.recentSearches.v1';
 const RECENT_SEARCH_LIMIT = 5;
 
@@ -256,7 +289,7 @@ function matchesQuery(entry, query) {
 }
 
 function emptyFilters() {
-  return { artist: '', difficulty: '', tuning: '', key: '', status: '', learned: false, favourite: false, new: false, known: false, fewChords: false };
+  return { artist: '', difficulty: '', tuning: '', key: '', status: '', learned: false, favourite: false, new: false, known: false, fewChords: false, recent: false };
 }
 
 const STATUS_FILTERS = new Set(['learning', 'almost', 'got-it']);
@@ -309,7 +342,7 @@ function isStatusEntry(entry, status) {
 
 function hasActiveFilters() {
   const filter = BROWSER.filters;
-  return Boolean(filter.artist || filter.difficulty || filter.tuning || filter.key || filter.status || filter.learned || filter.favourite || filter.new || filter.known || filter.fewChords);
+  return Boolean(filter.artist || filter.difficulty || filter.tuning || filter.key || filter.status || filter.learned || filter.favourite || filter.new || filter.known || filter.fewChords || filter.recent);
 }
 
 function filterStateActive() {
@@ -321,7 +354,7 @@ function activeFilterCount() {
   let count = BROWSER.query.trim() ? 1 : 0;
   ['artist', 'difficulty', 'tuning', 'key'].forEach((key) => { if (filter[key]) count += 1; });
   if (filter.status) count += 1;
-  ['learned', 'favourite', 'new', 'known', 'fewChords'].forEach((key) => { if (filter[key]) count += 1; });
+  ['learned', 'favourite', 'new', 'known', 'fewChords', 'recent'].forEach((key) => { if (filter[key]) count += 1; });
   return count;
 }
 
@@ -365,6 +398,7 @@ function matchesFilters(entry, filter) {
   if (filter.learned && !isLearnedEntry(entry)) return false;
   if (filter.favourite && !isFavouriteEntry(entry)) return false;
   if (filter.new && !(chart && chart.isNew && !store.isSongOpened(chart.id))) return false;
+  if (filter.recent && !(chart && RECENT_ADDED_RANK.has(chart.id))) return false;
   if (filter.known) {
     if (!chart) return false;
     if (!KNOWN_FILTER_STATE.ids.has(chart.id)) return false;
@@ -374,6 +408,22 @@ function matchesFilters(entry, filter) {
 
 function matchesEntry(entry) {
   return matchesQuery(entry, BROWSER.query) && matchesFilters(entry, BROWSER.filters);
+}
+
+function newestFirst(rows) {
+  return rows.slice().sort((a, b) => {
+    const aRank = a.chart ? RECENT_ADDED_RANK.get(a.chart.id) : undefined;
+    const bRank = b.chart ? RECENT_ADDED_RANK.get(b.chart.id) : undefined;
+    return (aRank ?? Number.MAX_SAFE_INTEGER) - (bRank ?? Number.MAX_SAFE_INTEGER);
+  });
+}
+
+function recentlyAddedMatchCount() {
+  const filter = BROWSER.filters;
+  const withoutRecent = { ...filter, recent: false };
+  return songEntries()
+    .filter((entry) => entry.chart && RECENT_ADDED_RANK.has(entry.chart.id))
+    .filter((entry) => matchesQuery(entry, BROWSER.query) && matchesFilters(entry, withoutRecent)).length;
 }
 
 let LAST_RANDOM_ID = '';
@@ -529,6 +579,7 @@ function favouritesHTML() {
   const all = songEntries();
   const favourites = all.filter(isFavouriteEntry);
   const rows = favourites.filter((entry) => matchesEntry(entry));
+  const ordered = BROWSER.filters.recent ? newestFirst(rows) : rows;
   const ready = rows.filter((entry) => entry.chart).length;
   const active = filterStateActive();
   let html;
@@ -537,7 +588,7 @@ function favouritesHTML() {
   } else if (!rows.length) {
     html = noMatchHTML('No favorite song matches these filters. Tap Clear all filters to see all favorites.');
   } else {
-    html = rows.map((entry) => entryRowHTML(entry)).join('');
+    html = ordered.map((entry) => entryRowHTML(entry)).join('');
   }
   const count = !favourites.length
     ? '0 favorites'
@@ -552,11 +603,18 @@ function allSongsHTML() {
   const rows = all.filter((entry) => matchesEntry(entry));
   const ready = rows.filter((entry) => entry.chart).length;
   const active = filterStateActive();
-  const sorted = rows.slice().sort((a, b) => a.artist.localeCompare(b.artist) || a.title.localeCompare(b.title));
-  const html = sorted.length ? sorted.map((entry) => entryRowHTML(entry)).join('') : noMatchHTML();
-  const count = active
-    ? `${rows.length} of ${all.length} songs match · ${ready} ready`
-    : `${all.length} songs · ${ready} ready`;
+  const sorted = BROWSER.filters.recent
+    ? newestFirst(rows)
+    : rows.slice().sort((a, b) => a.artist.localeCompare(b.artist) || a.title.localeCompare(b.title));
+  const emptyCopy = BROWSER.filters.recent
+    ? 'No recently added songs match these filters. Try a different search or filter, or tap Clear all filters.'
+    : undefined;
+  const html = sorted.length ? sorted.map((entry) => entryRowHTML(entry)).join('') : noMatchHTML(emptyCopy);
+  const count = BROWSER.filters.recent
+    ? `${rows.length} of ${RECENT_ADDED_IDS.length} recently added songs · ${ready} ready`
+    : active
+      ? `${rows.length} of ${all.length} songs match · ${ready} ready`
+      : `${all.length} songs · ${ready} ready`;
   return { html, count, countLabel: 'All songs', matchCount: rows.length };
 }
 
@@ -614,7 +672,10 @@ function bandSearchPanelHTML() {
 function bandsHTML() {
   const all = songEntries();
   const matching = all.filter((entry) => matchesEntry(entry));
-  const allGroups = bandGroups(matching).map((group) => ({ ...group, songs: group.entries }));
+  const allGroups = bandGroups(matching).map((group) => {
+    const ordered = BROWSER.filters.recent ? newestFirst(group.entries) : group.entries;
+    return { ...group, entries: ordered, songs: ordered };
+  });
   const totalBands = bandGroups(all).length;
   const bandSearchRaw = String(BROWSER.bandQuery || '').trim();
   const bandSearchActive = bandSearchRaw !== '';
@@ -1403,6 +1464,7 @@ export function renderSongs(view) {
   const setlist = store.getSetlist();
   const setlistCount = setlist.songs.length;
   prepareKnownFilter();
+  const recentCount = recentlyAddedMatchCount();
   let recentSearches = readRecentSearches();
   const initial = browserParts();
   const initialProgress = browserProgress();
@@ -1522,6 +1584,7 @@ export function renderSongs(view) {
           <button type="button" class="song-filter-chip${filter.learned ? ' is-on' : ''}" data-song-filter-toggle="learned" aria-pressed="${filter.learned ? 'true' : 'false'}">${icon('check')} Learned</button>
           <button type="button" class="song-filter-chip${filter.favourite ? ' is-on' : ''}" data-song-filter-toggle="favourite" aria-pressed="${filter.favourite ? 'true' : 'false'}">${icon('heart')} Favorite</button>
           <button type="button" class="song-filter-chip${filter.new ? ' is-on' : ''}" data-song-filter-toggle="new" aria-pressed="${filter.new ? 'true' : 'false'}">${icon('bolt')} New</button>
+          <button type="button" class="song-filter-chip${filter.recent ? ' is-on' : ''}" data-song-filter-toggle="recent" aria-pressed="${filter.recent ? 'true' : 'false'}">${icon('clock')} Recently added <span class="song-filter-count" data-recent-filter-count>${recentCount}</span></button>
           <button type="button" class="song-filter-chip${filter.known ? ' is-on' : ''}" data-song-filter-toggle="known" aria-pressed="${filter.known ? 'true' : 'false'}">${icon('grid')} Chords I know</button>
           <button type="button" class="song-filter-chip${filter.fewChords ? ' is-on' : ''}" data-song-filter-toggle="fewChords" aria-pressed="${filter.fewChords ? 'true' : 'false'}">${icon('grid')} Up to 3 chords</button>
         </div>
@@ -1555,6 +1618,7 @@ export function renderSongs(view) {
   const clearBtn = view.querySelector('[data-song-clear-filters]');
   const activeEl = view.querySelector('[data-filter-active]');
   const favCountEl = view.querySelector('[data-fav-count]');
+  const recentCountEl = view.querySelector('[data-recent-filter-count]');
   const randomBtn = view.querySelector('[data-songs-random]');
   const knownNoteEl = view.querySelector('[data-known-filter-note]');
   const knownChordsEl = view.querySelector('[data-known-chords]');
@@ -1667,6 +1731,7 @@ export function renderSongs(view) {
     const count = activeFilterCount();
     if (clearBtn) clearBtn.disabled = count === 0;
     if (activeEl) activeEl.textContent = count ? `${count} filter${count === 1 ? '' : 's'} on` : 'No filters on';
+    if (recentCountEl) recentCountEl.textContent = String(recentlyAddedMatchCount());
   };
 
   const refresh = () => {
