@@ -128,6 +128,10 @@ function readSoundOn() {
   return saved && typeof saved.soundOn === 'boolean' ? saved.soundOn : true;
 }
 
+function cleanMetronomeSignature(value) {
+  return value === '4/4' || value === '3/4' || value === '6/8' ? value : '4/4';
+}
+
 function readDrumBeatOn() {
   const saved = read(DRUM_BEAT_KEY);
   if (typeof saved === 'boolean') return saved;
@@ -727,7 +731,27 @@ export const store = {
   },
 
   setMetronomeBpm(bpm) {
-    return write(METRONOME_KEY, { bpm: Math.min(220, Math.max(40, Math.round(bpm))) });
+    const saved = read(METRONOME_KEY);
+    const value = Math.min(220, Math.max(40, Math.round(Number(bpm))));
+    return write(METRONOME_KEY, {
+      bpm: Number.isFinite(value) ? value : 100,
+      timeSignature: cleanMetronomeSignature(saved && saved.timeSignature)
+    });
+  },
+
+  getMetronomeTimeSignature() {
+    const saved = read(METRONOME_KEY);
+    return cleanMetronomeSignature(saved && saved.timeSignature);
+  },
+
+  setMetronomeTimeSignature(signature) {
+    const saved = read(METRONOME_KEY);
+    const value = saved && Number(saved.bpm);
+    const bpm = Number.isFinite(value) ? Math.min(220, Math.max(40, Math.round(value))) : 100;
+    return write(METRONOME_KEY, {
+      bpm,
+      timeSignature: cleanMetronomeSignature(signature)
+    });
   },
 
   getGear() {

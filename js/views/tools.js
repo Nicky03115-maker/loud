@@ -210,16 +210,22 @@ function toolTimerMarkup() {
     </section>`;
 }
 
-function metronomeMarkup(bpm) {
+function metronomeMarkup(bpm, signature = '4/4') {
   const presets = [
     [60, 'Slow'],
     [90, 'Steady'],
     [120, 'Rock'],
     [160, 'Fast']
   ];
-  const dots = [1, 2, 3, 4].map((number, index) => (
-    `<span class="beat-dot${index === 0 ? ' is-accent' : ''}" data-beat-dot><span>${number}</span></span>`
+  const signatures = ['4/4', '3/4', '6/8'];
+  const safeSignature = signatures.includes(signature) ? signature : '4/4';
+  const beatCount = safeSignature === '6/8' ? 6 : safeSignature === '3/4' ? 3 : 4;
+  const dots = Array.from({ length: beatCount }, (_, index) => (
+    `<span class="beat-dot${index === 0 ? ' is-accent' : ''}" data-beat-dot><span>${index + 1}</span></span>`
   )).join('');
+  const hint = safeSignature === '6/8'
+    ? '6 beats in a bar. Beat 1 is strongest. Beat 4 is a little stronger than the rest.'
+    : `${beatCount} beats in a bar. The first click is higher.`;
 
   return `
     <section class="tool-panel" aria-label="Metronome">
@@ -246,11 +252,17 @@ function metronomeMarkup(bpm) {
         </div>
         <input class="range" type="range" min="40" max="220" step="1" value="${bpm}" data-metro-range aria-label="Tempo, 40 to 220 beats per minute">
         <div class="range-ends" aria-hidden="true"><span>40</span><span>220</span></div>
-        <div class="beat-dots" aria-hidden="true">${dots}</div>
+        <div class="metro-sig-row">
+          <span class="eyebrow" id="metro-sig-label">Time signature</span>
+          <div class="metro-sig-group" role="group" aria-labelledby="metro-sig-label" data-metro-sig-group>
+            ${signatures.map((item) => `<button type="button" class="metro-sig-btn${item === safeSignature ? ' is-active' : ''}" data-metro-sig="${item}" aria-pressed="${item === safeSignature ? 'true' : 'false'}">${item}</button>`).join('')}
+          </div>
+        </div>
+        <div class="beat-dots" data-beats="${beatCount}" aria-hidden="true">${dots}</div>
         <button type="button" class="btn btn-primary btn-block" data-metro-toggle aria-pressed="false">
           <span class="toggle-icon toggle-play" aria-hidden="true"></span> Start click
         </button>
-        <p class="metro-hint" data-metro-hint>4 beats in a bar. The first click is higher.</p>
+        <p class="metro-hint" data-metro-hint>${hint}</p>
       </div>
 
       <div class="quick-grid" role="group" aria-label="Tempo presets">
@@ -1560,7 +1572,7 @@ export function renderTools(view, tool) {
 
     ${chordReadCardMarkup()}
 
-    ${active === 'tuner' ? tunerMarkup() : active === 'metronome' ? metronomeMarkup(store.getMetronomeBpm()) : chordsMarkup()}`;
+    ${active === 'tuner' ? tunerMarkup() : active === 'metronome' ? metronomeMarkup(store.getMetronomeBpm(), store.getMetronomeTimeSignature()) : chordsMarkup()}`;
 
   if (active === 'tuner') {
     const controller = createTuner(view.querySelector('[data-tuner]'));
@@ -1574,7 +1586,9 @@ export function renderTools(view, tool) {
   if (active === 'metronome') {
     const controller = createMetronome(view.querySelector('[data-metro]'), {
       bpm: store.getMetronomeBpm(),
-      onChange: (bpm) => store.setMetronomeBpm(bpm)
+      signature: store.getMetronomeTimeSignature(),
+      onChange: (bpm) => store.setMetronomeBpm(bpm),
+      onSignatureChange: (signature) => store.setMetronomeTimeSignature(signature)
     });
     const cleanupTap = setupTapTempo(view, {
       onBpm: (bpm) => controller.setBpm(bpm)

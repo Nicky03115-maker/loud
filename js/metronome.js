@@ -1,10 +1,17 @@
-// Metronome with a clear click and four beats in a bar.
+// Metronome with a clear click and 4/4, 3/4 or 6/8 bars.
 // Uses Web Audio so the click stays steady and works offline.
+
+export const METRONOME_SIGNATURES = ['4/4', '3/4', '6/8'];
+const BEATS_BY_SIGNATURE = { '4/4': 4, '3/4': 3, '6/8': 6 };
 
 function clampBpm(value) {
   const number = Math.round(Number(value));
   if (!Number.isFinite(number)) return 100;
   return Math.min(220, Math.max(40, number));
+}
+
+function cleanSignature(value) {
+  return METRONOME_SIGNATURES.includes(value) ? value : '4/4';
 }
 
 function tempoWord(bpm) {
@@ -17,12 +24,12 @@ function tempoWord(bpm) {
 }
 
 // One click sound, shared by the metronome, Chord Change Trainer and Strumming Patterns.
-export function playClick(ctx, time, accent) {
+export function playClick(ctx, time, accent, medium = false) {
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   osc.type = 'square';
-  osc.frequency.setValueAtTime(accent ? 1560 : 1040, time);
-  const peak = accent ? 0.26 : 0.17;
+  osc.frequency.setValueAtTime(accent ? 1560 : medium ? 1240 : 1040, time);
+  const peak = accent ? 0.26 : medium ? 0.215 : 0.17;
   gain.gain.setValueAtTime(0.0001, time);
   gain.gain.exponentialRampToValueAtTime(peak, time + 0.002);
   gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.05);
@@ -45,7 +52,10 @@ function createAudioContext() {
 export function createMetronome(root, options = {}) {
   const scope = root.closest('.tool-panel') || root;
   const onChange = options.onChange || (() => {});
+  const onSignatureChange = options.onSignatureChange || (() => {});
   let bpm = clampBpm(options.bpm || 100);
+  let signature = cleanSignature(options.signature);
+  let beats = BEATS_BY_SIGNATURE[signature];
   let playing = false;
   let ctx = null;
   let schedulerId = 0;
@@ -61,9 +71,41 @@ export function createMetronome(root, options = {}) {
     plus: root.querySelector('[data-metro-plus]'),
     toggle: root.querySelector('[data-metro-toggle]'),
     hint: root.querySelector('[data-metro-hint]'),
+    dotsWrap: root.querySelector('.beat-dots'),
     dots: Array.from(root.querySelectorAll('[data-beat-dot]')),
+    sigButtons: Array.from(root.querySelectorAll('[data-metro-sig]')),
     presets: Array.from(scope.querySelectorAll('[data-quick]'))
   };
+
+  function paintDots() {
+    if (!el.dotsWrap) {
+      el.dots = Array.from(root.querySelectorAll('[data-beat-dot]'));
+      return;
+    }
+    el.dotsWrap.dataset.beats = String(beats);
+    el.dotsWrap.innerHTML = Array.from({ length: beats }, (_, index) => (
+      `<span class="beat-dot${index === 0 ? ' is-accent' : ''}" data-beat-dot><span>${index + 1}</span></span>`
+    )).join('');
+    el.dots = Array.from(el.dotsWrap.querySelectorAll('[data-beat-dot]'));
+  }
+
+  function paintSignature() {
+    root.dataset.signature = signature;
+    el.sigButtons.forEach((button) => {
+      const selected = button.dataset.metroSig === signature;
+      button.classList.toggle('is-active', selected);
+      button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    });
+    if (el.hint) {
+      if (signature === '6/8') {
+        el.hint.textContent = '6 beats in a bar. Beat 1 is strongest. Beat 4 is a little stronger than the rest.';
+      } else if (signature === '3/4') {
+        el.hint.textContent = '3 beats in a bar. The first click is higher.';
+      } else {
+        el.hint.textContent = '4 beats in a bar. The first click is higher.';
+      }
+    }
+  }
 
   function paintActiveBeat(index) {
     el.dots.forEach((dot, i) => {
@@ -102,6 +144,26 @@ export function createMetronome(root, options = {}) {
     onChange(bpm);
   }
 
+  function setSignature(value) {
+    const next = cleanSignature(value);
+    if (next === signature) {
+      paintSignature();
+      return;
+    }
+    signature = next;
+    beats = BEATS_BY_SIGNATURE[signature];
+    paintDots();
+    paintSignature();
+    clearActiveBeat();
+    if (playing) {
+      stop();
+      start();
+    } else {
+      beat = 0;
+    }
+    onSignatureChange(signature);
+  }
+
   function ensureContext() {
     if (ctx) return ctx;
     ctx = createAudioContext();
@@ -112,9 +174,10 @@ export function createMetronome(root, options = {}) {
     if (!playing || !ctx) return;
     while (nextNoteTime < ctx.currentTime + 0.12) {
       const accent = beat === 0;
+      const medium = signature === '6/8' && beat === 3;
       const shownBeat = beat;
       const when = nextNoteTime;
-      playClick(ctx, when, accent);
+      playClick(ctx, when, accent, medium);
 
       const delay = Math.max(0, (when - ctx.currentTime) * 1000);
       const visualId = window.setTimeout(() => {
@@ -124,7 +187,7 @@ export function createMetronome(root, options = {}) {
       visualTimers.add(visualId);
 
       nextNoteTime += 60 / bpm;
-      beat = (beat + 1) % 4;
+      beat = (beat + 1) % beats;
     }
     schedulerId = window.setTimeout(schedule, 25);
   }
@@ -180,13 +243,20 @@ export function createMetronome(root, options = {}) {
     setBpm(event.currentTarget.dataset.quick);
   }
 
+  function onSignature(event) {
+    setSignature(event.currentTarget.dataset.metroSig);
+  }
+
   el.range.addEventListener('input', onRange);
   el.minus.addEventListener('click', onMinus);
   el.plus.addEventListener('click', onPlus);
   el.toggle.addEventListener('click', toggle);
   el.presets.forEach((button) => button.addEventListener('click', onPreset));
+  el.sigButtons.forEach((button) => button.addEventListener('click', onSignature));
 
   el.range.value = String(bpm);
+  paintDots();
+  paintSignature();
   paintBpm();
   paintPlaying();
   clearActiveBeat();
@@ -195,6 +265,9 @@ export function createMetronome(root, options = {}) {
     setBpm(value) {
       setBpm(value);
     },
+    setSignature(value) {
+      setSignature(value);
+    },
     destroy() {
       stop();
       el.range.removeEventListener('input', onRange);
@@ -202,6 +275,7 @@ export function createMetronome(root, options = {}) {
       el.plus.removeEventListener('click', onPlus);
       el.toggle.removeEventListener('click', toggle);
       el.presets.forEach((button) => button.removeEventListener('click', onPreset));
+      el.sigButtons.forEach((button) => button.removeEventListener('click', onSignature));
       if (ctx) {
         const old = ctx;
         ctx = null;

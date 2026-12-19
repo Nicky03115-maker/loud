@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v280 adds a Metronome shortcut chip on the Today page.
-const CACHE_VERSION = 'loud-shell-v280';
+// v281 adds 4/4, 3/4 and 6/8 time signatures to the metronome.
+const CACHE_VERSION = 'loud-shell-v281';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
