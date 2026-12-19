@@ -1,7 +1,9 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v248 adds a plain-words total practice time line on My progress.
-const CACHE_VERSION = 'loud-shell-v248';
+// v249 adds song batch 83: Icelandic rock and metal, Romanian and Bulgarian rock,
+// 1970s progressive rock and Canterbury scene, Chicano rock and Latin punk,
+// and Hawaiian and Pacific Islands rock.
+const CACHE_VERSION = 'loud-shell-v249';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -259,6 +261,8 @@ const APP_SHELL = [
   './js/song-expansion83-charts.js',
   './js/song-expansion84-defs.js',
   './js/song-expansion84-charts.js',
+  './js/song-expansion85-defs.js',
+  './js/song-expansion85-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
