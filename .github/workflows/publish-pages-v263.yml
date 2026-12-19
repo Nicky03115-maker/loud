@@ -1,0 +1,55 @@
+name: Publish LOUD pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout live branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v263 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/dl/1797687798.7241509b49eaf603/wPAaBCp6SrKQ/loud-v263.tar.gz" -o /tmp/loud-v263.tar.gz
+          echo "8c2e2d3f169f5a0bfd31190acc1e0269  /tmp/loud-v263.tar.gz" | md5sum -c -
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v263.tar.gz -C .
+          test -f sw.js
+          test -f js/views/songs.js
+          test -f js/views/my-progress.js
+          test -f js/song-notes.js
+          test -f js/song-expansion92-defs.js
+          test -f js/song-expansion92-charts.js
+          test -f css/extras.css
+          grep -q "loud-shell-v263" sw.js
+          grep -q "EXPANSION92_DEFS" js/song-catalog.js
+          grep -q "EXPANSION92_CHARTS" js/song-full-charts.js
+          grep -q "EXPANSION92_DEFS" js/views/songs.js
+          grep -q "eradication-all-shall-perish" js/song-expansion92-defs.js
+          grep -q "nahin-milta-bayaan" js/song-expansion92-defs.js
+          grep -q "sin-hablar-moneda-dura" js/song-expansion92-defs.js
+          grep -q "getNotedSongs" js/views/my-progress.js
+          grep -q "data-mp-notes" js/views/my-progress.js
+          grep -q "data-next-chord" js/views/tools.js
+          grep -q "data-band-random" js/views/songs.js
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v263" || echo "No changes to publish"
+          git push origin HEAD:main
