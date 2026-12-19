@@ -1,0 +1,50 @@
+name: Publish LOUD pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout live branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v241 build
+        run: |
+          set -euo pipefail
+          PAGE="$(curl -sL https://tmpfiles.org/wPAIB6CWC08Y/loud-v241.tar.gz)"
+          URL="$(printf '%s' "$PAGE" | grep -oE 'https://tmpfiles\.org/dl/[0-9]+\.[a-f0-9]+/wPAIB6CWC08Y/loud-v241\.tar\.gz' | head -n 1)"
+          test -n "$URL"
+          curl -L --fail -s "$URL" -o /tmp/loud-v241.tar.gz
+          echo "95e7e4456bb9b7b3d666b726131c6e8d  /tmp/loud-v241.tar.gz" | md5sum -c -
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v241.tar.gz -C .
+          test -f sw.js
+          grep -q "loud-shell-v241" sw.js
+          grep -q "song-expansion81-defs.js" sw.js
+          grep -q "song-expansion81-charts.js" sw.js
+          test -f js/song-expansion81-defs.js
+          test -f js/song-expansion81-charts.js
+          grep -q "EXPANSION81_DEFS" js/song-catalog.js
+          grep -q "EXPANSION81_CHARTS" js/song-full-charts.js
+          grep -q "Contentores" js/song-expansion81-defs.js
+          grep -q "Cyrus the Great" js/song-expansion81-defs.js
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v241" || echo "No changes to publish"
+          git push origin HEAD:main
