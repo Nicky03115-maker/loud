@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v291 adds a Setlist card on Today and a Clear setlist action on My setlist.
-const CACHE_VERSION = 'loud-shell-v291';
+// v292 adds song batch 104: 100 songs across five fresh regional lanes.
+const CACHE_VERSION = 'loud-shell-v292';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -304,6 +304,8 @@ const APP_SHELL = [
   './js/song-expansion104-charts.js',
   './js/song-expansion105-defs.js',
   './js/song-expansion105-charts.js',
+  './js/song-expansion106-defs.js',
+  './js/song-expansion106-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
