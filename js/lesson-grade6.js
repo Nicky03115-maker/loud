@@ -20,7 +20,7 @@ const FINGERS = 'Finger labels: T is your thumb, 1 is your index finger, 2 is yo
 export const GRADE6_LESSONS = [
   {
     id: 'grade6-power-chords',
-    number: 55,
+    number: 56,
     grade: 6,
     title: 'Power chords: two fingers, big sound',
     subtitle: 'Move one shape up the low strings',
@@ -85,7 +85,7 @@ export const GRADE6_LESSONS = [
   },
   {
     id: 'grade6-palm-mute-metal',
-    number: 56,
+    number: 57,
     grade: 6,
     title: 'Palm muting: the metal chug',
     subtitle: 'Short, tight notes with a light palm',
@@ -150,7 +150,7 @@ export const GRADE6_LESSONS = [
   },
   {
     id: 'grade6-barre-f-bm',
-    number: 57,
+    number: 58,
     grade: 6,
     title: 'Barre chords: F and B minor',
     subtitle: 'Small-hand tips for two big shapes',
@@ -215,7 +215,7 @@ export const GRADE6_LESSONS = [
   },
   {
     id: 'grade6-pentatonic-box1',
-    number: 58,
+    number: 59,
     grade: 6,
     title: 'A minor pentatonic: box 1',
     subtitle: 'Five notes that fit rock and metal',
@@ -278,7 +278,7 @@ export const GRADE6_LESSONS = [
   },
   {
     id: 'grade6-hammer-pull',
-    number: 59,
+    number: 60,
     grade: 6,
     title: 'Hammer-ons and pull-offs: fast and clean',
     subtitle: 'More notes with one pick stroke',
@@ -340,7 +340,7 @@ export const GRADE6_LESSONS = [
   },
   {
     id: 'grade6-down-picking',
-    number: 60,
+    number: 61,
     grade: 6,
     title: 'Palm-muted down picking',
     subtitle: 'Build speed with short down strokes',
@@ -404,7 +404,7 @@ export const GRADE6_LESSONS = [
   },
   {
     id: 'grade6-bends',
-    number: 61,
+    number: 62,
     grade: 6,
     title: 'String bending: half step and full step',
     subtitle: 'Make a note rise by one or two frets',
@@ -464,7 +464,7 @@ export const GRADE6_LESSONS = [
   },
   {
     id: 'grade6-slides',
-    number: 62,
+    number: 63,
     grade: 6,
     title: 'Slides: travel between frets',
     subtitle: 'Move one finger and keep the note alive',
@@ -526,7 +526,7 @@ export const GRADE6_LESSONS = [
   },
   {
     id: 'grade6-lead-vamp',
-    number: 63,
+    number: 64,
     grade: 6,
     title: 'Lead over a rock vamp',
     subtitle: 'Play a pentatonic phrase over four power chords',
@@ -591,7 +591,7 @@ export const GRADE6_LESSONS = [
   },
   {
     id: 'grade6-song-chart',
-    number: 64,
+    number: 65,
     grade: 6,
     title: 'Read a song chart',
     subtitle: 'Sections, repeats and jump buttons on a LOUD song page',
@@ -653,7 +653,7 @@ export const GRADE6_LESSONS = [
   },
   {
     id: 'grade6-metronome-speed',
-    number: 65,
+    number: 66,
     grade: 6,
     title: 'Build speed with a metronome',
     subtitle: 'Start slow and add 5 BPM',
@@ -716,7 +716,7 @@ export const GRADE6_LESSONS = [
   },
   {
     id: 'grade6-full-song',
-    number: 66,
+    number: 67,
     grade: 6,
     title: 'Put it together: learn a full song',
     subtitle: 'Start to finish, one part at a time',
