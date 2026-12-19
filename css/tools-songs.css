@@ -6433,6 +6433,21 @@ html[data-theme="contrast"] .lib-song-link:focus-visible .lib-song-title {
   color: var(--muted);
 }
 
+.band-known-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
 .known-play-link {
   appearance: none;
   border: 0;
@@ -9122,6 +9137,7 @@ html[data-theme="contrast"] .tool-timer-pick:not(.is-active) small {
   .band-index,
   .band-search-panel,
   .band-play-chip,
+  .band-known-line,
   .quick-grid,
   .tap-tempo-card,
   .song-know,

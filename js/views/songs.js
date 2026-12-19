@@ -671,6 +671,24 @@ function bandSearchPanelHTML() {
     </div>`;
 }
 
+function bandKnownLineHTML(group, playableIds, noSavedKnown) {
+  if (noSavedKnown) return '';
+  const total = group.songs.length;
+  const playable = group.songs.filter((entry) => entry.chart && playableIds.has(entry.chart.id)).length;
+  if (!playable) {
+    return `
+      <p class="band-known-line" data-band-known-line data-band-known-state="zero" data-band-known-playable="0" data-band-known-total="${total}">
+        <span class="known-play-copy">No songs here yet with the chords you know.</span>
+        <a class="known-play-link" href="#/tools/chords" data-band-known-chords>Chords page</a>
+      </p>`;
+  }
+  const state = playable === total ? 'all' : 'some';
+  return `
+    <p class="band-known-line" data-band-known-line data-band-known-state="${state}" data-band-known-playable="${playable}" data-band-known-total="${total}">
+      <span class="known-play-copy">You can play <strong>${playable}</strong> of <strong>${total}</strong> ${total === 1 ? 'song' : 'songs'} here.</span>
+    </p>`;
+}
+
 function bandsHTML() {
   const all = songEntries();
   const matching = all.filter((entry) => matchesEntry(entry));
@@ -720,6 +738,7 @@ function bandsHTML() {
             <span class="band-group-chevron" aria-hidden="true">${icon('arrowRight')}</span>
           </summary>
           <div class="band-group-songs">
+            ${bandKnownLineHTML(group, playableIds, noSavedKnown)}
             ${group.songs.map((entry) => entryRowHTML(entry)).join('')}
           </div>
         </details>`;
