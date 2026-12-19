@@ -2,7 +2,6 @@
 
 import { chordDiagram } from '../diagrams.js';
 import { store } from '../store.js';
-import { getBadges, recordQuizFinish, QUIZ_COINS } from '../extras.js';
 import {
   buildQuizRound,
   QUIZ_TOTAL,
@@ -69,7 +68,7 @@ function answersMarkup(question, mode) {
 
 export function renderChordQuiz(view) {
   let mode = 'name';
-  let allChords = false;
+  let allChords = true;
   let roundMode = 'name';
   let roundAll = false;
   let questions = [];
@@ -109,14 +108,14 @@ export function renderChordQuiz(view) {
           <span class="switch-title">All chords</span>
           <span class="switch-sub" data-quiz-pool-copy>${esc(poolCopy(false))}</span>
         </span>
-        <input type="checkbox" data-quiz-all aria-label="All chords">
+        <input type="checkbox" data-quiz-all aria-label="All chords"${allChords ? ' checked' : ''}>
         <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
       </label>
 
       <div class="quiz-best" data-quiz-best>${bestMarkup(store.getChordQuiz())}</div>
 
       <button type="button" class="btn btn-primary btn-block" data-quiz-start>${icon('play')} Start quiz</button>
-      <p class="fineprint">Best score saves on this phone. First finished quiz each day gives ${QUIZ_COINS} coins. Get 10 out of 10 once, or finish 5 quizzes, for the Chord Sharp badge.</p>
+      <p class="fineprint">Best score saves on this phone. 10 quick questions. No microphone needed.</p>
     </section>
 
     <section class="sheet quiz-stage-card" data-quiz-stage hidden aria-label="Chord quiz">
@@ -150,11 +149,7 @@ export function renderChordQuiz(view) {
       <h2 id="quiz-result-title" data-quiz-result-title>You got 0 out of 10.</h2>
       <p class="quiz-result-line" data-quiz-result-line></p>
       <p class="quiz-result-best" data-quiz-result-best></p>
-      <div class="quiz-result-box">
-        <p data-quiz-result-coins></p>
-        <p data-quiz-result-badge></p>
-        <p class="quiz-result-extra" data-quiz-result-extra hidden></p>
-      </div>
+      <p class="quiz-result-extra" data-quiz-result-extra hidden></p>
       <button type="button" class="btn btn-primary btn-block" data-quiz-again>${icon('play')} Play again</button>
       <button type="button" class="btn btn-secondary btn-block" data-quiz-change>Change mode</button>
     </section>`;
@@ -182,8 +177,6 @@ export function renderChordQuiz(view) {
   const resultTitleEl = view.querySelector('[data-quiz-result-title]');
   const resultLineEl = view.querySelector('[data-quiz-result-line]');
   const resultBestEl = view.querySelector('[data-quiz-result-best]');
-  const resultCoinsEl = view.querySelector('[data-quiz-result-coins]');
-  const resultBadgeEl = view.querySelector('[data-quiz-result-badge]');
   const resultExtraEl = view.querySelector('[data-quiz-result-extra]');
   const againBtn = view.querySelector('[data-quiz-again]');
   const changeBtn = view.querySelector('[data-quiz-change]');
@@ -278,11 +271,7 @@ export function renderChordQuiz(view) {
     if (progressFillEl) progressFillEl.style.width = '100%';
     if (progressBarEl) progressBarEl.setAttribute('aria-valuenow', String(QUIZ_TOTAL));
 
-    const badgeBefore = getBadges().find((badge) => badge.id === 'chord-sharp');
     const result = store.recordChordQuizRound(score);
-    const coinResult = recordQuizFinish();
-    const badgeAfter = getBadges().find((badge) => badge.id === 'chord-sharp');
-    const unlockedNow = Boolean(!badgeBefore?.unlocked && badgeAfter?.unlocked);
 
     const finalScore = result.score;
     if (resultScoreEl) resultScoreEl.innerHTML = `${finalScore}<small>/${QUIZ_TOTAL}</small>`;
@@ -293,26 +282,9 @@ export function renderChordQuiz(view) {
         ? `New best score: ${result.best} out of ${QUIZ_TOTAL}!`
         : `Best score: ${result.best} out of ${QUIZ_TOTAL}.`;
     }
-    if (resultCoinsEl) {
-      resultCoinsEl.textContent = coinResult.quizCoins > 0
-        ? `+${coinResult.quizCoins} coins for your first finished quiz today.`
-        : 'You already got your quiz coins today. Come back tomorrow.';
-    }
-    if (resultBadgeEl) {
-      if (badgeAfter?.unlocked) {
-        resultBadgeEl.textContent = unlockedNow ? 'New badge unlocked: Chord Sharp!' : 'Chord Sharp badge is unlocked.';
-      } else {
-        const current = badgeAfter ? badgeAfter.current : result.rounds;
-        const target = badgeAfter ? badgeAfter.target : 5;
-        resultBadgeEl.textContent = `Chord Sharp badge: ${current}/${target} rounds, or get 10 out of 10 once.`;
-      }
-    }
-    const extraBits = [];
-    if (coinResult.dayCoins > 0) extraBits.push(`First practice today: +${coinResult.dayCoins} coins.`);
-    if (!result.saved || !coinResult.saved) extraBits.push('This browser did not let the app save it.');
     if (resultExtraEl) {
-      resultExtraEl.hidden = extraBits.length === 0;
-      resultExtraEl.textContent = extraBits.join(' ');
+      resultExtraEl.hidden = result.saved;
+      resultExtraEl.textContent = result.saved ? '' : 'This browser did not let the app save it.';
     }
 
     refreshBest();

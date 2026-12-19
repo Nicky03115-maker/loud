@@ -24,8 +24,6 @@ export const DAILY_COINS = 3;
 export const RIFF_COINS = 3;
 export const TRAINER_COINS = 3;
 export const TRAINER_BADGE_ROUNDS = 5;
-export const QUIZ_COINS = 3;
-export const QUIZ_BADGE_ROUNDS = 5;
 export const FRET_COINS = 3;
 export const FRET_BADGE_ROUNDS = 5;
 export const SONG_PRACTICE_COINS = 3;
@@ -385,21 +383,6 @@ export function recordTrainerFinish(now = new Date()) {
     coins: day.coins + trainerCoins,
     dayCoins: day.coins,
     trainerCoins,
-    newDay: day.newDay,
-    streak: computeStreak(now)
-  };
-}
-
-// A Chord Quiz round ran to the end. Pays 3 coins on the first finished quiz each day.
-export function recordQuizFinish(now = new Date()) {
-  const day = touchToday(now);
-  const quizCoins = awardOnce('quiz', dayKey(now), QUIZ_COINS);
-  const saved = save();
-  return {
-    saved,
-    coins: day.coins + quizCoins,
-    dayCoins: day.coins,
-    quizCoins,
     newDay: day.newDay,
     streak: computeStreak(now)
   };
@@ -834,9 +817,6 @@ export function getBadges() {
   const uniqueSongs = Object.keys(state.songsDone).length;
   const riffsPassed = RIFF_COURSE.filter((riff) => store.isRiffPassed(riff.id)).length;
   const trainerRounds = store.getChordTrainer().rounds;
-  const quizData = store.getChordQuiz();
-  const quizRounds = quizData.rounds;
-  const quizPerfects = quizData.perfects;
   const fretQuizData = store.getFretQuiz();
   const fretRounds = fretQuizData.rounds;
   const earData = store.getEarTraining();
@@ -854,7 +834,6 @@ export function getBadges() {
     { id: 'riff-player', name: 'Riff Player', how: 'Pass 5 riffs in the Riff Course.', icon: 'bolt', current: riffsPassed, target: 5 },
     { id: 'riff-master', name: 'Riff Master', how: `Pass all ${RIFF_COURSE.length} riffs in the Riff Course.`, icon: 'trophy', current: riffsPassed, target: RIFF_COURSE.length },
     { id: 'chord-switcher', name: 'Chord Switcher', how: `Finish ${TRAINER_BADGE_ROUNDS} Chord Change Trainer rounds.`, icon: 'metro', current: trainerRounds, target: TRAINER_BADGE_ROUNDS },
-    { id: 'chord-sharp', name: 'Chord Sharp', how: `Get 10 out of 10 once, or finish ${QUIZ_BADGE_ROUNDS} Chord Quiz rounds.`, icon: 'star', current: quizRounds, target: QUIZ_BADGE_ROUNDS, forceUnlocked: quizPerfects >= 1 },
     { id: 'fretboard-map', name: 'Fretboard Map', how: `Finish ${FRET_BADGE_ROUNDS} Fretboard quizzes.`, icon: 'grid', current: fretRounds, target: FRET_BADGE_ROUNDS },
     { id: 'golden-ears', name: 'Golden Ears', how: 'Get a perfect round in Higher or Lower (12/12) or Hear the Chord (10/10).', icon: 'wave', current: earPerfects, target: 1 },
     { id: 'focused', name: 'Focused', how: `Save ${FOCUSED_BADGE_SESSIONS} Practice Timer sessions.`, icon: 'clock', current: practice.totalSessions, target: FOCUSED_BADGE_SESSIONS },

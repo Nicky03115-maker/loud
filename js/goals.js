@@ -243,8 +243,6 @@ export const GOAL_GROUPS = [
     blurb: 'Learn shapes and change faster.',
     goals: [
       { id: 'chords-learned-10', title: 'Learn 10 chords in the chord library', target: 10, metric: 'chordsLearned', mode: 'total', how: 'Open Tools, pick Chords and mark a chord as learned.' },
-      { id: 'quiz-best-8', title: 'Get 8 out of 10 in Chord Quiz', target: 8, metric: 'quizBest', mode: 'total', how: 'Open Chord Quiz and score 8 or more.' },
-      { id: 'quiz-rounds-3', title: 'Finish 3 Chord Quiz rounds', target: 3, metric: 'quizRounds', mode: 'add', how: 'Open Chord Quiz and finish a round of ten questions.' },
       { id: 'trainer-beat-best', title: 'Chord Change Trainer: beat your best', target: 1, metric: 'trainerBest', mode: 'add', how: 'Open Chord Change Trainer and score more changes than your best.' }
     ]
   },

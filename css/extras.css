@@ -1811,6 +1811,14 @@
   font-weight: 600;
 }
 
+.quiz-result-card .quiz-result-extra {
+  max-width: 360px;
+  margin: 8px auto 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
 .quiz-result-box {
   margin: 12px 0;
   padding: 12px 14px;

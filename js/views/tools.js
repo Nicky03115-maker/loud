@@ -38,6 +38,7 @@ const FILTERS = [
 
 // In-memory only: keeps the toggle on while moving between pages, with no saved key.
 let stillToLearnOn = false;
+let practiceModeOn = false;
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
 
@@ -429,6 +430,7 @@ function chordCardHTML(chord, marks, known = false) {
           <h3>${esc(chord.name)}</h3>
           <p class="lib-chord-full">${esc(chord.full)}</p>
         </div>
+        <button type="button" class="lib-practice-reveal" data-chord-reveal="${esc(chord.id)}" aria-label="Show chord name">Tap to show name</button>
         <div class="lib-chord-tags">
           ${known ? `<span class="lib-known-badge" data-chord-known-tick="${esc(chord.id)}" title="${esc(chord.name)} is in Chords I know">${icon('check')} Known</span>` : ''}
           ${smallHand ? '<span class="lib-small-hands-badge" data-small-hands-badge>Small hands</span>' : ''}
@@ -688,6 +690,14 @@ function chordsMarkup() {
             <input type="checkbox" data-chord-easy>
             <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
           </label>
+          <label class="switch-row lib-practice-row">
+            <span class="switch-copy">
+              <span class="switch-title">Practice mode</span>
+              <span class="switch-sub">Hide chord names on cards until you tap them.</span>
+            </span>
+            <input type="checkbox" data-chord-practice ${practiceModeOn ? 'checked' : ''} aria-label="Practice mode: hide chord names until tapped">
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </label>
           <div class="lib-quick-row">
             <span class="song-field-label">Quick filter</span>
             <div class="filter-row" role="group" aria-label="Quick filter chords">
@@ -699,6 +709,7 @@ function chordsMarkup() {
           </div>
         </div>
         <p class="lib-summary" data-chord-summary aria-live="polite">Showing all ${CHORD_LIBRARY_STATS.names} chords · ${CHORD_LIBRARY_STATS.shapes} shapes</p>
+        <p class="lib-practice-note" data-chord-practice-note${practiceModeOn ? '' : ' hidden'}>Practice mode is on. Tap a card to show its chord name.</p>
       </div>
       <div data-chord-groups>${chordGroupsHTML(CHORD_LIBRARY, store.getChordMarks())}</div>
     </section>`;
@@ -723,6 +734,8 @@ function setupChordLibrary(view) {
   const rootSelect = panel.querySelector('[data-chord-root]');
   const easyInput = panel.querySelector('[data-chord-easy]');
   const leftyInput = panel.querySelector('[data-chord-lefty]');
+  const practiceInput = panel.querySelector('[data-chord-practice]');
+  const practiceNote = panel.querySelector('[data-chord-practice-note]');
   const handedCopy = panel.querySelector('[data-lib-handed-copy]');
   const handedStrings = panel.querySelector('[data-lib-handed-strings]');
   const suggestLink = panel.querySelector('[data-chord-suggest-link]');
@@ -731,9 +744,9 @@ function setupChordLibrary(view) {
   const letterButtons = Array.from(panel.querySelectorAll('[data-chord-letter]'));
   const randomBtn = panel.querySelector('[data-chord-random]');
   const randomNote = panel.querySelector('[data-chord-random-note]');
-  if (!holder || !summary || !search || !typeSelect || !rootSelect || !easyInput || !leftyInput || !randomBtn) return () => {};
+  if (!holder || !summary || !search || !typeSelect || !rootSelect || !easyInput || !leftyInput || !practiceInput || !randomBtn) return () => {};
 
-  const state = { query: '', type: 'all', root: 'all', letter: 'all', easy: false, quick: 'all', still: stillToLearnOn };
+  const state = { query: '', type: 'all', root: 'all', letter: 'all', easy: false, quick: 'all', still: stillToLearnOn, practice: practiceModeOn };
   let lastRandomId = '';
 
   // Build the chord-to-songs lookup once so the first Songs expand is quick.
@@ -743,6 +756,9 @@ function setupChordLibrary(view) {
     if (typeSelect.value !== state.type) typeSelect.value = state.type;
     if (rootSelect.value !== state.root) rootSelect.value = state.root;
     if (easyInput.checked !== state.easy) easyInput.checked = state.easy;
+    if (practiceInput.checked !== state.practice) practiceInput.checked = state.practice;
+    holder.classList.toggle('is-practice', state.practice);
+    if (practiceNote) practiceNote.hidden = !state.practice;
     if (search.value !== state.query) search.value = state.query;
     const lefty = store.getLeftHanded();
     if (leftyInput.checked !== lefty) leftyInput.checked = lefty;
@@ -865,6 +881,12 @@ function setupChordLibrary(view) {
     render();
   }
 
+  function onPractice() {
+    state.practice = practiceInput.checked;
+    practiceModeOn = state.practice;
+    render();
+  }
+
   function onLefty() {
     store.setLeftHanded(leftyInput.checked);
     render();
@@ -906,6 +928,7 @@ function setupChordLibrary(view) {
       card = findCard();
     }
     if (!card) return;
+    if (state.practice) card.classList.add('is-revealed');
     card.classList.add('is-suggested');
     card.scrollIntoView({ block: 'start' });
     window.setTimeout(() => card.classList.remove('is-suggested'), 1800);
@@ -961,6 +984,7 @@ function setupChordLibrary(view) {
 
   function playShape(card, index) {
     if (!card) return;
+    if (state.practice) card.classList.add('is-revealed');
     const chord = libraryChord(card.dataset.chordCard);
     if (!chord) return;
     const shapes = chordShapes(chord);
@@ -993,6 +1017,12 @@ function setupChordLibrary(view) {
     if (event.target.closest('[data-chord-clear]')) {
       resetFilters();
       return;
+    }
+
+    const tappedCard = event.target.closest('[data-chord-card]');
+    if (state.practice && tappedCard && !tappedCard.classList.contains('is-revealed')) {
+      tappedCard.classList.add('is-revealed');
+      if (event.target.closest('[data-chord-reveal]')) return;
     }
 
     const markBtn = event.target.closest('[data-chord-star], [data-chord-learn]');
@@ -1064,6 +1094,7 @@ function setupChordLibrary(view) {
   rootSelect.addEventListener('change', onRoot);
   easyInput.addEventListener('change', onEasy);
   leftyInput.addEventListener('change', onLefty);
+  practiceInput.addEventListener('change', onPractice);
   quickButtons.forEach((button) => button.addEventListener('click', onQuick));
   if (stillBtn) stillBtn.addEventListener('click', onStill);
   letterButtons.forEach((button) => button.addEventListener('click', onLetter));
@@ -1077,6 +1108,7 @@ function setupChordLibrary(view) {
   const focusCard = focusId ? findChordCard(focusId) : null;
   if (focusCard) {
     focusCard.classList.add('is-focused');
+    if (state.practice) focusCard.classList.add('is-revealed');
     focusCard.dataset.chordFocus = focusId;
     focusCard.setAttribute('tabindex', '-1');
     const scrollToFocus = (focusIt) => {
@@ -1094,6 +1126,7 @@ function setupChordLibrary(view) {
     rootSelect.removeEventListener('change', onRoot);
     easyInput.removeEventListener('change', onEasy);
     leftyInput.removeEventListener('change', onLefty);
+    practiceInput.removeEventListener('change', onPractice);
     quickButtons.forEach((button) => button.removeEventListener('click', onQuick));
     if (stillBtn) stillBtn.removeEventListener('click', onStill);
     letterButtons.forEach((button) => button.removeEventListener('click', onLetter));

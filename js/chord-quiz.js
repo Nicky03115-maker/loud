@@ -113,7 +113,7 @@ function pickDistractors(correct, pool, count, random) {
   return chosen;
 }
 
-export function buildQuizRound({ allChords = false, total = QUIZ_TOTAL, random = Math.random } = {}) {
+export function buildQuizRound({ allChords = true, total = QUIZ_TOTAL, random = Math.random } = {}) {
   const pool = allChords ? ALL_CHORDS : EASY_CHORDS;
   const safePool = pool.length ? pool : ALL_CHORDS;
   const count = Math.max(1, Math.min(50, Math.floor(Number(total)) || QUIZ_TOTAL));

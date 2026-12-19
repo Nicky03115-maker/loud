@@ -4893,7 +4893,8 @@ html[data-theme="contrast"] .recent-search-chip {
 
 /* Chord library upgrades -------------------------------------------- */
 
-.lib-lefty-row {
+.lib-lefty-row,
+.lib-practice-row {
   grid-column: 1 / -1;
   margin: 2px 0;
   padding: 10px 12px;
@@ -4983,6 +4984,54 @@ html[data-theme="contrast"] .recent-search-chip {
 
 .lib-chord-title {
   min-width: 0;
+}
+
+.lib-practice-reveal {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 1px dashed var(--orange-hot);
+  border-radius: 999px;
+  background: rgba(255, 90, 31, 0.1);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lib-practice-reveal:focus-visible {
+  outline: 2px solid var(--orange-hot);
+  outline-offset: 2px;
+}
+
+[data-chord-groups].is-practice .lib-chord:not(.is-revealed) .lib-chord-title,
+[data-chord-groups].is-practice .lib-chord:not(.is-revealed) .lib-chord-notes {
+  display: none;
+}
+
+[data-chord-groups].is-practice .lib-chord:not(.is-revealed) .lib-practice-reveal {
+  display: inline-flex;
+}
+
+.lib-practice-note {
+  margin: 8px 2px 0;
+  color: var(--orange-hot);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.lib-practice-note[hidden] {
+  display: none;
 }
 
 .lib-mark-row {
