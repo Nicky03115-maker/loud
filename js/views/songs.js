@@ -7,7 +7,7 @@ import { store } from '../store.js';
 import { chordGrid, detailTopbar, difficultyPips, esc, topbar } from '../ui.js';
 import { CHORD_LIBRARY } from '../chord-library.js';
 import { chordDiagram } from '../diagrams.js';
-import { chordIdForKnown, chordKnownInList, createKnownChordsMatcher, looseChordName, readKnownChordList, readSavedKnownChordList } from '../known-chords-filter.js';
+import { chartChordNames, chordIdForKnown, chordKnownInList, chordNameForKnown, createKnownChordsMatcher, looseChordName, readKnownChordList, readSavedKnownChordList } from '../known-chords-filter.js';
 import { icon } from '../icons.js';
 import { hasLaneForSong } from '../lane-engine.js';
 import { sectionLoopMarkup, bindSectionLoop } from '../song-loop.js';
@@ -72,7 +72,7 @@ const BROWSER = {
   query: '',
   bandQuery: '',
   bandPlay: false,
-  filters: { artist: '', difficulty: '', tuning: '', key: '', status: '', learned: false, favourite: false, new: false, known: false, fewChords: false, recent: false }
+  filters: { artist: '', difficulty: '', tuning: '', key: '', status: '', learned: false, favourite: false, new: false, known: false, fewChords: false, recent: false, chord: '' }
 };
 
 // Recently added: the newest songs from the latest song-expansion files, newest first.
@@ -162,7 +162,19 @@ const BAND_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const CHART_BY_KEY = new Map();
 SONGS.forEach((song) => { CHART_BY_KEY.set(songKey(song.artist, song.title), song); });
 const LIB_BY_NAME = new Map(CHORD_LIBRARY.map((chord) => [chord.name, chord]));
+const LIB_BY_ID = new Map(CHORD_LIBRARY.map((chord) => [chord.id, chord]));
 const CHORD_ROOT_ALIASES = { 'D#': 'Eb', 'G#': 'Ab', 'Db': 'C#', 'Gb': 'F#', 'A#': 'Bb' };
+
+function normalizeChordFilter(raw) {
+  const value = String(raw || '').trim();
+  if (!value) return '';
+  const exact = LIB_BY_NAME.get(value) || LIB_BY_ID.get(value) || LIB_BY_NAME.get(chordNameForKnown(value));
+  if (exact) return exact.name;
+  const loose = looseChordName(value);
+  if (!loose) return '';
+  const match = CHORD_LIBRARY.find((chord) => looseChordName(chord.name) === loose);
+  return match ? match.name : '';
+}
 
 // Map a chart chord name to its card on the Chords page. Exact names win.
 // Enharmonic names (D#5) and slash chords (A/C#) fall back to the closest card.
@@ -303,7 +315,7 @@ function matchesQuery(entry, query) {
 }
 
 function emptyFilters() {
-  return { artist: '', difficulty: '', tuning: '', key: '', status: '', learned: false, favourite: false, new: false, known: false, fewChords: false, recent: false };
+  return { artist: '', difficulty: '', tuning: '', key: '', status: '', learned: false, favourite: false, new: false, known: false, fewChords: false, recent: false, chord: '' };
 }
 
 const STATUS_FILTERS = new Set(['learning', 'almost', 'got-it']);
@@ -356,7 +368,7 @@ function isStatusEntry(entry, status) {
 
 function hasActiveFilters() {
   const filter = BROWSER.filters;
-  return Boolean(filter.artist || filter.difficulty || filter.tuning || filter.key || filter.status || filter.learned || filter.favourite || filter.new || filter.known || filter.fewChords || filter.recent);
+  return Boolean(filter.artist || filter.difficulty || filter.tuning || filter.key || filter.status || filter.learned || filter.favourite || filter.new || filter.known || filter.fewChords || filter.recent || filter.chord);
 }
 
 function filterStateActive() {
@@ -369,6 +381,7 @@ function activeFilterCount() {
   ['artist', 'difficulty', 'tuning', 'key'].forEach((key) => { if (filter[key]) count += 1; });
   if (filter.status) count += 1;
   ['learned', 'favourite', 'new', 'known', 'fewChords', 'recent'].forEach((key) => { if (filter[key]) count += 1; });
+  if (filter.chord) count += 1;
   return count;
 }
 
@@ -416,6 +429,11 @@ function matchesFilters(entry, filter) {
   if (filter.known) {
     if (!chart) return false;
     if (!KNOWN_FILTER_STATE.ids.has(chart.id)) return false;
+  }
+  if (filter.chord) {
+    if (!chart) return false;
+    const key = looseChordName(filter.chord);
+    if (!key || !chartChordNames(chart).includes(key)) return false;
   }
   return true;
 }
@@ -1501,6 +1519,15 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
 }
 
 export function renderSongs(view, options = {}) {
+  if (options.chordFilter) {
+    BROWSER.view = 'all';
+    BROWSER.query = '';
+    BROWSER.bandQuery = '';
+    BROWSER.bandPlay = false;
+    BROWSER.filters = { ...emptyFilters(), chord: normalizeChordFilter(options.chordFilter) };
+  } else if (options.chordFilter === null && BROWSER.filters.chord) {
+    BROWSER.filters.chord = '';
+  }
   if (options.initialView) BROWSER.view = options.initialView;
   const entries = songEntries();
   refreshNoteStatusCache();
@@ -1652,6 +1679,12 @@ export function renderSongs(view, options = {}) {
 
     ${knownFilterNoteHTML()}
 
+    <div class="known-filter-note chord-filter-note" data-chord-filter-note${filter.chord ? '' : ' hidden'}>
+      <span class="known-filter-set">Songs with chord: <strong data-chord-filter-name>${esc(filter.chord)}</strong></span>
+      <span class="known-filter-count" data-chord-filter-count></span>
+      <button type="button" class="known-filter-change chord-filter-clear" data-chord-filter-clear>Clear chord filter</button>
+    </div>
+
     <section class="song-list song-browser-list" aria-label="Song list" data-song-list>
       ${initial.html}
     </section>
@@ -1678,6 +1711,10 @@ export function renderSongs(view, options = {}) {
   const knownChordsEl = view.querySelector('[data-known-chords]');
   const knownCountEl = view.querySelector('[data-known-count]');
   const knownPlayEl = view.querySelector('[data-known-play-line]');
+  const chordNoteEl = view.querySelector('[data-chord-filter-note]');
+  const chordNoteNameEl = view.querySelector('[data-chord-filter-name]');
+  const chordNoteCountEl = view.querySelector('[data-chord-filter-count]');
+  const chordClearBtn = view.querySelector('[data-chord-filter-clear]');
   const bandSearchPanel = view.querySelector('[data-band-search-panel]');
   const bandSearchInput = view.querySelector('[data-band-search]');
   const bandSearchClear = view.querySelector('[data-band-search-clear]');
@@ -1749,6 +1786,32 @@ export function renderSongs(view, options = {}) {
     }
   };
 
+  const syncChordNote = (matchCount) => {
+    if (!chordNoteEl) return;
+    const on = Boolean(BROWSER.filters.chord);
+    chordNoteEl.hidden = !on;
+    if (!on) return;
+    if (chordNoteNameEl) chordNoteNameEl.textContent = BROWSER.filters.chord;
+    if (chordNoteCountEl) {
+      chordNoteCountEl.textContent = `${matchCount} ${matchCount === 1 ? 'song matches' : 'songs match'}`;
+    }
+  };
+
+  const cleanChordHash = () => {
+    const hash = window.location.hash || '';
+    if (!hash.includes('?chord=')) return;
+    const clean = `#/${hash.replace(/^#\/?/, '').split('?')[0]}`;
+    try { window.history.replaceState(null, '', clean); } catch { /* keep the filter usable */ }
+  };
+
+  if (chordClearBtn) {
+    chordClearBtn.addEventListener('click', () => {
+      BROWSER.filters.chord = '';
+      cleanChordHash();
+      refresh();
+    });
+  }
+
   let recentSearchTimer = 0;
 
   const renderRecentSearches = () => {
@@ -1797,6 +1860,7 @@ export function renderSongs(view, options = {}) {
     countEl.textContent = next.count;
     syncKnownPlayLine();
     syncKnownNote(next.matchCount);
+    syncChordNote(next.matchCount);
     syncBandSearch(next);
     const progressLabel = view.querySelector('[data-progress-label]');
     const progressText = view.querySelector('[data-progress-text]');
@@ -1919,6 +1983,7 @@ export function renderSongs(view, options = {}) {
     clearBtn.addEventListener('click', () => {
       BROWSER.query = '';
       BROWSER.filters = emptyFilters();
+      cleanChordHash();
       refresh();
     });
   }
@@ -1972,6 +2037,7 @@ export function renderSongs(view, options = {}) {
   syncControls();
   syncKnownPlayLine();
   syncKnownNote(initial.matchCount);
+  syncChordNote(initial.matchCount);
   syncBandSearch(initial);
   renderRecentSearches();
 

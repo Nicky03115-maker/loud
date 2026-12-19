@@ -16,7 +16,8 @@ import { showToast } from '../toast.js';
 import { playTimerChime } from '../sound.js';
 import { addPracticeSession, formatClock } from '../practice-timer.js';
 import { recordManualPracticeDay } from '../extras.js';
-import { chordKnownInList, knownChordSet, looseChordName, readKnownChordList } from '../known-chords-filter.js';
+import { chordKnownInList, readKnownChordList } from '../known-chords-filter.js';
+import { nextChordToLearn, chordSongCountLine } from '../next-chord.js';
 import { bindChordPrint, chordPrintButtonMarkup } from '../chord-print.js';
 import { isSmallHandChord } from '../chord-of-day.js';
 
@@ -68,8 +69,6 @@ const CHORD_CATEGORIES = [
 
 const TOOL_TIMER_MINUTES = [1, 2, 5, 10, 15];
 const TOOL_TIMER_DEFAULT = 5;
-
-const SUGGEST_NEXT_ORDER = ['Em', 'C', 'Am', 'G', 'A', 'D', 'E', 'F', 'Dm', 'Bm'];
 
 const TUNER_TICK_COUNT = 21;
 
@@ -343,30 +342,52 @@ function chordShapes(chord) {
   }));
 }
 
-function suggestedNextChord() {
-  const known = knownChordSet(readKnownChordList());
-  const isKnown = (chord) => known.has(looseChordName(chord.name));
-  const byName = new Map(CHORD_LIBRARY.map((chord) => [chord.name, chord]));
-  for (const name of SUGGEST_NEXT_ORDER) {
-    const chord = byName.get(name);
-    if (chord && !isKnown(chord)) return chord;
-  }
-  return CHORD_LIBRARY.find((chord) => !isKnown(chord)) || null;
+function nextChordHref(chord) {
+  return `#/tools/chords/${encodeURIComponent(chord.id)}`;
 }
 
-function chordSuggestMarkup() {
-  const chord = suggestedNextChord();
-  if (!chord) return '';
+function chordSongsHref(chord) {
+  return `#/songs?chord=${encodeURIComponent(chord.name)}`;
+}
+
+function nextChordCardMarkup() {
+  const pick = nextChordToLearn();
+  if (!pick.chord) {
+    return `
+      <section class="lib-next-chord is-complete" data-next-chord data-next-chord-state="all-known" aria-labelledby="next-chord-title">
+        <p class="lib-next-kicker">Next chord to learn</p>
+        <h3 class="lib-next-title" id="next-chord-title">You know every chord</h3>
+        <p class="lib-next-count">You have marked every chord as known. Pick one below to keep it fresh.</p>
+      </section>`;
+  }
+  const chord = pick.chord;
   const shape = chordShapes(chord)[0];
+  const countLine = chordSongCountLine(pick.count);
   return `
-    <a class="lib-suggest" href="#/tools/chords" data-chord-suggest data-chord-suggest-link="${esc(chord.id)}" aria-label="Suggested next chord: ${esc(chord.name)}. Go to the ${esc(chord.name)} chord card.">
-      <span class="lib-suggest-copy">
-        <span class="lib-suggest-kicker">Suggested next chord</span>
-        <span class="lib-suggest-title"><strong>${esc(chord.name)}</strong><span>${esc(chord.full)}</span></span>
-      </span>
-      ${shape ? `<span class="lib-suggest-diagram" aria-hidden="true">${chordDiagram(shape.diagram)}</span>` : ''}
-      <span class="lib-suggest-go">View card ${icon('arrowRight')}</span>
-    </a>`;
+    <section class="lib-next-chord" data-next-chord data-next-chord-state="${esc(pick.state)}" data-next-chord-chord="${esc(chord.name)}" data-next-chord-id="${esc(chord.id)}" aria-labelledby="next-chord-title">
+      <p class="lib-next-kicker">Next chord to learn</p>
+      <div class="lib-next-top">
+        <div class="lib-next-copy">
+          <h3 class="lib-next-title" id="next-chord-title"><strong data-next-chord-name>${esc(chord.name)}</strong> <span>${esc(chord.full)}</span></h3>
+          <p class="lib-next-count" data-next-chord-count>${esc(countLine)}</p>
+          <ul class="lib-next-fingers" role="list" aria-label="Finger labels">
+            <li><b>T</b><span>thumb</span></li>
+            <li><b>1</b><span>index</span></li>
+            <li><b>2</b><span>middle</span></li>
+            <li><b>3</b><span>ring</span></li>
+            <li><b>4</b><span>pinky</span></li>
+          </ul>
+        </div>
+        ${shape ? `<figure class="lib-next-figure">
+          <span class="lib-next-diagram">${chordDiagram(shape.diagram)}</span>
+          <figcaption>Easy way</figcaption>
+        </figure>` : ''}
+      </div>
+      <div class="lib-next-links">
+        <a class="btn btn-secondary lib-next-link" href="${nextChordHref(chord)}" data-next-chord-open aria-label="Open the ${esc(chord.name)} chord page">Open ${esc(chord.name)} chord</a>
+        <a class="btn btn-primary lib-next-link" href="${chordSongsHref(chord)}" data-next-chord-songs aria-label="See songs with ${esc(chord.name)}">See songs with ${esc(chord.name)}</a>
+      </div>
+    </section>`;
 }
 
 function chordReadCardMarkup() {
@@ -637,7 +658,7 @@ function chordsMarkup() {
         <p class="eyebrow">Chord library</p>
         <h2>${CHORD_LIBRARY_STATS.names} chords · ${CHORD_LIBRARY_STATS.shapes} shapes</h2>
         <p class="lib-easy-line" data-chord-easy-line><strong>Every chord has an easy way to play it</strong> · <span data-chord-easy-count>${CHORD_LIBRARY_STATS.easyChords} of ${CHORD_LIBRARY_STATS.names} chords have an Easy way</span></p>
-        ${chordSuggestMarkup()}
+        <div data-next-chord-slot>${nextChordCardMarkup()}</div>
         <p class="section-copy">Every root note in ${CHORD_LIBRARY_STATS.types} chord types. Groups: open, barre, power and the rest. Each card gives real ways to play it. Easy way marks the easiest shape for beginners and always comes first. Use the fingering buttons to switch, or tap a shape to hear it and see its notes. Barre shapes show which finger to lay flat and where. Strings run from <span data-lib-handed-strings>${lefty ? 'thin e on the left to thick E on the right' : 'thick E on the left to thin e on the right'}</span>.</p>
         <div class="finger-legend" role="group" aria-label="Finger labels and diagram key">
           <span><b>T</b> thumb</span>
@@ -746,7 +767,7 @@ function setupChordLibrary(view) {
   const practiceNote = panel.querySelector('[data-chord-practice-note]');
   const handedCopy = panel.querySelector('[data-lib-handed-copy]');
   const handedStrings = panel.querySelector('[data-lib-handed-strings]');
-  const suggestLink = panel.querySelector('[data-chord-suggest-link]');
+  const nextChordSlot = panel.querySelector('[data-next-chord-slot]');
   const quickButtons = Array.from(panel.querySelectorAll('[data-chord-filter]'));
   const stillBtn = panel.querySelector('[data-chord-still]');
   const letterButtons = Array.from(panel.querySelectorAll('[data-chord-letter]'));
@@ -900,6 +921,7 @@ function setupChordLibrary(view) {
   function onLefty() {
     store.setLeftHanded(leftyInput.checked);
     render();
+    renderNextChord();
     try {
       window.dispatchEvent(new CustomEvent('loud:left-handed', { detail: { leftHanded: leftyInput.checked } }));
     } catch {
@@ -927,23 +949,22 @@ function setupChordLibrary(view) {
     render();
   }
 
-  function onSuggest(event) {
-    if (!suggestLink) return;
-    event.preventDefault();
-    const chordId = suggestLink.dataset.chordSuggestLink;
-    const findCard = () => findChordCard(chordId);
-    let card = findCard();
-    if (!card) {
-      resetFilters();
-      card = findCard();
-    }
-    if (!card) return;
-    if (state.practice) card.classList.add('is-revealed');
-    card.classList.add('is-suggested');
-    card.scrollIntoView({ block: 'start' });
-    window.setTimeout(() => card.classList.remove('is-suggested'), 1800);
-    card.setAttribute('tabindex', '-1');
-    card.focus({ preventScroll: true });
+  function renderNextChord() {
+    if (nextChordSlot) nextChordSlot.innerHTML = nextChordCardMarkup();
+  }
+
+  function onKnownChange() {
+    if (!panel.isConnected) return;
+    renderNextChord();
+  }
+
+  function onKnownStorage(event) {
+    if (event.key === 'loud.knownChords.v1' || event.key === null) onKnownChange();
+  }
+
+  function onHandedChange() {
+    if (!panel.isConnected) return;
+    renderNextChord();
   }
 
   function onRandom() {
@@ -1154,7 +1175,9 @@ function setupChordLibrary(view) {
   letterButtons.forEach((button) => button.addEventListener('click', onLetter));
   randomBtn.addEventListener('click', onRandom);
   holder.addEventListener('click', onGroupsClick);
-  if (suggestLink) suggestLink.addEventListener('click', onSuggest);
+  window.addEventListener('storage', onKnownStorage);
+  window.addEventListener('loud:known-chords', onKnownChange);
+  window.addEventListener('loud:left-handed', onHandedChange);
   render();
 
   // A song page chord chip links here with the chord id. Scroll to that card.
@@ -1187,7 +1210,9 @@ function setupChordLibrary(view) {
     letterButtons.forEach((button) => button.removeEventListener('click', onLetter));
     randomBtn.removeEventListener('click', onRandom);
     holder.removeEventListener('click', onGroupsClick);
-    if (suggestLink) suggestLink.removeEventListener('click', onSuggest);
+    window.removeEventListener('storage', onKnownStorage);
+    window.removeEventListener('loud:known-chords', onKnownChange);
+    window.removeEventListener('loud:left-handed', onHandedChange);
     cleanupChordPrint();
   };
 }

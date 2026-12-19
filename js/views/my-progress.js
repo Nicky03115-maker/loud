@@ -4,6 +4,7 @@
 import { LESSONS, SONGS } from '../data.js';
 import { CHORD_LIBRARY } from '../chord-library.js';
 import { readKnownChordList } from '../known-chords-filter.js';
+import { nextChordToLearn, chordSongCountLine } from '../next-chord.js';
 import { RIFF_COURSE } from '../riff-course.js';
 import { store } from '../store.js';
 import { getBadges, getExtras, getThisWeek, removePracticeDay } from '../extras.js';
@@ -185,6 +186,23 @@ export function renderMyProgress(view) {
   const practice = getPracticeSummary(now);
   const totalPracticeLine = totalPracticeTimeLine(practice.totalMinutes);
   const knownChordsCount = readKnownChordList().length;
+  const nextChordPick = nextChordToLearn();
+  const nextChordLine = nextChordPick.chord
+    ? `
+    <section class="sheet mp-next-chord" data-mp-next-chord data-mp-next-chord-state="${esc(nextChordPick.state)}" aria-labelledby="mp-next-chord-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Most used chord you don't know</p>
+          <h2 id="mp-next-chord-title">${esc(nextChordPick.chord.name)} · ${esc(nextChordPick.chord.full)}</h2>
+        </div>
+      </div>
+      <p class="mp-next-chord-count" data-mp-next-chord-count>${esc(chordSongCountLine(nextChordPick.count))}</p>
+      <div class="mp-next-chord-links">
+        <a class="btn btn-secondary" href="#/tools/chords/${encodeURIComponent(nextChordPick.chord.id)}" data-mp-next-chord-open>Open ${esc(nextChordPick.chord.name)} chord</a>
+        <a class="btn btn-primary" href="#/songs?chord=${encodeURIComponent(nextChordPick.chord.name)}" data-mp-next-chord-songs>See songs with ${esc(nextChordPick.chord.name)}</a>
+      </div>
+    </section>`
+    : '';
   const totalDays = extras.totalDays;
   const thisWeekDone = week.filter((day) => day.done).length;
   const recent = getRecentSongs();
@@ -280,6 +298,8 @@ export function renderMyProgress(view) {
       </span>
       <span class="songs-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
     </a>
+
+    ${nextChordLine}
 
     <a class="sheet songs-finder-card mp-goals-card" href="#/goals" data-mp-goals-link>
       <span class="songs-finder-icon" aria-hidden="true">${icon('star')}</span>

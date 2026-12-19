@@ -6487,6 +6487,27 @@ html[data-theme="contrast"] .lib-song-link:focus-visible .lib-song-title {
   text-decoration: none;
 }
 
+.chord-filter-clear {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  color: var(--orange-hot);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.chord-filter-clear:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
 @media (max-width: 360px) {
   .known-filter-note,
   .known-play-line {
@@ -9038,6 +9059,155 @@ html[data-theme="contrast"] .tool-timer-pick:not(.is-active) small {
   }
 }
 
+/* Next chord to learn card in the chord library */
+.lib-next-chord {
+  margin: 10px 0 12px;
+  padding: 12px 12px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--ink);
+}
+
+.lib-next-kicker {
+  margin: 0 0 4px;
+  color: var(--orange-hot);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lib-next-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.lib-next-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.lib-next-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 7px;
+  margin: 0 0 3px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.lib-next-title strong {
+  font-size: 34px;
+  line-height: 0.95;
+}
+
+.lib-next-title span {
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.lib-next-count {
+  margin: 4px 0 7px;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.lib-next-fingers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lib-next-fingers li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.lib-next-fingers b {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.lib-next-figure {
+  display: flex;
+  flex: 0 0 90px;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 90px;
+  margin: 0;
+}
+
+.lib-next-diagram {
+  display: grid;
+  place-items: center;
+  width: 90px;
+  height: 114px;
+}
+
+.lib-next-diagram .chord-svg {
+  width: 90px;
+  height: 114px;
+}
+
+.lib-next-figure figcaption {
+  color: var(--ink-soft);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.lib-next-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 9px;
+}
+
+.lib-next-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 138px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 12px;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+}
+
 /* Suggested next chord line in the chord library */
 .lib-suggest {
   display: flex;
@@ -9148,6 +9318,9 @@ html[data-theme="contrast"] .tool-timer-pick:not(.is-active) small {
 }
 
 @media print {
+  .lib-next-chord,
+  .mp-next-chord,
+  .chord-filter-note,
   .lib-random-btn,
   .lib-random-note,
   .lib-slow-row,
@@ -9170,6 +9343,44 @@ html[data-theme="contrast"] .tool-timer-pick:not(.is-active) small {
   }
 }
 
+html[data-theme="light"] .lib-next-chord,
+html[data-theme="contrast"] .lib-next-chord {
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.35);
+  color: #111827;
+}
+
+html[data-theme="light"] .lib-next-kicker,
+html[data-theme="contrast"] .lib-next-kicker {
+  color: #9a2d08;
+}
+
+html[data-theme="light"] .lib-next-title,
+html[data-theme="light"] .lib-next-title strong,
+html[data-theme="contrast"] .lib-next-title,
+html[data-theme="contrast"] .lib-next-title strong {
+  color: #0a0a0a;
+}
+
+html[data-theme="light"] .lib-next-title span,
+html[data-theme="light"] .lib-next-count,
+html[data-theme="contrast"] .lib-next-title span,
+html[data-theme="contrast"] .lib-next-count {
+  color: #333333;
+}
+
+html[data-theme="light"] .lib-next-fingers li,
+html[data-theme="contrast"] .lib-next-fingers li {
+  border-color: rgba(0, 0, 0, 0.25);
+  background: rgba(0, 0, 0, 0.03);
+  color: #333333;
+}
+
+html[data-theme="light"] .lib-next-fingers b,
+html[data-theme="contrast"] .lib-next-fingers b {
+  color: #0a0a0a;
+}
+
 html[data-theme="light"] .lib-suggest,
 html[data-theme="contrast"] .lib-suggest {
   background: #ffffff;
@@ -9190,6 +9401,51 @@ html[data-theme="contrast"] .lib-suggest-title strong {
 html[data-theme="light"] .lib-suggest-title span,
 html[data-theme="contrast"] .lib-suggest-title span {
   color: #333333;
+}
+
+@media (max-width: 360px) {
+  .lib-next-chord {
+    padding: 10px 9px 9px;
+  }
+
+  .lib-next-top {
+    gap: 6px;
+  }
+
+  .lib-next-title {
+    font-size: 22px;
+  }
+
+  .lib-next-title strong {
+    font-size: 28px;
+  }
+
+  .lib-next-title span {
+    font-size: 11.5px;
+  }
+
+  .lib-next-count {
+    font-size: 12.5px;
+  }
+
+  .lib-next-figure {
+    flex-basis: 72px;
+    width: 72px;
+  }
+
+  .lib-next-diagram {
+    width: 72px;
+    height: 92px;
+  }
+
+  .lib-next-diagram .chord-svg {
+    width: 72px;
+    height: 92px;
+  }
+
+  .lib-next-link {
+    flex-basis: 100%;
+  }
 }
 
 @media (max-width: 360px) {

@@ -70,16 +70,28 @@ function setActiveTab(tabId) {
   });
 }
 
-function partsOfHash() {
-  const raw = window.location.hash.replace(/^#\/?/, '').replace(/\/+$/, '');
-  if (!raw) return [];
-  return raw.split('/').filter(Boolean).map((part) => {
+function routeHash() {
+  const full = window.location.hash.replace(/^#\/?/, '');
+  const queryIndex = full.indexOf('?');
+  const pathPart = queryIndex === -1 ? full : full.slice(0, queryIndex);
+  const queryPart = queryIndex === -1 ? '' : full.slice(queryIndex + 1);
+  const raw = pathPart.replace(/\/+$/, '');
+  const parts = !raw ? [] : raw.split('/').filter(Boolean).map((part) => {
     try { return decodeURIComponent(part); } catch { return part; }
   });
+  let query = new URLSearchParams();
+  if (queryPart) {
+    try { query = new URLSearchParams(queryPart); } catch { /* keep the route usable */ }
+  }
+  return { parts, query };
+}
+
+function partsOfHash() {
+  return routeHash().parts;
 }
 
 function parseRoute() {
-  const parts = partsOfHash();
+  const { parts, query } = routeHash();
   const section = parts[0] || 'learn';
 
   if (section === 'today') return { name: 'today', tab: 'learn' };
@@ -143,7 +155,7 @@ function parseRoute() {
     if (parts[1] && parts[2] === 'practice') return { name: 'songPractice', id: parts[1], tab: 'songs' };
     if (section === 'songs') {
       if (parts[1]) return { name: 'song', id: parts[1], tab: 'songs' };
-      return { name: 'songs', tab: 'songs' };
+      return { name: 'songs', tab: 'songs', chord: query.get('chord') || '' };
     }
   }
   if (section === 'sing') return { name: 'sing', tab: 'sing' };
@@ -260,7 +272,7 @@ function renderRoute() {
     renderSongFinder(view);
     title = 'Songs I can play now';
   } else if (route.name === 'songs') {
-    assignedCleanup = renderSongs(view);
+    assignedCleanup = renderSongs(view, { chordFilter: route.chord || null });
     title = 'Songs';
   } else if (route.name === 'bands') {
     assignedCleanup = renderSongs(view, { initialView: 'bands' });
