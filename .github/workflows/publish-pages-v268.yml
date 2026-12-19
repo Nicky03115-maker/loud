@@ -1,0 +1,71 @@
+name: Publish LOUD pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout live branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v268 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/dl/1797693695.87a8dcc4eaaade59/wzAFs8lqpaHf/loud-v268.tar.gz" -o /tmp/loud-v268.tar.gz
+          echo "1330391d015bee56f874ab8782ef3f4d  /tmp/loud-v268.tar.gz" | md5sum -c -
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v268.tar.gz -C .
+          test -f sw.js
+          test -f css/tools-songs.css
+          test -f js/views/tools.js
+          test -f js/song-expansion94-defs.js
+          test -f js/song-expansion94-charts.js
+          grep -q "loud-shell-v268" sw.js
+          grep -q "Chords in your most-opened songs" js/views/tools.js
+          grep -q "data-top-song-chords" js/views/tools.js
+          grep -q "data-top-song-chords-slot" js/views/tools.js
+          grep -q "top-song-chords" css/tools-songs.css
+          grep -q "min-height: 44px" css/tools-songs.css
+          grep -q "\.top-song-chords" css/tools-songs.css
+          grep -q "loud.songOpened.v1" js/views/tools.js
+          grep -q "songKnownChordsMarkup" js/views/songs.js
+          grep -q "./js/song-expansion94-defs.js" sw.js
+          grep -q "./js/song-expansion94-charts.js" sw.js
+          grep -q "anastasia-pass-over" js/song-expansion94-defs.js
+          grep -q "EXPANSION94_DEFS" js/views/songs.js
+          grep -q "EXPANSION94_CHARTS" js/song-full-charts.js
+          grep -q "EXPANSION94_DEFS" js/song-catalog.js
+          grep -q "SCREENS_BEFORE_SHOW = 1" js/back-to-top.js
+          grep -q "width: 52px" css/back-to-top.css
+          grep -q "height: 52px" css/back-to-top.css
+          grep -q "border-radius: 50%" css/back-to-top.css
+          grep -q "songs-top-link" js/views/songs.js
+          grep -q "Back to top" js/views/songs.js
+          grep -q "Back to top" index.html
+          grep -q "data-song-sort" js/views/songs.js
+          grep -q 'data-song-filter-toggle="recent"' js/views/songs.js
+          grep -q "getNotedSongs" js/song-notes.js
+          grep -q "data-mp-notes" js/views/my-progress.js
+          grep -q "data-mp-next-chord" js/views/my-progress.js
+          grep -q "songSectionsNavMarkup" js/views/songs.js
+          grep -q "data-next-chord" js/views/tools.js
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v268" || echo "No changes to publish"
+          git push origin HEAD:main
