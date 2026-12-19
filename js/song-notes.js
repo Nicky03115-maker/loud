@@ -22,7 +22,10 @@ function cleanEntry(value) {
   const status = STATUS_IDS.has(value.status) ? value.status : '';
   const note = cleanNote(value.note);
   if (!status && !note) return null;
-  return { status, note };
+  const entry = { status, note };
+  const updatedAt = Number.isFinite(value.updatedAt) && value.updatedAt > 0 ? Math.floor(value.updatedAt) : 0;
+  if (updatedAt) entry.updatedAt = updatedAt;
+  return entry;
 }
 
 function readAll() {
@@ -64,6 +67,21 @@ export function getAllSongNotes() {
   return out;
 }
 
+// Every song with note text, newest first. Saves without a time stamp fall
+// back to the saved order, with the most recently added entry first.
+export function getNotedSongs() {
+  return Object.entries(readAll())
+    .map(([id, entry], index) => ({
+      id,
+      note: entry.note.trim(),
+      updatedAt: entry.updatedAt || 0,
+      index
+    }))
+    .filter((item) => item.note)
+    .sort((a, b) => (b.updatedAt - a.updatedAt) || (b.index - a.index))
+    .map(({ id, note }) => ({ id, note }));
+}
+
 export function isLearningSong(id) {
   return getSongNote(id).status === 'learning';
 }
@@ -82,9 +100,10 @@ function updateSongNote(id, patch) {
   if (!key || key.length > 160) return { ok: false, entry: { status: '', note: '' } };
   const all = readAll();
   const current = all[key] || { status: '', note: '' };
-  const clean = cleanEntry({ ...current, ...patch });
+  const clean = cleanEntry({ ...current, ...patch, updatedAt: Date.now() });
+  // Move a saved song to the end so the saved order matches the newest edit.
+  delete all[key];
   if (clean) all[key] = clean;
-  else delete all[key];
   const ok = writeAll(all);
   return { ok, entry: clean || { status: '', note: '' } };
 }

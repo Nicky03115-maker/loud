@@ -16,7 +16,7 @@ import { icon } from '../icons.js';
 import { avatarBadgeMarkup } from '../shop.js';
 import { showToast } from '../toast.js';
 import { bindProgressPrint, progressPrintButtonMarkup } from '../progress-print.js';
-import { getSongStatusCounts } from '../song-notes.js';
+import { getNotedSongs, getSongStatusCounts } from '../song-notes.js';
 import { prepareSongsStatusFilter } from './songs.js';
 
 const READY_SONGS = SONGS.filter((song) => song.fullSong);
@@ -25,6 +25,7 @@ const SONG_PRACTICE_KEY = 'loud.songPractice.v1';
 const SONG_OPENED_KEY = 'loud.songOpened.v1';
 const RECENT_SONGS_KEY = 'loud.recentSongs.v1';
 const TOP_SONGS_LIMIT = 5;
+const SONG_NOTES_LIMIT = 50;
 
 let lastRandomId = '';
 
@@ -203,6 +204,12 @@ export function renderMyProgress(view) {
       </div>
     </section>`
     : '';
+  const notedSongs = getNotedSongs()
+    .map((item) => ({ ...item, song: SONG_BY_ID.get(item.id) }))
+    .filter((item) => item.song);
+  const notedTotal = notedSongs.length;
+  const shownNotes = notedSongs.slice(0, SONG_NOTES_LIMIT);
+  const notesMore = notedTotal - shownNotes.length;
   const totalDays = extras.totalDays;
   const thisWeekDone = week.filter((day) => day.done).length;
   const recent = getRecentSongs();
@@ -235,6 +242,17 @@ export function renderMyProgress(view) {
           </a>
         </li>`).join('')}</ol>`
     : '<p class="mp-empty" data-mp-recent-empty>No songs yet. Open a song and it will show here.</p>';
+
+  const songNotesMarkup = shownNotes.length
+    ? `<ol class="mp-notes-list" data-mp-notes-list>${shownNotes.map(({ song, note }) => `
+        <li class="mp-note-row" data-mp-note-row="${esc(song.id)}">
+          <a class="mp-note-link" href="#/songs/${encodeURIComponent(song.id)}" data-mp-note-song="${esc(song.id)}">
+            <span class="mp-note-copy"><strong class="mp-note-title">${esc(song.title)}</strong><small class="mp-note-artist">${esc(song.artist)}</small></span>
+            <span class="mp-note-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+          </a>
+          <p class="mp-note-text" data-mp-note-text>${esc(note)}</p>
+        </li>`).join('')}</ol>${notesMore > 0 ? `<p class="mp-notes-more" data-mp-notes-more>and ${notesMore} more</p>` : ''}`
+    : '<p class="mp-empty mp-notes-empty" data-mp-notes-empty>No song notes yet. Add a note on any song page and it will show here.</p>';
 
   const weekMarkup = week.map((day) => {
     const label = `${day.label}${day.done ? ', practiced' : ''}${day.today ? ', today' : ''}`;
@@ -334,6 +352,16 @@ export function renderMyProgress(view) {
             <span class="mp-status-chip-count" data-mp-status-count="${status.id}">${fmt(status.count)}</span>
           </a>`).join('')}
       </div>
+    </section>
+
+    <section class="sheet mp-notes-card" aria-labelledby="mp-notes-title" data-mp-notes>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Practice notes</p>
+          <h2 id="mp-notes-title">My song notes</h2>
+        </div>
+      </div>
+      ${songNotesMarkup}
     </section>
 
     <section class="sheet mp-tiles-card" aria-labelledby="mp-numbers-title" data-mp-numbers>

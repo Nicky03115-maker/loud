@@ -1017,6 +1017,7 @@
 .mp-next-chord,
 .mp-top-card,
 .mp-status-card,
+.mp-notes-card,
 .mp-tiles-card,
 .mp-minutes-card,
 .mp-week-card,
@@ -1030,6 +1031,7 @@
 .mp-next-chord .section-head,
 .mp-top-card .section-head,
 .mp-status-card .section-head,
+.mp-notes-card .section-head,
 .mp-tiles-card .section-head,
 .mp-minutes-card .section-head,
 .mp-week-card .section-head,
@@ -1588,7 +1590,117 @@
   }
 }
 
+.mp-notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mp-note-row {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card-2);
+  overflow: hidden;
+}
+
+.mp-note-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 9px 12px;
+  color: var(--ink);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mp-note-link:active {
+  background: var(--accent-soft);
+}
+
+.mp-note-link:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: -2px;
+}
+
+.mp-note-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mp-note-title {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.mp-note-artist {
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.mp-note-arrow {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.mp-note-arrow .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--orange-hot);
+}
+
+.mp-note-text {
+  margin: 0;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--card-3);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+.mp-notes-more {
+  margin: 10px 0 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+@media (max-width: 359px) {
+  .mp-note-link {
+    padding: 9px 10px;
+  }
+
+  .mp-note-title {
+    font-size: 18px;
+  }
+
+  .mp-note-text {
+    padding: 9px 10px 11px;
+  }
+}
+
 @media print {
+  .mp-notes-card,
   .mp-top-card,
   [data-mp-total-time] {
     display: none !important;
@@ -1635,6 +1747,10 @@
 @media (max-width: 340px) {
   .mp-tile.stat-card {
     padding: 11px 10px 10px;
+  }
+
+  .mp-note-title {
+    font-size: 17px;
   }
 
   .mp-week {
