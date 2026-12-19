@@ -1019,8 +1019,78 @@ export const LESSONS = [
     }
   },
   {
-    id: 'faster-changes',
+    id: 'notes-on-each-string',
     number: 13,
+    grade: 1,
+    title: 'The notes on each string',
+    subtitle: 'Open strings and frets 1 to 5',
+    kicker: 'Basics',
+    minutes: 6,
+    intro: 'Each open string has a name. Every fret after that raises the note by one half step. Here are the notes on all six strings, from the open string up to fret 5.',
+    steps: [
+      {
+        title: 'How frets change a note',
+        text: 'A fret is one half step higher than the fret before it. A sharp (#) means one half step higher than the plain note. For example, F# is one half step above F. Say sharp when you see the # sign.',
+        ifHard: 'Move up one fret at a time. Say each note name out loud.'
+      },
+      {
+        title: 'String 6: the thick E string',
+        text: 'Start with string 6, the thickest string. Its open note is E. Fret 1 is F. Fret 2 is F#. Fret 3 is G. Fret 4 is G#. Fret 5 is A.',
+        pattern: { label: 'String 6 notes, open string to fret 5', items: ['Open E', 'Fret 1 F', 'Fret 2 F#', 'Fret 3 G', 'Fret 4 G#', 'Fret 5 A'] },
+        listen: { kind: 'note', midi: 40, name: 'E2', label: 'E', string: 6, fret: 0 },
+        smallHands: 'Use one finger at a time and keep your thumb behind the neck.'
+      },
+      {
+        title: 'String 5: the A string',
+        text: 'String 5 is the A string. Its open note is A. Fret 1 is A#. Fret 2 is B. Fret 3 is C. Fret 4 is C#. Fret 5 is D.',
+        pattern: { label: 'String 5 notes, open string to fret 5', items: ['Open A', 'Fret 1 A#', 'Fret 2 B', 'Fret 3 C', 'Fret 4 C#', 'Fret 5 D'] },
+        listen: { kind: 'note', midi: 45, name: 'A2', label: 'A', string: 5, fret: 0 }
+      },
+      {
+        title: 'String 4: the D string',
+        text: 'String 4 is the D string. Its open note is D. Fret 1 is D#. Fret 2 is E. Fret 3 is F. Fret 4 is F#. Fret 5 is G.',
+        pattern: { label: 'String 4 notes, open string to fret 5', items: ['Open D', 'Fret 1 D#', 'Fret 2 E', 'Fret 3 F', 'Fret 4 F#', 'Fret 5 G'] },
+        listen: { kind: 'note', midi: 50, name: 'D3', label: 'D', string: 4, fret: 0 }
+      },
+      {
+        title: 'String 3: the G string',
+        text: 'String 3 is the G string. Its open note is G. Fret 1 is G#. Fret 2 is A. Fret 3 is A#. Fret 4 is B. Fret 5 is C.',
+        pattern: { label: 'String 3 notes, open string to fret 5', items: ['Open G', 'Fret 1 G#', 'Fret 2 A', 'Fret 3 A#', 'Fret 4 B', 'Fret 5 C'] },
+        listen: { kind: 'note', midi: 55, name: 'G3', label: 'G', string: 3, fret: 0 }
+      },
+      {
+        title: 'String 2: the B string',
+        text: 'String 2 is the B string. Its open note is B. Fret 1 is C. Fret 2 is C#. Fret 3 is D. Fret 4 is D#. Fret 5 is E.',
+        pattern: { label: 'String 2 notes, open string to fret 5', items: ['Open B', 'Fret 1 C', 'Fret 2 C#', 'Fret 3 D', 'Fret 4 D#', 'Fret 5 E'] },
+        listen: { kind: 'note', midi: 59, name: 'B3', label: 'B', string: 2, fret: 0 }
+      },
+      {
+        title: 'String 1: the thin e string',
+        text: 'String 1 is the thinnest string, the high E string. Its open note is E. Fret 1 is F. Fret 2 is F#. Fret 3 is G. Fret 4 is G#. Fret 5 is A.',
+        pattern: { label: 'String 1 notes, open string to fret 5', items: ['Open E', 'Fret 1 F', 'Fret 2 F#', 'Fret 3 G', 'Fret 4 G#', 'Fret 5 A'] },
+        listen: { kind: 'note', midi: 64, name: 'E4', label: 'E', string: 1, fret: 0 },
+        lefty: 'String names and frets are the same if you play left-handed. Your right hand is the fretting hand.'
+      },
+      {
+        title: 'Say the notes in order',
+        text: 'Pluck each string open and say its name. Start with string 6 and finish with string 1. Then pick one string and say its notes from open to fret 5. Say each note out loud. Go slowly and keep your hand relaxed.',
+        pattern: { label: 'Open strings, thick to thin', items: ['E', 'A', 'D', 'G', 'B', 'E'] },
+        ifHard: 'Pick one string a day. Say its six notes slowly. That is enough.'
+      }
+    ],
+    drill: {
+      title: 'Name the notes',
+      goal: 'Name the notes on all 6 strings from open to fret 5. Do 6 strings in 90 seconds.',
+      seconds: 90,
+      target: 6,
+      unit: 'strings',
+      tapLabel: '+1 STRING',
+      tip: 'Say each note out loud. Say sharp when you see the # sign.'
+    }
+  },
+  {
+    id: 'faster-changes',
+    number: 14,
     grade: 2,
     title: 'Faster chord changes',
     subtitle: 'Keep your hand moving between Em, A, D and E',
@@ -1085,7 +1155,7 @@ export const LESSONS = [
   },
   {
     id: 'down-up-strums',
-    number: 14,
+    number: 15,
     grade: 2,
     title: 'Down and up strums',
     subtitle: 'Add upstrokes to your strumming',
@@ -1141,7 +1211,7 @@ export const LESSONS = [
   },
   {
     id: 'palm-mute-grooves',
-    number: 15,
+    number: 16,
     grade: 2,
     title: 'Palm-muted grooves',
     subtitle: 'Turn chugs into a rock groove',
@@ -1198,7 +1268,7 @@ export const LESSONS = [
   },
   {
     id: 'move-power-chords',
-    number: 16,
+    number: 17,
     grade: 2,
     title: 'Move your power chords',
     subtitle: 'E5, F5, G5 and A5',
@@ -1254,7 +1324,7 @@ export const LESSONS = [
   },
   {
     id: 'count-rhythm',
-    number: 17,
+    number: 18,
     grade: 2,
     title: 'Count rhythm',
     subtitle: 'Count 1 and 2 and 3 and 4 and',
@@ -1313,7 +1383,7 @@ export const LESSONS = [
   },
   {
     id: 'first-rock-riffs',
-    number: 18,
+    number: 19,
     grade: 2,
     title: 'Your first rock riffs',
     subtitle: 'Short practice patterns on the low strings',
@@ -1370,7 +1440,7 @@ export const LESSONS = [
   },
   {
     id: 'first-full-song',
-    number: 19,
+    number: 20,
     grade: 2,
     title: 'Your first full song',
     subtitle: 'Play Open Road with Easy chords',
@@ -1403,7 +1473,7 @@ export const LESSONS = [
       },
       {
         title: 'Chorus and ending',
-        text: 'The chorus is F, C, G, C. The ending is C, G, C. Use the strum pattern from lesson 14, or strum down once on each beat.',
+        text: 'The chorus is F, C, G, C. The ending is C, G, C. Use the strum pattern from lesson 15, or strum down once on each beat.',
         diagrams: ['F', 'C'],
         listen: { kind: 'change', chords: ['F', 'C'] },
         pattern: { label: 'Chorus', items: ['F', 'C', 'G', 'C'] },
@@ -1430,7 +1500,7 @@ export const LESSONS = [
   },
   {
     id: 'what-a-capo-does',
-    number: 20,
+    number: 21,
     grade: 2,
     title: 'What a capo does',
     subtitle: 'Clamp the strings to play higher keys',
@@ -1487,7 +1557,7 @@ export const LESSONS = [
   },
   {
     id: 'grade2-set',
-    number: 21,
+    number: 22,
     grade: 2,
     title: 'Play a Grade 2 set',
     subtitle: 'Chords, strumming, power chords and a riff',
@@ -1552,7 +1622,7 @@ export const LESSONS = [
   },
   {
     id: 'barre-chords',
-    number: 22,
+    number: 23,
     grade: 3,
     title: 'Barre chords: F shape and move it',
     subtitle: 'One finger across six strings',
@@ -1613,7 +1683,7 @@ export const LESSONS = [
   },
   {
     id: 'pentatonic-solo',
-    number: 23,
+    number: 24,
     grade: 3,
     title: 'The minor pentatonic scale',
     subtitle: 'Five notes and your first rock solo shape',
@@ -1672,7 +1742,7 @@ export const LESSONS = [
   },
   {
     id: 'hammer-pull-offs',
-    number: 24,
+    number: 25,
     grade: 3,
     title: 'Hammer-ons and pull-offs',
     subtitle: 'Two notes with one pick stroke',
@@ -1728,7 +1798,7 @@ export const LESSONS = [
   },
   {
     id: 'slides-bends',
-    number: 25,
+    number: 26,
     grade: 3,
     title: 'Slides and bends',
     subtitle: 'Make the string sing',
@@ -1788,7 +1858,7 @@ export const LESSONS = [
   },
   {
     id: 'mute-strings',
-    number: 26,
+    number: 27,
     grade: 3,
     title: 'Mute unwanted strings',
     subtitle: 'Let only the right strings ring',
@@ -1845,7 +1915,7 @@ export const LESSONS = [
   },
   {
     id: 'amp-eq-tone',
-    number: 27,
+    number: 28,
     grade: 3,
     title: 'Amp and tone',
     subtitle: 'Shape your sound with the knobs',
@@ -1903,7 +1973,7 @@ export const LESSONS = [
   },
   {
     id: 'full-song-open-road',
-    number: 28,
+    number: 29,
     grade: 3,
     title: 'Play a full song end to end',
     subtitle: 'Open Road, from intro to outro',
@@ -1963,7 +2033,7 @@ export const LESSONS = [
   },
   {
     id: 'first-gig',
-    number: 29,
+    number: 30,
     grade: 3,
     title: 'Your first gig',
     subtitle: 'Put your set together and play it',
@@ -2029,7 +2099,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-barre-strength',
-    number: 30,
+    number: 31,
     grade: 4,
     title: 'Full barre chord: build strength slowly',
     subtitle: 'F and Bm, a little at a time',
@@ -2089,7 +2159,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-power-shapes',
-    number: 31,
+    number: 32,
     grade: 4,
     title: 'Power chords up the low strings',
     subtitle: 'Move one shape and keep it tight',
@@ -2148,7 +2218,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-pentatonic-neck',
-    number: 32,
+    number: 33,
     grade: 4,
     title: 'Pentatonic scale up the neck',
     subtitle: 'Five notes, higher up the fretboard',
@@ -2206,7 +2276,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-bends-vibrato',
-    number: 33,
+    number: 34,
     grade: 4,
     title: 'Bend to pitch and add vibrato',
     subtitle: 'Make one note sing',
@@ -2263,7 +2333,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-hammer-riff',
-    number: 34,
+    number: 35,
     grade: 4,
     title: 'Hammer-on and pull-off riff',
     subtitle: 'A rock riff with one pick stroke',
@@ -2320,7 +2390,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-palm-mute-chug',
-    number: 35,
+    number: 36,
     grade: 4,
     title: 'Palm mute and chug in time',
     subtitle: 'A tight rock rhythm',
@@ -2377,7 +2447,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-arpeggios',
-    number: 36,
+    number: 37,
     grade: 4,
     title: 'Arpeggios: pick chords one string at a time',
     subtitle: 'Break a chord into single notes',
@@ -2440,7 +2510,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-strum-feel',
-    number: 37,
+    number: 38,
     grade: 4,
     title: 'Strum with accents and swing',
     subtitle: 'Make the rhythm move',
@@ -2499,7 +2569,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-ear-training',
-    number: 38,
+    number: 39,
     grade: 4,
     title: 'Find notes and chords by ear',
     subtitle: 'Listen first, then play',
@@ -2559,7 +2629,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-metronome',
-    number: 39,
+    number: 40,
     grade: 4,
     title: 'Play in time with the metronome',
     subtitle: 'Steady speed, no rushing',
@@ -2618,7 +2688,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-tone-rig',
-    number: 40,
+    number: 41,
     grade: 4,
     title: 'Build a rock tone',
     subtitle: 'Amp, EQ and Tonebridge style effects',
@@ -2677,7 +2747,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-graduation',
-    number: 41,
+    number: 42,
     grade: 4,
     title: 'Graduation: play a full song',
     subtitle: 'Put it all together',

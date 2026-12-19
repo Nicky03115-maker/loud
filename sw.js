@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v288 adds song batch 102: 100 songs across five fresh regional lanes.
-const CACHE_VERSION = 'loud-shell-v288';
+// v289 adds the notes on each string lesson.
+const CACHE_VERSION = 'loud-shell-v289';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
