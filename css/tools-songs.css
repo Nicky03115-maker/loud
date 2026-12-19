@@ -3678,6 +3678,58 @@ html[data-theme="contrast"] .lib-random-note {
   outline-offset: 2px;
 }
 
+.band-search-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.band-search-panel[hidden] {
+  display: none;
+}
+
+.band-search-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+}
+
+.band-search-row input {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+}
+
+.band-search-clear {
+  flex: 0 0 auto;
+  min-height: 48px;
+}
+
+.band-search-clear[hidden] {
+  display: none;
+}
+
+.band-search-count {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.band-search-count[hidden] {
+  display: none;
+}
+
+.band-empty {
+  gap: 10px;
+}
+
+.band-empty-clear {
+  align-self: flex-start;
+}
+
 .recent-searches {
   display: flex;
   flex-direction: column;
@@ -8997,6 +9049,7 @@ html[data-theme="contrast"] .tool-timer-pick:not(.is-active) small {
   .lib-random-btn,
   .lib-random-note,
   .band-index,
+  .band-search-panel,
   .quick-grid,
   .tap-tempo-card,
   .song-know,
