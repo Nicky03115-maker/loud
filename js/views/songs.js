@@ -520,14 +520,8 @@ function pickRandomBand() {
 }
 
 function pickRandomSong() {
-  if (BROWSER.filters.known) prepareKnownFilter();
-  const all = songEntries();
-  const base = BROWSER.view === 'favourites' ? all.filter(isFavouriteEntry) : all;
-  let pool = base.filter((entry) => entry.chart && matchesEntry(entry));
-  if (!pool.length) {
-    showToast('No songs match these filters. Clear a filter and try again.', 'info');
-    return;
-  }
+  let pool = songEntries().filter((entry) => entry.chart);
+  if (!pool.length) return;
   if (pool.length > 1 && LAST_RANDOM_ID) {
     const withoutLast = pool.filter((entry) => entry.chart.id !== LAST_RANDOM_ID);
     if (withoutLast.length) pool = withoutLast;
@@ -1670,7 +1664,7 @@ export function renderSongs(view, options = {}) {
         </div>
         <div class="songs-head-actions">
           <button type="button" class="btn btn-secondary songs-surprise-btn band-random-btn" data-band-random-header${BROWSER.view === 'bands' ? ' hidden' : ''} aria-label="Pick a random band from the full library">${icon('bolt')} Random band</button>
-          <button type="button" class="btn btn-secondary songs-surprise-btn songs-random-btn" data-songs-random data-songs-surprise aria-label="Pick a random song from the current filtered results">${icon('bolt')} Random song</button>
+          <button type="button" class="btn btn-secondary songs-surprise-btn songs-random-btn" data-songs-random data-songs-surprise aria-label="Pick a random song from the whole library">${icon('bolt')} Random song</button>
         </div>
       </div>
       <p class="page-lede">Start with all songs. Search, filter by band, key or difficulty, or open Favorites. Ready songs open a full chart, lane and easy acoustic version.</p>
