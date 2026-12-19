@@ -1,0 +1,158 @@
+name: Publish LOUD pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout live branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v290 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/dl/1797715267.e955c0ecefae0dc7/wAAOswyTtxsF/loud-v290.tar.gz" -o /tmp/loud-v290.tar.gz
+          echo "7a5429a001153f574aa2c5fea553c958  /tmp/loud-v290.tar.gz" | md5sum -c -
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v290.tar.gz -C .
+          test ! -e .github
+          test -f sw.js && test -f js/data.js && test -f js/views/songs.js && test -f js/views/tools.js && test -f js/views/today.js
+          test -f js/views/fretboard.js && test -f js/fretboard.js && test -f js/views/learn.js && test -f js/views/my-progress.js
+          test -f js/store.js && test -f js/metronome.js && test -f js/lesson-grade5.js && test -f js/lesson-grade6.js && test -f js/lesson-grade7.js
+          test -f css/tools-songs.css && test -f css/extras.css && test -f css/polish.css
+          test -f js/song-expansion103-defs.js && test -f js/song-expansion103-charts.js
+          test -f js/song-expansion104-defs.js && test -f js/song-expansion104-charts.js
+          test -f js/song-expansion105-defs.js && test -f js/song-expansion105-charts.js
+          test -f js/views/trainer.js && test -f js/views/chord-changes.js && test -f js/chord-trainer.js
+          grep -qF "loud-shell-v290" sw.js
+          ! grep -qF "loud-shell-v289" sw.js
+          awk '/const RECENT_ADDED_FILES = \[/{getline; if ($0 ~ /EXPANSION105_DEFS,/) found=1} END{exit(found?0:1)}' js/views/songs.js
+          while IFS= read -r pair; do
+            file="${pair%%:*}"; text="${pair#*:}"
+            grep -qF -- "$text" "$file" || { echo "Missing check: $file :: $text"; exit 1; }
+          done <<'CHECKS'
+          sw.js:v290 adds song batch 103: 100 songs across five fresh regional lanes.
+          sw.js:loud-shell-v290
+          sw.js:song-expansion105-defs.js
+          sw.js:song-expansion105-charts.js
+          js/song-expansion105-defs.js:export const EXPANSION105_PATTERNS
+          js/song-expansion105-defs.js:export const EXPANSION105_DEFS
+          js/song-expansion105-defs.js:export const EXPANSION105_KEYS
+          js/song-expansion105-defs.js:Eritrean and South Sudanese rock. Asmara garage rock
+          js/song-expansion105-defs.js:Namibian and Botswanan rock. Windhoek garage rock
+          js/song-expansion105-defs.js:Samoan and Tuvaluan rock. Apia garage rock
+          js/song-expansion105-defs.js:Palauan and Marshallese rock. Koror garage rock
+          js/song-expansion105-defs.js:Gibraltarian and Channel Islands rock. Gibraltar garage rock
+          js/song-expansion105-defs.js:Asmara Voltage
+          js/song-expansion105-defs.js:Asmara After Dark
+          js/song-expansion105-defs.js:Juba Static
+          js/song-expansion105-defs.js:White Nile Lights
+          js/song-expansion105-defs.js:Windhoek Riot
+          js/song-expansion105-defs.js:Gaborone Volt
+          js/song-expansion105-defs.js:Apia Static
+          js/song-expansion105-defs.js:Funafuti Riot
+          js/song-expansion105-defs.js:Koror Fuse
+          js/song-expansion105-defs.js:Majuro Riot
+          js/song-expansion105-defs.js:Main Street Riot
+          js/song-expansion105-defs.js:Casemates Square
+          js/song-expansion105-defs.js:St Helier Echo
+          js/song-expansion105-defs.js:Alderney Wire
+          js/song-expansion105-defs.js:Braye Harbor
+          js/song-expansion105-defs.js:ERI_POWER_AM
+          js/song-expansion105-defs.js:SSD_POWER_DM
+          js/song-expansion105-defs.js:NAM_POWER_EM
+          js/song-expansion105-defs.js:BWA_POWER_D
+          js/song-expansion105-defs.js:WSM_EM
+          js/song-expansion105-defs.js:TUV_DM
+          js/song-expansion105-defs.js:PLW_G
+          js/song-expansion105-defs.js:MHL_AM
+          js/song-expansion105-defs.js:GIB_D
+          js/song-expansion105-defs.js:CHI_POWER_AM
+          js/song-expansion105-defs.js:11 sections.
+          js/song-expansion105-charts.js:import { EXPANSION105_DEFS, EXPANSION105_PATTERNS } from './song-expansion105-defs.js';
+          js/song-expansion105-charts.js:export const EXPANSION105_CHARTS
+          js/song-expansion105-charts.js:sec('Outro'
+          js/song-catalog.js:import { EXPANSION105_DEFS, EXPANSION105_KEYS } from './song-expansion105-defs.js';
+          js/song-catalog.js:DEFS.push(...EXPANSION105_DEFS)
+          js/song-catalog.js:EXPANSION105_KEYS[def[0]]
+          js/song-full-charts.js:import { EXPANSION105_CHARTS } from './song-expansion105-charts.js';
+          js/song-full-charts.js:Object.assign(FULL_CHARTS, EXPANSION105_CHARTS)
+          js/views/songs.js:import { EXPANSION105_DEFS } from '../song-expansion105-defs.js'
+          js/views/songs.js:EXPANSION105_DEFS,
+          js/song-expansion104-defs.js:export const EXPANSION104_DEFS
+          js/song-expansion104-charts.js:export const EXPANSION104_CHARTS
+          js/song-expansion103-defs.js:export const EXPANSION103_DEFS
+          js/song-expansion103-charts.js:export const EXPANSION103_CHARTS
+          js/views/songs.js:Chords in this song you have not learned yet:
+          js/views/songs.js:You know every chord in this song.
+          js/views/songs.js:data-song-know-unlearned
+          js/views/songs.js:data-song-know-all-known
+          js/views/songs.js:song-know-unlearned-link
+          js/views/songs.js:Hardest first
+          js/views/songs.js:data-song-sort
+          js/views/songs.js:data-song-diff
+          js/views/songs.js:data-songs-random
+          js/views/songs.js:Random song
+          js/views/songs.js:data-song-filter-toggle="recent"
+          css/tools-songs.css:.song-know-unlearned {
+          css/tools-songs.css:.song-know-unlearned-link {
+          css/tools-songs.css:.song-know-unlearned.is-all-known {
+          js/views/my-progress.js:function buildPracticeCalendar
+          js/views/my-progress.js:Practice calendar
+          js/views/my-progress.js:Your practice days will show up here.
+          js/views/my-progress.js:Bands you play most
+          js/views/my-progress.js:data-mp-bands
+          js/views/my-progress.js:data-mp-calendar
+          js/metronome.js:METRONOME_SIGNATURES = ['4/4', '3/4', '6/8']
+          js/views/tools.js:data-metro-sig="${item}"
+          js/views/tools.js:Next chord to learn
+          js/views/tools.js:data-next-chord
+          js/views/tools.js:Chord library
+          js/views/tools.js:Chord Change Trainer
+          js/views/tools.js:Fretboard map
+          js/views/tools.js:#/fretboard
+          js/views/fretboard.js:Find the note
+          js/views/fretboard.js:data-fb-map-board
+          js/fretboard.js:buildFretQuizRound
+          js/views/today.js:data-today-metronome-link
+          js/views/today.js:data-today-week
+          js/views/today.js:This week
+          js/song-print.js:data-song-print
+          js/song-notes.js:My practice notes
+          js/song-notes.js:data-song-notes
+          js/views/songs.js:data-song-sections
+          js/views/songs.js:data-song-section-jump
+          js/views/practice-timer.js:data-practice-timer
+          js/views/practice-timer.js:data-practice-toggle
+          js/views/trainer.js:renderChordTrainer
+          js/views/chord-changes.js:renderChordChanges
+          js/back-to-top.js:SCREENS_BEFORE_SHOW = 1
+          js/chord-trainer.js:TRAINER_ROUND_MS = 60000
+          js/data.js:id: 'notes-on-each-string',
+          js/data.js:title: 'The notes on each string'
+          js/data.js:'Open E', 'Fret 1 F', 'Fret 2 F#', 'Fret 3 G', 'Fret 4 G#', 'Fret 5 A'
+          js/data.js:String 6: the thick E string
+          js/song-catalog.js:EXPANSION104_KEYS[def[0]]
+          js/song-catalog.js:EXPANSION104_DEFS
+          js/song-full-charts.js:Object.assign(FULL_CHARTS, EXPANSION104_CHARTS)
+          CHECKS
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v290" || echo "No changes to publish"
+          git push origin HEAD:main
