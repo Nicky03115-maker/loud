@@ -1,7 +1,9 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v250 adds the lesson "What a capo does" in Grade 2.
-const CACHE_VERSION = 'loud-shell-v250';
+// v251 adds song batch 84: Russian rock, grindcore and powerviolence, theatrical
+// rock and rock opera, post-grunge and 2000s alternative rock, and noise rock
+// and no wave.
+const CACHE_VERSION = 'loud-shell-v251';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -261,6 +263,8 @@ const APP_SHELL = [
   './js/song-expansion84-charts.js',
   './js/song-expansion85-defs.js',
   './js/song-expansion85-charts.js',
+  './js/song-expansion86-defs.js',
+  './js/song-expansion86-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
