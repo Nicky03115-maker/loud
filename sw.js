@@ -1,9 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v249 adds song batch 83: Icelandic rock and metal, Romanian and Bulgarian rock,
-// 1970s progressive rock and Canterbury scene, Chicano rock and Latin punk,
-// and Hawaiian and Pacific Islands rock.
-const CACHE_VERSION = 'loud-shell-v249';
+// v250 adds the lesson "What a capo does" in Grade 2.
+const CACHE_VERSION = 'loud-shell-v250';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

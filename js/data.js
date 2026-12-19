@@ -1429,8 +1429,65 @@ export const LESSONS = [
     }
   },
   {
-    id: 'grade2-set',
+    id: 'what-a-capo-does',
     number: 20,
+    grade: 2,
+    title: 'What a capo does',
+    subtitle: 'Clamp the strings to play higher keys',
+    kicker: 'Grade 2',
+    minutes: 6,
+    intro: 'A capo is a small clamp for your guitar. It holds all 6 strings down at one fret so you can play the same chord shapes in a higher key. A capo works the same way on a left-handed guitar.',
+    steps: [
+      {
+        title: 'What is a capo?',
+        text: 'A capo is a small clamp that fits on the neck of your guitar. It holds all 6 strings down across one fret. It does the job of your finger, but for every string at the same time.',
+        smallHands: 'Ask an adult to help you open and close the clamp the first time.',
+        ifHard: 'Hold the capo in your hand first. Look at how the clamp opens and closes.'
+      },
+      {
+        title: 'Where it goes',
+        text: 'Put the capo on the neck, across all 6 strings. It goes in the fret space just behind a metal fret bar, not on top of the bar. Close the clamp so it holds the strings down. Fret 1 is the space closest to the head of the guitar. Count the frets from the head.',
+        smallHands: 'Keep the clamp flat across the neck. Do not let it bend to one side.',
+        lefty: 'Your right hand frets the strings. The capo still crosses all 6 strings in the same spot.',
+        ifHard: 'Ask an adult to help you fit the capo. Check that it sits straight across the neck.'
+      },
+      {
+        title: 'Why players use one',
+        text: 'A capo lets you play chord shapes you already know in a higher key. One fret raises every chord by one half step. Put the capo on fret 2. Hold G and hear A. Hold D and hear E. A capo also helps a song fit the voice of a singer. You can move the song up or down without learning new shapes.',
+        diagrams: ['G', 'D'],
+        lefty: 'Your right hand holds G and D on the body side of the capo. Your left hand strums.',
+        ifHard: 'Try just G. With the capo on fret 2, it sounds like A. Listen for the higher note.'
+      },
+      {
+        title: 'Try it with chords you know',
+        text: 'Ask an adult to help you put the capo on fret 2. Play Em, C, Am, G, A, D, and E. Hold each chord shape the same way you learned it, on the body side of the capo. Count frets from the capo. Listen to each chord. Every chord sounds higher. Then take the capo off and play the 7 shapes again. Compare the sound.',
+        diagrams: ['Em', 'C', 'Am', 'G', 'A', 'D', 'E'],
+        pattern: { label: 'Try with capo 2', items: ['Em', 'C', 'Am', 'G', 'A', 'D', 'E'] },
+        smallHands: 'Keep your thumb behind the neck. Use the same easy shapes you know.',
+        lefty: 'Your right hand holds the shapes. Turn on left-handed mode so the diagrams match your guitar.',
+        ifHard: 'Try 3 chords first: Em, C, and Am. Add the others when your hand feels ready.'
+      },
+      {
+        title: 'Open Capo Helper',
+        text: 'Capo Helper shows what each chord shape sounds like with a capo. Pick a capo fret and a home chord shape. It shows the key you hear and the shapes to hold. On a song page, open Capo finder to see where the capo goes for that song. Try the chords from step 4 again with the capo on fret 2.',
+        link: { label: 'Open Capo Helper', href: '#/capo' },
+        lefty: 'Use left-handed mode so the chord diagrams match your guitar.',
+        ifHard: 'Stay on fret 2 and try Em and G. That is enough for today.'
+      }
+    ],
+    drill: {
+      title: 'Capo check',
+      goal: 'With the capo on fret 2, play Em, C, Am, G, A, D and E. Do 3 rounds in 3 minutes.',
+      seconds: 180,
+      target: 3,
+      unit: 'rounds',
+      tapLabel: '+1 ROUND',
+      tip: 'Ask an adult to help with the capo. Count frets from the capo. Take the capo off when you are done.'
+    }
+  },
+  {
+    id: 'grade2-set',
+    number: 21,
     grade: 2,
     title: 'Play a Grade 2 set',
     subtitle: 'Chords, strumming, power chords and a riff',
@@ -1495,7 +1552,7 @@ export const LESSONS = [
   },
   {
     id: 'barre-chords',
-    number: 21,
+    number: 22,
     grade: 3,
     title: 'Barre chords: F shape and move it',
     subtitle: 'One finger across six strings',
@@ -1556,7 +1613,7 @@ export const LESSONS = [
   },
   {
     id: 'pentatonic-solo',
-    number: 22,
+    number: 23,
     grade: 3,
     title: 'The minor pentatonic scale',
     subtitle: 'Five notes and your first rock solo shape',
@@ -1615,7 +1672,7 @@ export const LESSONS = [
   },
   {
     id: 'hammer-pull-offs',
-    number: 23,
+    number: 24,
     grade: 3,
     title: 'Hammer-ons and pull-offs',
     subtitle: 'Two notes with one pick stroke',
@@ -1671,7 +1728,7 @@ export const LESSONS = [
   },
   {
     id: 'slides-bends',
-    number: 24,
+    number: 25,
     grade: 3,
     title: 'Slides and bends',
     subtitle: 'Make the string sing',
@@ -1731,7 +1788,7 @@ export const LESSONS = [
   },
   {
     id: 'mute-strings',
-    number: 25,
+    number: 26,
     grade: 3,
     title: 'Mute unwanted strings',
     subtitle: 'Let only the right strings ring',
@@ -1788,7 +1845,7 @@ export const LESSONS = [
   },
   {
     id: 'amp-eq-tone',
-    number: 26,
+    number: 27,
     grade: 3,
     title: 'Amp and tone',
     subtitle: 'Shape your sound with the knobs',
@@ -1846,7 +1903,7 @@ export const LESSONS = [
   },
   {
     id: 'full-song-open-road',
-    number: 27,
+    number: 28,
     grade: 3,
     title: 'Play a full song end to end',
     subtitle: 'Open Road, from intro to outro',
@@ -1906,7 +1963,7 @@ export const LESSONS = [
   },
   {
     id: 'first-gig',
-    number: 28,
+    number: 29,
     grade: 3,
     title: 'Your first gig',
     subtitle: 'Put your set together and play it',
@@ -1972,7 +2029,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-barre-strength',
-    number: 29,
+    number: 30,
     grade: 4,
     title: 'Full barre chord: build strength slowly',
     subtitle: 'F and Bm, a little at a time',
@@ -2032,7 +2089,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-power-shapes',
-    number: 30,
+    number: 31,
     grade: 4,
     title: 'Power chords up the low strings',
     subtitle: 'Move one shape and keep it tight',
@@ -2091,7 +2148,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-pentatonic-neck',
-    number: 31,
+    number: 32,
     grade: 4,
     title: 'Pentatonic scale up the neck',
     subtitle: 'Five notes, higher up the fretboard',
@@ -2149,7 +2206,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-bends-vibrato',
-    number: 32,
+    number: 33,
     grade: 4,
     title: 'Bend to pitch and add vibrato',
     subtitle: 'Make one note sing',
@@ -2206,7 +2263,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-hammer-riff',
-    number: 33,
+    number: 34,
     grade: 4,
     title: 'Hammer-on and pull-off riff',
     subtitle: 'A rock riff with one pick stroke',
@@ -2263,7 +2320,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-palm-mute-chug',
-    number: 34,
+    number: 35,
     grade: 4,
     title: 'Palm mute and chug in time',
     subtitle: 'A tight rock rhythm',
@@ -2320,7 +2377,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-arpeggios',
-    number: 35,
+    number: 36,
     grade: 4,
     title: 'Arpeggios: pick chords one string at a time',
     subtitle: 'Break a chord into single notes',
@@ -2383,7 +2440,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-strum-feel',
-    number: 36,
+    number: 37,
     grade: 4,
     title: 'Strum with accents and swing',
     subtitle: 'Make the rhythm move',
@@ -2442,7 +2499,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-ear-training',
-    number: 37,
+    number: 38,
     grade: 4,
     title: 'Find notes and chords by ear',
     subtitle: 'Listen first, then play',
@@ -2502,7 +2559,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-metronome',
-    number: 38,
+    number: 39,
     grade: 4,
     title: 'Play in time with the metronome',
     subtitle: 'Steady speed, no rushing',
@@ -2561,7 +2618,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-tone-rig',
-    number: 39,
+    number: 40,
     grade: 4,
     title: 'Build a rock tone',
     subtitle: 'Amp, EQ and Tonebridge style effects',
@@ -2620,7 +2677,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-graduation',
-    number: 40,
+    number: 41,
     grade: 4,
     title: 'Graduation: play a full song',
     subtitle: 'Put it all together',
