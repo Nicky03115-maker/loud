@@ -17,7 +17,7 @@ jobs:
       - name: Download and verify LOUD v224
         run: |
           set -euo pipefail
-          curl -fsSL "https://tmpfiles.org/dl/1797640029.106b967bfb0d83b5/wUA9BAjbWZmu/loud-v224.tar.gz" -o /tmp/loud-v224.tar.gz
+          curl -fsSL "https://tmpfiles.org/dl/1797640410.55b5145e2233275f/wFApBkjO9MaN/loud-v224.tar.gz" -o /tmp/loud-v224.tar.gz
           echo "c4dc9ebfe2b78ac7fb081c56821a19c4  /tmp/loud-v224.tar.gz" | md5sum -c -
           mkdir -p /tmp/extract
           tar -xzf /tmp/loud-v224.tar.gz -C /tmp/extract
