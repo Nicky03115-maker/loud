@@ -1,7 +1,8 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v246 adds a known-chords line on each band page.
-const CACHE_VERSION = 'loud-shell-v246';
+// v247 adds song batch 82: swamp rock and Cajun rock, pub rock and bar band rock,
+// math rock, symphonic metal and power metal, and Thai and Southeast Asian rock.
+const CACHE_VERSION = 'loud-shell-v247';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -257,6 +258,8 @@ const APP_SHELL = [
   './js/song-expansion82-charts.js',
   './js/song-expansion83-defs.js',
   './js/song-expansion83-charts.js',
+  './js/song-expansion84-defs.js',
+  './js/song-expansion84-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
