@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v272 adds a This week practice summary card on Today.
-const CACHE_VERSION = 'loud-shell-v272';
+// v273 adds song batch 95: 100 songs across five fresh rock lanes.
+const CACHE_VERSION = 'loud-shell-v273';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -286,6 +286,8 @@ const APP_SHELL = [
   './js/song-expansion95-charts.js',
   './js/song-expansion96-defs.js',
   './js/song-expansion96-charts.js',
+  './js/song-expansion97-defs.js',
+  './js/song-expansion97-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
