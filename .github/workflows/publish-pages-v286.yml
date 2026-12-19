@@ -1,0 +1,95 @@
+name: Publish LOUD pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout live branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v286 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/dl/1797711059.b2737100fefd6caa/wiAysvWeexfV/loud-v286.tar.gz" -o /tmp/loud-v286.tar.gz
+          echo "95559ef50c82aece2c7ddfd3bfa2f965  /tmp/loud-v286.tar.gz" | md5sum -c -
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v286.tar.gz -C .
+          test ! -e .github
+          test -f sw.js && test -f js/views/today.js && test -f js/views/songs.js && test -f js/views/tools.js
+          test -f js/metronome.js && test -f js/store.js && test -f js/views/my-progress.js && test -f css/polish.css && test -f css/tools-songs.css && test -f css/extras.css
+          test -f js/song-expansion101-defs.js && test -f js/song-expansion102-defs.js && test -f js/song-expansion102-charts.js
+          test -f js/song-expansion103-defs.js && test -f js/song-expansion103-charts.js
+          grep -qF "loud-shell-v286" sw.js
+          ! grep -qF "loud-shell-v285" sw.js
+          awk '/const RECENT_ADDED_FILES = \[/{getline; if ($0 ~ /EXPANSION103_DEFS,/) found=1} END{exit(found?0:1)}' js/views/songs.js
+          while IFS= read -r pair; do
+            file="${pair%%:*}"; text="${pair#*:}"
+            grep -qF -- "$text" "$file" || { echo "Missing check: $file :: $text"; exit 1; }
+          done <<'CHECKS'
+          sw.js:song-expansion103-defs.js
+          sw.js:song-expansion103-charts.js
+          sw.js:v286 adds song batch 101
+          js/song-expansion103-defs.js:export const EXPANSION103_PATTERNS
+          js/song-expansion103-defs.js:export const EXPANSION103_DEFS
+          js/song-expansion103-defs.js:export const EXPANSION103_KEYS
+          js/song-expansion103-defs.js:Kosovar and Albanian rock
+          js/song-expansion103-defs.js:Maldivian and Seychellois rock
+          js/song-expansion103-defs.js:Libyan and Sahrawi rock
+          js/song-expansion103-defs.js:Bermudian and Caymanian rock
+          js/song-expansion103-defs.js:Antiguan and Saint Lucian rock
+          js/song-expansion103-defs.js:Prishtina Rust
+          js/song-expansion103-defs.js:Marigot Stone
+          js/song-expansion103-defs.js:Anse Mamin
+          js/song-expansion103-defs.js:EXPANSION103_KEYS
+          js/song-expansion103-charts.js:from './song-expansion103-defs.js'
+          js/song-expansion103-charts.js:export const EXPANSION103_CHARTS
+          js/song-expansion103-charts.js:sec('Outro'
+          js/song-catalog.js:import { EXPANSION103_DEFS, EXPANSION103_KEYS } from './song-expansion103-defs.js'
+          js/song-catalog.js:DEFS.push(...EXPANSION103_DEFS)
+          js/song-catalog.js:EXPANSION103_KEYS[def[0]]
+          js/song-full-charts.js:import { EXPANSION103_CHARTS } from './song-expansion103-charts.js'
+          js/song-full-charts.js:Object.assign(FULL_CHARTS, EXPANSION103_CHARTS)
+          js/views/songs.js:import { EXPANSION103_DEFS } from '../song-expansion103-defs.js'
+          js/views/songs.js:EXPANSION103_DEFS,
+          js/views/songs.js:Hardest first
+          js/views/songs.js:data-song-sort
+          js/views/songs.js:data-songs-random
+          js/views/songs.js:data-song-filter-toggle="recent"
+          js/views/my-progress.js:function buildPracticeCalendar
+          js/views/my-progress.js:Practice calendar
+          js/views/my-progress.js:Your practice days will show up here.
+          js/views/my-progress.js:No practice days this month.
+          js/views/my-progress.js:data-mp-cal-day
+          js/views/my-progress.js:Bands you play most
+          js/views/my-progress.js:data-mp-bands
+          js/metronome.js:METRONOME_SIGNATURES = ['4/4', '3/4', '6/8']
+          js/views/tools.js:data-metro-sig="${item}"
+          js/views/today.js:data-today-metronome-link
+          js/views/today.js:data-today-week
+          js/song-print.js:data-song-print
+          css/song-print.css:html body .app
+          js/song-notes.js:getNotedSongs
+          js/back-to-top.js:SCREENS_BEFORE_SHOW = 1
+          css/extras.css:.mp-calendar-card .cal-day.is-today
+          CHECKS
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v286" || echo "No changes to publish"
+          git push origin HEAD:main
