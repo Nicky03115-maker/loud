@@ -19,8 +19,101 @@ import { getSongStatusCounts } from '../song-notes.js';
 import { prepareSongsStatusFilter } from './songs.js';
 
 const READY_SONGS = SONGS.filter((song) => song.fullSong);
+const SONG_BY_ID = new Map(SONGS.map((song) => [song.id, song]));
+const SONG_PRACTICE_KEY = 'loud.songPractice.v1';
+const SONG_OPENED_KEY = 'loud.songOpened.v1';
+const RECENT_SONGS_KEY = 'loud.recentSongs.v1';
+const TOP_SONGS_LIMIT = 5;
 
 let lastRandomId = '';
+
+function readSavedJson(key) {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return null;
+    const raw = window.localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function practiceSectionCounts() {
+  const saved = readSavedJson(SONG_PRACTICE_KEY);
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return new Map();
+  const source = saved.songs && typeof saved.songs === 'object' && !Array.isArray(saved.songs) ? saved.songs : saved;
+  const counts = new Map();
+  for (const [songId, sections] of Object.entries(source)) {
+    if (!songId || songId === 'updatedAt' || !sections || typeof sections !== 'object' || Array.isArray(sections)) continue;
+    const count = Object.values(sections).filter(Boolean).length;
+    if (count > 0) counts.set(songId, count);
+  }
+  return counts;
+}
+
+function openedCounts() {
+  const counts = new Map();
+  const recentOrder = new Map();
+  const savedOpened = readSavedJson(SONG_OPENED_KEY);
+  if (savedOpened && typeof savedOpened === 'object' && !Array.isArray(savedOpened)) {
+    for (const [songId, value] of Object.entries(savedOpened)) {
+      if (!SONG_BY_ID.has(songId) || !value) continue;
+      const number = typeof value === 'number' && Number.isFinite(value) ? Math.floor(value) : 1;
+      if (number > 0) counts.set(songId, Math.max(counts.get(songId) || 0, number));
+    }
+  }
+  const recentSaved = readSavedJson(RECENT_SONGS_KEY);
+  if (Array.isArray(recentSaved)) {
+    const recentCounts = new Map();
+    recentSaved.forEach((entry, index) => {
+      const songId = entry && typeof entry.id === 'string' ? entry.id.trim() : '';
+      if (!songId || !SONG_BY_ID.has(songId)) return;
+      if (!recentOrder.has(songId)) recentOrder.set(songId, index);
+      recentCounts.set(songId, (recentCounts.get(songId) || 0) + 1);
+    });
+    for (const [songId, count] of recentCounts) {
+      counts.set(songId, Math.max(counts.get(songId) || 0, count));
+    }
+  }
+  return { counts, recentOrder };
+}
+
+function getTopSongs() {
+  const practice = practiceSectionCounts();
+  const { counts: opened, recentOrder } = openedCounts();
+  const ids = new Set([...practice.keys(), ...opened.keys()]);
+  const rows = [];
+  for (const songId of ids) {
+    const song = SONG_BY_ID.get(songId);
+    if (!song) continue;
+    const sectionCount = practice.get(songId) || 0;
+    const openCount = opened.get(songId) || 0;
+    if (!sectionCount && !openCount) continue;
+    rows.push({
+      song,
+      sectionCount,
+      openCount,
+      score: sectionCount + openCount,
+      recentIndex: recentOrder.has(songId) ? recentOrder.get(songId) : Number.MAX_SAFE_INTEGER
+    });
+  }
+  rows.sort((a, b) => b.score - a.score
+    || b.sectionCount - a.sectionCount
+    || b.openCount - a.openCount
+    || a.recentIndex - b.recentIndex
+    || a.song.title.localeCompare(b.song.title));
+  return rows.slice(0, TOP_SONGS_LIMIT);
+}
+
+function topSongCountLabel(item) {
+  const parts = [];
+  if (item.sectionCount > 0) {
+    parts.push(`practiced ${item.sectionCount} ${item.sectionCount === 1 ? 'section' : 'sections'}`);
+  }
+  if (item.openCount > 0) {
+    parts.push(item.openCount === 1 ? 'opened once' : `opened ${item.openCount} times`);
+  }
+  return parts.join(' · ');
+}
 
 function fmt(value) {
   const number = Math.max(0, Math.round(Number(value) || 0));
@@ -86,6 +179,21 @@ export function renderMyProgress(view) {
   const setlistCount = setlist.songs.length;
   const goalsSummary = getGoalsSummary();
   if (!lastRandomId) lastRandomId = recent[0] ? recent[0].id : '';
+  const topSongs = getTopSongs();
+  const topSongsMarkup = topSongs.length >= 2
+    ? `<ol class="mp-top-list" data-mp-top-list>${topSongs.map((item) => `
+        <li data-mp-top-item="${esc(item.song.id)}" data-mp-top-practiced="${item.sectionCount}" data-mp-top-opened="${item.openCount}">
+          <a class="mp-top-link" href="#/songs/${encodeURIComponent(item.song.id)}" data-mp-top-song="${esc(item.song.id)}">
+            <span class="mp-top-copy">
+              <strong>${esc(item.song.title)}</strong>
+              <small>${esc(item.song.artist)}</small>
+              <span class="mp-top-count" data-mp-top-label>${esc(topSongCountLabel(item))}</span>
+            </span>
+            <span class="mp-top-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+          </a>
+        </li>`).join('')}</ol>`
+    : `<p class="mp-empty mp-top-empty" data-mp-top-empty>Open a song and practice it to see your top songs here.</p>
+      <a class="btn btn-secondary btn-block mp-top-songs-btn" href="#/songs" data-mp-top-songs-link>Open Songs ${icon('arrowRight')}</a>`;
 
   const recentMarkup = recent.length
     ? `<ol class="mp-recent-list">${recent.map((item) => `
@@ -168,6 +276,16 @@ export function renderMyProgress(view) {
       </span>
       <span class="songs-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
     </a>
+
+    <section class="sheet mp-top-card" aria-labelledby="mp-top-title" data-mp-top>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Most opened or practiced</p>
+          <h2 id="mp-top-title">Your top songs</h2>
+        </div>
+      </div>
+      ${topSongsMarkup}
+    </section>
 
     <section class="sheet mp-status-card" aria-labelledby="mp-status-title" data-mp-song-status>
       <div class="section-head mp-status-head">

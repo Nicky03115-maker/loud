@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v241 adds 100 songs in five new lane batches (song batch 79).
-const CACHE_VERSION = 'loud-shell-v241';
+// v242 adds a Your top songs card to the My progress page.
+const CACHE_VERSION = 'loud-shell-v242';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
