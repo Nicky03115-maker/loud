@@ -1,7 +1,9 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v252 adds a Random lesson button on the Learn page.
-const CACHE_VERSION = 'loud-shell-v252';
+// v253 adds song batch 85: Argentine rock, drone metal and ambient metal,
+// screamo and emoviolence, Merseybeat and 1960s beat groups, and soul rock and
+// gospel rock.
+const CACHE_VERSION = 'loud-shell-v253';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -263,6 +265,8 @@ const APP_SHELL = [
   './js/song-expansion85-charts.js',
   './js/song-expansion86-defs.js',
   './js/song-expansion86-charts.js',
+  './js/song-expansion87-defs.js',
+  './js/song-expansion87-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
