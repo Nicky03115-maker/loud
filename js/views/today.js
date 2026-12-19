@@ -5,7 +5,7 @@ import { icon } from '../icons.js';
 import { showToast } from '../toast.js';
 import { playSuccess } from '../sound.js';
 import { getBadges, getDailyChallenge, getExtras, getNextBadge, getThisWeek, recordManualPracticeDay, recordTodayComplete, TODAY_COINS } from '../extras.js';
-import { addPracticeSession, formatClock, readPracticeLog } from '../practice-timer.js';
+import { addPracticeSession, formatClock, practiceDateKey, readPracticeLog } from '../practice-timer.js';
 import { avatarBadgeMarkup } from '../shop.js';
 import { prepareSongsSearch } from './songs.js';
 import { getGoalsSummary } from '../goals.js';
@@ -343,6 +343,64 @@ function dailyPlanCardHTML(state, now = new Date()) {
     </div>`;
 }
 
+function lastSevenDayKeys(now = new Date()) {
+  const keys = [];
+  const base = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0, 0);
+  for (let i = 0; i < 7; i += 1) {
+    keys.push(practiceDateKey(new Date(base.getFullYear(), base.getMonth(), base.getDate() - i, 12, 0, 0, 0)));
+  }
+  return keys;
+}
+
+function getTodayWeekSummary(now = new Date()) {
+  const entries = readPracticeLog();
+  const daysInWindow = new Set(lastSevenDayKeys(now));
+  const activeDays = new Set();
+  let minutes = 0;
+  entries.forEach((entry) => {
+    if (!daysInWindow.has(entry.date)) return;
+    minutes += entry.minutes;
+    activeDays.add(entry.date);
+  });
+  return { minutes, days: activeDays.size, hasEntries: entries.length > 0 };
+}
+
+function todayWeekLine(summary) {
+  if (summary.minutes <= 0) {
+    return summary.hasEntries
+      ? 'No sessions this week yet. Start the timer when you are ready.'
+      : 'No sessions yet. Start the timer when you are ready.';
+  }
+  if (summary.days >= 5) return 'Strong week. Keep the guitar in your hands.';
+  if (summary.minutes >= 60) return 'Over an hour this week. Keep it going.';
+  if (summary.days >= 2) return `${summary.days} days this week. Keep it going.`;
+  return 'Good start this week. Keep it going.';
+}
+
+function todayWeekCardHTML(summary) {
+  const minWord = summary.minutes === 1 ? 'minute' : 'minutes';
+  const dayWord = summary.days === 1 ? 'day' : 'days';
+  return `
+    <div class="today-week-head">
+      <div>
+        <p class="eyebrow">Practice log</p>
+        <h2 id="today-week-title">This week</h2>
+      </div>
+      <span class="today-week-tag">Last 7 days</span>
+    </div>
+    <div class="today-week-stats">
+      <div class="today-week-stat" data-today-week-minutes-stat aria-label="${summary.minutes} ${minWord} practiced in the last 7 days">
+        <strong data-today-week-minutes>${summary.minutes}</strong>
+        <span data-today-week-minutes-label>${minWord} practiced</span>
+      </div>
+      <div class="today-week-stat" data-today-week-days-stat aria-label="${summary.days} ${dayWord} practiced in the last 7 days">
+        <strong data-today-week-days>${summary.days}</strong>
+        <span data-today-week-days-label>${dayWord} practiced</span>
+      </div>
+    </div>
+    <p class="today-week-line" data-today-week-line role="status" aria-live="polite">${esc(todayWeekLine(summary))}</p>`;
+}
+
 function practiceTimerCardHTML(selected) {
   return `
     <div class="today-timer-head">
@@ -480,6 +538,7 @@ export function renderToday(view) {
   const sotd = getSongOfDay(now);
   const cotd = getChordOfDay(now);
   const recentSongs = recentSongsForToday();
+  const todayWeek = getTodayWeekSummary(now);
   const playableCard = playableTodayState();
   const steps = TODAY_STEP_IDS.map((id, index) => ({
     id,
@@ -541,6 +600,10 @@ export function renderToday(view) {
 
     <section class="sheet today-practice-timer" aria-labelledby="today-timer-title" data-today-timer data-today-timer-state="idle" data-today-timer-selected="${TODAY_TIMER_DEFAULT_MINUTES}">
       ${practiceTimerCardHTML(TODAY_TIMER_DEFAULT_MINUTES)}
+    </section>
+
+    <section class="sheet today-week-card" aria-labelledby="today-week-title" data-today-week data-today-week-total-minutes="${todayWeek.minutes}" data-today-week-total-days="${todayWeek.days}" data-today-week-empty="${todayWeek.minutes > 0 ? 'false' : 'true'}">
+      ${todayWeekCardHTML(todayWeek)}
     </section>
 
     <section class="sheet today-playable-card" aria-labelledby="today-playable-title" aria-live="polite" data-today-playable data-today-playable-state="${playableCard.state}" data-today-playable-song="${playableCard.song ? esc(playableCard.song.id) : ''}" data-today-playable-count="${playableCard.poolSize}">
@@ -975,6 +1038,7 @@ export function renderToday(view) {
       }
       recordManualPracticeDay(practiceNow);
       if (planWeekEl) planWeekEl.textContent = practiceWeekText(weeklyPracticeMinutes(new Date()));
+      paintTodayWeek();
       closeLogPanel();
       showToast(`Saved ${minutes} ${minutes === 1 ? 'minute' : 'minutes'} of practice.`, 'ok');
       playSuccess();
@@ -1079,6 +1143,7 @@ export function renderToday(view) {
     const result = addPracticeSession(minutes, now);
     if (result.saved) {
       if (planWeekEl) planWeekEl.textContent = practiceWeekText(weeklyPracticeMinutes(now));
+      paintTodayWeek();
       const minuteLabel = `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
       setTimerStatus(reason === 'up'
         ? `Time is up! Session saved: ${minuteLabel}.`
@@ -1156,6 +1221,37 @@ export function renderToday(view) {
     paintTodayTimer(0);
   }
 
+  const todayWeekCardEl = view.querySelector('[data-today-week]');
+
+  function paintTodayWeek() {
+    if (!todayWeekCardEl) return;
+    const summary = getTodayWeekSummary(new Date());
+    const minutesEl = todayWeekCardEl.querySelector('[data-today-week-minutes]');
+    const daysEl = todayWeekCardEl.querySelector('[data-today-week-days]');
+    const minutesLabelEl = todayWeekCardEl.querySelector('[data-today-week-minutes-label]');
+    const daysLabelEl = todayWeekCardEl.querySelector('[data-today-week-days-label]');
+    const minutesStatEl = todayWeekCardEl.querySelector('[data-today-week-minutes-stat]');
+    const daysStatEl = todayWeekCardEl.querySelector('[data-today-week-days-stat]');
+    const lineEl = todayWeekCardEl.querySelector('[data-today-week-line]');
+    const minWord = summary.minutes === 1 ? 'minute' : 'minutes';
+    const dayWord = summary.days === 1 ? 'day' : 'days';
+    todayWeekCardEl.dataset.todayWeekTotalMinutes = String(summary.minutes);
+    todayWeekCardEl.dataset.todayWeekTotalDays = String(summary.days);
+    todayWeekCardEl.dataset.todayWeekEmpty = summary.minutes > 0 ? 'false' : 'true';
+    if (minutesEl) minutesEl.textContent = String(summary.minutes);
+    if (daysEl) daysEl.textContent = String(summary.days);
+    if (minutesLabelEl) minutesLabelEl.textContent = `${minWord} practiced`;
+    if (daysLabelEl) daysLabelEl.textContent = `${dayWord} practiced`;
+    if (minutesStatEl) minutesStatEl.setAttribute('aria-label', `${summary.minutes} ${minWord} practiced in the last 7 days`);
+    if (daysStatEl) daysStatEl.setAttribute('aria-label', `${summary.days} ${dayWord} practiced in the last 7 days`);
+    if (lineEl) lineEl.textContent = todayWeekLine(summary);
+  }
+
+  const onTodayWeekStorage = (event) => {
+    if (event.key === 'loud.practiceLog.v1' || event.key === null) paintTodayWeek();
+  };
+  window.addEventListener('storage', onTodayWeekStorage);
+
   function onTodayTimerVisible() {
     if (timerActive && timerRunning) tickTodayTimer();
   }
@@ -1196,6 +1292,7 @@ export function renderToday(view) {
 
   paint();
   paintDailyPlan();
+  paintTodayWeek();
 
   if (coinInfo && coinInfo.todayCoins > 0) {
     showToast(`All ${TODAY_TOTAL} done! +${coinInfo.todayCoins} coins.`, 'ok');
@@ -1211,5 +1308,6 @@ export function renderToday(view) {
     if (cotdSlow) cotdSlow.removeEventListener('click', onCotdSlow);
     window.removeEventListener('loud:known-chords', onPlayableKnownChange);
     window.removeEventListener('storage', onPlayableStorage);
+    window.removeEventListener('storage', onTodayWeekStorage);
   };
 }
