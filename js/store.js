@@ -950,6 +950,11 @@ export const store = {
     return write(SETLIST_KEY, { name: setlist.name, songs: setlist.songs });
   },
 
+  clearSetlist() {
+    setlist = { name: setlist.name, songs: [] };
+    return write(SETLIST_KEY, { name: setlist.name, songs: [] });
+  },
+
   moveSetlistSong(id, delta) {
     const name = String(id || '');
     const index = setlist.songs.indexOf(name);

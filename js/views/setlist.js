@@ -43,20 +43,27 @@ function startMarkup(items) {
 
 function emptyMarkup() {
   return `<div class="sheet setlist-empty" data-setlist-empty>
-    <p>No songs in your setlist yet. Search for songs and add them to build your set.</p>
+    <p>Your setlist is empty. Add songs from the <a class="setlist-empty-link" href="#/songs" data-setlist-add-songs-link>Songs page</a>.</p>
     <button type="button" class="btn btn-secondary btn-block" data-setlist-find>${icon('songs')} Search songs</button>
   </div>`;
+}
+
+function chordCountFor(song) {
+  const list = Array.isArray(song && song.chords) ? song.chords : [];
+  return new Set(list.map((chord) => (typeof chord === 'string' ? chord : chord && chord.name)).filter(Boolean)).size;
 }
 
 function rowMarkup(song, index, total) {
   const diffLabel = song.difficulty.label || song.difficulty.bucket || 'Medium';
   const keyLabel = song.key || 'Key not noted';
   const title = esc(song.title);
+  const chordCount = chordCountFor(song);
   return `<li class="setlist-row" data-setlist-row="${esc(song.id)}">
     <div class="setlist-copy">
       <a class="setlist-title" href="#/songs/${encodeURIComponent(song.id)}">${title}</a>
       <span class="setlist-artist">${esc(song.artist)}</span>
       <span class="setlist-meta">
+        <span class="setlist-chip setlist-chip-count">${chordCount} ${chordCount === 1 ? 'chord' : 'chords'}</span>
         <span class="setlist-chip setlist-chip-diff">${esc(diffLabel)}</span>
         <span class="setlist-chip setlist-chip-key">${esc(keyLabel)}</span>
       </span>
@@ -133,6 +140,7 @@ export function renderSetlist(view) {
       <p id="setlist-top-title" class="setlist-total" data-setlist-total>${esc(totalLine(initialItems))}</p>
       <div data-setlist-start-wrap>${startMarkup(initialItems)}</div>
       <button type="button" class="song-export-btn setlist-print-btn" data-setlist-print${initialItems.length ? '' : ' disabled'}>${icon('print')}<span>Print setlist</span></button>
+      <button type="button" class="song-export-btn setlist-print-btn setlist-clear-btn" data-setlist-clear${initialItems.length ? '' : ' disabled'}>Clear setlist</button>
       <p class="setlist-status" data-setlist-status role="status" aria-live="polite"></p>
     </section>
 
@@ -163,6 +171,7 @@ export function renderSetlist(view) {
   const resultCount = view.querySelector('[data-setlist-result-count]');
   const resultsEl = view.querySelector('[data-setlist-results]');
   const printBtn = view.querySelector('[data-setlist-print]');
+  const clearBtn = view.querySelector('[data-setlist-clear]');
 
   function setMessage(text) {
     if (statusEl) statusEl.textContent = text;
@@ -183,6 +192,7 @@ export function renderSetlist(view) {
     if (totalEl) totalEl.textContent = totalLine(items);
     if (startWrap) startWrap.innerHTML = startMarkup(items);
     if (printBtn) printBtn.disabled = items.length === 0;
+    if (clearBtn) clearBtn.disabled = items.length === 0;
     if (listWrap) listWrap.innerHTML = listMarkup(items);
     paintResults();
   }
@@ -211,6 +221,15 @@ export function renderSetlist(view) {
       const id = remove.dataset.setlistRemove;
       store.removeFromSetlist(id);
       setMessage(`Removed ${titleOf(id)} from your setlist.`);
+      refresh();
+      return;
+    }
+    const clear = event.target.closest('[data-setlist-clear]');
+    if (clear) {
+      if (!store.getSetlist().songs.length) return;
+      if (!window.confirm('Clear your setlist?')) return;
+      store.clearSetlist();
+      setMessage('Setlist cleared.');
       refresh();
       return;
     }

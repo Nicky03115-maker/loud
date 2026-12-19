@@ -521,6 +521,53 @@ function celebrateCopy(reward) {
   };
 }
 
+function setlistChordCount(song) {
+  const list = Array.isArray(song && song.chords) ? song.chords : [];
+  return new Set(list.map((chord) => (typeof chord === 'string' ? chord : chord && chord.name)).filter(Boolean)).size;
+}
+
+function todaySetlistBodyHTML(items, index) {
+  const count = items.length;
+  const song = count ? items[((Number(index) || 0) % count + count) % count] : null;
+  if (!song) {
+    return `<div class="today-setlist-empty-wrap" data-today-setlist-empty>
+      <p class="today-setlist-empty">Your setlist is empty. Add songs from the Songs page.</p>
+      <div class="today-setlist-actions">
+        <a class="btn btn-secondary today-setlist-btn" href="#/songs" data-today-setlist-add-songs>Add songs</a>
+        <a class="today-setlist-open" href="#/setlist" data-today-setlist-open>My setlist</a>
+      </div>
+    </div>`;
+  }
+  const chordCount = setlistChordCount(song);
+  const meta = `${esc(song.artist)}${chordCount ? ` · ${chordCount} ${chordCount === 1 ? 'chord' : 'chords'}` : ''}`;
+  return `<div class="today-setlist-song">
+      <p class="today-setlist-kicker" data-today-setlist-kicker>Next song</p>
+      <a class="today-setlist-title" href="#/songs/${encodeURIComponent(song.id)}" data-today-setlist-song-link="${esc(song.id)}">${esc(song.title)}</a>
+      <p class="today-setlist-meta" data-today-setlist-meta>${meta}</p>
+    </div>
+    <div class="today-setlist-actions">
+      <button type="button" class="btn btn-primary today-setlist-next-btn" data-today-setlist-next${count <= 1 ? ' disabled aria-disabled="true" title="Only one song in your setlist"' : ''}><span>Next song</span>${icon('arrowRight')}</button>
+      <a class="today-setlist-open" href="#/setlist" data-today-setlist-open>My setlist</a>
+    </div>`;
+}
+
+function todaySetlistCardHTML(items, index) {
+  const count = items.length;
+  const safeIndex = count ? ((Number(index) || 0) % count + count) % count : 0;
+  const song = count ? items[safeIndex] : null;
+  const label = song ? `${safeIndex + 1} of ${count}` : '';
+  return `<section class="sheet today-setlist-next-card" aria-labelledby="today-setlist-next-title" data-today-setlist-card data-today-setlist-state="${song ? 'saved' : 'empty'}" data-today-setlist-count="${count}" data-today-setlist-position="${song ? safeIndex + 1 : 0}" data-today-setlist-song="${song ? esc(song.id) : ''}">
+    <div class="today-setlist-head">
+      <div>
+        <p class="eyebrow">My setlist</p>
+        <h2 id="today-setlist-next-title">Setlist</h2>
+      </div>
+      <span class="tag tag-ghost today-setlist-pos" data-today-setlist-pos${song ? '' : ' hidden'}>${esc(label)}</span>
+    </div>
+    <div class="today-setlist-body" data-today-setlist-body aria-live="polite">${todaySetlistBodyHTML(items, safeIndex)}</div>
+  </section>`;
+}
+
 export function renderToday(view) {
   const now = new Date();
   let tipOffset = 0;
@@ -532,6 +579,7 @@ export function renderToday(view) {
   const extras = getExtras(now);
   const setlist = store.getSetlist();
   const setlistCount = setlist.songs.length;
+  const setlistNextItems = setlist.songs.map((id) => SONG_BY_ID.get(String(id))).filter(Boolean);
   const goalsSummary = getGoalsSummary();
   const date = dateLabel(now);
   const yesterday = state.yesterday;
@@ -613,6 +661,8 @@ export function renderToday(view) {
     <section class="sheet today-playable-card" aria-labelledby="today-playable-title" aria-live="polite" data-today-playable data-today-playable-state="${playableCard.state}" data-today-playable-song="${playableCard.song ? esc(playableCard.song.id) : ''}" data-today-playable-count="${playableCard.poolSize}">
       ${playableSongCardInnerHTML(playableCard)}
     </section>
+
+    ${todaySetlistCardHTML(setlistNextItems, 0)}
 
     <section class="sheet today-cotd-card" aria-labelledby="today-cotd-title" data-cotd-card>
       ${chordOfDayCardHTML(cotd)}
@@ -721,6 +771,38 @@ export function renderToday(view) {
       prepareSongsSearch(query);
       window.location.hash = '#/songs';
     });
+  }
+
+  const setlistCardEl = view.querySelector('[data-today-setlist-card]');
+  let setlistNextIndex = 0;
+  function paintSetlistCard() {
+    if (!setlistCardEl) return;
+    const count = setlistNextItems.length;
+    const safeIndex = count ? ((setlistNextIndex % count) + count) % count : 0;
+    const song = count ? setlistNextItems[safeIndex] : null;
+    const posEl = setlistCardEl.querySelector('[data-today-setlist-pos]');
+    const bodyEl = setlistCardEl.querySelector('[data-today-setlist-body]');
+    setlistCardEl.dataset.todaySetlistState = song ? 'saved' : 'empty';
+    setlistCardEl.dataset.todaySetlistCount = String(count);
+    setlistCardEl.dataset.todaySetlistPosition = String(song ? safeIndex + 1 : 0);
+    setlistCardEl.dataset.todaySetlistSong = song ? song.id : '';
+    if (posEl) {
+      posEl.textContent = song ? `${safeIndex + 1} of ${count}` : '';
+      posEl.hidden = !song;
+    }
+    if (bodyEl) bodyEl.innerHTML = todaySetlistBodyHTML(setlistNextItems, safeIndex);
+  }
+  function onSetlistCardClick(event) {
+    const nextBtn = event.target.closest('[data-today-setlist-next]');
+    if (!nextBtn || nextBtn.disabled || setlistNextItems.length <= 1) return;
+    setlistNextIndex = (setlistNextIndex + 1) % setlistNextItems.length;
+    paintSetlistCard();
+    const freshNext = setlistCardEl ? setlistCardEl.querySelector('[data-today-setlist-next]') : null;
+    if (freshNext && !freshNext.disabled) freshNext.focus();
+  }
+  if (setlistCardEl) {
+    setlistCardEl.addEventListener('click', onSetlistCardClick);
+    paintSetlistCard();
   }
 
   const playableCardEl = view.querySelector('[data-today-playable]');
@@ -1313,5 +1395,6 @@ export function renderToday(view) {
     window.removeEventListener('loud:known-chords', onPlayableKnownChange);
     window.removeEventListener('storage', onPlayableStorage);
     window.removeEventListener('storage', onTodayWeekStorage);
+    if (setlistCardEl) setlistCardEl.removeEventListener('click', onSetlistCardClick);
   };
 }

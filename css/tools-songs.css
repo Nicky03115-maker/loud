@@ -8362,6 +8362,16 @@ html[data-theme="contrast"] .lib-song-link:focus-visible .lib-song-title {
   min-height: 46px;
 }
 
+.setlist-clear-btn {
+  color: var(--red);
+}
+
+.setlist-clear-btn:hover:not(:disabled),
+.setlist-clear-btn:focus-visible {
+  border-color: var(--red);
+  color: var(--red);
+}
+
 .setlist-status {
   margin: 0;
   color: var(--ink-soft);
@@ -8504,6 +8514,13 @@ html[data-theme="contrast"] .lib-song-link:focus-visible .lib-song-title {
   color: var(--ink-soft);
   font-size: 15px;
   line-height: 1.45;
+}
+
+.setlist-empty-link {
+  color: var(--orange-hot);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .setlist-add-card {
