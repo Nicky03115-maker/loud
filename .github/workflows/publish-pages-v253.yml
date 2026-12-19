@@ -1,0 +1,54 @@
+name: Publish LOUD pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout live branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v253 build
+        run: |
+          set -euo pipefail
+          PAGE="$(curl -sL https://tmpfiles.org/wjAqBXk2ZQww/loud-v253.tar.gz)"
+          URL="$(printf '%s' "$PAGE" | grep -oE 'https://tmpfiles\.org/dl/[0-9]+\.[a-f0-9]+/wjAqBXk2ZQww/loud-v253\.tar\.gz' | head -n 1)"
+          test -n "$URL"
+          curl -L --fail -s "$URL" -o /tmp/loud-v253.tar.gz
+          echo "cda8a2ee011301c179513ea4f6dc0193  /tmp/loud-v253.tar.gz" | md5sum -c -
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v253.tar.gz -C .
+          test -f sw.js
+          test -f js/song-expansion87-defs.js
+          test -f js/song-expansion87-charts.js
+          grep -q "loud-shell-v253" sw.js
+          grep -q "EXPANSION87_DEFS" js/song-expansion87-defs.js
+          grep -q "La Rubia Tarada" js/song-expansion87-defs.js
+          grep -q "Try a Little Tenderness" js/song-expansion87-defs.js
+          grep -q "EXPANSION87_DEFS" js/song-catalog.js
+          grep -q "EXPANSION87_CHARTS" js/song-full-charts.js
+          grep -q "EXPANSION87_DEFS" js/views/songs.js
+          grep -q "song-expansion87-defs.js" sw.js
+          grep -q "song-expansion87-charts.js" sw.js
+          grep -q "77 short lessons" index.html
+          grep -q "77 short lessons" manifest.webmanifest
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v253" || echo "No changes to publish"
+          git push origin HEAD:main
