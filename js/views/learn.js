@@ -45,6 +45,17 @@ const GRADE_NOTES = {
 };
 
 let activeGradeFilter = 'all';
+let lastRandomLessonId = null;
+
+function pickRandomLesson() {
+  if (!LESSONS.length) return null;
+  const pool = LESSONS.length > 1 && lastRandomLessonId
+    ? LESSONS.filter((lesson) => lesson.id !== lastRandomLessonId)
+    : LESSONS;
+  const lesson = pool[Math.floor(Math.random() * pool.length)];
+  lastRandomLessonId = lesson.id;
+  return lesson;
+}
 
 function gradeOf(lesson) {
   return Number(lesson.grade) || 1;
@@ -263,6 +274,7 @@ export function renderLearn(view) {
         <span class="grade-overview-next-title">${overviewNextTitle} ${icon('arrowRight')}</span>
         <span class="grade-overview-next-meta">${esc(overviewNextMeta)}</span>
       </a>
+      <button type="button" class="btn btn-secondary btn-block learn-random-btn" data-learn-random-lesson>${icon('reset')} Random lesson ${icon('arrowRight')}</button>
     </section>
 
     <header class="page-head home-head">
@@ -642,6 +654,15 @@ export function renderLearn(view) {
     });
   });
   paintGradeFilter();
+
+  const randomBtn = view.querySelector('[data-learn-random-lesson]');
+  if (randomBtn) {
+    randomBtn.addEventListener('click', () => {
+      const lesson = pickRandomLesson();
+      if (!lesson) return;
+      window.location.hash = `#/lesson/${lesson.id}`;
+    });
+  }
 
   function lessonMatchesQuery(lesson, words) {
     const haystack = `${lesson.title || ''} ${lesson.subtitle || ''}`.toLowerCase();

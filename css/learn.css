@@ -8526,6 +8526,11 @@ html[data-theme='contrast'] .today-recent-arrow {
   line-height: 1.25;
 }
 
+.learn-random-btn {
+  min-height: 48px;
+  margin-top: 10px;
+}
+
 html[data-theme="contrast"] .grade-overview-row {
   border-color: rgba(0, 0, 0, 0.35);
 }
@@ -8780,6 +8785,7 @@ html[data-theme="light"] .today-search-btn {
 
 @media print {
   .learn-search-card,
+  .learn-random-btn,
   .cotd-slow,
   .today-playable-card {
     display: none !important;

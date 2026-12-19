@@ -1,9 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v251 adds song batch 84: Russian rock, grindcore and powerviolence, theatrical
-// rock and rock opera, post-grunge and 2000s alternative rock, and noise rock
-// and no wave.
-const CACHE_VERSION = 'loud-shell-v251';
+// v252 adds a Random lesson button on the Learn page.
+const CACHE_VERSION = 'loud-shell-v252';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
