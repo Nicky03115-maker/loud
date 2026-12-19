@@ -64,7 +64,7 @@ function lessonRow(lesson, nextLesson) {
       ? `Up next · Grade ${grade} · ${lesson.minutes} min`
       : `Grade ${grade} · Lesson ${lesson.number} · ${lesson.minutes} min`;
   return `
-    <li data-lesson-grade="${grade}">
+    <li data-lesson-grade="${grade}" data-lesson-id="${lesson.id}">
       <a class="lesson-row${done ? ' is-done' : ''}${isNext ? ' is-next' : ''}" href="#/lesson/${lesson.id}"${isNext ? ' aria-current="step"' : ''}>
         <span class="lesson-index" aria-hidden="true">${done ? icon('check') : pad(lesson.number)}</span>
         <span class="lesson-text">
@@ -230,6 +230,16 @@ export function renderLearn(view) {
 
   view.innerHTML = `
     ${topbar('Offline ready')}
+    <section class="sheet learn-search-card" aria-label="Search lessons" data-learn-search-card>
+      <div class="song-search learn-search">
+        <label class="song-search-label" for="lesson-search-input">Search lessons</label>
+        <div class="learn-search-row">
+          <input id="lesson-search-input" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="Search lessons by topic" value="" data-lesson-search aria-label="Search lessons by topic">
+          <button type="button" class="song-clear-btn learn-search-clear" data-lesson-search-clear hidden>Clear</button>
+        </div>
+      </div>
+      <p class="learn-search-count" data-lesson-search-count role="status" aria-live="polite" hidden></p>
+    </section>
     <section class="sheet grade-overview-card" aria-labelledby="grade-overview-title" data-grade-overview>
       <div class="section-head">
         <div>
@@ -561,7 +571,7 @@ export function renderLearn(view) {
     <section class="course-section" aria-labelledby="course-title">
       <div class="section-head">
         <h2 id="course-title">The course</h2>
-        <span class="section-meta">In order · ${total} lessons</span>
+        <span class="section-meta" data-course-meta>In order · ${total} lessons</span>
       </div>
       <div class="grade-filter-row" role="group" aria-label="Filter lessons by grade" data-grade-filter-row>
         <button type="button" class="grade-filter-btn${activeGradeFilter === 'all' ? ' is-active' : ''}" data-grade-filter="all" aria-pressed="${activeGradeFilter === 'all' ? 'true' : 'false'}">All</button>
@@ -574,6 +584,11 @@ export function renderLearn(view) {
       <ol class="lesson-list" data-course-list>
         ${courseItems.join('')}
       </ol>
+      <div class="learn-search-empty" data-lesson-search-empty hidden>
+        <strong>No lessons match.</strong>
+        <p>Try another topic, like power chord, strumming or chords.</p>
+        <button type="button" class="song-clear-btn learn-search-empty-clear" data-lesson-search-clear-empty>Clear search</button>
+      </div>
       <p class="page-note">Progress saves on this phone. Tap any lesson to open it again.</p>
     </section>
 
@@ -588,6 +603,16 @@ export function renderLearn(view) {
   const gradeNote = view.querySelector('[data-grade-filter-note]');
   const gradeHeads = Array.from(view.querySelectorAll('[data-grade-head]'));
   const gradeLessons = Array.from(view.querySelectorAll('[data-lesson-grade]'));
+  const searchCard = view.querySelector('[data-learn-search-card]');
+  const searchInput = view.querySelector('[data-lesson-search]');
+  const searchClear = view.querySelector('[data-lesson-search-clear]');
+  const searchClearEmpty = view.querySelector('[data-lesson-search-clear-empty]');
+  const searchCount = view.querySelector('[data-lesson-search-count]');
+  const searchEmpty = view.querySelector('[data-lesson-search-empty]');
+  const courseSection = view.querySelector('.course-section');
+  const courseMeta = view.querySelector('[data-course-meta]');
+  const gradeFilterRow = view.querySelector('[data-grade-filter-row]');
+  const normalNodes = Array.from(view.children).filter((node) => node !== searchCard && node !== courseSection && !node.classList.contains('topline'));
 
   function paintGradeFilter() {
     const selected = activeGradeFilter;
@@ -617,6 +642,58 @@ export function renderLearn(view) {
     });
   });
   paintGradeFilter();
+
+  function lessonMatchesQuery(lesson, words) {
+    const haystack = `${lesson.title || ''} ${lesson.subtitle || ''}`.toLowerCase();
+    return words.every((word) => haystack.includes(word));
+  }
+
+  function paintLessonSearch() {
+    const raw = searchInput ? searchInput.value : '';
+    const query = raw.trim().toLowerCase();
+    const searching = query.length > 0;
+    if (searchClear) searchClear.hidden = !searching;
+    if (!searching) {
+      normalNodes.forEach((node) => { node.hidden = false; });
+      if (gradeFilterRow) gradeFilterRow.hidden = false;
+      if (gradeNote) gradeNote.hidden = false;
+      if (courseMeta) courseMeta.hidden = false;
+      if (searchCount) { searchCount.hidden = true; searchCount.textContent = ''; }
+      if (searchEmpty) searchEmpty.hidden = true;
+      paintGradeFilter();
+      return;
+    }
+    const words = query.split(/\s+/).filter(Boolean);
+    const matchedLessons = LESSONS.filter((lesson) => lessonMatchesQuery(lesson, words));
+    const matchedIds = new Set(matchedLessons.map((lesson) => lesson.id));
+    const matchedGrades = new Set(matchedLessons.map((lesson) => String(gradeOf(lesson))));
+    normalNodes.forEach((node) => { node.hidden = true; });
+    if (gradeFilterRow) gradeFilterRow.hidden = true;
+    if (gradeNote) gradeNote.hidden = true;
+    if (courseMeta) courseMeta.hidden = true;
+    gradeHeads.forEach((item) => { item.hidden = !matchedGrades.has(item.dataset.gradeHead); });
+    gradeLessons.forEach((item) => { item.hidden = !matchedIds.has(item.dataset.lessonId); });
+    if (searchCount) {
+      searchCount.textContent = `${matchedLessons.length} ${matchedLessons.length === 1 ? 'lesson matches' : 'lessons match'}`;
+      searchCount.hidden = false;
+    }
+    if (searchEmpty) searchEmpty.hidden = matchedLessons.length > 0;
+  }
+
+  function clearLessonSearch() {
+    if (!searchInput) return;
+    searchInput.value = '';
+    paintLessonSearch();
+    searchInput.focus({ preventScroll: true });
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener('input', paintLessonSearch);
+    searchInput.addEventListener('search', paintLessonSearch);
+  }
+  if (searchClear) searchClear.addEventListener('click', clearLessonSearch);
+  if (searchClearEmpty) searchClearEmpty.addEventListener('click', clearLessonSearch);
+  paintLessonSearch();
 
   const dailyBtn = view.querySelector('[data-daily-done]');
   const dailyCard = view.querySelector('[data-daily-challenge]');

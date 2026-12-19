@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v233 adds song batch 75: South African, Indian, Korean, Greek and Balkan rock and metal, plus 90s ska punk and skate rock.
-const CACHE_VERSION = 'loud-shell-v233';
+// v234 adds a lesson search box at the top of the Learn page.
+const CACHE_VERSION = 'loud-shell-v234';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
