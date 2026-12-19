@@ -1,9 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v239 adds song batch 78: Belgian rock and metal, Scottish and Welsh rock and
-// metal, 1970s glam rock and power pop, Krautrock and experimental rock, and
-// post-punk revival and modern new wave.
-const CACHE_VERSION = 'loud-shell-v239';
+// v240 adds a Song you can play today card to the Today page.
+const CACHE_VERSION = 'loud-shell-v240';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
