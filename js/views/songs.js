@@ -56,6 +56,7 @@ const BROWSER = {
   view: 'all',
   query: '',
   bandQuery: '',
+  bandPlay: false,
   filters: { artist: '', difficulty: '', tuning: '', key: '', status: '', learned: false, favourite: false, new: false, known: false, fewChords: false }
 };
 const RECENT_SEARCH_KEY = 'loud.recentSearches.v1';
@@ -264,6 +265,7 @@ export function prepareSongsStatusFilter(status) {
   BROWSER.view = 'all';
   BROWSER.query = '';
   BROWSER.bandQuery = '';
+  BROWSER.bandPlay = false;
   BROWSER.filters = { ...emptyFilters(), status: STATUS_FILTERS.has(status) ? status : '' };
 }
 
@@ -271,6 +273,7 @@ export function prepareSongsSearch(query) {
   BROWSER.view = 'all';
   BROWSER.query = String(query || '').trim();
   BROWSER.bandQuery = '';
+  BROWSER.bandPlay = false;
   BROWSER.filters = emptyFilters();
 }
 
@@ -566,16 +569,34 @@ function bandMatchesQuery(name, query = BROWSER.bandQuery) {
 }
 
 function bandNoMatchHTML() {
+  const playOn = Boolean(BROWSER.bandPlay);
+  const searching = String(BROWSER.bandQuery || '').trim() !== '';
+  const copy = playOn
+    ? (searching
+      ? 'Try another band name, or tap Clear to show all bands.'
+      : 'Add more chords on the <a class="known-play-link" href="#/tools/chords">Chords page</a>, or tap Clear to show all bands.')
+    : 'Try another band name, or tap Clear search.';
+  const label = playOn ? 'Clear' : 'Clear search';
   return `
     <div class="song-empty band-empty" data-band-empty>
       <strong>No bands match.</strong>
-      <p>Try another band name, or tap Clear search.</p>
-      <button type="button" class="btn btn-secondary band-empty-clear" data-band-search-clear>Clear search</button>
+      <p>${copy}</p>
+      <button type="button" class="btn btn-secondary band-empty-clear" data-band-search-clear data-band-empty-clear>${label}</button>
+    </div>`;
+}
+
+function bandKnownEmptyHTML() {
+  return `
+    <div class="song-empty band-empty band-known-empty" data-band-known-empty>
+      <strong>Mark chords you know first.</strong>
+      <p>Open the <a class="known-play-link" href="#/tools/chords">Chords page</a> and mark the chords you know. Then come back to find bands you can play.</p>
+      <a class="btn btn-secondary band-empty-clear" href="#/tools/chords" data-band-known-chords>Open Chords</a>
     </div>`;
 }
 
 function bandSearchPanelHTML() {
   const query = BROWSER.bandQuery || '';
+  const playOn = Boolean(BROWSER.bandPlay);
   return `
     <div class="band-search-panel" data-band-search-panel${BROWSER.view === 'bands' ? '' : ' hidden'}>
       <div class="song-search band-search">
@@ -583,6 +604,7 @@ function bandSearchPanelHTML() {
         <div class="band-search-row">
           <input id="band-search-input" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="Type a band name" value="${esc(query)}" data-band-search aria-label="Search bands by name">
           <button type="button" class="song-clear-btn band-search-clear" data-band-search-clear${query.trim() ? '' : ' hidden'}>Clear</button>
+          <button type="button" class="song-filter-chip band-play-chip${playOn ? ' is-on' : ''}" data-band-play-toggle aria-pressed="${playOn ? 'true' : 'false'}">${icon('check')} <span>Bands you can play</span> <span class="song-filter-count" data-band-play-count hidden></span></button>
         </div>
       </div>
       <p class="band-search-count" data-band-search-count aria-live="polite" hidden></p>
@@ -596,12 +618,21 @@ function bandsHTML() {
   const totalBands = bandGroups(all).length;
   const bandSearchRaw = String(BROWSER.bandQuery || '').trim();
   const bandSearchActive = bandSearchRaw !== '';
+  const bandPlayOn = Boolean(BROWSER.bandPlay);
+  const savedKnown = readSavedKnownChordList();
+  const noSavedKnown = savedKnown.length === 0;
+  const playableIds = noSavedKnown ? new Set() : KNOWN_MATCHER.prepare(savedKnown, { easy: false }).ids;
+  const isPlayableGroup = (group) => group.songs.some((entry) => entry.chart && playableIds.has(entry.chart.id));
+  const playableBandTotal = noSavedKnown ? 0 : allGroups.filter(isPlayableGroup).length;
+  const playableGroups = bandPlayOn && !noSavedKnown ? allGroups.filter(isPlayableGroup) : allGroups;
   const groups = bandSearchActive
-    ? allGroups.filter((group) => bandMatchesQuery(group.name, bandSearchRaw))
-    : allGroups;
+    ? playableGroups.filter((group) => bandMatchesQuery(group.name, bandSearchRaw))
+    : playableGroups;
   const ready = groups.reduce((sum, group) => sum + group.songs.filter((entry) => entry.chart).length, 0);
   const visibleSongs = groups.reduce((sum, group) => sum + group.songs.length, 0);
+  const playableSongs = groups.reduce((sum, group) => sum + group.songs.filter((entry) => entry.chart && playableIds.has(entry.chart.id)).length, 0);
   const active = filterStateActive();
+  const showKnownEmpty = bandPlayOn && noSavedKnown;
   const lettersWithBands = new Set(groups.map((group) => bandLetterFor(group.name)).filter(Boolean));
   const index = `
     <nav class="band-index" data-band-index aria-label="Jump to bands by letter">
@@ -610,12 +641,14 @@ function bandsHTML() {
         return `<button type="button" class="band-index-btn" data-band-jump="${letter}"${has ? '' : ' disabled'} aria-label="${has ? `Jump to bands starting with ${letter}` : `No bands starting with ${letter}`}">${letter}</button>`;
       }).join('')}
     </nav>`;
-  const html = index + (groups.length
-    ? groups.map((group) => {
-      const groupReady = group.songs.filter((entry) => entry.chart).length;
-      const groupPct = group.songs.length ? Math.round((groupReady / group.songs.length) * 100) : 0;
-      const letter = bandLetterFor(group.name);
-      return `
+  const html = showKnownEmpty
+    ? bandKnownEmptyHTML()
+    : index + (groups.length
+      ? groups.map((group) => {
+        const groupReady = group.songs.filter((entry) => entry.chart).length;
+        const groupPct = group.songs.length ? Math.round((groupReady / group.songs.length) * 100) : 0;
+        const letter = bandLetterFor(group.name);
+        return `
         <details class="band-group" data-band-group="${esc(group.key)}"${letter ? ` data-band-letter="${letter}"` : ''}${active ? ' open' : ''}>
           <summary>
             <span class="band-group-name">${esc(group.name)}</span>
@@ -627,17 +660,41 @@ function bandsHTML() {
             ${group.songs.map((entry) => entryRowHTML(entry)).join('')}
           </div>
         </details>`;
-    }).join('')
-    : (bandSearchActive ? bandNoMatchHTML() : noMatchHTML()));
+      }).join('')
+      : ((bandPlayOn || bandSearchActive) ? bandNoMatchHTML() : noMatchHTML()));
   let count;
-  if (bandSearchActive) {
+  if (showKnownEmpty) {
+    count = '0 bands you can play · Mark chords on the Chords page';
+  } else if (bandPlayOn && bandSearchActive) {
+    count = `${groups.length} of ${totalBands} bands match · ${playableSongs} ${playableSongs === 1 ? 'song' : 'songs'} you can play`;
+  } else if (bandPlayOn) {
+    count = `${groups.length} of ${totalBands} bands you can play · ${playableSongs} ${playableSongs === 1 ? 'song' : 'songs'} you can play`;
+  } else if (bandSearchActive) {
     count = `${groups.length} of ${totalBands} bands match · ${visibleSongs} ${visibleSongs === 1 ? 'song' : 'songs'} · ${ready} ready`;
   } else if (active) {
     count = `${visibleSongs} ${visibleSongs === 1 ? 'song matches' : 'songs match'} in ${groups.length} ${groups.length === 1 ? 'band' : 'bands'} · ${ready} ready`;
   } else {
     count = `${groups.length} bands · ${all.length} songs · ${all.filter((entry) => entry.chart).length} ready`;
   }
-  return { html, count, countLabel: 'Bands', matchCount: visibleSongs, bandMatchCount: groups.length, bandQueryActive: bandSearchActive };
+  let bandSearchCountText = '';
+  if (!showKnownEmpty && (bandSearchActive || bandPlayOn)) {
+    const bandWord = groups.length === 1 ? 'band' : 'bands';
+    bandSearchCountText = bandPlayOn && !bandSearchActive
+      ? `${groups.length} ${bandWord} you can play`
+      : `${groups.length} ${bandWord} match`;
+  }
+  return {
+    html,
+    count,
+    countLabel: 'Bands',
+    matchCount: visibleSongs,
+    bandMatchCount: groups.length,
+    bandQueryActive: bandSearchActive,
+    bandPlayActive: bandPlayOn,
+    bandPlayKnownNone: showKnownEmpty,
+    bandPlayCountLabel: noSavedKnown ? '' : String(playableBandTotal),
+    bandSearchCountText
+  };
 }
 
 function browserParts() {
@@ -1507,20 +1564,30 @@ export function renderSongs(view) {
   const bandSearchInput = view.querySelector('[data-band-search]');
   const bandSearchClear = view.querySelector('[data-band-search-clear]');
   const bandSearchCount = view.querySelector('[data-band-search-count]');
+  const bandPlayToggle = view.querySelector('[data-band-play-toggle]');
+  const bandPlayCount = view.querySelector('[data-band-play-count]');
   if (randomBtn) randomBtn.addEventListener('click', pickRandomSong);
 
-  const syncBandSearch = (matchCount) => {
+  const syncBandSearch = (next = {}) => {
     if (!bandSearchPanel) return;
     bandSearchPanel.hidden = BROWSER.view !== 'bands';
     if (bandSearchInput && bandSearchInput.value !== BROWSER.bandQuery) bandSearchInput.value = BROWSER.bandQuery;
     const searching = BROWSER.view === 'bands' && String(BROWSER.bandQuery || '').trim() !== '';
     if (bandSearchClear) bandSearchClear.hidden = !searching;
+    const playOn = Boolean(BROWSER.bandPlay);
+    if (bandPlayToggle) {
+      bandPlayToggle.classList.toggle('is-on', playOn);
+      bandPlayToggle.setAttribute('aria-pressed', playOn ? 'true' : 'false');
+    }
+    if (bandPlayCount) {
+      const badge = BROWSER.view === 'bands' && typeof next.bandPlayCountLabel === 'string' ? next.bandPlayCountLabel : '';
+      bandPlayCount.hidden = badge === '';
+      bandPlayCount.textContent = badge;
+    }
     if (bandSearchCount) {
-      const showCount = searching && Number.isFinite(matchCount);
-      bandSearchCount.hidden = !showCount;
-      bandSearchCount.textContent = showCount
-        ? `${matchCount} ${matchCount === 1 ? 'band matches' : 'bands match'}`
-        : '';
+      const text = BROWSER.view === 'bands' && typeof next.bandSearchCountText === 'string' ? next.bandSearchCountText : '';
+      bandSearchCount.hidden = !text;
+      bandSearchCount.textContent = text;
     }
   };
 
@@ -1543,7 +1610,7 @@ export function renderSongs(view) {
 
   const onKnownChange = () => {
     if (!view.isConnected) return;
-    if (BROWSER.filters.known) refresh();
+    if (BROWSER.filters.known || BROWSER.view === 'bands') refresh();
     else syncKnownPlayLine();
   };
   const onKnownStorage = (event) => {
@@ -1610,7 +1677,7 @@ export function renderSongs(view) {
     countEl.textContent = next.count;
     syncKnownPlayLine();
     syncKnownNote(next.matchCount);
-    syncBandSearch(next.bandQueryActive ? next.bandMatchCount : null);
+    syncBandSearch(next);
     const progressLabel = view.querySelector('[data-progress-label]');
     const progressText = view.querySelector('[data-progress-text]');
     const progressBar = view.querySelector('[data-progress-bar]');
@@ -1647,6 +1714,13 @@ export function renderSongs(view) {
     bandSearchClear.addEventListener('click', (event) => {
       event.preventDefault();
       clearBandSearch();
+    });
+  }
+
+  if (bandPlayToggle) {
+    bandPlayToggle.addEventListener('click', () => {
+      BROWSER.bandPlay = !BROWSER.bandPlay;
+      refresh();
     });
   }
 
@@ -1729,6 +1803,15 @@ export function renderSongs(view) {
   }
 
   listEl.addEventListener('click', (event) => {
+    if (event.target.closest('[data-band-empty-clear]')) {
+      event.preventDefault();
+      BROWSER.bandPlay = false;
+      BROWSER.bandQuery = '';
+      if (bandSearchInput) bandSearchInput.value = '';
+      refresh();
+      if (bandSearchInput) bandSearchInput.focus();
+      return;
+    }
     if (event.target.closest('[data-band-search-clear]')) {
       event.preventDefault();
       clearBandSearch();
@@ -1768,7 +1851,7 @@ export function renderSongs(view) {
   syncControls();
   syncKnownPlayLine();
   syncKnownNote(initial.matchCount);
-  syncBandSearch(initial.bandQueryActive ? initial.bandMatchCount : null);
+  syncBandSearch(initial);
   renderRecentSearches();
 
   return () => {

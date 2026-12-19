@@ -3691,15 +3691,30 @@ html[data-theme="contrast"] .lib-random-note {
 
 .band-search-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
   gap: 8px;
   min-width: 0;
 }
 
 .band-search-row input {
-  flex: 1 1 0;
+  flex: 1 1 140px;
   width: auto;
   min-width: 0;
+}
+
+.band-play-chip {
+  flex: 0 0 auto;
+  max-width: 100%;
+  min-height: 48px;
+}
+
+.band-play-chip .icon {
+  flex: 0 0 auto;
+}
+
+.band-known-empty .band-empty-clear {
+  align-self: flex-start;
 }
 
 .band-search-clear {
@@ -9050,6 +9065,7 @@ html[data-theme="contrast"] .tool-timer-pick:not(.is-active) small {
   .lib-random-note,
   .band-index,
   .band-search-panel,
+  .band-play-chip,
   .quick-grid,
   .tap-tempo-card,
   .song-know,
