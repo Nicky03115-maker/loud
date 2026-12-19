@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v234 adds a lesson search box at the top of the Learn page.
-const CACHE_VERSION = 'loud-shell-v234';
+// v235 adds song batch 76: 100 rock and metal songs across five lanes.
+const CACHE_VERSION = 'loud-shell-v235';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -245,6 +245,8 @@ const APP_SHELL = [
   './js/song-expansion76-charts.js',
   './js/song-expansion77-defs.js',
   './js/song-expansion77-charts.js',
+  './js/song-expansion78-defs.js',
+  './js/song-expansion78-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
