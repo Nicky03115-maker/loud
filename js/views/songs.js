@@ -479,6 +479,9 @@ function sortedRows(rows, fallback) {
   if (mode === 'fewest') {
     return rows.slice().sort((a, b) => chordCountForSort(a) - chordCountForSort(b) || a.artist.localeCompare(b.artist) || a.title.localeCompare(b.title));
   }
+  if (mode === 'hardest') {
+    return rows.slice().sort((a, b) => chordCountForSort(b) - chordCountForSort(a) || a.artist.localeCompare(b.artist) || a.title.localeCompare(b.title));
+  }
   if (mode === 'title') {
     return rows.slice().sort((a, b) => a.title.localeCompare(b.title) || a.artist.localeCompare(b.artist));
   }
@@ -1768,6 +1771,7 @@ export function renderSongs(view, options = {}) {
           <select id="song-sort" data-song-sort>
             <option value=""${BROWSER.sort === '' ? ' selected' : ''}>Default order</option>
             <option value="fewest"${BROWSER.sort === 'fewest' ? ' selected' : ''}>Fewest chords first</option>
+            <option value="hardest"${BROWSER.sort === 'hardest' ? ' selected' : ''}>Hardest first</option>
             <option value="title"${BROWSER.sort === 'title' ? ' selected' : ''}>Song title A to Z</option>
             <option value="band"${BROWSER.sort === 'band' ? ' selected' : ''}>Band A to Z</option>
           </select>
