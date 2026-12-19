@@ -1,0 +1,53 @@
+name: Publish LOUD pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout live branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v262 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/dl/1797686612.fa9ddcd8293a7f7c/wwAOB2ESOF36/loud-v262.tar.gz" -o /tmp/loud-v262.tar.gz
+          echo "57d83ef2bc66d41efb39d17885b6fe0c  /tmp/loud-v262.tar.gz" | md5sum -c -
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v262.tar.gz -C .
+          test -f sw.js
+          test -f js/views/songs.js
+          test -f js/views/my-progress.js
+          test -f js/song-notes.js
+          test -f js/song-expansion91-defs.js
+          test -f css/extras.css
+          grep -q "loud-shell-v262" sw.js
+          grep -q "getNotedSongs" js/song-notes.js
+          grep -q "getNotedSongs" js/views/my-progress.js
+          grep -q "data-mp-notes" js/views/my-progress.js
+          grep -q "mp-notes-card" css/extras.css
+          grep -q "data-mp-notes-more" js/views/my-progress.js
+          grep -q "songSectionsNavMarkup" js/views/songs.js
+          grep -q "data-next-chord" js/views/tools.js
+          grep -q "data-band-random" js/views/songs.js
+          grep -q "soan-the-cassette" js/song-expansion91-defs.js
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v262" || echo "No changes to publish"
+          git push origin HEAD:main
