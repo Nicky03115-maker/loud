@@ -1,0 +1,120 @@
+name: Publish LOUD pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout live branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v281 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/dl/1797705202.6c0d8b7413dfd0bd/wiABsJTBlL9c/loud-v281.tar.gz" -o /tmp/loud-v281.tar.gz
+          echo "dbf34f6f55e634b7b7e83d736292b214  /tmp/loud-v281.tar.gz" | md5sum -c -
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v281.tar.gz -C .
+          test ! -e .github
+          test -f sw.js && test -f js/views/today.js && test -f js/views/songs.js && test -f js/views/tools.js
+          test -f js/metronome.js && test -f js/store.js && test -f css/polish.css && test -f css/tools-songs.css
+          grep -qF "loud-shell-v281" sw.js
+          ! grep -qF "loud-shell-v280" sw.js
+          while IFS= read -r pair; do
+            file="${pair%%:*}"; text="${pair#*:}"
+            grep -qF -- "$text" "$file" || { echo "Missing check: $file :: $text"; exit 1; }
+          done <<'CHECKS'
+js/metronome.js:METRONOME_SIGNATURES = ['4/4', '3/4', '6/8']
+js/metronome.js:const BEATS_BY_SIGNATURE = { '4/4': 4, '3/4': 3, '6/8': 6 };
+js/metronome.js:signature === '6/8' && beat === 3
+js/metronome.js:beat = (beat + 1) % beats
+js/metronome.js:medium ? 1240 : 1040
+js/metronome.js:medium ? 0.215 : 0.17
+js/metronome.js:onSignatureChange
+js/metronome.js:data-metro-sig
+js/views/tools.js:function metronomeMarkup(bpm, signature = '4/4')
+js/views/tools.js:Time signature
+js/views/tools.js:metro-sig-group
+js/views/tools.js:data-metro-sig="${item}"
+js/views/tools.js:getMetronomeTimeSignature
+js/views/tools.js:setMetronomeTimeSignature
+js/views/tools.js:6 beats in a bar. Beat 1 is strongest.
+js/views/tools.js:aria-label="Tempo, 40 to 220 beats per minute"
+js/views/tools.js:createMetronome
+js/views/tools.js:data-metro-toggle
+js/views/tools.js:data-tap-pad
+js/views/tools.js:data-beat-dot
+js/store.js:cleanMetronomeSignature
+js/store.js:return value === '4/4' || value === '3/4' || value === '6/8' ? value : '4/4';
+js/store.js:getMetronomeTimeSignature
+js/store.js:setMetronomeTimeSignature
+js/store.js:timeSignature: cleanMetronomeSignature
+js/store.js:const METRONOME_KEY = 'loud.metronome.v1';
+css/tools-songs.css:.metro-sig-btn
+css/tools-songs.css:.metro-sig-btn.is-active
+css/tools-songs.css:.beat-dots[data-beats="6"]
+js/views/today.js:today-shortcut-row
+js/views/today.js:today-shortcut-chip
+js/views/today.js:data-today-metronome-link
+js/views/today.js:href="#/tools/metronome"
+js/views/today.js:Open the metronome on the Tools page
+css/polish.css:today-shortcut-chip
+js/views/songs.js:data-songs-random
+js/views/songs.js:Pick a random song from the whole library
+js/views/songs.js:Hardest first
+js/views/songs.js:mode === 'hardest'
+js/views/songs.js:chordCountForSort(b) - chordCountForSort(a)
+js/views/songs.js:data-song-sort
+js/views/songs.js:data-song-filter-toggle="recent"
+js/views/songs.js:EXPANSION100_DEFS
+js/views/songs.js:songSectionsNavMarkup
+js/views/songs.js:song-know-chip
+js/views/songs.js:data-song-know-count
+js/views/today.js:data-today-week
+js/views/today.js:today-week-card
+js/views/today.js:No sessions yet
+js/views/today.js:Practice timer
+js/views/tools.js:Chords in your most-opened songs
+js/views/tools.js:data-top-song-chords
+js/views/tools.js:data-next-chord
+js/back-to-top.js:SCREENS_BEFORE_SHOW = 1
+js/song-notes.js:getNotedSongs
+js/views/my-progress.js:data-mp-notes
+js/views/my-progress.js:data-mp-next-chord
+js/song-print.js:Print this song
+js/song-print.js:data-song-print
+css/song-print.css:html body .app
+sw.js:song-expansion100-defs.js
+sw.js:song-expansion100-charts.js
+sw.js:song-expansion99-defs.js
+sw.js:song-expansion98-defs.js
+sw.js:song-expansion97-defs.js
+sw.js:song-expansion96-defs.js
+js/song-catalog.js:EXPANSION100_KEYS
+js/song-expansion100-defs.js:lobaye-rock-mbaiki
+js/song-expansion100-defs.js:nukualofa-static-vuna-road
+js/song-expansion99-defs.js:abaco-fuzz-marsh-harbour
+js/song-expansion98-defs.js:khmer-riot-bassac
+js/song-expansion97-defs.js:hageen-ethbat-makanak
+js/song-expansion96-defs.js:20-more-days-chepchumba
+CHECKS
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v281" || echo "No changes to publish"
+          git push origin HEAD:main
