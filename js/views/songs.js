@@ -75,6 +75,7 @@ const BROWSER = {
   query: '',
   bandQuery: '',
   bandPlay: false,
+  sort: '',
   filters: { artist: '', difficulty: '', tuning: '', key: '', status: '', learned: false, favourite: false, new: false, known: false, fewChords: false, recent: false, chord: '' }
 };
 
@@ -331,6 +332,7 @@ export function prepareSongsStatusFilter(status) {
   BROWSER.query = '';
   BROWSER.bandQuery = '';
   BROWSER.bandPlay = false;
+  BROWSER.sort = '';
   BROWSER.filters = { ...emptyFilters(), status: STATUS_FILTERS.has(status) ? status : '' };
 }
 
@@ -339,6 +341,7 @@ export function prepareSongsSearch(query) {
   BROWSER.query = String(query || '').trim();
   BROWSER.bandQuery = '';
   BROWSER.bandPlay = false;
+  BROWSER.sort = '';
   BROWSER.filters = emptyFilters();
 }
 
@@ -454,6 +457,25 @@ function newestFirst(rows) {
     const bRank = b.chart ? RECENT_ADDED_RANK.get(b.chart.id) : undefined;
     return (aRank ?? Number.MAX_SAFE_INTEGER) - (bRank ?? Number.MAX_SAFE_INTEGER);
   });
+}
+
+function chordCountForSort(entry) {
+  return entry.chart ? chartChords(entry.chart).length : Number.MAX_SAFE_INTEGER;
+}
+
+// Sort modes from the Songs page control. Empty sort keeps the existing order.
+function sortedRows(rows, fallback) {
+  const mode = BROWSER.sort;
+  if (mode === 'fewest') {
+    return rows.slice().sort((a, b) => chordCountForSort(a) - chordCountForSort(b) || a.artist.localeCompare(b.artist) || a.title.localeCompare(b.title));
+  }
+  if (mode === 'title') {
+    return rows.slice().sort((a, b) => a.title.localeCompare(b.title) || a.artist.localeCompare(b.artist));
+  }
+  if (mode === 'band') {
+    return rows.slice().sort((a, b) => a.artist.localeCompare(b.artist) || a.title.localeCompare(b.title));
+  }
+  return fallback(rows);
 }
 
 function recentlyAddedMatchCount() {
@@ -631,7 +653,7 @@ function favouritesHTML() {
   const all = songEntries();
   const favourites = all.filter(isFavouriteEntry);
   const rows = favourites.filter((entry) => matchesEntry(entry));
-  const ordered = BROWSER.filters.recent ? newestFirst(rows) : rows;
+  const ordered = sortedRows(rows, (list) => (BROWSER.filters.recent ? newestFirst(list) : list));
   const ready = rows.filter((entry) => entry.chart).length;
   const active = filterStateActive();
   let html;
@@ -655,9 +677,9 @@ function allSongsHTML() {
   const rows = all.filter((entry) => matchesEntry(entry));
   const ready = rows.filter((entry) => entry.chart).length;
   const active = filterStateActive();
-  const sorted = BROWSER.filters.recent
-    ? newestFirst(rows)
-    : rows.slice().sort((a, b) => a.artist.localeCompare(b.artist) || a.title.localeCompare(b.title));
+  const sorted = sortedRows(rows, (list) => (BROWSER.filters.recent
+    ? newestFirst(list)
+    : list.slice().sort((a, b) => a.artist.localeCompare(b.artist) || a.title.localeCompare(b.title))));
   const emptyCopy = BROWSER.filters.recent
     ? 'No recently added songs match these filters. Try a different search or filter, or tap Clear all filters.'
     : undefined;
@@ -1598,6 +1620,7 @@ export function renderSongs(view, options = {}) {
     BROWSER.query = '';
     BROWSER.bandQuery = '';
     BROWSER.bandPlay = false;
+    BROWSER.sort = '';
     BROWSER.filters = { ...emptyFilters(), chord: normalizeChordFilter(options.chordFilter) };
   } else if (options.chordFilter === null && BROWSER.filters.chord) {
     BROWSER.filters.chord = '';
@@ -1730,6 +1753,15 @@ export function renderSongs(view, options = {}) {
             </select>
           </label>
         </div>
+        <label class="song-filter-field song-sort-field" for="song-sort" data-song-sort-field>
+          <span class="song-filter-label">Sort</span>
+          <select id="song-sort" data-song-sort>
+            <option value=""${BROWSER.sort === '' ? ' selected' : ''}>Default order</option>
+            <option value="fewest"${BROWSER.sort === 'fewest' ? ' selected' : ''}>Fewest chords first</option>
+            <option value="title"${BROWSER.sort === 'title' ? ' selected' : ''}>Song title A to Z</option>
+            <option value="band"${BROWSER.sort === 'band' ? ' selected' : ''}>Band A to Z</option>
+          </select>
+        </label>
         <div class="song-filter-chips" role="group" aria-label="Quick filters">
           <button type="button" class="song-filter-chip${filter.status === 'learning' ? ' is-on' : ''}" data-song-filter-toggle="learning" data-song-status-filter="learning" aria-pressed="${filter.status === 'learning' ? 'true' : 'false'}">${icon('learn')} Learning <span class="song-filter-count" data-learning-filter-count>${statusCounts.learning}</span></button>
           <button type="button" class="song-filter-chip${filter.status === 'almost' ? ' is-on' : ''}" data-song-filter-toggle="almost" data-song-status-filter="almost" aria-pressed="${filter.status === 'almost' ? 'true' : 'false'}">${icon('clock')} Almost <span class="song-filter-count" data-almost-filter-count>${statusCounts.almost}</span></button>
@@ -1773,6 +1805,8 @@ export function renderSongs(view, options = {}) {
   const recentClearEl = view.querySelector('[data-recent-searches-clear]');
   const tabs = [...view.querySelectorAll('[data-song-view]')];
   const filterEls = [...view.querySelectorAll('[data-song-filter]')];
+  const sortFieldEl = view.querySelector('[data-song-sort-field]');
+  const sortSelect = view.querySelector('[data-song-sort]');
   const toggleEls = [...view.querySelectorAll('[data-song-filter-toggle]')];
   const clearBtn = view.querySelector('[data-song-clear-filters]');
   const activeEl = view.querySelector('[data-filter-active]');
@@ -1914,6 +1948,8 @@ export function renderSongs(view, options = {}) {
     filterEls.forEach((el) => {
       el.value = BROWSER.filters[el.dataset.songFilter] || '';
     });
+    if (sortFieldEl) sortFieldEl.hidden = BROWSER.view === 'bands';
+    if (sortSelect && sortSelect.value !== BROWSER.sort) sortSelect.value = BROWSER.sort;
     toggleEls.forEach((el) => {
       const status = el.dataset.songStatusFilter;
       const on = status ? BROWSER.filters.status === status : Boolean(BROWSER.filters[el.dataset.songFilterToggle]);
@@ -2039,6 +2075,13 @@ export function renderSongs(view, options = {}) {
       refresh();
     });
   });
+
+  if (sortSelect) {
+    sortSelect.addEventListener('change', () => {
+      BROWSER.sort = sortSelect.value;
+      refresh();
+    });
+  }
 
   toggleEls.forEach((el) => {
     el.addEventListener('click', () => {

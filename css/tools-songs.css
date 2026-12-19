@@ -5851,6 +5851,10 @@ html[data-theme="contrast"] .lib-song-link:focus-visible .lib-song-title {
   outline-offset: 2px;
 }
 
+.song-sort-field[hidden] {
+  display: none;
+}
+
 .song-filter-chips {
   display: flex;
   flex-wrap: wrap;
@@ -9338,7 +9342,8 @@ html[data-theme="contrast"] .tool-timer-pick:not(.is-active) small {
   .known-filter-note,
   .song-filter-chip[data-song-filter-toggle='known'],
   .song-filter-chip[data-song-filter-toggle='fewChords'],
-  .song-filter-chip[data-song-filter-toggle='recent'] {
+  .song-filter-chip[data-song-filter-toggle='recent'],
+  .song-sort-field {
     display: none !important;
   }
 }

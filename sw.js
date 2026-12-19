@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v263 adds song batch 90: deathcore, gothic metal, acoustic rock, Pakistani rock and Cuban rock.
-const CACHE_VERSION = 'loud-shell-v263';
+// v264 adds a Sort control to the Songs page filters.
+const CACHE_VERSION = 'loud-shell-v264';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
