@@ -1797,9 +1797,15 @@ export function renderSongs(view, options = {}) {
       ${initial.html}
     </section>
 
+    <p class="songs-top-link-row" data-songs-top-link-row${BROWSER.view === 'bands' ? ' hidden' : ''}>
+      <a class="songs-top-link" href="#/songs" data-songs-top-link>Back to top</a>
+    </p>
+
     <p class="page-note">Ready songs have a full practice chart: chords in playing order, easy and full shapes where needed, an easy acoustic version, chord changes in order, and a scrolling lane with fret numbers. Charts use main chords and original patterns. No lyrics. No copied tabs. Every song in the library has a full chart.</p>`;
 
   const listEl = view.querySelector('[data-song-list]');
+  const topLinkRow = view.querySelector('[data-songs-top-link-row]');
+  const topLink = view.querySelector('[data-songs-top-link]');
   const countEl = view.querySelector('[data-song-count]');
   const searchInput = view.querySelector('[data-song-search]');
   const recentEl = view.querySelector('[data-recent-searches]');
@@ -1833,6 +1839,12 @@ export function renderSongs(view, options = {}) {
   const bandPlayCount = view.querySelector('[data-band-play-count]');
   if (randomBtn) randomBtn.addEventListener('click', pickRandomSong);
   bandRandomBtns.forEach((button) => button.addEventListener('click', pickRandomBand));
+  if (topLink) {
+    topLink.addEventListener('click', (event) => {
+      event.preventDefault();
+      window.scrollTo(0, 0);
+    });
+  }
 
   const syncBandSearch = (next = {}) => {
     if (!bandSearchPanel) return;
@@ -1951,6 +1963,7 @@ export function renderSongs(view, options = {}) {
       el.value = BROWSER.filters[el.dataset.songFilter] || '';
     });
     if (sortFieldEl) sortFieldEl.hidden = BROWSER.view === 'bands';
+    if (topLinkRow) topLinkRow.hidden = BROWSER.view === 'bands';
     if (sortSelect && sortSelect.value !== BROWSER.sort) sortSelect.value = BROWSER.sort;
     toggleEls.forEach((el) => {
       const status = el.dataset.songStatusFilter;

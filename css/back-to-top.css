@@ -8,19 +8,19 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: 10px 14px;
+  width: 52px;
+  height: 52px;
+  min-height: 52px;
+  padding: 0;
   border: 1px solid var(--line-strong);
-  border-radius: 999px;
+  border-radius: 50%;
   background: var(--card-2);
   color: var(--ink);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
   font-family: var(--font-display);
-  font-size: 13px;
+  font-size: 24px;
   font-weight: 800;
   line-height: 1;
-  letter-spacing: 0.055em;
-  text-transform: uppercase;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -42,20 +42,59 @@
 
 /* Leave room below the last control so the floating button does not cover it. */
 .view[data-back-to-top="on"] {
-  padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 108px);
+  padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 112px);
+}
+
+/* Fallback link at the end of the Songs page song list. */
+.songs-top-link-row {
+  margin: 18px 0 6px;
+  text-align: center;
+}
+
+.songs-top-link-row[hidden] {
+  display: none !important;
+}
+
+.songs-top-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card-2);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.songs-top-link:active {
+  transform: translateY(1px);
+}
+
+.songs-top-link:focus-visible {
+  outline: 2px solid var(--orange-hot);
+  outline-offset: 2px;
 }
 
 @media (max-width: 350px) {
   .back-to-top {
     right: 12px;
-    min-height: 42px;
-    padding: 9px 12px;
-    font-size: 12.5px;
   }
 }
 
 @media print {
-  .back-to-top {
+  .back-to-top,
+  .songs-top-link-row {
     display: none !important;
   }
 }

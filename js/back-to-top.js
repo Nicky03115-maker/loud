@@ -1,7 +1,7 @@
 // Quiet "Back to top" button for long pages.
 // The app shell enables it only on the long list and detail pages.
 
-const SCREENS_BEFORE_SHOW = 2;
+const SCREENS_BEFORE_SHOW = 1;
 
 export function initBackToTop() {
   const button = document.getElementById('back-to-top');
