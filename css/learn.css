@@ -7619,6 +7619,19 @@ html[data-theme="light"] .today-setlist-next-card {
   border-color: var(--line-strong);
 }
 
+.today-comeback-empty {
+  margin: 4px 0 2px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+html[data-theme='contrast'] .today-comeback-empty {
+  color: #333333;
+}
+
 .today-recent-card .today-recent-title {
   margin: 0 0 2px;
   color: var(--muted);

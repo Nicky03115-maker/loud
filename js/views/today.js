@@ -13,6 +13,7 @@ import { GUITAR_TIPS, getTipOfDay } from '../tip-of-day.js';
 import { store } from '../store.js';
 import { getSongOfDay, shuffleSongOfDay, songOfDayMeta } from '../song-of-the-day.js';
 import { getRecentSongs } from '../recent-songs.js';
+import { getComeBackSongs } from '../come-back.js';
 import { getAllSongNotes, SONG_STATUSES } from '../song-notes.js';
 import { SONGS } from '../data.js';
 import { chordTip, getChordOfDay, shapeLabel } from '../chord-of-day.js';
@@ -189,6 +190,28 @@ function recentSongsCardHTML(items) {
           </li>`;
         }).join('')}
       </ol>
+    </section>`;
+}
+
+function comeBackCardHTML(items) {
+  const body = items.length
+    ? `<ol class="today-recent-list today-comeback-list">
+        ${items.map((item) => `
+          <li data-today-comeback-item="${esc(item.id)}">
+            <a class="today-recent-link today-comeback-link" href="#/songs/${encodeURIComponent(item.id)}" data-today-comeback-song="${esc(item.id)}">
+              <span class="today-recent-copy">
+                <strong>${esc(item.title)}</strong>
+                <small>${esc(item.artist)}</small>
+              </span>
+              <span class="today-recent-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+            </a>
+          </li>`).join('')}
+      </ol>`
+    : `<p class="today-comeback-empty" data-today-comeback-empty>Play a few songs and i will bring them back here.</p>`;
+  return `
+    <section class="sheet today-recent-card today-comeback-card" aria-labelledby="today-comeback-title" data-today-comeback data-today-comeback-state="${items.length ? 'songs' : 'empty'}">
+      <h2 class="today-recent-title" id="today-comeback-title">Come back to these</h2>
+      ${body}
     </section>`;
 }
 
@@ -586,6 +609,7 @@ export function renderToday(view) {
   const sotd = getSongOfDay(now);
   const cotd = getChordOfDay(now);
   const recentSongs = recentSongsForToday();
+  const comeBackSongs = getComeBackSongs(3);
   const todayWeek = getTodayWeekSummary(now);
   const playableCard = playableTodayState();
   const steps = TODAY_STEP_IDS.map((id, index) => ({
@@ -673,6 +697,8 @@ export function renderToday(view) {
     </section>
 
     ${recentSongsCardHTML(recentSongs)}
+
+    ${comeBackCardHTML(comeBackSongs)}
 
     <section class="today-steps-section" aria-labelledby="today-steps-title">
       <div class="section-head">

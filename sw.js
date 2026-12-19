@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v296 adds song batch 106: 100 songs across five fresh regional lanes.
-const CACHE_VERSION = 'loud-shell-v296';
+// v297 adds the Come back to these card on Today.
+const CACHE_VERSION = 'loud-shell-v297';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -315,6 +315,7 @@ const APP_SHELL = [
   './js/song-full-charts.js',
   './js/song-library.js',
   './js/recent-songs.js',
+  './js/come-back.js',
   './js/store.js',
   './js/strumming-patterns.js',
   './js/tap-tempo.js',
