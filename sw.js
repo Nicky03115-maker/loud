@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v264 adds a Sort control to the Songs page filters.
-const CACHE_VERSION = 'loud-shell-v264';
+// v265 adds song batch 91: 100 songs and 50 bands in five fresh lanes.
+const CACHE_VERSION = 'loud-shell-v265';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -278,6 +278,8 @@ const APP_SHELL = [
   './js/song-expansion91-charts.js',
   './js/song-expansion92-defs.js',
   './js/song-expansion92-charts.js',
+  './js/song-expansion93-defs.js',
+  './js/song-expansion93-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
