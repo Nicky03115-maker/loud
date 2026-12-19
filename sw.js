@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v274 adds a Hardest first sort option to the Songs page.
-const CACHE_VERSION = 'loud-shell-v274';
+// v275 adds song batch 96: 100 songs across five fresh rock lanes.
+const CACHE_VERSION = 'loud-shell-v275';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -288,6 +288,8 @@ const APP_SHELL = [
   './js/song-expansion96-charts.js',
   './js/song-expansion97-defs.js',
   './js/song-expansion97-charts.js',
+  './js/song-expansion98-defs.js',
+  './js/song-expansion98-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
