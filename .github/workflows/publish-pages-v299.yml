@@ -1,0 +1,52 @@
+name: Publish LOUD pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout live branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v299 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/dl/1797724403.5c5fae8f8cefdcd4/wGArsSa2QyRV/loud-v299.tar.gz" -o /tmp/loud-v299.tar.gz
+          echo "d9053c7deb40a8d1a7ac2480ebd9ec76  /tmp/loud-v299.tar.gz" | md5sum -c -
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v299.tar.gz -C .
+          test ! -e .github
+          test -f sw.js && test -f js/views/today.js && test -f js/views/chord-quiz.js && test -f js/chord-quiz.js
+          test -f js/song-expansion109-defs.js && test -f js/song-expansion109-charts.js
+          grep -qF "loud-shell-v299" sw.js
+          ! grep -qF "loud-shell-v298" sw.js
+          grep -qF "data-today-quiz-link" js/views/today.js
+          grep -qF 'href="#/chord-quiz"' js/views/today.js
+          grep -qF "<strong>Chord quiz</strong>" js/views/today.js
+          grep -qF "Name the chord or find its shape. 10 quick questions. No microphone needed." js/views/today.js
+          grep -qF "data-chord-quiz-tools-link" js/views/tools.js
+          grep -qF "Come back to these" js/views/today.js
+          grep -qF "Jump back in" js/views/today.js
+          grep -qF "Next chord to try:" js/views/my-progress.js
+          grep -qF "getChordOfDay" js/chord-of-day.js
+          grep -qF "recordChordQuizRound" js/views/chord-quiz.js
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v299" || echo "No changes to publish"
+          git push origin HEAD:main
