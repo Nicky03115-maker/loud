@@ -1,0 +1,39 @@
+name: Publish Pages v223
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Download and verify LOUD v223
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://tmpfiles.org/dl/1797639391.b08775261f7d9858/wUAvBwjmevMl/loud-v223.tar.gz" -o /tmp/loud-v223.tar.gz
+          echo "2adbb7eb900ffc48fcb1c74f8fd011c6  /tmp/loud-v223.tar.gz" | md5sum -c -
+          mkdir -p /tmp/extract
+          tar -xzf /tmp/loud-v223.tar.gz -C /tmp/extract
+          test -f /tmp/extract/public/sw.js
+          grep -q "loud-shell-v223" /tmp/extract/public/sw.js
+          test -f /tmp/extract/public/js/song-expansion72-defs.js
+          test -f /tmp/extract/public/js/song-expansion72-charts.js
+          grep -q "EXPANSION72_DEFS" /tmp/extract/public/js/song-expansion72-defs.js
+      - name: Publish v223 to repo root
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name README.md -exec rm -rf {} +
+          cp -a /tmp/extract/public/. .
+          rm -rf .github
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v223"
+          git push origin HEAD:main
