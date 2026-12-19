@@ -1055,6 +1055,34 @@
   border-radius: var(--radius-lg);
 }
 
+.mp-bands-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 6px;
+  margin: 12px 0 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.mp-bands-next-label {
+  font-weight: 600;
+}
+
+.mp-bands-next-link {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+
+.mp-bands-next-none {
+  color: var(--ink-soft);
+}
+
 .mp-next-chord .section-head {
   margin-bottom: 4px;
   align-items: flex-start;

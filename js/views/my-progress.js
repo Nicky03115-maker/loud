@@ -4,7 +4,7 @@
 import { LESSONS, SONGS } from '../data.js';
 import { CHORD_LIBRARY } from '../chord-library.js';
 import { readKnownChordList } from '../known-chords-filter.js';
-import { nextChordToLearn, chordSongCountLine } from '../next-chord.js';
+import { nextChordToLearn, nextChordToTry, chordSongCountLine } from '../next-chord.js';
 import { RIFF_COURSE } from '../riff-course.js';
 import { store } from '../store.js';
 import { getBadges, getExtras, getThisWeek, removePracticeDay } from '../extras.js';
@@ -371,6 +371,7 @@ export function renderMyProgress(view) {
   const totalPracticeLine = totalPracticeTimeLine(practice.totalMinutes);
   const knownChordsCount = readKnownChordList().length;
   const nextChordPick = nextChordToLearn();
+  const nextChordTry = nextChordToTry();
   const nextChordLine = nextChordPick.chord
     ? `
     <section class="sheet mp-next-chord" data-mp-next-chord data-mp-next-chord-state="${esc(nextChordPick.state)}" aria-labelledby="mp-next-chord-title">
@@ -547,6 +548,12 @@ export function renderMyProgress(view) {
         </div>
       </div>
       ${topBandsMarkup}
+      <p class="mp-bands-next" data-mp-bands-next data-mp-bands-next-state="${esc(nextChordTry.state)}">
+        <span class="mp-bands-next-label">Next chord to try:</span>
+        ${nextChordTry.chord
+          ? `<a class="mp-bands-next-link" href="#/tools/chords/${encodeURIComponent(nextChordTry.chord.id)}" data-mp-bands-next-chord="${esc(nextChordTry.chord.name)}">${esc(nextChordTry.chord.name)}</a>`
+          : '<span class="mp-bands-next-none" data-mp-bands-next-all-known>You know every chord.</span>'}
+      </p>
     </section>
 
     <section class="sheet mp-status-card" aria-labelledby="mp-status-title" data-mp-song-status>
