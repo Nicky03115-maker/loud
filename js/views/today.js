@@ -560,6 +560,10 @@ export function renderToday(view) {
       <div class="shop-badge-row">${avatarBadgeMarkup()}</div>
     </header>
 
+    <nav class="today-shortcut-row" aria-label="Quick shortcuts" data-today-shortcuts>
+      <a class="today-shortcut-chip" href="#/tools/metronome" data-today-metronome-link aria-label="Open the metronome on the Tools page">${icon('metro')}<span>Metronome</span></a>
+    </nav>
+
     ${nextBadgeHTML(getBadges())}
 
     <section class="sheet today-search-card" aria-label="Search songs" data-today-search-card>

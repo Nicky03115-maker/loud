@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v279 adds song batch 98: 100 songs across five fresh rock lanes.
-const CACHE_VERSION = 'loud-shell-v279';
+// v280 adds a Metronome shortcut chip on the Today page.
+const CACHE_VERSION = 'loud-shell-v280';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
