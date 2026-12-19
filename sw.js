@@ -1,8 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v247 adds song batch 82: swamp rock and Cajun rock, pub rock and bar band rock,
-// math rock, symphonic metal and power metal, and Thai and Southeast Asian rock.
-const CACHE_VERSION = 'loud-shell-v247';
+// v248 adds a plain-words total practice time line on My progress.
+const CACHE_VERSION = 'loud-shell-v248';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

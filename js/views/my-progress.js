@@ -124,6 +124,18 @@ function dayWord(count) {
   return count === 1 ? 'day' : 'days';
 }
 
+function totalPracticeTimeLine(totalMinutes) {
+  const minutes = Math.max(0, Math.round(Number(totalMinutes) || 0));
+  if (!minutes) return 'No practice time logged yet. Log practice on Today and your total will show here.';
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (!hours) return `You have practiced ${rest} ${rest === 1 ? 'minute' : 'minutes'} in all.`;
+  const hourText = `${hours} ${hours === 1 ? 'hour' : 'hours'}`;
+  return rest
+    ? `You have practiced ${hourText} and ${rest} ${rest === 1 ? 'minute' : 'minutes'} in all.`
+    : `You have practiced ${hourText} in all.`;
+}
+
 function recentPracticeLabel(dateKey) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateKey));
   if (!match) return String(dateKey || '');
@@ -171,6 +183,7 @@ export function renderMyProgress(view) {
   const riffsPassed = RIFF_COURSE.filter((riff) => store.isRiffPassed(riff.id)).length;
   const trainer = trainerBestInfo();
   const practice = getPracticeSummary(now);
+  const totalPracticeLine = totalPracticeTimeLine(practice.totalMinutes);
   const knownChordsCount = readKnownChordList().length;
   const totalDays = extras.totalDays;
   const thisWeekDone = week.filter((day) => day.done).length;
@@ -376,6 +389,7 @@ export function renderMyProgress(view) {
         ${weekMinutesMarkup}
       </div>
       <p class="mp-minutes-line" data-mp-minutes-total>${fmt(weekTotalMinutes)} min this week</p>
+      <p class="mp-total-time" data-mp-total-time>${esc(totalPracticeLine)}</p>
     </section>
 
     <section class="sheet mp-practice-card" aria-labelledby="mp-practice-title" data-mp-practice>

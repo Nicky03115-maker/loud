@@ -1301,6 +1301,19 @@
   line-height: 1.35;
 }
 
+.mp-total-time {
+  margin: 10px 0 0;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
 .mp-week {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -1524,7 +1537,8 @@
 }
 
 @media print {
-  .mp-top-card {
+  .mp-top-card,
+  [data-mp-total-time] {
     display: none !important;
   }
 }
