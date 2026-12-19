@@ -9212,6 +9212,90 @@ html[data-theme="contrast"] .tool-timer-pick:not(.is-active) small {
   white-space: normal;
 }
 
+/* Chords in your most-opened songs card on the Chords page */
+.top-song-chords {
+  margin: 0 0 12px;
+  padding: 14px 14px 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--ink);
+}
+
+.top-song-chords-kicker {
+  margin: 0 0 4px;
+  color: var(--orange-hot);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.top-song-chords h2 {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(22px, 6.8vw, 28px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.005em;
+  overflow-wrap: anywhere;
+}
+
+.top-song-chords-copy,
+.top-song-chords-empty {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.top-song-chords-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.top-song-chord-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card-2);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.top-song-chord-link:hover {
+  border-color: var(--orange);
+  color: var(--ink);
+}
+
+.top-song-chord-link:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
 /* Suggested next chord line in the chord library */
 .lib-suggest {
   display: flex;
@@ -9323,6 +9407,7 @@ html[data-theme="contrast"] .tool-timer-pick:not(.is-active) small {
 
 @media print {
   .lib-next-chord,
+  .top-song-chords,
   .mp-next-chord,
   .chord-filter-note,
   .lib-random-btn,
@@ -9349,10 +9434,36 @@ html[data-theme="contrast"] .tool-timer-pick:not(.is-active) small {
 }
 
 html[data-theme="light"] .lib-next-chord,
-html[data-theme="contrast"] .lib-next-chord {
+html[data-theme="contrast"] .lib-next-chord,
+html[data-theme="light"] .top-song-chords,
+html[data-theme="contrast"] .top-song-chords {
   background: #ffffff;
   border-color: rgba(0, 0, 0, 0.35);
   color: #111827;
+}
+
+html[data-theme="light"] .top-song-chords-kicker,
+html[data-theme="contrast"] .top-song-chords-kicker {
+  color: #9a2d08;
+}
+
+html[data-theme="light"] .top-song-chords h2,
+html[data-theme="contrast"] .top-song-chords h2 {
+  color: #0a0a0a;
+}
+
+html[data-theme="light"] .top-song-chords-copy,
+html[data-theme="light"] .top-song-chords-empty,
+html[data-theme="contrast"] .top-song-chords-copy,
+html[data-theme="contrast"] .top-song-chords-empty {
+  color: #333333;
+}
+
+html[data-theme="light"] .top-song-chord-link,
+html[data-theme="contrast"] .top-song-chord-link {
+  border-color: rgba(0, 0, 0, 0.25);
+  background: #f7f7f7;
+  color: #7c2d12;
 }
 
 html[data-theme="light"] .lib-next-kicker,
@@ -9411,6 +9522,14 @@ html[data-theme="contrast"] .lib-suggest-title span {
 @media (max-width: 360px) {
   .lib-next-chord {
     padding: 10px 9px 9px;
+  }
+
+  .top-song-chords {
+    padding: 11px 10px 10px;
+  }
+
+  .top-song-chord-link {
+    padding: 8px 11px;
   }
 
   .lib-next-top {

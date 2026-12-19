@@ -1,5 +1,6 @@
 // Tools tab: tuner with tunings, metronome with tap tempo, chord listener and chord library.
 
+import { SONGS } from '../data.js';
 import { CHORD_LIBRARY, CHORD_LIBRARY_STATS, LIBRARY_ROOTS, LIBRARY_TYPES, libraryChord } from '../chord-library.js';
 import { chordDiagram } from '../diagrams.js';
 import { esc, topbar } from '../ui.js';
@@ -16,7 +17,7 @@ import { showToast } from '../toast.js';
 import { playTimerChime } from '../sound.js';
 import { addPracticeSession, formatClock } from '../practice-timer.js';
 import { recordManualPracticeDay } from '../extras.js';
-import { chordKnownInList, readKnownChordList } from '../known-chords-filter.js';
+import { chartChordNames, chordIdForKnown, chordKnownInList, looseChordName, readKnownChordList } from '../known-chords-filter.js';
 import { nextChordToLearn, chordSongCountLine } from '../next-chord.js';
 import { bindChordPrint, chordPrintButtonMarkup } from '../chord-print.js';
 import { isSmallHandChord } from '../chord-of-day.js';
@@ -350,6 +351,95 @@ function chordSongsHref(chord) {
   return `#/songs?chord=${encodeURIComponent(chord.name)}`;
 }
 
+const TOP_SONG_LIMIT = 5;
+const TOP_SONGS_OPENED_KEY = 'loud.songOpened.v1';
+const TOP_SONGS_RECENT_KEY = 'loud.recentSongs.v1';
+const TOOL_SONG_BY_ID = new Map(SONGS.map((song) => [song.id, song]));
+
+function readToolJson(key) {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function topOpenedSongs() {
+  const counts = new Map();
+  const recentOrder = new Map();
+  const savedOpened = readToolJson(TOP_SONGS_OPENED_KEY);
+  if (savedOpened && typeof savedOpened === 'object' && !Array.isArray(savedOpened)) {
+    for (const [songId, value] of Object.entries(savedOpened)) {
+      if (!TOOL_SONG_BY_ID.has(songId) || !value) continue;
+      const number = typeof value === 'number' && Number.isFinite(value) ? Math.floor(value) : 1;
+      if (number > 0) counts.set(songId, Math.max(counts.get(songId) || 0, number));
+    }
+  }
+  const recentSaved = readToolJson(TOP_SONGS_RECENT_KEY);
+  if (Array.isArray(recentSaved)) {
+    const recentCounts = new Map();
+    recentSaved.forEach((entry, index) => {
+      const songId = entry && typeof entry.id === 'string' ? entry.id.trim() : '';
+      if (!songId || !TOOL_SONG_BY_ID.has(songId)) return;
+      if (!recentOrder.has(songId)) recentOrder.set(songId, index);
+      recentCounts.set(songId, (recentCounts.get(songId) || 0) + 1);
+    });
+    for (const [songId, count] of recentCounts) {
+      counts.set(songId, Math.max(counts.get(songId) || 0, count));
+    }
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1]
+      || (recentOrder.get(a[0]) ?? Number.MAX_SAFE_INTEGER) - (recentOrder.get(b[0]) ?? Number.MAX_SAFE_INTEGER)
+      || TOOL_SONG_BY_ID.get(a[0]).title.localeCompare(TOOL_SONG_BY_ID.get(b[0]).title))
+    .slice(0, TOP_SONG_LIMIT)
+    .map(([songId]) => TOOL_SONG_BY_ID.get(songId));
+}
+
+function unknownChordsInTopSongs() {
+  const songs = topOpenedSongs();
+  if (!songs.length) return { songs, chords: [] };
+  const knownList = readKnownChordList();
+  const chords = [];
+  const seen = new Set();
+  for (const song of songs) {
+    for (const name of chartChordNames(song)) {
+      const id = chordIdForKnown(looseChordName(name));
+      const chord = id ? libraryChord(id) : null;
+      if (!chord || seen.has(chord.id)) continue;
+      if (chordKnownInList(chord, knownList)) continue;
+      seen.add(chord.id);
+      chords.push(chord);
+    }
+  }
+  return { songs, chords };
+}
+
+function topSongChordsMarkup() {
+  const { songs, chords } = unknownChordsInTopSongs();
+  if (!chords.length) {
+    const emptyLine = songs.length
+      ? 'You know every chord in your most-opened songs.'
+      : 'Open a song and the chords you do not know yet will show here.';
+    return `
+      <section class="sheet top-song-chords is-empty" data-top-song-chords data-top-song-count="${songs.length}" data-top-song-unknown="0" aria-labelledby="top-song-chords-title">
+        <p class="top-song-chords-kicker">From songs you open</p>
+        <h2 id="top-song-chords-title">Chords in your most-opened songs</h2>
+        <p class="top-song-chords-empty" data-top-song-chords-empty>${esc(emptyLine)}</p>
+      </section>`;
+  }
+  return `
+    <section class="sheet top-song-chords" data-top-song-chords data-top-song-count="${songs.length}" data-top-song-unknown="${chords.length}" aria-labelledby="top-song-chords-title">
+      <p class="top-song-chords-kicker">From songs you open</p>
+      <h2 id="top-song-chords-title">Chords in your most-opened songs</h2>
+      <p class="top-song-chords-copy">Chords you do not know yet. Tap one to open its chord page.</p>
+      <div class="top-song-chords-links">
+        ${chords.map((chord) => `<a class="top-song-chord-link" href="#/tools/chords/${encodeURIComponent(chord.id)}" data-top-song-chord="${esc(chord.name)}" aria-label="Open ${esc(chord.name)} chord">${esc(chord.name)}</a>`).join('')}
+      </div>
+    </section>`;
+}
+
 function nextChordCardMarkup() {
   const pick = nextChordToLearn();
   if (!pick.chord) {
@@ -654,6 +744,7 @@ function chordsMarkup() {
         <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
       </a>
       ${chordListenerMarkup()}
+      <div data-top-song-chords-slot>${topSongChordsMarkup()}</div>
       <div class="sheet chord-lib-head">
         <p class="eyebrow">Chord library</p>
         <h2>${CHORD_LIBRARY_STATS.names} chords · ${CHORD_LIBRARY_STATS.shapes} shapes</h2>
@@ -768,6 +859,7 @@ function setupChordLibrary(view) {
   const handedCopy = panel.querySelector('[data-lib-handed-copy]');
   const handedStrings = panel.querySelector('[data-lib-handed-strings]');
   const nextChordSlot = panel.querySelector('[data-next-chord-slot]');
+  const topSongSlot = panel.querySelector('[data-top-song-chords-slot]');
   const quickButtons = Array.from(panel.querySelectorAll('[data-chord-filter]'));
   const stillBtn = panel.querySelector('[data-chord-still]');
   const letterButtons = Array.from(panel.querySelectorAll('[data-chord-letter]'));
@@ -953,13 +1045,23 @@ function setupChordLibrary(view) {
     if (nextChordSlot) nextChordSlot.innerHTML = nextChordCardMarkup();
   }
 
+  function renderTopSongChords() {
+    if (topSongSlot) topSongSlot.innerHTML = topSongChordsMarkup();
+  }
+
   function onKnownChange() {
     if (!panel.isConnected) return;
     renderNextChord();
+    renderTopSongChords();
   }
 
   function onKnownStorage(event) {
     if (event.key === 'loud.knownChords.v1' || event.key === null) onKnownChange();
+  }
+
+  function onTopSongsStorage(event) {
+    if (!panel.isConnected) return;
+    if (event.key === 'loud.songOpened.v1' || event.key === 'loud.recentSongs.v1' || event.key === null) renderTopSongChords();
   }
 
   function onHandedChange() {
@@ -1176,6 +1278,7 @@ function setupChordLibrary(view) {
   randomBtn.addEventListener('click', onRandom);
   holder.addEventListener('click', onGroupsClick);
   window.addEventListener('storage', onKnownStorage);
+  window.addEventListener('storage', onTopSongsStorage);
   window.addEventListener('loud:known-chords', onKnownChange);
   window.addEventListener('loud:left-handed', onHandedChange);
   render();
@@ -1211,6 +1314,7 @@ function setupChordLibrary(view) {
     randomBtn.removeEventListener('click', onRandom);
     holder.removeEventListener('click', onGroupsClick);
     window.removeEventListener('storage', onKnownStorage);
+    window.removeEventListener('storage', onTopSongsStorage);
     window.removeEventListener('loud:known-chords', onKnownChange);
     window.removeEventListener('loud:left-handed', onHandedChange);
     cleanupChordPrint();
