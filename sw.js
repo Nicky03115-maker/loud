@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v255 adds song batch 86 (100 new songs in 5 lanes) and keeps Print my chords.
-const CACHE_VERSION = 'loud-shell-v255';
+// v256 adds a Random band button, band pages and the #/bands route.
+const CACHE_VERSION = 'loud-shell-v256';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

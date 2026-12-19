@@ -439,6 +439,20 @@ function recentlyAddedMatchCount() {
 }
 
 let LAST_RANDOM_ID = '';
+let LAST_RANDOM_BAND_KEY = '';
+
+function pickRandomBand() {
+  const groups = bandGroups(songEntries());
+  let pool = groups;
+  if (pool.length > 1 && LAST_RANDOM_BAND_KEY) {
+    const withoutLast = pool.filter((group) => group.key !== LAST_RANDOM_BAND_KEY);
+    if (withoutLast.length) pool = withoutLast;
+  }
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  if (!pick) return;
+  LAST_RANDOM_BAND_KEY = pick.key;
+  window.location.hash = `#/bands/${encodeURIComponent(pick.key)}`;
+}
 
 function pickRandomSong() {
   if (BROWSER.filters.known) prepareKnownFilter();
@@ -675,6 +689,7 @@ function bandSearchPanelHTML() {
           <input id="band-search-input" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="Type a band name" value="${esc(query)}" data-band-search aria-label="Search bands by name">
           <button type="button" class="song-clear-btn band-search-clear" data-band-search-clear${query.trim() ? '' : ' hidden'}>Clear</button>
           <button type="button" class="song-filter-chip band-play-chip${playOn ? ' is-on' : ''}" data-band-play-toggle aria-pressed="${playOn ? 'true' : 'false'}">${icon('check')} <span>Bands you can play</span> <span class="song-filter-count" data-band-play-count hidden></span></button>
+          <button type="button" class="btn btn-secondary songs-surprise-btn band-random-btn" data-band-random aria-label="Pick a random band from the full library">${icon('bolt')} Random band</button>
         </div>
       </div>
       <p class="band-search-count" data-band-search-count aria-live="polite" hidden></p>
@@ -1483,7 +1498,8 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
   return () => {};
 }
 
-export function renderSongs(view) {
+export function renderSongs(view, options = {}) {
+  if (options.initialView) BROWSER.view = options.initialView;
   const entries = songEntries();
   refreshNoteStatusCache();
   const groups = bandGroups(entries);
@@ -1509,7 +1525,10 @@ export function renderSongs(view) {
           <p class="eyebrow">Song room</p>
           <h1 class="page-title">Songs</h1>
         </div>
-        <button type="button" class="btn btn-secondary songs-surprise-btn songs-random-btn" data-songs-random data-songs-surprise aria-label="Pick a random song from the current filtered results">${icon('bolt')} Random song</button>
+        <div class="songs-head-actions">
+          <button type="button" class="btn btn-secondary songs-surprise-btn band-random-btn" data-band-random-header${BROWSER.view === 'bands' ? ' hidden' : ''} aria-label="Pick a random band from the full library">${icon('bolt')} Random band</button>
+          <button type="button" class="btn btn-secondary songs-surprise-btn songs-random-btn" data-songs-random data-songs-surprise aria-label="Pick a random song from the current filtered results">${icon('bolt')} Random song</button>
+        </div>
       </div>
       <p class="page-lede">Start with all songs. Search, filter by band, key or difficulty, or open Favorites. Ready songs open a full chart, lane and easy acoustic version.</p>
     </header>
@@ -1651,6 +1670,8 @@ export function renderSongs(view) {
   const favCountEl = view.querySelector('[data-fav-count]');
   const recentCountEl = view.querySelector('[data-recent-filter-count]');
   const randomBtn = view.querySelector('[data-songs-random]');
+  const bandRandomHeaderBtn = view.querySelector('[data-band-random-header]');
+  const bandRandomBtns = [...view.querySelectorAll('[data-band-random], [data-band-random-header]')];
   const knownNoteEl = view.querySelector('[data-known-filter-note]');
   const knownChordsEl = view.querySelector('[data-known-chords]');
   const knownCountEl = view.querySelector('[data-known-count]');
@@ -1662,6 +1683,7 @@ export function renderSongs(view) {
   const bandPlayToggle = view.querySelector('[data-band-play-toggle]');
   const bandPlayCount = view.querySelector('[data-band-play-count]');
   if (randomBtn) randomBtn.addEventListener('click', pickRandomSong);
+  bandRandomBtns.forEach((button) => button.addEventListener('click', pickRandomBand));
 
   const syncBandSearch = (next = {}) => {
     if (!bandSearchPanel) return;
@@ -1786,6 +1808,7 @@ export function renderSongs(view) {
       tab.classList.toggle('is-active', on);
       tab.setAttribute('aria-selected', on ? 'true' : 'false');
     });
+    if (bandRandomHeaderBtn) bandRandomHeaderBtn.hidden = BROWSER.view === 'bands';
     syncControls();
     renderRecentSearches();
   };
@@ -1953,6 +1976,63 @@ export function renderSongs(view) {
   return () => {
     window.removeEventListener('storage', onKnownStorage);
     window.removeEventListener('loud:known-chords', onKnownChange);
+    bandRandomBtns.forEach((button) => button.removeEventListener('click', pickRandomBand));
+  };
+}
+
+export function getBand(bandKey) {
+  const key = artistKey(String(bandKey || ''));
+  if (!key) return null;
+  return bandGroups(songEntries()).find((group) => group.key === key) || null;
+}
+
+export function renderBand(view, band) {
+  const songs = band.entries
+    .slice()
+    .sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base' }));
+  const ready = songs.filter((entry) => entry.chart).length;
+  view.innerHTML = `
+    ${detailTopbar('#/bands', 'Bands', '<span class="tag tag-hero">Band</span>')}
+    <header class="page-head songs-head band-page-head">
+      <div class="songs-head-row">
+        <div class="songs-head-copy">
+          <p class="eyebrow">Band page</p>
+          <h1 class="page-title">${esc(band.name)}</h1>
+        </div>
+      </div>
+      <p class="page-lede">${songs.length} ${songs.length === 1 ? 'song' : 'songs'} ready to play. Open a song for the full chart and easy acoustic version.</p>
+    </header>
+    <section class="song-browser band-page" data-band-page="${esc(band.key)}" aria-label="${esc(band.name)} songs">
+      <p class="song-count" data-band-page-count>${songs.length} ${songs.length === 1 ? 'song' : 'songs'} · ${ready} ready</p>
+      <div class="song-list song-browser-list" data-band-page-list>
+        ${songs.map((entry) => entryRowHTML(entry)).join('')}
+      </div>
+    </section>
+    <nav class="lesson-nav song-nav" aria-label="Band navigation">
+      <a class="btn btn-ghost" href="#/bands">${icon('arrowLeft')} All bands</a>
+      <a class="btn btn-secondary" href="#/songs">All songs ${icon('arrowRight')}</a>
+    </nav>`;
+  const list = view.querySelector('[data-band-page-list]');
+  const onClick = (event) => {
+    const btn = event.target.closest('[data-song-fav]');
+    if (!btn) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const id = btn.dataset.songFav;
+    const title = btn.dataset.songTitle || 'song';
+    const next = !store.isSongMarked(id, 'favourite');
+    store.setSongMarked(id, 'favourite', next);
+    view.querySelectorAll('[data-song-fav]').forEach((item) => {
+      if (item.dataset.songFav !== id) return;
+      item.classList.toggle('is-on', next);
+      item.setAttribute('aria-pressed', next ? 'true' : 'false');
+      item.setAttribute('aria-label', `${next ? 'Remove' : 'Add'} ${title} ${next ? 'from' : 'to'} favorites`);
+      item.title = next ? 'Favorite saved' : 'Add to favorites';
+    });
+  };
+  if (list) list.addEventListener('click', onClick);
+  return () => {
+    if (list) list.removeEventListener('click', onClick);
   };
 }
 

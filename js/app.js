@@ -12,7 +12,7 @@ import { store } from './store.js';
 import { renderLearn, renderLesson } from './views/learn.js';
 import { renderRiffLesson } from './views/riffs.js';
 import { renderTools } from './views/tools.js';
-import { renderSongs, renderSong } from './views/songs.js';
+import { renderSongs, renderSong, renderBand, getBand } from './views/songs.js';
 import { renderSongPractice } from './views/song-practice.js';
 import { renderSongFinder } from './views/song-finder.js';
 import { renderSing } from './views/sing.js';
@@ -134,6 +134,10 @@ function parseRoute() {
   if (section === 'fretboard') return { name: 'fretboard', tab: 'tools' };
   if (section === 'scales') return { name: 'scales', tab: 'learn' };
   if (section === 'tools') return { name: 'tools', tool: parts[1] || 'tuner', tab: 'tools' };
+  if (section === 'bands' || section === 'band') {
+    if (parts[1]) return { name: 'band', id: parts[1], tab: 'songs' };
+    return { name: 'bands', tab: 'songs' };
+  }
   if (section === 'songs' || section === 'song') {
     if (parts[1] && parts[2] === 'set') return { name: 'song', id: parts[1], tab: 'songs', setMode: true };
     if (parts[1] && parts[2] === 'practice') return { name: 'songPractice', id: parts[1], tab: 'songs' };
@@ -258,6 +262,17 @@ function renderRoute() {
   } else if (route.name === 'songs') {
     assignedCleanup = renderSongs(view);
     title = 'Songs';
+  } else if (route.name === 'bands') {
+    assignedCleanup = renderSongs(view, { initialView: 'bands' });
+    title = 'Bands';
+  } else if (route.name === 'band') {
+    const band = getBand(route.id);
+    if (band) {
+      assignedCleanup = renderBand(view, band);
+      title = band.name;
+    } else {
+      ({ title } = renderMissing());
+    }
   } else if (route.name === 'setlist') {
     assignedCleanup = renderSetlist(view);
     title = 'My setlist';
@@ -320,6 +335,8 @@ function renderRoute() {
   cleanup = typeof assignedCleanup === 'function' ? assignedCleanup : null;
   view.dataset.route = route.name;
   const showBackToTop = route.name === 'songs'
+    || route.name === 'bands'
+    || route.name === 'band'
     || route.name === 'learn'
     || route.name === 'song'
     || route.name === 'myProgress'

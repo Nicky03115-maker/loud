@@ -3627,6 +3627,24 @@ html[data-theme="contrast"] .lib-random-note {
   flex: 0 0 auto;
 }
 
+.songs-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+
+.band-random-btn {
+  flex: 0 0 auto;
+  max-width: 100%;
+  min-height: 44px;
+}
+
+.band-random-btn[hidden] {
+  display: none !important;
+}
+
 .song-browser {
   display: flex;
   flex-direction: column;
@@ -9137,6 +9155,7 @@ html[data-theme="contrast"] .tool-timer-pick:not(.is-active) small {
   .band-index,
   .band-search-panel,
   .band-play-chip,
+  .band-random-btn,
   .band-known-line,
   .quick-grid,
   .tap-tempo-card,
