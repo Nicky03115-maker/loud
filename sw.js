@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v285 adds a Practice calendar card on My progress.
-const CACHE_VERSION = 'loud-shell-v285';
+// v286 adds song batch 101: 100 songs across five fresh regional lanes.
+const CACHE_VERSION = 'loud-shell-v286';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -298,6 +298,8 @@ const APP_SHELL = [
   './js/song-expansion101-charts.js',
   './js/song-expansion102-defs.js',
   './js/song-expansion102-charts.js',
+  './js/song-expansion103-defs.js',
+  './js/song-expansion103-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
