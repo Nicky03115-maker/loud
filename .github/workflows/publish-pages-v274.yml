@@ -1,0 +1,81 @@
+name: Publish LOUD pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout live branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v274 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/dl/1797699587.e5c496a8a1c29e00/wJACsSnKmLed/loud-v274.tar.gz" -o /tmp/loud-v274.tar.gz
+          echo "0809424cee9e0f6e17ac807bb3522554  /tmp/loud-v274.tar.gz" | md5sum -c -
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v274.tar.gz -C .
+          test -f sw.js
+          test -f js/views/songs.js
+          test -f js/views/today.js
+          test -f js/song-expansion96-defs.js
+          test -f js/song-expansion96-charts.js
+          test -f js/song-expansion97-defs.js
+          test -f js/song-expansion97-charts.js
+          test ! -e .github
+          grep -q "loud-shell-v274" sw.js
+          grep -q "Hardest first" js/views/songs.js
+          grep -q "mode === 'hardest'" js/views/songs.js
+          grep -q "chordCountForSort(b) - chordCountForSort(a)" js/views/songs.js
+          grep -q "song-expansion97-defs.js" sw.js
+          grep -q "song-expansion97-charts.js" sw.js
+          grep -q "EXPANSION97_DEFS" js/song-catalog.js
+          grep -q "EXPANSION97_KEYS" js/song-catalog.js
+          grep -q "EXPANSION97_CHARTS" js/song-full-charts.js
+          grep -q "EXPANSION97_DEFS" js/views/songs.js
+          grep -q "hageen-ethbat-makanak" js/song-expansion97-defs.js
+          grep -q "x-z-r-ruzgar-odlar-yurdu" js/song-expansion97-defs.js
+          grep -q "song-expansion96-defs.js" sw.js
+          grep -q "song-expansion96-charts.js" sw.js
+          grep -q "EXPANSION96_DEFS" js/song-catalog.js
+          grep -q "EXPANSION96_KEYS" js/song-catalog.js
+          grep -q "EXPANSION96_CHARTS" js/song-full-charts.js
+          grep -q "EXPANSION96_DEFS" js/views/songs.js
+          grep -q "20-more-days-chepchumba" js/song-expansion96-defs.js
+          grep -q "data-today-week" js/views/today.js
+          grep -q "today-week-card" js/views/today.js
+          grep -q "No sessions yet" js/views/today.js
+          grep -q "today-week-card" css/learn.css
+          grep -q "today-week-card," css/learn.css
+          grep -q "Practice timer" js/views/today.js
+          grep -q "Chords in your most-opened songs" js/views/tools.js
+          grep -q "data-top-song-chords" js/views/tools.js
+          grep -q "SCREENS_BEFORE_SHOW = 1" js/back-to-top.js
+          grep -q "data-song-sort" js/views/songs.js
+          grep -q 'data-song-filter-toggle="recent"' js/views/songs.js
+          grep -q "getNotedSongs" js/song-notes.js
+          grep -q "data-mp-notes" js/views/my-progress.js
+          grep -q "data-mp-next-chord" js/views/my-progress.js
+          grep -q "songSectionsNavMarkup" js/views/songs.js
+          grep -q "data-next-chord" js/views/tools.js
+          grep -q "EXPANSION95_DEFS" js/song-catalog.js
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v274" || echo "No changes to publish"
+          git push origin HEAD:main
