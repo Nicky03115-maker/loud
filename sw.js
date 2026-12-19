@@ -1,7 +1,9 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v238 adds a slow note-by-note option beside chord previews.
-const CACHE_VERSION = 'loud-shell-v238';
+// v239 adds song batch 78: Belgian rock and metal, Scottish and Welsh rock and
+// metal, 1970s glam rock and power pop, Krautrock and experimental rock, and
+// post-punk revival and modern new wave.
+const CACHE_VERSION = 'loud-shell-v239';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -249,6 +251,8 @@ const APP_SHELL = [
   './js/song-expansion78-charts.js',
   './js/song-expansion79-defs.js',
   './js/song-expansion79-charts.js',
+  './js/song-expansion80-defs.js',
+  './js/song-expansion80-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
