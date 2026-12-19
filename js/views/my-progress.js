@@ -17,6 +17,7 @@ import { avatarBadgeMarkup } from '../shop.js';
 import { showToast } from '../toast.js';
 import { bindProgressPrint, progressPrintButtonMarkup } from '../progress-print.js';
 import { getNotedSongs, getSongStatusCounts } from '../song-notes.js';
+import { artistKey } from '../playlist.js';
 import { prepareSongsStatusFilter } from './songs.js';
 
 const READY_SONGS = SONGS.filter((song) => song.fullSong);
@@ -25,6 +26,7 @@ const SONG_PRACTICE_KEY = 'loud.songPractice.v1';
 const SONG_OPENED_KEY = 'loud.songOpened.v1';
 const RECENT_SONGS_KEY = 'loud.recentSongs.v1';
 const TOP_SONGS_LIMIT = 5;
+const TOP_BANDS_LIMIT = 5;
 const SONG_NOTES_LIMIT = 50;
 
 let lastRandomId = '';
@@ -42,7 +44,9 @@ function readSavedJson(key) {
 function practiceSectionCounts() {
   const saved = readSavedJson(SONG_PRACTICE_KEY);
   if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return new Map();
-  const source = saved.songs && typeof saved.songs === 'object' && !Array.isArray(saved.songs) ? saved.songs : saved;
+  const hasWrapped = Object.prototype.hasOwnProperty.call(saved, 'songs');
+  if (hasWrapped && (!saved.songs || typeof saved.songs !== 'object' || Array.isArray(saved.songs))) return new Map();
+  const source = hasWrapped ? saved.songs : saved;
   const counts = new Map();
   for (const [songId, sections] of Object.entries(source)) {
     if (!songId || songId === 'updatedAt' || !sections || typeof sections !== 'object' || Array.isArray(sections)) continue;
@@ -115,6 +119,27 @@ function topSongCountLabel(item) {
     parts.push(item.openCount === 1 ? 'opened once' : `opened ${item.openCount} times`);
   }
   return parts.join(' · ');
+}
+
+function getTopBands() {
+  const practice = practiceSectionCounts();
+  const bands = new Map();
+  for (const [songId, sectionCount] of practice) {
+    const song = SONG_BY_ID.get(songId);
+    if (!song || !sectionCount) continue;
+    const name = typeof song.artist === 'string' ? song.artist.trim() : '';
+    const key = name ? artistKey(name) : '';
+    if (!key) continue;
+    if (!bands.has(key)) bands.set(key, { key, name, sectionCount: 0, songCount: 0 });
+    const band = bands.get(key);
+    band.sectionCount += sectionCount;
+    band.songCount += 1;
+  }
+  return [...bands.values()]
+    .sort((a, b) => b.sectionCount - a.sectionCount
+      || b.songCount - a.songCount
+      || a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
+    .slice(0, TOP_BANDS_LIMIT);
 }
 
 function fmt(value) {
@@ -232,6 +257,20 @@ export function renderMyProgress(view) {
         </li>`).join('')}</ol>`
     : `<p class="mp-empty mp-top-empty" data-mp-top-empty>Open a song and practice it to see your top songs here.</p>
       <a class="btn btn-secondary btn-block mp-top-songs-btn" href="#/songs" data-mp-top-songs-link>Open Songs ${icon('arrowRight')}</a>`;
+  const topBands = getTopBands();
+  const topBandsMarkup = topBands.length
+    ? `<ol class="mp-top-list" data-mp-bands-list>${topBands.map((band) => `
+        <li data-mp-band-item="${esc(band.key)}" data-mp-band-sections="${band.sectionCount}" data-mp-band-songs="${band.songCount}">
+          <a class="mp-top-link" href="#/bands/${encodeURIComponent(band.key)}" data-mp-band-link="${esc(band.key)}">
+            <span class="mp-top-copy">
+              <strong>${esc(band.name)}</strong>
+              <small>${esc(`${band.songCount} ${band.songCount === 1 ? 'song' : 'songs'}`)}</small>
+              <span class="mp-top-count" data-mp-band-label>${esc(`${band.sectionCount} ${band.sectionCount === 1 ? 'section' : 'sections'} practiced`)}</span>
+            </span>
+            <span class="mp-top-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+          </a>
+        </li>`).join('')}</ol>`
+    : '<p class="mp-empty mp-top-empty mp-bands-empty" data-mp-bands-empty>Bands you play most appear after your first practice session.</p>';
 
   const recentMarkup = recent.length
     ? `<ol class="mp-recent-list">${recent.map((item) => `
@@ -336,6 +375,16 @@ export function renderMyProgress(view) {
         </div>
       </div>
       ${topSongsMarkup}
+    </section>
+
+    <section class="sheet mp-top-card mp-bands-card" aria-labelledby="mp-bands-title" data-mp-bands>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Practice by band</p>
+          <h2 id="mp-bands-title">Bands you play most</h2>
+        </div>
+      </div>
+      ${topBandsMarkup}
     </section>
 
     <section class="sheet mp-status-card" aria-labelledby="mp-status-title" data-mp-song-status>
