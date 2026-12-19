@@ -396,7 +396,11 @@
 @media print {
   .song-more,
   .song-tuner-btn,
-  .song-metronome-btn {
+  .song-metronome-btn,
+  .song-sections-nav,
+  .song-sections-toggle,
+  .song-sections-list,
+  .song-sections-link {
     display: none !important;
   }
 }

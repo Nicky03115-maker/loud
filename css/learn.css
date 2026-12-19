@@ -5564,6 +5564,73 @@
   outline-offset: 2px;
 }
 
+/* Song section jump menu --------------------------------------------- */
+
+.song-sections-nav {
+  position: relative;
+  z-index: 3;
+  margin: 0 0 12px;
+}
+
+.song-sections-toggle {
+  width: auto;
+  min-height: 44px;
+  padding: 10px 14px;
+  font-size: 16px;
+}
+
+.song-sections-caret {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  transition: transform 0.15s ease;
+}
+
+.song-sections-caret .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.song-sections-toggle[aria-expanded='true'] .song-sections-caret {
+  transform: rotate(90deg);
+}
+
+.song-sections-list {
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.song-sections-list[hidden] {
+  display: none;
+}
+
+.song-sections-list .eyebrow {
+  margin: 0 0 8px;
+}
+
+.song-sections-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.song-sections-link {
+  flex: 0 1 auto;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 9px 12px;
+  font-size: 15px;
+  line-height: 1.05;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .wc-section-head {
   display: flex;
   align-items: center;
@@ -8787,7 +8854,11 @@ html[data-theme="light"] .today-search-btn {
   .learn-search-card,
   .learn-random-btn,
   .cotd-slow,
-  .today-playable-card {
+  .today-playable-card,
+  .song-sections-nav,
+  .song-sections-toggle,
+  .song-sections-list,
+  .song-sections-link {
     display: none !important;
   }
 }

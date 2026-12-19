@@ -926,6 +926,32 @@ function chordLinesFor(song) {
   }));
 }
 
+// Compact section jump menu at the top of the song page. The full follow-the-chords
+// panel already has its own section buttons, so this uses one Sections button and a
+// small list to keep the page short on small phones.
+function songSectionsNavMarkup(song) {
+  const sections = Array.isArray(song.sections)
+    ? song.sections.filter((section) => section && typeof section.name === 'string' && section.name.trim())
+    : [];
+  if (!sections.length) return '';
+  const listId = `song-sections-list-${song.id}`;
+  const items = sections.map((section, index) => {
+    const name = section.name.trim();
+    return `<button type="button" class="btn btn-ghost song-sections-link" data-song-section-jump="${index}" data-song-section-target="song-section-${index}" aria-label="${esc(name)}">${esc(name)}</button>`;
+  }).join('');
+  return `
+    <nav class="song-sections-nav" data-song-sections aria-label="Jump to a song section">
+      <button type="button" class="btn btn-secondary song-sections-toggle" data-song-sections-toggle aria-expanded="false" aria-controls="${esc(listId)}">
+        <span>Sections</span>
+        <span class="song-sections-caret" aria-hidden="true">${icon('arrowRight')}</span>
+      </button>
+      <div class="song-sections-list" id="${esc(listId)}" data-song-sections-list hidden>
+        <p class="eyebrow">Jump to a section</p>
+        <div class="song-sections-links">${items}</div>
+      </div>
+    </nav>`;
+}
+
 function chordsInOrderMarkup(song) {
   const lines = chordLinesFor(song);
   const full = Boolean(song.fullSong && Array.isArray(song.sections) && song.sections.length);
@@ -945,7 +971,7 @@ function chordsInOrderMarkup(song) {
   const linesMarkup = lines.map((line, index) => {
     const done = line.isSectionStart && practisedSections.has(line.sectionName);
     const heading = full && line.isSectionStart ? `
-      <div class="wc-section-head${done ? ' is-practised' : ''}" data-wc-section-head="${line.sectionIndex}">
+      <div class="wc-section-head${done ? ' is-practised' : ''}" id="song-section-${line.sectionIndex}" data-song-section-anchor="${line.sectionIndex}" data-wc-section-head="${line.sectionIndex}" tabindex="-1">
         <span class="wc-section-name">${esc(line.sectionName)}</span>
         ${done ? `<span class="wc-section-tick" role="img" aria-label="Practiced in practice mode">${icon('check')}</span>` : ''}
         ${line.repeat > 1 ? `<span class="wc-section-repeat">x${line.repeat}</span>` : ''}
@@ -1174,6 +1200,48 @@ function bindChordsInOrder(view, song) {
 
   return function cleanupChordsInOrder() {
     clearAutoTimer();
+  };
+}
+
+function bindSongSections(view) {
+  const nav = view.querySelector('[data-song-sections]');
+  if (!nav) return () => {};
+  const toggle = nav.querySelector('[data-song-sections-toggle]');
+  const list = nav.querySelector('[data-song-sections-list]');
+  const links = [...nav.querySelectorAll('[data-song-section-jump]')];
+  if (!toggle || !list) return () => {};
+  const reduceMotion = typeof window.matchMedia === 'function'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const setOpen = (open) => {
+    list.hidden = !open;
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  };
+
+  const onToggle = () => setOpen(list.hidden);
+  const onLink = (event) => {
+    const index = Number(event.currentTarget.dataset.songSectionJump);
+    const section = view.querySelector(`[data-song-section-anchor="${index}"]`);
+    const fallback = view.querySelector('#chords-in-order');
+    const target = section && section.getClientRects().length ? section : fallback;
+    if (!target || typeof target.scrollIntoView !== 'function') return;
+    target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  };
+  const onKeyDown = (event) => {
+    if (event.key === 'Escape' && !list.hidden) {
+      setOpen(false);
+      toggle.focus();
+    }
+  };
+
+  toggle.addEventListener('click', onToggle);
+  links.forEach((link) => link.addEventListener('click', onLink));
+  nav.addEventListener('keydown', onKeyDown);
+
+  return () => {
+    toggle.removeEventListener('click', onToggle);
+    links.forEach((link) => link.removeEventListener('click', onLink));
+    nav.removeEventListener('keydown', onKeyDown);
   };
 }
 
@@ -2215,6 +2283,7 @@ export function renderSong(view, song, options = {}) {
     ${detailTopbar(inSetAtTop ? '#/setlist' : '#/songs', inSetAtTop ? 'My setlist' : 'Songs', `<span class="tag tag-hero${song.firstWeek ? ' tag-firstweek' : ''}">${esc(topTag)}</span>`)}
     ${setMode ? `<div data-setlist-strip-slot>${setStrip}</div>` : ''}
     <article class="song-view theme-${song.theme}">
+      ${songSectionsNavMarkup(song)}
       <header class="song-hero">
         <p class="eyebrow">${esc(song.artist)}</p>
         <h1>${esc(song.title)}</h1>
@@ -2404,6 +2473,7 @@ export function renderSong(view, song, options = {}) {
   if (metroBtn) metroBtn.addEventListener('click', onMetroClick);
   const undo = createSongUndo(view);
   const cleanupVideo = bindVideo(view, song);
+  const cleanupSongSections = bindSongSections(view);
   const cleanupChordsInOrder = bindChordsInOrder(view, song);
   const cleanupSectionLoop = bindSectionLoop(view, song, { undo });
   const cleanupSongTools = bindSongTools(view, song, cleanupSectionLoop, undo);
@@ -2418,6 +2488,7 @@ export function renderSong(view, song, options = {}) {
   return () => {
     if (metroBtn) metroBtn.removeEventListener('click', onMetroClick);
     cleanupVideo();
+    cleanupSongSections();
     cleanupChordsInOrder();
     cleanupSectionLoop();
     cleanupSongTools();
