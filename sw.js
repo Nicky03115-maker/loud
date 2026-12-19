@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v254 adds Print my chords on the Chords page and the #/chords alias.
-const CACHE_VERSION = 'loud-shell-v254';
+// v255 adds song batch 86 (100 new songs in 5 lanes) and keeps Print my chords.
+const CACHE_VERSION = 'loud-shell-v255';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -267,6 +267,8 @@ const APP_SHELL = [
   './js/song-expansion86-charts.js',
   './js/song-expansion87-defs.js',
   './js/song-expansion87-charts.js',
+  './js/song-expansion88-defs.js',
+  './js/song-expansion88-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
