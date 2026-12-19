@@ -773,6 +773,15 @@ export function renderToday(view) {
       <span class="today-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
     </a>
 
+    <a class="sheet today-finder-card today-quiz-card" href="#/chord-quiz" data-today-quiz-link data-today-chord-quiz>
+      <span class="today-finder-icon" aria-hidden="true">${icon('star')}</span>
+      <span class="today-finder-copy">
+        <strong>Chord quiz</strong>
+        <small>Name the chord or find its shape. 10 quick questions. No microphone needed.</small>
+      </span>
+      <span class="today-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+
     <a class="sheet today-finder-card today-shop-card" href="#/shop" data-today-shop-link>
       <span class="today-finder-icon today-shop-icon" aria-hidden="true">${icon('coin')}</span>
       <span class="today-finder-copy">
