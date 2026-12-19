@@ -6254,7 +6254,8 @@ html[data-theme="contrast"] .lib-song-link:focus-visible .lib-song-title {
 }
 
 /* Chords I know filter note above the song list */
-.known-filter-note {
+.known-filter-note,
+.known-play-line {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -6288,15 +6289,53 @@ html[data-theme="contrast"] .lib-song-link:focus-visible .lib-song-title {
   color: var(--muted);
 }
 
-.known-filter-change {
+.known-filter-change,
+.known-play-link {
   color: var(--orange-hot);
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
+.known-play-copy {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.known-play-copy strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.known-play-hint {
+  color: var(--muted);
+}
+
+.known-play-link {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.known-play-link:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.known-play-show[disabled] {
+  opacity: 0.72;
+  cursor: default;
+  text-decoration: none;
+}
+
 @media (max-width: 360px) {
-  .known-filter-note {
+  .known-filter-note,
+  .known-play-line {
     padding: 9px 10px;
     font-size: 12.5px;
   }
@@ -8962,6 +9001,9 @@ html[data-theme="contrast"] .tool-timer-pick:not(.is-active) small {
   .tap-tempo-card,
   .song-know,
   .recent-searches,
+  .known-play-line,
+  .known-filter-note,
+  .song-filter-chip[data-song-filter-toggle='known'],
   .song-filter-chip[data-song-filter-toggle='fewChords'] {
     display: none !important;
   }

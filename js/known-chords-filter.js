@@ -74,16 +74,22 @@ function cleanKnownList(value) {
   return out;
 }
 
-// Read straight from localStorage so a chord picker change is seen at once.
-export function readKnownChordList() {
+// Read only the chords Nicky saved. Returns an empty list when none are saved.
+export function readSavedKnownChordList() {
   try {
     const raw = window.localStorage.getItem(KNOWN_CHORDS_KEY);
     const parsed = raw ? JSON.parse(raw) : null;
-    const list = cleanKnownList(parsed);
-    if (list.length) return list;
+    return cleanKnownList(parsed);
   } catch {
-    // Fall through to the starter set.
+    return [];
   }
+}
+
+// Read straight from localStorage so a chord picker change is seen at once.
+// Falls back to the starter open chords when nothing is saved yet.
+export function readKnownChordList() {
+  const list = readSavedKnownChordList();
+  if (list.length) return list;
   return STARTER_KNOWN_CHORDS.slice();
 }
 

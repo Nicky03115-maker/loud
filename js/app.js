@@ -255,7 +255,7 @@ function renderRoute() {
     renderSongFinder(view);
     title = 'Songs I can play now';
   } else if (route.name === 'songs') {
-    renderSongs(view);
+    assignedCleanup = renderSongs(view);
     title = 'Songs';
   } else if (route.name === 'setlist') {
     assignedCleanup = renderSetlist(view);

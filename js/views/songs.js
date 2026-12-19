@@ -7,7 +7,7 @@ import { store } from '../store.js';
 import { chordGrid, detailTopbar, difficultyPips, esc, topbar } from '../ui.js';
 import { CHORD_LIBRARY } from '../chord-library.js';
 import { chordDiagram } from '../diagrams.js';
-import { chordIdForKnown, chordKnownInList, createKnownChordsMatcher, looseChordName, readKnownChordList } from '../known-chords-filter.js';
+import { chordIdForKnown, chordKnownInList, createKnownChordsMatcher, looseChordName, readKnownChordList, readSavedKnownChordList } from '../known-chords-filter.js';
 import { icon } from '../icons.js';
 import { hasLaneForSong } from '../lane-engine.js';
 import { sectionLoopMarkup, bindSectionLoop } from '../song-loop.js';
@@ -422,6 +422,46 @@ function knownFilterNoteHTML() {
       <span class="known-filter-count" data-known-count></span>
       <a class="known-filter-change" href="#/songs-i-can-play" data-known-change>Change my chords</a>
     </div>`;
+}
+
+// Fallback line for the existing "Chords I know" filter. It uses the same
+// main-chart matcher as that filter so the song numbers agree.
+function knownPlayLineContent() {
+  const savedList = readSavedKnownChordList();
+  const count = savedList.length ? KNOWN_MATCHER.prepare(savedList, { easy: false }).ids.size : 0;
+  const state = !savedList.length ? 'none' : count === 0 ? 'zero' : 'some';
+  if (state === 'none') {
+    return {
+      state,
+      count,
+      html: `
+      <p class="known-play-copy">Mark chords you know on the Chords page to find songs you can play.</p>
+      <a class="known-play-link" href="#/tools/chords" data-known-play-chords>Open Chords</a>`
+    };
+  }
+  if (state === 'zero') {
+    return {
+      state,
+      count,
+      html: `
+      <p class="known-play-copy">Songs you can play with the chords you know: <strong data-known-play-count>0</strong> <span class="known-play-hint">Add more chords on the Chords page.</span></p>
+      <a class="known-play-link" href="#/tools/chords" data-known-play-chords>Open Chords</a>`
+    };
+  }
+  const on = Boolean(BROWSER.filters.known);
+  return {
+    state,
+    count,
+    html: `
+      <p class="known-play-copy">Songs you can play with the chords you know: <strong data-known-play-count>${count}</strong></p>
+      <button type="button" class="known-play-link known-play-show${on ? ' is-on' : ''}" data-known-play-show aria-pressed="${on ? 'true' : 'false'}"${on ? ' disabled' : ''}>${on ? 'Showing in list' : 'Show songs'}</button>
+      <a class="known-play-link" href="#/tools/chords" data-known-play-chords>Change chords</a>`
+  };
+}
+
+function knownPlayLineHTML() {
+  const line = knownPlayLineContent();
+  return `<div class="known-play-line" data-known-play-line data-known-play-state="${line.state}">${line.html}</div>`;
 }
 
 function favouriteButtonHTML(markId, title, on) {
@@ -1388,6 +1428,8 @@ export function renderSongs(view) {
       <p class="song-count" data-song-count aria-live="polite">${esc(initial.count)}</p>
     </section>
 
+    ${knownPlayLineHTML()}
+
     ${knownFilterNoteHTML()}
 
     <section class="song-list song-browser-list" aria-label="Song list" data-song-list>
@@ -1412,7 +1454,36 @@ export function renderSongs(view) {
   const knownNoteEl = view.querySelector('[data-known-filter-note]');
   const knownChordsEl = view.querySelector('[data-known-chords]');
   const knownCountEl = view.querySelector('[data-known-count]');
+  const knownPlayEl = view.querySelector('[data-known-play-line]');
   if (randomBtn) randomBtn.addEventListener('click', pickRandomSong);
+
+  const syncKnownPlayLine = () => {
+    if (!knownPlayEl) return;
+    const line = knownPlayLineContent();
+    knownPlayEl.dataset.knownPlayState = line.state;
+    knownPlayEl.innerHTML = line.html;
+  };
+
+  if (knownPlayEl) {
+    knownPlayEl.addEventListener('click', (event) => {
+      if (!event.target.closest('[data-known-play-show]')) return;
+      if (BROWSER.filters.known) return;
+      BROWSER.filters.known = true;
+      refresh();
+      listEl.scrollIntoView({ block: 'start', behavior: 'auto' });
+    });
+  }
+
+  const onKnownChange = () => {
+    if (!view.isConnected) return;
+    if (BROWSER.filters.known) refresh();
+    else syncKnownPlayLine();
+  };
+  const onKnownStorage = (event) => {
+    if (event.key === 'loud.knownChords.v1' || event.key === null) onKnownChange();
+  };
+  window.addEventListener('storage', onKnownStorage);
+  window.addEventListener('loud:known-chords', onKnownChange);
 
   const syncKnownNote = (matchCount) => {
     if (!knownNoteEl) return;
@@ -1470,6 +1541,7 @@ export function renderSongs(view) {
     const progress = browserProgress();
     listEl.innerHTML = next.html;
     countEl.textContent = next.count;
+    syncKnownPlayLine();
     syncKnownNote(next.matchCount);
     const progressLabel = view.querySelector('[data-progress-label]');
     const progressText = view.querySelector('[data-progress-text]');
@@ -1598,8 +1670,14 @@ export function renderSongs(view) {
   });
 
   syncControls();
+  syncKnownPlayLine();
   syncKnownNote(initial.matchCount);
   renderRecentSearches();
+
+  return () => {
+    window.removeEventListener('storage', onKnownStorage);
+    window.removeEventListener('loud:known-chords', onKnownChange);
+  };
 }
 
 function songMoreMarkup(song) {

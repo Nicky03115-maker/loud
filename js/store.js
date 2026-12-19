@@ -1255,7 +1255,13 @@ export const store = {
 
   setKnownChords(chords) {
     knownChords = cleanKnownChords(chords);
-    return write(KNOWN_CHORDS_KEY, { chords: knownChords, updatedAt: Date.now() });
+    const saved = write(KNOWN_CHORDS_KEY, { chords: knownChords, updatedAt: Date.now() });
+    try {
+      window.dispatchEvent(new CustomEvent('loud:known-chords'));
+    } catch {
+      // Other tabs still catch up from the storage event.
+    }
+    return saved;
   },
 
   getSongPractice() {
