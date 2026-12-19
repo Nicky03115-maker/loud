@@ -1,0 +1,45 @@
+name: Publish LOUD v228
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Download and verify LOUD v228
+        run: |
+          curl -fsSL 'https://tmpfiles.org/dl/1797643914.9279990d12c87116/wJAaBlaLsk2z/loud-v228.tar.gz' -o /tmp/loud-v228.tar.gz
+          echo '8b93ac0058a41d5575bd2843007c19b0  /tmp/loud-v228.tar.gz' | md5sum -c -
+          mkdir -p /tmp/loud-v228
+          tar -xzf /tmp/loud-v228.tar.gz -C /tmp/loud-v228
+          grep -q "loud-shell-v228" /tmp/loud-v228/sw.js
+          grep -q "Pick a random song from the current filtered results" /tmp/loud-v228/js/views/songs.js
+          grep -q "Random song" /tmp/loud-v228/js/views/songs.js
+
+      - name: Publish v228 to repo root
+        run: |
+          shopt -s dotglob
+          for item in /tmp/loud-v228/*; do
+            base=$(basename "$item")
+            if [ "$base" = ".git" ] || [ "$base" = ".github" ] || [ "$base" = "README.md" ]; then
+              continue
+            fi
+            rm -rf "./$base"
+            cp -a "$item" "./$base"
+          done
+          rm -rf .github
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'Publish LOUD v228'
+          git push origin HEAD:main
