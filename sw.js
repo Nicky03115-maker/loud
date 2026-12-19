@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v293 adds the Strumming patterns lesson to Learn.
-const CACHE_VERSION = 'loud-shell-v293';
+// v294 adds song batch 105: 100 songs across five fresh regional lanes.
+const CACHE_VERSION = 'loud-shell-v294';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -306,6 +306,8 @@ const APP_SHELL = [
   './js/song-expansion105-charts.js',
   './js/song-expansion106-defs.js',
   './js/song-expansion106-charts.js',
+  './js/song-expansion107-defs.js',
+  './js/song-expansion107-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
