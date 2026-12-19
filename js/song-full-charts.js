@@ -87,6 +87,7 @@ import { EXPANSION79_CHARTS } from './song-expansion79-charts.js';
 import { EXPANSION80_CHARTS } from './song-expansion80-charts.js';
 import { EXPANSION81_CHARTS } from './song-expansion81-charts.js';
 import { EXPANSION82_CHARTS } from './song-expansion82-charts.js';
+import { EXPANSION83_CHARTS } from './song-expansion83-charts.js';
 import { SING_EXTRA_CHARTS } from './song-sing-extra-charts.js';
 
 const r = (count, ...bars) => {
@@ -4400,4 +4401,5 @@ Object.assign(FULL_CHARTS, EXPANSION79_CHARTS);
 Object.assign(FULL_CHARTS, EXPANSION80_CHARTS);
 Object.assign(FULL_CHARTS, EXPANSION81_CHARTS);
 Object.assign(FULL_CHARTS, EXPANSION82_CHARTS);
+Object.assign(FULL_CHARTS, EXPANSION83_CHARTS);
 Object.assign(FULL_CHARTS, SING_EXTRA_CHARTS);
