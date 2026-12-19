@@ -10,7 +10,7 @@ import { createMetronome } from '../metronome.js';
 import { store } from '../store.js';
 import { setupTapTempo } from '../tap-tempo.js';
 import { setupChordListener } from '../chord-listener.js';
-import { chordTypeNoteNames, playChordShape } from '../chord-preview.js';
+import { chordTypeNoteNames, playChordShape, playChordSlowly, stopSlowChord } from '../chord-preview.js';
 import { songsForChord, preloadChordSongs } from '../chord-songs.js';
 import { showToast } from '../toast.js';
 import { playTimerChime } from '../sound.js';
@@ -468,6 +468,11 @@ function chordCardHTML(chord, marks, known = false) {
           </figure>`;
         }).join('')}
       </div>
+      <div class="lib-slow-row">
+        <button type="button" class="lib-slow-play" data-chord-slow-play="${esc(chord.id)}" aria-pressed="false" aria-label="Play ${esc(chord.name)} slowly, one note at a time from the lowest string to the highest">
+          ${icon('play')}<span data-slow-label>Play it slowly</span>
+        </button>
+      </div>
       ${chord.type === 'power' && shapes[0] && shapes[0].isEasy && shapes[0].tip ? `<p class="lib-shape-tip lib-easy-tip" data-easy-tip>${esc(shapes[0].tip)}</p>` : ''}
       <p class="lib-chord-notes" data-chord-notes="${esc(chord.id)}" aria-live="polite" hidden></p>
       <div class="lib-chord-songs" id="chord-songs-${esc(chord.id)}" data-chord-songs-panel="${esc(chord.id)}" hidden></div>
@@ -819,6 +824,7 @@ function setupChordLibrary(view) {
   }
 
   function render() {
+    stopSlowChord();
     syncControls();
     if (randomNote) {
       randomNote.hidden = true;
@@ -982,9 +988,46 @@ function setupChordLibrary(view) {
     });
   }
 
+  function paintSlowButton(button, playing, chordName) {
+    if (!button) return;
+    button.classList.toggle('is-playing', playing);
+    button.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    button.setAttribute('aria-label', playing
+      ? `Stop playing ${chordName || 'chord'} slowly`
+      : `Play ${chordName || 'chord'} slowly, one note at a time from the lowest string to the highest`);
+    const label = button.querySelector('[data-slow-label]');
+    if (label) label.textContent = playing ? 'Stop' : 'Play it slowly';
+  }
+
+  function playSlowShape(card, button) {
+    if (!card || !button) return;
+    const chord = libraryChord(card.dataset.chordCard);
+    if (!chord) return;
+    if (button.classList.contains('is-playing')) {
+      stopSlowChord();
+      paintSlowButton(button, false, chord.name);
+      return;
+    }
+    if (state.practice) card.classList.add('is-revealed');
+    const shapes = chordShapes(chord);
+    const activeFigure = card.querySelector('.lib-shape.is-active');
+    const index = activeFigure ? Number(activeFigure.dataset.shapeIndex) || 0 : 0;
+    const shape = shapes[index] || shapes[0];
+    if (!shape) return;
+    const played = playChordSlowly(shape.diagram, {
+      onDone: () => paintSlowButton(button, false, chord.name)
+    });
+    if (!played) {
+      paintSlowButton(button, false, chord.name);
+      return;
+    }
+    paintSlowButton(button, true, chord.name);
+  }
+
   function playShape(card, index) {
     if (!card) return;
     if (state.practice) card.classList.add('is-revealed');
+    stopSlowChord();
     const chord = libraryChord(card.dataset.chordCard);
     if (!chord) return;
     const shapes = chordShapes(chord);
@@ -1075,6 +1118,13 @@ function setupChordLibrary(view) {
       return;
     }
 
+    const slowBtn = event.target.closest('[data-chord-slow-play]');
+    if (slowBtn) {
+      const card = slowBtn.closest('[data-chord-card]');
+      playSlowShape(card, slowBtn);
+      return;
+    }
+
     const selectBtn = event.target.closest('[data-chord-shape-select]');
     if (selectBtn) {
       const card = selectBtn.closest('[data-chord-card]');
@@ -1121,6 +1171,7 @@ function setupChordLibrary(view) {
     window.setTimeout(() => scrollToFocus(false), 300);
   }
   return () => {
+    stopSlowChord();
     search.removeEventListener('input', onSearch);
     typeSelect.removeEventListener('change', onType);
     rootSelect.removeEventListener('change', onRoot);

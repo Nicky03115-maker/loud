@@ -7268,7 +7268,19 @@ html[data-theme='contrast'] .trainer-diagram .fret-finger {
   white-space: nowrap;
 }
 
+.cotd-actions .cotd-slow {
+  min-height: 44px;
+}
+
+.cotd-slow.is-playing {
+  background: rgba(255, 90, 31, 0.22);
+  border-color: var(--orange-hot);
+  box-shadow: 0 0 0 2px rgba(255, 90, 31, 0.28);
+  color: var(--ink);
+}
+
 .cotd-hear .icon,
+.cotd-slow .icon,
 .cotd-know .icon {
   width: 14px;
   height: 14px;
@@ -8086,6 +8098,7 @@ html[data-theme='contrast'] .today-recent-arrow {
     gap: 4px;
   }
   .cotd-hear .icon,
+  .cotd-slow .icon,
   .cotd-know .icon {
     width: 12px;
     height: 12px;
@@ -8678,7 +8691,8 @@ html[data-theme="light"] .today-search-btn {
 }
 
 @media print {
-  .learn-search-card {
+  .learn-search-card,
+  .cotd-slow {
     display: none !important;
   }
 }

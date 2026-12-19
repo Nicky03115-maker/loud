@@ -180,7 +180,7 @@ function renderRoute() {
   let assignedCleanup = null;
 
   if (route.name === 'today') {
-    renderToday(view);
+    assignedCleanup = renderToday(view);
     title = "Today's practice";
   } else if (route.name === 'lesson') {
     const lesson = getLesson(route.id);

@@ -18,7 +18,7 @@ import { SONGS } from '../data.js';
 import { chordTip, getChordOfDay, shapeLabel } from '../chord-of-day.js';
 import { chordKnownInList, readKnownChordList } from '../known-chords-filter.js';
 import { chordDiagram } from '../diagrams.js';
-import { playChordShape } from '../chord-preview.js';
+import { playChordShape, playChordSlowly, stopSlowChord } from '../chord-preview.js';
 import {
   getToday,
   todayDoneCount,
@@ -286,6 +286,7 @@ function chordOfDayCardHTML(cotd) {
         <p class="cotd-meta" data-cotd-meta>${esc(chord.full)} · <b>${esc(shapeLabel(shape))}</b></p>
         <div class="cotd-actions">
           <button type="button" class="btn btn-secondary cotd-hear" data-cotd-hear aria-label="Hear ${esc(chord.name)} chord">${icon('play')} Hear it</button>
+          <button type="button" class="btn btn-secondary cotd-slow" data-cotd-slow aria-pressed="false" aria-label="Play ${esc(chord.name)} slowly, one note at a time from the lowest string to the highest">${icon('play')} <span data-slow-label>Play it slowly</span></button>
           <button type="button" class="btn btn-secondary cotd-know${known ? ' is-known' : ''}" data-cotd-know data-cotd-known="${known ? 'true' : 'false'}" aria-pressed="${known ? 'true' : 'false'}" aria-label="${known ? `${esc(chord.name)} is in Chords I know. Tap to remove it.` : `I know this one: add ${esc(chord.name)} to Chords I know.`}">${known ? `${icon('check')} <span>Known</span>` : '<span>I know this one</span>'}</button>
         </div>
       </div>
@@ -583,8 +584,32 @@ export function renderToday(view) {
   let logMinutes = 0;
   const cotdCard = view.querySelector('[data-cotd-card]');
   const cotdHear = cotdCard ? cotdCard.querySelector('[data-cotd-hear]') : null;
+  const cotdSlow = cotdCard ? cotdCard.querySelector('[data-cotd-slow]') : null;
+  function paintCotdSlow(playing) {
+    if (!cotdSlow || !cotd || !cotd.chord) return;
+    cotdSlow.classList.toggle('is-playing', playing);
+    cotdSlow.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    cotdSlow.setAttribute('aria-label', playing
+      ? `Stop playing ${cotd.chord.name} slowly`
+      : `Play ${cotd.chord.name} slowly, one note at a time from the lowest string to the highest`);
+    const label = cotdSlow.querySelector('[data-slow-label]');
+    if (label) label.textContent = playing ? 'Stop' : 'Play it slowly';
+  }
+  function onCotdSlow() {
+    if (!cotd || !cotd.shape || !cotdSlow) return;
+    if (cotdSlow.classList.contains('is-playing')) {
+      stopSlowChord();
+      paintCotdSlow(false);
+      return;
+    }
+    const played = playChordSlowly(cotd.shape.diagram, {
+      onDone: () => paintCotdSlow(false)
+    });
+    paintCotdSlow(played);
+  }
   if (cotdCard && cotdHear && cotd.shape) {
     cotdHear.addEventListener('click', () => {
+      stopSlowChord();
       const played = playChordShape(cotd.shape.diagram);
       if (!played) {
         showToast(store.getSoundOn()
@@ -592,6 +617,9 @@ export function renderToday(view) {
           : 'Sound is off. Turn it on in Me to hear chords.');
       }
     });
+  }
+  if (cotdCard && cotdSlow && cotd.shape) {
+    cotdSlow.addEventListener('click', onCotdSlow);
   }
   const cotdKnow = cotdCard ? cotdCard.querySelector('[data-cotd-know]') : null;
   function paintCotdKnow(known) {
@@ -833,4 +861,9 @@ export function renderToday(view) {
     showToast(`All ${TODAY_TOTAL} done! +${coinInfo.todayCoins} coins.`, 'ok');
     playSuccess();
   }
+
+  return () => {
+    stopSlowChord();
+    if (cotdSlow) cotdSlow.removeEventListener('click', onCotdSlow);
+  };
 }
