@@ -262,11 +262,21 @@ function songKnownChordsMarkup(song) {
     const aria = `${entry.name}${entry.known ? ', known' : ''}. Open ${entry.name} chord`;
     return `<a class="song-know-chip${entry.known ? ' is-known' : ''}" href="${href}" data-song-know-chord="${esc(entry.name)}" data-chord-page="${esc(entry.pageId)}"${entry.known ? ' data-known="true"' : ''} aria-label="${esc(aria)}">${entry.known ? `<span class="song-know-tick" aria-hidden="true">${icon('check')}</span>` : ''}<span>${esc(entry.name)}</span></a>`;
   }).join('');
+  const unlearned = entries.filter((entry) => !entry.known);
+  const unlearnedLine = unlearned.length
+    ? `<p class="song-know-unlearned" data-song-know-unlearned data-song-know-unlearned-count="${unlearned.length}"><span class="song-know-unlearned-label">Chords in this song you have not learned yet:</span> ${unlearned.map((entry) => {
+      const href = entry.pageId
+        ? `#/tools/chords/${encodeURIComponent(entry.pageId)}`
+        : '#/tools/chords';
+      return `<a class="song-know-unlearned-link" href="${href}" data-song-know-unlearned-chord="${esc(entry.name)}" data-chord-page="${esc(entry.pageId)}" aria-label="Open ${esc(entry.name)} chord">${esc(entry.name)}</a>`;
+    }).join('<span class="song-know-sep" aria-hidden="true">, </span>')}</p>`
+    : '<p class="song-know-unlearned is-all-known" data-song-know-all-known>You know every chord in this song.</p>';
   return `
     <section class="song-know" data-song-know data-song-know-total="${total}" data-song-know-known="${knownCount}" aria-labelledby="song-know-count">
       <p class="eyebrow">Chords in this song</p>
       <p class="song-know-count" id="song-know-count" data-song-know-count>${esc(countText)}</p>
       <div class="song-know-chips">${chips}</div>
+      ${unlearnedLine}
       ${knownCount === 0 ? '<p class="song-know-hint">Tap a chord to learn it.</p>' : ''}
     </section>`;
 }
