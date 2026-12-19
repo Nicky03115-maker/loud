@@ -1,0 +1,134 @@
+name: Publish LOUD pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout live branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v289 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/dl/1797714124.054f330d7f250e7e/wcArsN77iRYl/loud-v289.tar.gz" -o /tmp/loud-v289.tar.gz
+          echo "7b9b898c92b0029774090d3b2c05eae0  /tmp/loud-v289.tar.gz" | md5sum -c -
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v289.tar.gz -C .
+          test ! -e .github
+          test -f sw.js && test -f js/data.js && test -f js/views/songs.js && test -f js/views/tools.js && test -f js/views/today.js
+          test -f js/views/fretboard.js && test -f js/views/learn.js && test -f js/views/my-progress.js
+          test -f js/store.js && test -f js/metronome.js && test -f js/lesson-grade5.js && test -f js/lesson-grade6.js && test -f js/lesson-grade7.js
+          test -f css/tools-songs.css && test -f css/extras.css && test -f css/polish.css
+          test -f js/song-expansion103-defs.js && test -f js/song-expansion103-charts.js
+          test -f js/song-expansion104-defs.js && test -f js/song-expansion104-charts.js
+          test -f js/views/trainer.js && test -f js/views/chord-changes.js && test -f js/chord-trainer.js
+          grep -qF "loud-shell-v289" sw.js
+          ! grep -qF "loud-shell-v288" sw.js
+          awk '/const RECENT_ADDED_FILES = \[/{getline; if ($0 ~ /EXPANSION104_DEFS,/) found=1} END{exit(found?0:1)}' js/views/songs.js
+          while IFS= read -r pair; do
+            file="${pair%%:*}"; text="${pair#*:}"
+            grep -qF -- "$text" "$file" || { echo "Missing check: $file :: $text"; exit 1; }
+          done <<'CHECKS'
+          sw.js:v289 adds the notes on each string lesson.
+          sw.js:loud-shell-v289
+          js/data.js:id: 'notes-on-each-string',
+          js/data.js:number: 13,
+          js/data.js:grade: 1,
+          js/data.js:title: 'The notes on each string'
+          js/data.js:subtitle: 'Open strings and frets 1 to 5'
+          js/data.js:String 6: the thick E string
+          js/data.js:String 5: the A string
+          js/data.js:String 4: the D string
+          js/data.js:String 3: the G string
+          js/data.js:String 2: the B string
+          js/data.js:String 1: the thin e string
+          js/data.js:'Open E', 'Fret 1 F', 'Fret 2 F#', 'Fret 3 G', 'Fret 4 G#', 'Fret 5 A'
+          js/data.js:'Open A', 'Fret 1 A#', 'Fret 2 B', 'Fret 3 C', 'Fret 4 C#', 'Fret 5 D'
+          js/data.js:'Open D', 'Fret 1 D#', 'Fret 2 E', 'Fret 3 F', 'Fret 4 F#', 'Fret 5 G'
+          js/data.js:'Open G', 'Fret 1 G#', 'Fret 2 A', 'Fret 3 A#', 'Fret 4 B', 'Fret 5 C'
+          js/data.js:'Open B', 'Fret 1 C', 'Fret 2 C#', 'Fret 3 D', 'Fret 4 D#', 'Fret 5 E'
+          js/data.js:title: 'Name the notes'
+          js/data.js:number: 14,
+          js/data.js:Use the strum pattern from lesson 15,
+          js/lesson-grade5.js:number: 43,
+          js/lesson-grade7.js:number: 78,
+          js/lane-engine.js:Lesson 14 drill
+          js/lane-engine.js:Lesson 43 drill
+          js/views/learn.js:function renderLesson
+          js/views/learn.js:lesson.number
+          js/views/fretboard.js:Fretboard
+          js/views/tools.js:Fretboard map
+          js/views/tools.js:#/fretboard
+          js/song-expansion104-defs.js:export const EXPANSION104_PATTERNS
+          js/song-expansion104-defs.js:export const EXPANSION104_DEFS
+          js/song-expansion104-defs.js:export const EXPANSION104_KEYS
+          js/song-expansion104-defs.js:Kyrgyz and Turkmen rock
+          js/song-expansion104-defs.js:Burundian and Rwandan rock
+          js/song-expansion104-defs.js:Togolese and Beninese rock
+          js/song-expansion104-defs.js:Guinean and Liberian rock
+          js/song-expansion104-defs.js:Curaçaoan and Aruban rock
+          js/song-expansion104-defs.js:Bishkek Voltage
+          js/song-expansion104-defs.js:Ala-Too Square
+          js/song-expansion104-defs.js:Arikok Drift
+          js/song-expansion104-defs.js:Natural Pool
+          js/song-expansion104-defs.js:11 sections
+          js/song-expansion104-charts.js:from './song-expansion104-defs.js'
+          js/song-expansion104-charts.js:export const EXPANSION104_CHARTS
+          js/song-expansion104-charts.js:sec('Outro'
+          js/song-catalog.js:import { EXPANSION104_DEFS, EXPANSION104_KEYS } from './song-expansion104-defs.js'
+          js/song-catalog.js:DEFS.push(...EXPANSION104_DEFS)
+          js/song-catalog.js:EXPANSION104_KEYS[def[0]]
+          js/song-full-charts.js:import { EXPANSION104_CHARTS } from './song-expansion104-charts.js'
+          js/song-full-charts.js:Object.assign(FULL_CHARTS, EXPANSION104_CHARTS)
+          js/views/songs.js:import { EXPANSION104_DEFS } from '../song-expansion104-defs.js'
+          js/views/songs.js:EXPANSION104_DEFS,
+          js/views/songs.js:Chords in this song you have not learned yet:
+          js/views/songs.js:You know every chord in this song.
+          js/views/songs.js:data-song-know-unlearned
+          js/views/songs.js:data-song-know-all-known
+          js/views/songs.js:song-know-unlearned-link
+          js/views/songs.js:Hardest first
+          js/views/songs.js:data-song-sort
+          js/views/songs.js:data-songs-random
+          js/views/songs.js:data-song-filter-toggle="recent"
+          css/tools-songs.css:.song-know-unlearned {
+          css/tools-songs.css:.song-know-unlearned-link {
+          css/tools-songs.css:.song-know-unlearned.is-all-known {
+          js/views/my-progress.js:function buildPracticeCalendar
+          js/views/my-progress.js:Practice calendar
+          js/views/my-progress.js:Your practice days will show up here.
+          js/views/my-progress.js:Bands you play most
+          js/views/my-progress.js:data-mp-bands
+          js/metronome.js:METRONOME_SIGNATURES = ['4/4', '3/4', '6/8']
+          js/views/tools.js:data-metro-sig="${item}"
+          js/views/today.js:data-today-metronome-link
+          js/views/today.js:data-today-week
+          js/song-print.js:data-song-print
+          js/song-notes.js:getNotedSongs
+          js/back-to-top.js:SCREENS_BEFORE_SHOW = 1
+          js/chord-trainer.js:TRAINER_ROUND_MS = 60000
+          js/views/trainer.js:renderChordTrainer
+          js/views/chord-changes.js:renderChordChanges
+          js/views/tools.js:Chord Change Trainer
+          CHECKS
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v289" || echo "No changes to publish"
+          git push origin HEAD:main
