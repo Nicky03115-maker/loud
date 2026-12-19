@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v227 adds song batch 72 with 100 new songs across five lanes.
-const CACHE_VERSION = 'loud-shell-v227';
+// v228 renames the Songs page surprise button to Random song.
+const CACHE_VERSION = 'loud-shell-v228';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

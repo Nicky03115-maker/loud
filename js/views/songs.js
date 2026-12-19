@@ -370,9 +370,9 @@ function matchesEntry(entry) {
   return matchesQuery(entry, BROWSER.query) && matchesFilters(entry, BROWSER.filters);
 }
 
-let LAST_SURPRISE_ID = '';
+let LAST_RANDOM_ID = '';
 
-function surpriseMe() {
+function pickRandomSong() {
   if (BROWSER.filters.known) prepareKnownFilter();
   const all = songEntries();
   const base = BROWSER.view === 'favourites' ? all.filter(isFavouriteEntry) : all;
@@ -381,16 +381,16 @@ function surpriseMe() {
     showToast('No songs match these filters. Clear a filter and try again.', 'info');
     return;
   }
-  if (pool.length > 1 && LAST_SURPRISE_ID) {
-    const withoutLast = pool.filter((entry) => entry.chart.id !== LAST_SURPRISE_ID);
+  if (pool.length > 1 && LAST_RANDOM_ID) {
+    const withoutLast = pool.filter((entry) => entry.chart.id !== LAST_RANDOM_ID);
     if (withoutLast.length) pool = withoutLast;
   }
   const pick = pool[Math.floor(Math.random() * pool.length)];
   const song = pick.chart;
-  LAST_SURPRISE_ID = song.id;
-  showToast(`Surprise: ${song.title} by ${song.artist}`, 'ok', {
-    actionLabel: 'Try another',
-    onAction: surpriseMe,
+  LAST_RANDOM_ID = song.id;
+  showToast(`Random song: ${song.title} by ${song.artist}`, 'ok', {
+    actionLabel: 'Pick another',
+    onAction: pickRandomSong,
     duration: 6000
   });
   window.location.hash = `#/songs/${encodeURIComponent(song.id)}`;
@@ -1272,7 +1272,7 @@ export function renderSongs(view) {
           <p class="eyebrow">Song room</p>
           <h1 class="page-title">Songs</h1>
         </div>
-        <button type="button" class="btn btn-secondary songs-surprise-btn" data-songs-surprise>${icon('bolt')} Surprise me</button>
+        <button type="button" class="btn btn-secondary songs-surprise-btn songs-random-btn" data-songs-random data-songs-surprise aria-label="Pick a random song from the current filtered results">${icon('bolt')} Random song</button>
       </div>
       <p class="page-lede">Start with all songs. Search, filter by band, key or difficulty, or open Favorites. Ready songs open a full chart, lane and easy acoustic version.</p>
     </header>
@@ -1408,11 +1408,11 @@ export function renderSongs(view) {
   const clearBtn = view.querySelector('[data-song-clear-filters]');
   const activeEl = view.querySelector('[data-filter-active]');
   const favCountEl = view.querySelector('[data-fav-count]');
-  const surpriseBtn = view.querySelector('[data-songs-surprise]');
+  const randomBtn = view.querySelector('[data-songs-random]');
   const knownNoteEl = view.querySelector('[data-known-filter-note]');
   const knownChordsEl = view.querySelector('[data-known-chords]');
   const knownCountEl = view.querySelector('[data-known-count]');
-  if (surpriseBtn) surpriseBtn.addEventListener('click', surpriseMe);
+  if (randomBtn) randomBtn.addEventListener('click', pickRandomSong);
 
   const syncKnownNote = (matchCount) => {
     if (!knownNoteEl) return;
