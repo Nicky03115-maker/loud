@@ -1,0 +1,304 @@
+/* Print my chords: screen button and print-only chord sheet. */
+
+.chord-print-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0 0 12px;
+}
+
+.chord-print-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 10px 15px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card-2);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chord-print-btn .icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  color: var(--accent);
+}
+
+.chord-print-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.chord-print-btn:active {
+  transform: translateY(1px);
+}
+
+@media (hover: hover) {
+  .chord-print-btn:hover {
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+}
+
+.chord-print-btn[hidden],
+.chord-print-hint[hidden] {
+  display: none !important;
+}
+
+.chord-print-hint {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 360px) {
+  .chord-print-row {
+    gap: 6px 10px;
+    margin-bottom: 10px;
+  }
+
+  .chord-print-btn {
+    padding: 10px 13px;
+    font-size: 13.5px;
+  }
+}
+
+/* Print-only chord sheet. Hidden on screen. */
+.chord-print-view {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 12mm 11mm;
+  }
+
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  html body .app {
+    display: none !important;
+  }
+
+  .chord-print-row,
+  .chord-print-btn,
+  .chord-print-hint {
+    display: none !important;
+  }
+
+  html body #chord-print-view.chord-print-view {
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+    color: #000 !important;
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 10.5pt;
+    line-height: 1.35;
+  }
+
+  #chord-print-view * {
+    color: #000 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  .chord-print-sheet {
+    display: block;
+  }
+
+  .chord-print-head {
+    margin: 0 0 5mm;
+    padding: 0 0 3mm;
+    border-bottom: 2px solid #000;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .chord-print-kicker {
+    margin: 0 0 1.5mm;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 8.5pt;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .chord-print-title {
+    margin: 0 0 1.5mm;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 22pt;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: 0;
+    text-transform: none;
+    overflow-wrap: anywhere;
+  }
+
+  .chord-print-date {
+    margin: 0 0 2mm;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10.5pt;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .chord-print-legend {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 8.5pt;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .chord-print-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(36mm, 1fr));
+    gap: 3mm;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .chord-print-item {
+    min-width: 0;
+    margin: 0;
+    padding: 2mm 1.8mm;
+    border: 0.5pt solid #000;
+    border-radius: 1.5mm;
+    background: transparent;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .chord-print-name-row {
+    margin: 0 0 1mm;
+    padding: 0 0 1mm;
+    border-bottom: 0.5pt solid #000;
+    text-align: center;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .chord-print-name {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14pt;
+    font-weight: 800;
+    line-height: 1.05;
+    overflow-wrap: anywhere;
+  }
+
+  .chord-print-full {
+    margin: 0.5mm 0 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 7pt;
+    font-weight: 600;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .chord-print-item .chord-print-diagram {
+    width: 100%;
+    max-width: 34mm;
+    margin: 1.5mm auto 0;
+    padding: 0;
+  }
+
+  .chord-print-item .chord-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .chord-print-fingering {
+    display: grid;
+    gap: 0.5mm;
+    margin: 1.5mm 0 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 7pt;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .chord-print-fingering span {
+    display: block;
+  }
+
+  .chord-print-fingering strong {
+    font-weight: 800;
+  }
+
+  #chord-print-view .chord-svg .fret-line,
+  #chord-print-view .chord-svg .fret-string {
+    fill: none !important;
+    stroke: #444 !important;
+    stroke-linecap: round;
+  }
+
+  #chord-print-view .chord-svg .nut {
+    stroke: #000 !important;
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+
+  #chord-print-view .chord-svg .fret-number {
+    fill: #000 !important;
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: 700;
+  }
+
+  #chord-print-view .chord-svg .open-mark,
+  #chord-print-view .chord-svg .mute-mark {
+    fill: none !important;
+    stroke: #000 !important;
+    stroke-width: 2.2;
+  }
+
+  #chord-print-view .chord-svg .fret-dot,
+  #chord-print-view .chord-svg .fret-barre {
+    fill: #000 !important;
+  }
+
+  #chord-print-view .chord-svg .fret-finger {
+    fill: #fff !important;
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: 700;
+  }
+
+  #chord-print-view .chord-svg .fret-string-name {
+    fill: #000 !important;
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: 700;
+  }
+}

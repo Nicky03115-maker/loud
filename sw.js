@@ -1,9 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v253 adds song batch 85: Argentine rock, drone metal and ambient metal,
-// screamo and emoviolence, Merseybeat and 1960s beat groups, and soul rock and
-// gospel rock.
-const CACHE_VERSION = 'loud-shell-v253';
+// v254 adds Print my chords on the Chords page and the #/chords alias.
+const CACHE_VERSION = 'loud-shell-v254';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -31,6 +29,7 @@ const APP_SHELL = [
   './css/scales.css',
   './css/progress-print.css',
   './css/lesson-print.css',
+  './css/chord-print.css',
   './css/update-notice.css',
   './css/back-to-top.css',
   './css/chord-changes.css',
@@ -90,6 +89,7 @@ const APP_SHELL = [
   './js/song-print.js',
   './js/progress-print.js',
   './js/lesson-print.js',
+  './js/chord-print.js',
   './js/song-notes.js',
   './js/song-coming-soon-defs.js',
   './js/song-coming-soon-charts.js',

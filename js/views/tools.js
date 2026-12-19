@@ -17,6 +17,7 @@ import { playTimerChime } from '../sound.js';
 import { addPracticeSession, formatClock } from '../practice-timer.js';
 import { recordManualPracticeDay } from '../extras.js';
 import { chordKnownInList, knownChordSet, looseChordName, readKnownChordList } from '../known-chords-filter.js';
+import { bindChordPrint, chordPrintButtonMarkup } from '../chord-print.js';
 import { isSmallHandChord } from '../chord-of-day.js';
 
 const TOOL_TABS = [
@@ -647,6 +648,7 @@ function chordsMarkup() {
           <span><b class="is-mark">O</b> open</span>
           <span><b class="is-mark">X</b> muted</span>
         </div>
+        ${chordPrintButtonMarkup()}
         <div class="lib-controls">
           <div class="lib-search-row">
             <label class="song-field lib-search-field">
@@ -725,6 +727,7 @@ function chordFocusFromHash() {
   const parts = raw.split('/').filter(Boolean).map((part) => {
     try { return decodeURIComponent(part); } catch { return part; }
   });
+  if (parts[0] === 'chords' && parts[1]) return parts[1];
   if (parts[0] !== 'tools' || parts[1] !== 'chords' || !parts[2]) return '';
   return parts[2];
 }
@@ -750,6 +753,7 @@ function setupChordLibrary(view) {
   const randomBtn = panel.querySelector('[data-chord-random]');
   const randomNote = panel.querySelector('[data-chord-random-note]');
   if (!holder || !summary || !search || !typeSelect || !rootSelect || !easyInput || !leftyInput || !practiceInput || !randomBtn) return () => {};
+  const cleanupChordPrint = bindChordPrint(panel);
 
   const state = { query: '', type: 'all', root: 'all', letter: 'all', easy: false, quick: 'all', still: stillToLearnOn, practice: practiceModeOn };
   let lastRandomId = '';
@@ -1184,6 +1188,7 @@ function setupChordLibrary(view) {
     randomBtn.removeEventListener('click', onRandom);
     holder.removeEventListener('click', onGroupsClick);
     if (suggestLink) suggestLink.removeEventListener('click', onSuggest);
+    cleanupChordPrint();
   };
 }
 

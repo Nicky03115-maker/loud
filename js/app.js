@@ -83,6 +83,7 @@ function parseRoute() {
   const section = parts[0] || 'learn';
 
   if (section === 'today') return { name: 'today', tab: 'learn' };
+  if (section === 'chords') return { name: 'tools', tool: 'chords', tab: 'tools' };
   if (section === 'songs-i-can-play') return { name: 'songFinder', tab: 'songs' };
   if (section === 'my-progress') return { name: 'myProgress', tab: 'me' };
   if (section === 'goals') return { name: 'goals', tab: 'me' };
