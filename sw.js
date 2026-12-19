@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v223 adds song batch 70 with 100 new songs across five lanes.
-const CACHE_VERSION = 'loud-shell-v223';
+// v224 adds the Up to 3 chords beginner filter on the Songs page.
+const CACHE_VERSION = 'loud-shell-v224';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

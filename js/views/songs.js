@@ -55,7 +55,7 @@ function mirrorLegend(legend) {
 const BROWSER = {
   view: 'all',
   query: '',
-  filters: { artist: '', difficulty: '', tuning: '', key: '', status: '', learned: false, favourite: false, new: false, known: false }
+  filters: { artist: '', difficulty: '', tuning: '', key: '', status: '', learned: false, favourite: false, new: false, known: false, fewChords: false }
 };
 const RECENT_SEARCH_KEY = 'loud.recentSearches.v1';
 const RECENT_SEARCH_LIMIT = 5;
@@ -254,7 +254,7 @@ function matchesQuery(entry, query) {
 }
 
 function emptyFilters() {
-  return { artist: '', difficulty: '', tuning: '', key: '', status: '', learned: false, favourite: false, new: false, known: false };
+  return { artist: '', difficulty: '', tuning: '', key: '', status: '', learned: false, favourite: false, new: false, known: false, fewChords: false };
 }
 
 const STATUS_FILTERS = new Set(['learning', 'almost', 'got-it']);
@@ -303,7 +303,7 @@ function isStatusEntry(entry, status) {
 
 function hasActiveFilters() {
   const filter = BROWSER.filters;
-  return Boolean(filter.artist || filter.difficulty || filter.tuning || filter.key || filter.status || filter.learned || filter.favourite || filter.new || filter.known);
+  return Boolean(filter.artist || filter.difficulty || filter.tuning || filter.key || filter.status || filter.learned || filter.favourite || filter.new || filter.known || filter.fewChords);
 }
 
 function filterStateActive() {
@@ -315,7 +315,7 @@ function activeFilterCount() {
   let count = BROWSER.query.trim() ? 1 : 0;
   ['artist', 'difficulty', 'tuning', 'key'].forEach((key) => { if (filter[key]) count += 1; });
   if (filter.status) count += 1;
-  ['learned', 'favourite', 'new', 'known'].forEach((key) => { if (filter[key]) count += 1; });
+  ['learned', 'favourite', 'new', 'known', 'fewChords'].forEach((key) => { if (filter[key]) count += 1; });
   return count;
 }
 
@@ -337,6 +337,9 @@ function matchesFilters(entry, filter) {
   }
   if (filter.difficulty) {
     if (!chart || bucketFor(chart) !== filter.difficulty) return false;
+  }
+  if (filter.fewChords) {
+    if (!chart || chartChords(chart).length > 3) return false;
   }
   if (filter.tuning) {
     if (!chart) return false;
@@ -407,9 +410,9 @@ function keyValues() {
 
 function noMatchHTML(message = 'Try another song title or band, or tap Clear all filters.') {
   if (BROWSER.filters.known) {
-    return `<div class="song-empty" data-known-empty><strong>No songs with these chords yet.</strong><p>Try the Easy difficulty filter, or add more chords to your set. Tap Change my chords above when you want a bigger list.</p></div>`;
+    return `<div class="song-empty" data-known-empty><strong>No songs match your filters.</strong><p>No songs with these chords yet. Try the Easy difficulty filter, or add more chords to your set. Tap Change my chords above when you want a bigger list.</p></div>`;
   }
-  return `<div class="song-empty"><strong>No songs match.</strong><p>${esc(message)}</p></div>`;
+  return `<div class="song-empty"><strong>No songs match your filters.</strong><p>${esc(message)}</p></div>`;
 }
 
 function knownFilterNoteHTML() {
@@ -1375,6 +1378,7 @@ export function renderSongs(view) {
           <button type="button" class="song-filter-chip${filter.favourite ? ' is-on' : ''}" data-song-filter-toggle="favourite" aria-pressed="${filter.favourite ? 'true' : 'false'}">${icon('heart')} Favorite</button>
           <button type="button" class="song-filter-chip${filter.new ? ' is-on' : ''}" data-song-filter-toggle="new" aria-pressed="${filter.new ? 'true' : 'false'}">${icon('bolt')} New</button>
           <button type="button" class="song-filter-chip${filter.known ? ' is-on' : ''}" data-song-filter-toggle="known" aria-pressed="${filter.known ? 'true' : 'false'}">${icon('grid')} Chords I know</button>
+          <button type="button" class="song-filter-chip${filter.fewChords ? ' is-on' : ''}" data-song-filter-toggle="fewChords" aria-pressed="${filter.fewChords ? 'true' : 'false'}">${icon('grid')} Up to 3 chords</button>
         </div>
         <div class="song-filter-foot">
           <span class="song-filter-active" data-filter-active>${activeCount ? `${activeCount} filter${activeCount === 1 ? '' : 's'} on` : 'No filters on'}</span>

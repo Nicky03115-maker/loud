@@ -8912,7 +8912,8 @@ html[data-theme="contrast"] .tool-timer-pick:not(.is-active) small {
   .quick-grid,
   .tap-tempo-card,
   .song-know,
-  .recent-searches {
+  .recent-searches,
+  .song-filter-chip[data-song-filter-toggle='fewChords'] {
     display: none !important;
   }
 }
