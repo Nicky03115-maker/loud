@@ -1,0 +1,49 @@
+name: Publish LOUD v230
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Download and verify LOUD v230
+        run: |
+          curl -fsSL 'https://tmpfiles.org/dl/1797645807.792b46ac4e700fec/wgALBtvbuB0H/loud-v230.tar.gz' -o /tmp/loud-v230.tar.gz
+          echo 'e45a80311ccebeffa79e8e87e1a1da43  /tmp/loud-v230.tar.gz' | md5sum -c -
+          mkdir -p /tmp/loud-v230
+          tar -xzf /tmp/loud-v230.tar.gz -C /tmp/loud-v230
+          grep -q "loud-shell-v230" /tmp/loud-v230/sw.js
+          grep -q "knownPlayLineHTML" /tmp/loud-v230/js/views/songs.js
+          grep -q "data-known-play-line" /tmp/loud-v230/js/views/songs.js
+          grep -q "readSavedKnownChordList" /tmp/loud-v230/js/known-chords-filter.js
+          grep -q "loud:known-chords" /tmp/loud-v230/js/store.js
+          grep -q "known-play-line" /tmp/loud-v230/css/tools-songs.css
+          grep -q ".song-filter-chip\[data-song-filter-toggle='known'\]" /tmp/loud-v230/css/tools-songs.css
+
+      - name: Publish v230 to repo root
+        run: |
+          shopt -s dotglob
+          for item in /tmp/loud-v230/*; do
+            base=$(basename "$item")
+            if [ "$base" = ".git" ] || [ "$base" = ".github" ] || [ "$base" = "README.md" ]; then
+              continue
+            fi
+            rm -rf "./$base"
+            cp -a "$item" "./$base"
+          done
+          rm -rf .github
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'Publish LOUD v230'
+          git push origin HEAD:main
