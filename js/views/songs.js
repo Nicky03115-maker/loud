@@ -17,6 +17,7 @@ import { bindSongNotes, getAllSongNotes, getSongStatusCounts, songNotesMarkup } 
 import { buildPracticeSections } from '../song-practice.js';
 import { showToast } from '../toast.js';
 import { recordRecentSong } from '../recent-songs.js';
+import { EXPANSION89_DEFS } from '../song-expansion89-defs.js';
 import { EXPANSION88_DEFS } from '../song-expansion88-defs.js';
 import { EXPANSION87_DEFS } from '../song-expansion87-defs.js';
 import { EXPANSION86_DEFS } from '../song-expansion86-defs.js';
@@ -77,6 +78,7 @@ const BROWSER = {
 // Recently added: the newest songs from the latest song-expansion files, newest first.
 // Add each new expansion at the front. Inside a file, later rows were added later.
 const RECENT_ADDED_FILES = [
+  EXPANSION89_DEFS,
   EXPANSION88_DEFS,
   EXPANSION87_DEFS,
   EXPANSION86_DEFS,
