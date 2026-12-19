@@ -1,0 +1,47 @@
+name: Publish LOUD pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout live branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v244 build
+        run: |
+          set -euo pipefail
+          PAGE="$(curl -sL https://tmpfiles.org/wQAGBJ27JVoW/loud-v244.tar.gz)"
+          URL="$(printf '%s' "$PAGE" | grep -oE 'https://tmpfiles\.org/dl/[0-9]+\.[a-f0-9]+/wQAGBJ27JVoW/loud-v244\.tar\.gz' | head -n 1)"
+          test -n "$URL"
+          curl -L --fail -s "$URL" -o /tmp/loud-v244.tar.gz
+          echo "366055bb80d7d66ed03af0c6dd386970  /tmp/loud-v244.tar.gz" | md5sum -c -
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v244.tar.gz -C .
+          test -f sw.js
+          grep -q "loud-shell-v244" sw.js
+          grep -q 'data-song-filter-toggle="recent"' js/views/songs.js
+          grep -q "data-recent-filter-count" js/views/songs.js
+          grep -q "Recently added" js/views/songs.js
+          grep -q "song-expansion82-defs.js" js/views/songs.js
+          grep -q "data-song-filter-toggle='recent'" css/tools-songs.css
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v244" || echo "No changes to publish"
+          git push origin HEAD:main
