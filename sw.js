@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v232 adds the band search box on the Bands view.
-const CACHE_VERSION = 'loud-shell-v232';
+// v233 adds song batch 75: South African, Indian, Korean, Greek and Balkan rock and metal, plus 90s ska punk and skate rock.
+const CACHE_VERSION = 'loud-shell-v233';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -243,6 +243,8 @@ const APP_SHELL = [
   './js/song-expansion75-charts.js',
   './js/song-expansion76-defs.js',
   './js/song-expansion76-charts.js',
+  './js/song-expansion77-defs.js',
+  './js/song-expansion77-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
