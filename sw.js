@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v262 adds My song notes on My progress and keeps the Sections jump menu.
-const CACHE_VERSION = 'loud-shell-v262';
+// v263 adds song batch 90: deathcore, gothic metal, acoustic rock, Pakistani rock and Cuban rock.
+const CACHE_VERSION = 'loud-shell-v263';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -276,6 +276,8 @@ const APP_SHELL = [
   './js/song-expansion90-charts.js',
   './js/song-expansion91-defs.js',
   './js/song-expansion91-charts.js',
+  './js/song-expansion92-defs.js',
+  './js/song-expansion92-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
