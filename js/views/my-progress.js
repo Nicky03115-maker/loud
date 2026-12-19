@@ -189,6 +189,164 @@ function trainerBestInfo() {
   };
 }
 
+const CAL_WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const CAL_WEEKDAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+function calendarMonthLabel(year, month) {
+  const first = new Date(year, month, 1, 12, 0, 0, 0);
+  try {
+    return new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(first);
+  } catch {
+    return `${month + 1}/${year}`;
+  }
+}
+
+function buildPracticeCalendar(year, month, entries, todayKey, selectedKey) {
+  const first = new Date(year, month, 1, 12, 0, 0, 0);
+  const daysInMonth = new Date(year, month + 1, 0, 12, 0, 0, 0).getDate();
+  const offset = (first.getDay() + 6) % 7;
+  const minutesByDate = new Map();
+  for (const entry of entries) {
+    if (!entry || typeof entry.date !== 'string') continue;
+    const minutes = Number(entry.minutes);
+    if (!Number.isFinite(minutes) || minutes < 1) continue;
+    minutesByDate.set(entry.date, (minutesByDate.get(entry.date) || 0) + minutes);
+  }
+  const cells = [];
+  for (let blank = 0; blank < offset; blank += 1) cells.push({ blank: true });
+  let practisedDays = 0;
+  let selected = null;
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    const date = new Date(year, month, day, 12, 0, 0, 0);
+    const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    const minutes = Math.max(0, Math.round(minutesByDate.get(key) || 0));
+    const done = minutes > 0;
+    if (done) practisedDays += 1;
+    let label = key;
+    try {
+      label = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'long', day: 'numeric', year: 'numeric' }).format(date);
+    } catch { /* keep the date key */ }
+    const cell = {
+      day,
+      key,
+      minutes,
+      done,
+      today: key === todayKey,
+      future: key > todayKey,
+      selected: done && key === selectedKey,
+      label
+    };
+    if (cell.selected) selected = cell;
+    cells.push(cell);
+  }
+  let summary;
+  if (!entries.length) {
+    summary = { kind: 'no-data', text: 'Your practice days will show up here.' };
+  } else if (selected) {
+    summary = {
+      kind: 'selected',
+      key: selected.key,
+      minutes: selected.minutes,
+      text: `${selected.label}: ${selected.minutes} ${selected.minutes === 1 ? 'minute' : 'minutes'} practiced.`
+    };
+  } else if (!practisedDays) {
+    summary = { kind: 'empty-month', text: 'No practice days this month.' };
+  } else {
+    summary = { kind: 'hint', text: 'Tap a marked day to see its minutes.' };
+  }
+  return {
+    year,
+    month,
+    monthLabel: calendarMonthLabel(year, month),
+    monthKey: `${year}-${String(month + 1).padStart(2, '0')}`,
+    cells,
+    practisedDays,
+    summary
+  };
+}
+
+function calendarBodyMarkup(calendar) {
+  const cellsMarkup = calendar.cells.map((cell) => {
+    if (cell.blank) return '<span class="cal-day is-blank" aria-hidden="true"></span>';
+    const classes = `cal-day${cell.done ? ' is-done' : ''}${cell.today ? ' is-today' : ''}${cell.future ? ' is-future' : ''}${cell.selected ? ' is-selected' : ''}`;
+    const dayMarkup = `<span class="cal-num">${cell.day}</span>`;
+    if (cell.done) {
+      const minuteWord = cell.minutes === 1 ? 'minute' : 'minutes';
+      const label = `${cell.label}, ${cell.minutes} ${minuteWord} practiced. Show total minutes.`;
+      return `<button type="button" class="${classes}" role="gridcell" data-mp-cal-day="${cell.key}" data-minutes="${cell.minutes}" aria-pressed="${cell.selected ? 'true' : 'false'}"${cell.today ? ' aria-current="date"' : ''} aria-label="${esc(label)}">${dayMarkup}<span class="cal-dot" aria-hidden="true"></span></button>`;
+    }
+    const label = `${cell.label}${cell.today ? ', today' : ''}`;
+    return `<span class="${classes}" role="gridcell"${cell.today ? ' aria-current="date"' : ''} aria-label="${esc(label)}">${dayMarkup}</span>`;
+  }).join('');
+  const { summary } = calendar;
+  const stateAttrs = summary.kind === 'selected'
+    ? ` data-mp-cal-detail data-mp-cal-date="${esc(summary.key)}" data-mp-cal-minutes="${summary.minutes}"`
+    : summary.kind === 'no-data'
+      ? ' data-mp-cal-empty'
+      : summary.kind === 'empty-month'
+        ? ' data-mp-cal-empty-month'
+        : ' data-mp-cal-hint';
+  return `
+      <div class="streak-calendar mp-cal-grid" role="grid" aria-label="${esc(`${calendar.monthLabel} practice calendar. ${calendar.practisedDays} ${dayWord(calendar.practisedDays)} marked.`)}">
+        <div class="cal-weekdays" role="row">${CAL_WEEKDAYS.map((letter, index) => `<span role="columnheader" aria-label="${CAL_WEEKDAY_NAMES[index]}">${letter}</span>`).join('')}</div>
+        <div class="cal-grid" role="rowgroup">${cellsMarkup}</div>
+      </div>
+      <p class="mp-cal-line mp-cal-line-${summary.kind}" data-mp-cal-line data-mp-cal-state="${summary.kind}"${stateAttrs} aria-live="polite">${esc(summary.text)}</p>`;
+}
+
+function calendarCardMarkup(calendar) {
+  return `
+    <section class="sheet mp-calendar-card" aria-labelledby="mp-calendar-title" data-mp-calendar data-mp-cal-month-key="${calendar.monthKey}">
+      <div class="section-head mp-cal-head">
+        <div>
+          <p class="eyebrow">Practice days</p>
+          <h2 id="mp-calendar-title">Practice calendar</h2>
+        </div>
+      </div>
+      <div class="mp-cal-nav" role="group" aria-label="Change month">
+        <button type="button" class="mp-cal-arrow" data-mp-cal-prev aria-label="Previous month" title="Previous month">${icon('arrowLeft')}</button>
+        <span class="tag tag-yellow mp-cal-month" data-mp-cal-month aria-live="polite">${esc(calendar.monthLabel)}</span>
+        <button type="button" class="mp-cal-arrow" data-mp-cal-next aria-label="Next month" title="Next month">${icon('arrowRight')}</button>
+      </div>
+      <div data-mp-cal-body>${calendarBodyMarkup(calendar)}</div>
+    </section>`;
+}
+
+function bindPracticeCalendar(view, state, entries, todayKey) {
+  const card = view.querySelector('[data-mp-calendar]');
+  if (!card) return;
+  const body = card.querySelector('[data-mp-cal-body]');
+  const monthEl = card.querySelector('[data-mp-cal-month]');
+  if (!body || !monthEl) return;
+  const paint = () => {
+    const calendar = buildPracticeCalendar(state.year, state.month, entries, todayKey, state.selectedKey);
+    card.dataset.mpCalMonthKey = calendar.monthKey;
+    monthEl.textContent = calendar.monthLabel;
+    body.innerHTML = calendarBodyMarkup(calendar);
+  };
+  const moveMonth = (delta) => {
+    const next = new Date(state.year, state.month + delta, 1, 12, 0, 0, 0);
+    state.year = next.getFullYear();
+    state.month = next.getMonth();
+    state.selectedKey = '';
+    paint();
+  };
+  card.querySelector('[data-mp-cal-prev]')?.addEventListener('click', () => moveMonth(-1));
+  card.querySelector('[data-mp-cal-next]')?.addEventListener('click', () => moveMonth(1));
+  body.addEventListener('click', (event) => {
+    const button = event.target && typeof event.target.closest === 'function'
+      ? event.target.closest('[data-mp-cal-day]')
+      : null;
+    if (!button || !body.contains(button)) return;
+    const key = button.dataset.mpCalDay || '';
+    if (!key) return;
+    state.selectedKey = key;
+    paint();
+    const again = body.querySelector(`[data-mp-cal-day="${key}"]`);
+    if (again && typeof again.focus === 'function') again.focus({ preventScroll: true });
+  });
+}
+
 export function renderMyProgress(view) {
   const now = new Date();
   const extras = getExtras(now);
@@ -336,6 +494,10 @@ export function renderMyProgress(view) {
       <span class="mp-minute-letter" aria-hidden="true">${esc(day.letter)}</span>
     </div>`;
   }).join('');
+
+  const calendarState = { year: now.getFullYear(), month: now.getMonth(), selectedKey: '' };
+  const practiceCalendar = buildPracticeCalendar(calendarState.year, calendarState.month, practice.entries, practice.todayKey, calendarState.selectedKey);
+  const practiceCalendarMarkup = calendarCardMarkup(practiceCalendar);
 
   view.innerHTML = `
     ${detailTopbar('#/me', 'Me', '<span class="top-chip"><span class="top-chip-dot" aria-hidden="true"></span>Saved on this phone</span>')}
@@ -518,6 +680,8 @@ export function renderMyProgress(view) {
         : `${thisWeekDone} ${dayWord(thisWeekDone)} this week. Keep it going.`}</p>
     </section>
 
+    ${practiceCalendarMarkup}
+
     <section class="sheet mp-recent-card" aria-labelledby="mp-recent-title" data-mp-recent>
       <div class="section-head">
         <div>
@@ -544,6 +708,7 @@ export function renderMyProgress(view) {
   const pickResult = view.querySelector('[data-pick-result]');
 
   bindProgressPrint(view);
+  bindPracticeCalendar(view, calendarState, practice.entries, practice.todayKey);
 
   view.querySelectorAll('[data-mp-status-chip]').forEach((chip) => {
     chip.addEventListener('click', () => {

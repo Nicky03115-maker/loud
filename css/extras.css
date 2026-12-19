@@ -1021,6 +1021,7 @@
 .mp-tiles-card,
 .mp-minutes-card,
 .mp-week-card,
+.mp-calendar-card,
 .mp-recent-card,
 .mp-pick-card {
   margin-bottom: 16px;
@@ -1035,6 +1036,7 @@
 .mp-tiles-card .section-head,
 .mp-minutes-card .section-head,
 .mp-week-card .section-head,
+.mp-calendar-card .section-head,
 .mp-recent-card .section-head,
 .mp-pick-card .section-head {
   align-items: flex-start;
@@ -1702,6 +1704,7 @@
 @media print {
   .mp-notes-card,
   .mp-top-card,
+  .mp-calendar-card,
   [data-mp-total-time] {
     display: none !important;
   }
@@ -4666,6 +4669,119 @@ html[data-theme='contrast'] .prog-diagram .fret-finger {
 
 .mp-practice-empty {
   margin: 2px 0 0;
+}
+
+/* My progress: Practice calendar */
+.mp-calendar-card .mp-cal-head {
+  margin-bottom: 10px;
+}
+
+.mp-cal-nav {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+
+.mp-cal-arrow {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card-2);
+  color: var(--ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mp-cal-arrow .icon {
+  width: 19px;
+  height: 19px;
+}
+
+.mp-cal-arrow:hover,
+.mp-cal-arrow:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.mp-cal-arrow:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mp-cal-arrow:active {
+  transform: translateY(1px);
+}
+
+.mp-cal-month {
+  justify-self: center;
+  min-width: 0;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+
+.mp-calendar-card .streak-calendar {
+  margin: 0;
+}
+
+.mp-calendar-card .cal-day {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mp-calendar-card button.cal-day {
+  cursor: pointer;
+}
+
+.mp-calendar-card .cal-day.is-today {
+  border-color: var(--yellow);
+  outline: 2px solid var(--yellow);
+  outline-offset: 1px;
+}
+
+.mp-calendar-card .cal-day.is-selected {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.mp-calendar-card .cal-day.is-done:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mp-calendar-card .cal-day.is-today:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+.mp-cal-line {
+  min-height: 1.4em;
+  margin: 10px 2px 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.mp-cal-line-no-data,
+.mp-cal-line-empty-month {
+  color: var(--ink-soft);
+}
+
+.mp-cal-line-selected {
+  color: var(--ink);
+  font-weight: 600;
 }
 
 @media (max-width: 340px) {
