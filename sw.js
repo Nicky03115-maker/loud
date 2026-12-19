@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v281 adds 4/4, 3/4 and 6/8 time signatures to the metronome.
-const CACHE_VERSION = 'loud-shell-v281';
+// v282 adds song batch 99: 100 songs across five fresh regional lanes.
+const CACHE_VERSION = 'loud-shell-v282';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -294,6 +294,8 @@ const APP_SHELL = [
   './js/song-expansion99-charts.js',
   './js/song-expansion100-defs.js',
   './js/song-expansion100-charts.js',
+  './js/song-expansion101-defs.js',
+  './js/song-expansion101-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
