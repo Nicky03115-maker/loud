@@ -19,7 +19,7 @@ const A_BARRE = {
 export const GRADE5_LESSONS = [
   {
     id: 'grade5-barre-slide',
-    number: 44,
+    number: 52,
     grade: 5,
     title: 'Barre chords: slide the same shape',
     subtitle: 'F to G to A with one hand shape',
@@ -84,7 +84,7 @@ export const GRADE5_LESSONS = [
   },
   {
     id: 'grade5-power-strings',
-    number: 45,
+    number: 53,
     grade: 5,
     title: 'Power chords across strings',
     subtitle: 'Move from the low E to the A and D strings',
@@ -149,7 +149,7 @@ export const GRADE5_LESSONS = [
   },
   {
     id: 'grade5-palm-mute-control',
-    number: 46,
+    number: 54,
     grade: 5,
     title: 'Palm muting: chug, then let go',
     subtitle: 'Control the short and long sound',
@@ -213,7 +213,7 @@ export const GRADE5_LESSONS = [
   },
   {
     id: 'grade5-string-mute',
-    number: 47,
+    number: 55,
     grade: 5,
     title: 'String muting: keep extra strings quiet',
     subtitle: 'Stop noise you do not want',
@@ -279,7 +279,7 @@ export const GRADE5_LESSONS = [
   },
   {
     id: 'grade5-hammer-pull',
-    number: 48,
+    number: 56,
     grade: 5,
     title: 'Hammer-ons and pull-offs: connect notes',
     subtitle: 'Play more notes with one pick',
@@ -342,7 +342,7 @@ export const GRADE5_LESSONS = [
   },
   {
     id: 'grade5-slides-bends',
-    number: 49,
+    number: 57,
     grade: 5,
     title: 'Slides and easy bends on acoustic',
     subtitle: 'Make notes sing without big bends',
@@ -404,7 +404,7 @@ export const GRADE5_LESSONS = [
   },
   {
     id: 'grade5-pentatonic-lead',
-    number: 50,
+    number: 58,
     grade: 5,
     title: 'Pentatonic lead pattern',
     subtitle: 'A repeating rock lead shape up the neck',
@@ -467,7 +467,7 @@ export const GRADE5_LESSONS = [
   },
   {
     id: 'grade5-rock-riff',
-    number: 51,
+    number: 59,
     grade: 5,
     title: 'Build a simple rock riff',
     subtitle: 'Power chords with a beat and a rest',
@@ -531,7 +531,7 @@ export const GRADE5_LESSONS = [
   },
   {
     id: 'grade5-steady-beat',
-    number: 52,
+    number: 60,
     grade: 5,
     title: 'Play with a steady beat',
     subtitle: 'Eighth notes and no rushing',
@@ -599,7 +599,7 @@ export const GRADE5_LESSONS = [
   },
   {
     id: 'grade5-backing-track',
-    number: 53,
+    number: 61,
     grade: 5,
     title: 'Play along with a backing track',
     subtitle: 'Join the music and keep going',
@@ -666,7 +666,7 @@ export const GRADE5_LESSONS = [
   },
   {
     id: 'grade5-song-riff',
-    number: 54,
+    number: 62,
     grade: 5,
     title: 'Real song riff: Blew by Nirvana',
     subtitle: 'Play a real grunge riff from the song library',
@@ -731,7 +731,7 @@ export const GRADE5_LESSONS = [
   },
   {
     id: 'grade5-graduation',
-    number: 55,
+    number: 63,
     grade: 5,
     title: 'Graduation: perform a full song',
     subtitle: 'Put Grade 5 together and earn your badge',

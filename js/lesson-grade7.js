@@ -51,7 +51,7 @@ const A5_TWO = {
 export const GRADE7_LESSONS = [
   {
     id: 'grade7-drop-d',
-    number: 68,
+    number: 76,
     grade: 7,
     title: 'Drop D tuning: one finger, big power',
     subtitle: 'Retune string 6 and play one-finger power chords',
@@ -121,7 +121,7 @@ export const GRADE7_LESSONS = [
   },
   {
     id: 'grade7-arpeggios',
-    number: 69,
+    number: 77,
     grade: 7,
     title: 'Arpeggios: pick a chord one string at a time',
     subtitle: 'Open chords first, from low string to high',
@@ -191,7 +191,7 @@ export const GRADE7_LESSONS = [
   },
   {
     id: 'grade7-double-stops',
-    number: 70,
+    number: 78,
     grade: 7,
     title: 'Double stops: two notes, one shape',
     subtitle: 'Play 2-note power shapes and slide them',
@@ -260,7 +260,7 @@ export const GRADE7_LESSONS = [
   },
   {
     id: 'grade7-thrash-gallop',
-    number: 71,
+    number: 79,
     grade: 7,
     title: 'Thrash gallop: down-pick long-short-short',
     subtitle: 'A palm-muted gallop from slow to fast',
@@ -330,7 +330,7 @@ export const GRADE7_LESSONS = [
   },
   {
     id: 'grade7-tremolo-picking',
-    number: 72,
+    number: 80,
     grade: 7,
     title: 'Tremolo picking: fast picks, short bursts',
     subtitle: 'A relaxed wrist on one note',
@@ -397,7 +397,7 @@ export const GRADE7_LESSONS = [
   },
   {
     id: 'grade7-pinch-harmonics',
-    number: 73,
+    number: 81,
     grade: 7,
     title: 'Pinch harmonics: make the squeal',
     subtitle: 'Pick a note and touch the string with your thumb',
@@ -463,7 +463,7 @@ export const GRADE7_LESSONS = [
   },
   {
     id: 'grade7-sweep-picking',
-    number: 74,
+    number: 82,
     grade: 7,
     title: 'Sweep picking: one smooth motion',
     subtitle: 'Across 2 strings, then 3 strings, slow',
@@ -534,7 +534,7 @@ export const GRADE7_LESSONS = [
   },
   {
     id: 'grade7-two-hand-tapping',
-    number: 75,
+    number: 83,
     grade: 7,
     title: 'Two-hand tapping: one slow phrase',
     subtitle: 'Pick, tap and pull off on one string',
@@ -601,7 +601,7 @@ export const GRADE7_LESSONS = [
   },
   {
     id: 'grade7-hybrid-picking',
-    number: 76,
+    number: 84,
     grade: 7,
     title: 'Hybrid picking: pick and fingers together',
     subtitle: 'A simple pattern on open Em',
@@ -670,7 +670,7 @@ export const GRADE7_LESSONS = [
   },
   {
     id: 'grade7-band-time',
-    number: 77,
+    number: 85,
     grade: 7,
     title: 'Playing in a band: keep time and count',
     subtitle: 'Hold the beat and count rests',
@@ -738,7 +738,7 @@ export const GRADE7_LESSONS = [
   },
   {
     id: 'grade7-write-riff',
-    number: 78,
+    number: 86,
     grade: 7,
     title: 'Write your own riff',
     subtitle: 'A 4-bar riff with power chords and palm mutes',
@@ -805,7 +805,7 @@ export const GRADE7_LESSONS = [
   },
   {
     id: 'grade7-learn-by-ear',
-    number: 79,
+    number: 87,
     grade: 7,
     title: 'Learning by ear: find a riff',
     subtitle: 'Listen, hum and test notes on one string',

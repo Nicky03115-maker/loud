@@ -116,35 +116,35 @@ const DRILL_DEFS = {
   },
   'faster-changes': {
     title: 'Faster changes',
-    subtitle: 'Lesson 14 drill · Em → A → D → E',
+    subtitle: 'Lesson 23 drill · Em → A → D → E',
     description: 'Change chord on each block. Keep your hand moving and your thumb behind the neck.',
     bpm: 80,
     build: () => chordSequence(['Em', 'A', 'D', 'E', 'Em', 'A', 'D', 'E'], 2)
   },
   'down-up-strums': {
     title: 'Down and up strums',
-    subtitle: 'Lesson 15 drill · hold Em and G',
+    subtitle: 'Lesson 24 drill · hold Em and G',
     description: 'Strum each chord for one bar with down and up strokes. Keep your wrist loose.',
     bpm: 72,
     build: () => chordSequence(['Em', 'G', 'Em', 'G'], 4)
   },
   'palm-mute-grooves': {
     title: 'Palm-mute groove',
-    subtitle: 'Lesson 16 drill · chug E5',
+    subtitle: 'Lesson 25 drill · chug E5',
     description: 'Chug E5 on each block. Keep each chug short and steady.',
     bpm: 80,
     build: () => chordSequence(Array.from({ length: 8 }, () => 'E5'), 1)
   },
   'move-power-chords': {
     title: 'Move the power chord',
-    subtitle: 'Lesson 17 drill · E5 → G5 → A5 → G5',
+    subtitle: 'Lesson 26 drill · E5 → G5 → A5 → G5',
     description: 'Play each power chord on its block. Keep only the low strings ringing.',
     bpm: 80,
     build: () => chordSequence(['E5', 'G5', 'A5', 'G5', 'E5', 'G5', 'A5', 'G5'], 2)
   },
   'count-rhythm': {
     title: 'Count four bars',
-    subtitle: 'Lesson 18 drill · Em, one bar each',
+    subtitle: 'Lesson 27 drill · Em, one bar each',
     description: 'Strum the pattern down, down-up, down, down-up on each bar. Count 1 and 2 and 3 and 4 and.',
     bpm: 72,
     build: () => chordPattern([[0, 'Em'], [4, 'Em'], [8, 'Em'], [12, 'Em']])
@@ -158,28 +158,28 @@ const DRILL_DEFS = {
   },
   'first-full-song': {
     title: 'Open Road',
-    subtitle: 'Lesson 20 drill · the short version',
+    subtitle: 'Lesson 29 drill · the short version',
     description: 'Play the whole song with Easy chords. Strum each chord for one bar.',
     bpm: 76,
     build: () => chordSequence(OPEN_ROAD_SHORT, 4)
   },
   'grade2-set': {
     title: 'Grade 2 set',
-    subtitle: 'Lesson 21 drill · song, strum, riff',
+    subtitle: 'Lesson 31 drill · song, strum, riff',
     description: 'Play Open Road chords, then your rock riff. Keep going between pieces.',
     bpm: 76,
     build: () => chordSequence(['C', 'G', 'Am', 'F', 'E5', 'E5', 'G5', 'E5', 'E5', 'A5', 'G5', 'E5'], 2)
   },
   'barre-chords': {
     title: 'Barre chord slide',
-    subtitle: 'Lesson 22 drill · F → G → A → G → F',
+    subtitle: 'Lesson 32 drill · F → G → A → G → F',
     description: 'Hold Full F, G and A or use the Easy shape shown. Strum each block.',
     bpm: 64,
     build: () => chordSequence(['F', 'G', 'A', 'G', 'F'], 2)
   },
   'pentatonic-solo': {
     title: 'First solo phrase',
-    subtitle: 'Lesson 23 drill · B 3, B 0, G 2, B 3, e 3, e 0',
+    subtitle: 'Lesson 33 drill · B 3, B 0, G 2, B 3, e 3, e 0',
     description: 'Play each note on its block. 0 means open string. Repeat the phrase twice.',
     bpm: 76,
     build: () => notePattern([
@@ -189,7 +189,7 @@ const DRILL_DEFS = {
   },
   'hammer-pull-offs': {
     title: 'Hammer-on and pull-off',
-    subtitle: 'Lesson 24 drill · D string 2 ↔ 3',
+    subtitle: 'Lesson 34 drill · D string 2 ↔ 3',
     description: 'Hammer up from fret 2 to 3. Pull off back to 2. Play each note on its block.',
     bpm: 72,
     build: () => notePattern([
@@ -199,7 +199,7 @@ const DRILL_DEFS = {
   },
   'slides-bends': {
     title: 'Slides on the A string',
-    subtitle: 'Lesson 25 drill · slide 2 → 3 → 4 → 3 → 2',
+    subtitle: 'Lesson 35 drill · slide 2 → 3 → 4 → 3 → 2',
     description: 'Slide between the notes on the blocks. Keep your finger on the string.',
     bpm: 72,
     build: () => notePattern([
@@ -209,42 +209,42 @@ const DRILL_DEFS = {
   },
   'mute-strings': {
     title: 'Mute and chug',
-    subtitle: 'Lesson 26 drill · E5 and D5',
+    subtitle: 'Lesson 36 drill · E5 and D5',
     description: 'Play each chord on its block. Keep the thin strings quiet with your palm.',
     bpm: 80,
     build: () => chordSequence(['E5', 'E5', 'D5', 'E5', 'E5', 'E5', 'D5', 'E5'], 1)
   },
   'full-song-open-road': {
     title: 'Open Road',
-    subtitle: 'Lesson 28 drill · full song',
+    subtitle: 'Lesson 38 drill · full song',
     description: 'Play the full song from intro to outro. Keep going if you miss a chord.',
     bpm: 76,
     build: () => chordSequence(OPEN_ROAD_FULL, 4)
   },
   'first-gig': {
     title: 'First gig set',
-    subtitle: 'Lesson 29 drill · warm-up, song, riff, barre',
+    subtitle: 'Lesson 39 drill · warm-up, song, riff, barre',
     description: 'Play your set from start to finish. Keep your hand moving between pieces.',
     bpm: 76,
     build: () => chordSequence(['Em', 'A', 'D', 'E', 'C', 'G', 'Am', 'F', 'E5', 'G5', 'A5', 'G5', 'F', 'G', 'A', 'G', 'F'], 2)
   },
   'grade4-barre-strength': {
     title: 'Barre strength',
-    subtitle: 'Lesson 30 drill · F → Bm → F → Bm',
+    subtitle: 'Lesson 40 drill · F → Bm → F → Bm',
     description: 'Hold each barre chord on its block. Use the Easy shape if you need it.',
     bpm: 64,
     build: () => chordSequence(['F', 'Bm', 'F', 'Bm'], 2)
   },
   'grade4-power-shapes': {
     title: 'Power chord run',
-    subtitle: 'Lesson 31 drill · E5 → G5 → A5 → C5 → A5 → G5 → E5',
+    subtitle: 'Lesson 41 drill · E5 → G5 → A5 → C5 → A5 → G5 → E5',
     description: 'Play each power chord on its block. Keep only the low strings ringing.',
     bpm: 80,
     build: () => chordSequence(['E5', 'G5', 'A5', 'C5', 'A5', 'G5', 'E5'], 2)
   },
   'grade4-pentatonic-neck': {
     title: 'Pentatonic lick',
-    subtitle: 'Lesson 32 drill · 5th-fret box',
+    subtitle: 'Lesson 42 drill · 5th-fret box',
     description: 'Play each note on its block. Use fingers 1 and 3.',
     bpm: 76,
     build: () => notePattern([
@@ -255,7 +255,7 @@ const DRILL_DEFS = {
   },
   'grade4-bends-vibrato': {
     title: 'Bend and hold',
-    subtitle: 'Lesson 33 drill · G string 2 and 4',
+    subtitle: 'Lesson 43 drill · G string 2 and 4',
     description: 'Play each note on its block. Bend up to the higher note, then hold the lower note with vibrato.',
     bpm: 72,
     build: () => notePattern([
@@ -265,7 +265,7 @@ const DRILL_DEFS = {
   },
   'grade4-hammer-riff': {
     title: 'Hammer riff',
-    subtitle: 'Lesson 34 drill · D 2-3 and G 2-4',
+    subtitle: 'Lesson 44 drill · D 2-3 and G 2-4',
     description: 'Play each note on its block. Hammer up and pull off back down.',
     bpm: 80,
     build: () => notePattern([
@@ -275,14 +275,14 @@ const DRILL_DEFS = {
   },
   'grade4-palm-mute-chug': {
     title: 'Chug groove',
-    subtitle: 'Lesson 35 drill · E5 and G5',
+    subtitle: 'Lesson 45 drill · E5 and G5',
     description: 'Play each chord on its block. Keep the chugs short and tight with your palm.',
     bpm: 84,
     build: () => chordSequence(['E5', 'E5', 'G5', 'E5', 'E5', 'A5', 'G5', 'E5'], 1)
   },
   'grade4-arpeggios': {
     title: 'Em arpeggio',
-    subtitle: 'Lesson 36 drill · pick strings 6 to 1',
+    subtitle: 'Lesson 46 drill · pick strings 6 to 1',
     description: 'Play each note on its block. Pick one string at a time and let it ring.',
     bpm: 72,
     build: () => notePattern([
@@ -292,70 +292,70 @@ const DRILL_DEFS = {
   },
   'grade4-strum-feel': {
     title: 'Accent groove',
-    subtitle: 'Lesson 37 drill · G → D → Em → C',
+    subtitle: 'Lesson 47 drill · G → D → Em → C',
     description: 'Strum each chord on its block. Accent beats 1 and 3 and keep the swing relaxed.',
     bpm: 84,
     build: () => chordPattern([[0, 'G'], [2, 'G'], [4, 'D'], [6, 'D'], [8, 'Em'], [10, 'Em'], [12, 'C'], [14, 'C']])
   },
   'grade4-ear-training': {
     title: 'Ear check',
-    subtitle: 'Lesson 38 drill · G → D → Em → C',
+    subtitle: 'Lesson 48 drill · G → D → Em → C',
     description: 'Play each chord on its block. Listen to the chord change and keep it steady.',
     bpm: 76,
     build: () => chordSequence(['G', 'D', 'Em', 'C', 'G', 'D', 'Em', 'C'], 2)
   },
   'grade4-metronome': {
     title: 'Steady click',
-    subtitle: 'Lesson 39 drill · Em and G at 70 BPM',
+    subtitle: 'Lesson 49 drill · Em and G at 70 BPM',
     description: 'Play each chord on its block. Keep your strum even with the beat.',
     bpm: 70,
     build: () => chordSequence(['Em', 'Em', 'G', 'G', 'Em', 'Em', 'G', 'G'], 2)
   },
   'grade4-tone-rig': {
     title: 'Tone check',
-    subtitle: 'Lesson 40 drill · E5 → A5 → G5 → D5',
+    subtitle: 'Lesson 50 drill · E5 → A5 → G5 → D5',
     description: 'Play each power chord on its block. Listen for a clear rock tone.',
     bpm: 80,
     build: () => chordSequence(['E5', 'A5', 'G5', 'D5', 'E5', 'A5', 'G5', 'D5'], 2)
   },
   'grade4-graduation': {
     title: 'Graduation run',
-    subtitle: 'Lesson 41 drill · chords, power chords and barre',
+    subtitle: 'Lesson 51 drill · chords, power chords and barre',
     description: 'Play the full graduation run. Keep going between each part.',
     bpm: 80,
     build: () => chordSequence(['C', 'G', 'Am', 'F', 'E5', 'G5', 'A5', 'B5', 'F', 'G', 'A', 'G', 'F'], 2)
   },
   'grade5-barre-slide': {
     title: 'Barre slide',
-    subtitle: 'Lesson 42 drill · F → G → A → G → F',
+    subtitle: 'Lesson 52 drill · F → G → A → G → F',
     description: 'Slide the same barre shape up and down the neck. Strum each chord on its block.',
     bpm: 64,
     build: () => chordSequence(['F', 'G', 'A', 'G', 'F'], 2)
   },
   'grade5-power-strings': {
     title: 'Across the strings',
-    subtitle: 'Lesson 43 drill · low E, A and D strings',
+    subtitle: 'Lesson 53 drill · low E, A and D strings',
     description: 'Play each power chord on its block. Keep only the 3 chord strings ringing.',
     bpm: 80,
     build: () => chordSequence(['E5', 'G5', 'A5', 'C5', 'D5', 'C5', 'A5', 'E5'], 2)
   },
   'grade5-palm-mute-control': {
     title: 'Mute and ring',
-    subtitle: 'Lesson 44 drill · chug E5, ring G5 and A5',
+    subtitle: 'Lesson 54 drill · chug E5, ring G5 and A5',
     description: 'Palm mute the E5 chugs and let G5 and A5 ring. Keep the beat steady.',
     bpm: 80,
     build: () => chordSequence(['E5', 'E5', 'G5', 'G5', 'E5', 'E5', 'A5', 'A5'], 2)
   },
   'grade5-string-mute': {
     title: 'Clean strings',
-    subtitle: 'Lesson 45 drill · E5 → G5 → A5 → G5 → E5',
+    subtitle: 'Lesson 55 drill · E5 → G5 → A5 → G5 → E5',
     description: 'Play each power chord cleanly. Keep the extra strings quiet with a light touch.',
     bpm: 80,
     build: () => chordSequence(['E5', 'G5', 'A5', 'G5', 'E5', 'A5', 'G5', 'E5'], 2)
   },
   'grade5-hammer-pull': {
     title: 'Connected riff',
-    subtitle: 'Lesson 46 drill · A string 5-7 and D string 5-7',
+    subtitle: 'Lesson 56 drill · A string 5-7 and D string 5-7',
     description: 'Hammer up from fret 5 to 7. Pull off back to 5. Play each note on its block.',
     bpm: 76,
     build: () => notePattern([
@@ -365,7 +365,7 @@ const DRILL_DEFS = {
   },
   'grade5-slides-bends': {
     title: 'Slide on the G string',
-    subtitle: 'Lesson 47 drill · G string 2 ↔ 4',
+    subtitle: 'Lesson 57 drill · G string 2 ↔ 4',
     description: 'Slide between the notes on the blocks. Keep your finger on the string and use a small bend.',
     bpm: 72,
     build: () => notePattern([
@@ -375,7 +375,7 @@ const DRILL_DEFS = {
   },
   'grade5-pentatonic-lead': {
     title: 'Pentatonic lead pattern',
-    subtitle: 'Lesson 48 drill · A minor pentatonic climb',
+    subtitle: 'Lesson 58 drill · A minor pentatonic climb',
     description: 'Play each note on its block. Use fingers 1 and 3, and finger 4 on fret 8.',
     bpm: 72,
     build: () => notePattern([
@@ -386,14 +386,14 @@ const DRILL_DEFS = {
   },
   'grade5-rock-riff': {
     title: 'Rock riff',
-    subtitle: 'Lesson 49 drill · E5 E5 G5 E5 A5 A5 G5 E5',
+    subtitle: 'Lesson 59 drill · E5 E5 G5 E5 A5 A5 G5 E5',
     description: 'Play each power chord on its block. Keep the rests silent and the beat even.',
     bpm: 84,
     build: () => chordSequence(['E5', 'E5', 'G5', 'E5', 'A5', 'A5', 'G5', 'E5'], 2)
   },
   'grade5-steady-beat': {
     title: 'Steady eighth notes',
-    subtitle: 'Lesson 50 drill · Em → G at 70 BPM',
+    subtitle: 'Lesson 60 drill · Em → G at 70 BPM',
     description: 'Strum each block in time. Count 1 and 2 and 3 and 4 and.',
     bpm: 70,
     build: () => chordPattern([
@@ -403,21 +403,21 @@ const DRILL_DEFS = {
   },
   'grade5-backing-track': {
     title: 'Backing track run',
-    subtitle: 'Lesson 51 drill · E5, G5 and A5 with the beat',
+    subtitle: 'Lesson 61 drill · E5, G5 and A5 with the beat',
     description: 'Play each chord on its block. Keep going with the beat and join back on beat 1.',
     bpm: 76,
     build: () => chordSequence(['E5', 'G5', 'E5', 'G5', 'E5', 'A5', 'E5', 'G5'], 4)
   },
   'grade5-song-riff': {
     title: 'Blew riff',
-    subtitle: 'Lesson 52 drill · E5 → G5 → A5 → G5',
+    subtitle: 'Lesson 62 drill · E5 → G5 → A5 → G5',
     description: 'Play the real Blew riff. Keep the low strings tight and the beat even.',
     bpm: 80,
     build: () => chordSequence(['E5', 'G5', 'A5', 'G5', 'E5', 'G5', 'A5', 'E5'], 2)
   },
   'grade5-graduation': {
     title: 'Grade 5 graduation run',
-    subtitle: 'Lesson 53 drill · power chords and a full song',
+    subtitle: 'Lesson 63 drill · power chords and a full song',
     description: 'Play the full graduation run. Keep going and join back on the next bar.',
     bpm: 80,
     build: () => chordSequence(['E5', 'F#5', 'G5', 'E5', 'E5', 'G5', 'A5', 'G5', 'C5', 'A5', 'G5', 'E5'], 2)

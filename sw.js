@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v332 adds 100 new songs in five fresh lanes (expansion 126).
-const CACHE_VERSION = 'loud-shell-v332';
+// v333 adds 8 beginner lessons at the end of Grade 1.
+const CACHE_VERSION = 'loud-shell-v333';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -63,6 +63,7 @@ const APP_SHELL = [
   './js/goals.js',
   './js/icons.js',
   './js/lane-engine.js',
+  './js/lesson-beginner.js',
   './js/lesson-grade5.js',
   './js/lesson-grade6.js',
   './js/lesson-grade7.js',

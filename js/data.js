@@ -3,6 +3,7 @@
 
 import { createSongLibrary } from './song-library.js';
 import { buildCatalogSongs, augmentSong } from './song-catalog.js';
+import { BEGINNER_LESSONS } from './lesson-beginner.js';
 import { GRADE5_LESSONS } from './lesson-grade5.js';
 import { GRADE6_LESSONS } from './lesson-grade6.js';
 import { GRADE7_LESSONS } from './lesson-grade7.js';
@@ -1133,9 +1134,10 @@ export const LESSONS = [
       tip: 'Keep your wrist loose and say each pattern out loud.'
     }
   },
+  ...BEGINNER_LESSONS,
   {
     id: 'faster-changes',
-    number: 15,
+    number: 23,
     grade: 2,
     title: 'Faster chord changes',
     subtitle: 'Keep your hand moving between Em, A, D and E',
@@ -1200,7 +1202,7 @@ export const LESSONS = [
   },
   {
     id: 'down-up-strums',
-    number: 16,
+    number: 24,
     grade: 2,
     title: 'Down and up strums',
     subtitle: 'Add upstrokes to your strumming',
@@ -1256,7 +1258,7 @@ export const LESSONS = [
   },
   {
     id: 'palm-mute-grooves',
-    number: 17,
+    number: 25,
     grade: 2,
     title: 'Palm-muted grooves',
     subtitle: 'Turn chugs into a rock groove',
@@ -1313,7 +1315,7 @@ export const LESSONS = [
   },
   {
     id: 'move-power-chords',
-    number: 18,
+    number: 26,
     grade: 2,
     title: 'Move your power chords',
     subtitle: 'E5, F5, G5 and A5',
@@ -1369,7 +1371,7 @@ export const LESSONS = [
   },
   {
     id: 'count-rhythm',
-    number: 19,
+    number: 27,
     grade: 2,
     title: 'Count rhythm',
     subtitle: 'Count 1 and 2 and 3 and 4 and',
@@ -1428,7 +1430,7 @@ export const LESSONS = [
   },
   {
     id: 'first-rock-riffs',
-    number: 20,
+    number: 28,
     grade: 2,
     title: 'Your first rock riffs',
     subtitle: 'Short practice patterns on the low strings',
@@ -1485,7 +1487,7 @@ export const LESSONS = [
   },
   {
     id: 'first-full-song',
-    number: 21,
+    number: 29,
     grade: 2,
     title: 'Your first full song',
     subtitle: 'Play Open Road with Easy chords',
@@ -1545,7 +1547,7 @@ export const LESSONS = [
   },
   {
     id: 'what-a-capo-does',
-    number: 22,
+    number: 30,
     grade: 2,
     title: 'What a capo does',
     subtitle: 'Clamp the strings to play higher keys',
@@ -1602,7 +1604,7 @@ export const LESSONS = [
   },
   {
     id: 'grade2-set',
-    number: 23,
+    number: 31,
     grade: 2,
     title: 'Play a Grade 2 set',
     subtitle: 'Chords, strumming, power chords and a riff',
@@ -1667,7 +1669,7 @@ export const LESSONS = [
   },
   {
     id: 'barre-chords',
-    number: 24,
+    number: 32,
     grade: 3,
     title: 'Barre chords: F shape and move it',
     subtitle: 'One finger across six strings',
@@ -1728,7 +1730,7 @@ export const LESSONS = [
   },
   {
     id: 'pentatonic-solo',
-    number: 25,
+    number: 33,
     grade: 3,
     title: 'The minor pentatonic scale',
     subtitle: 'Five notes and your first rock solo shape',
@@ -1787,7 +1789,7 @@ export const LESSONS = [
   },
   {
     id: 'hammer-pull-offs',
-    number: 26,
+    number: 34,
     grade: 3,
     title: 'Hammer-ons and pull-offs',
     subtitle: 'Two notes with one pick stroke',
@@ -1843,7 +1845,7 @@ export const LESSONS = [
   },
   {
     id: 'slides-bends',
-    number: 27,
+    number: 35,
     grade: 3,
     title: 'Slides and bends',
     subtitle: 'Make the string sing',
@@ -1903,7 +1905,7 @@ export const LESSONS = [
   },
   {
     id: 'mute-strings',
-    number: 28,
+    number: 36,
     grade: 3,
     title: 'Mute unwanted strings',
     subtitle: 'Let only the right strings ring',
@@ -1960,7 +1962,7 @@ export const LESSONS = [
   },
   {
     id: 'amp-eq-tone',
-    number: 29,
+    number: 37,
     grade: 3,
     title: 'Amp and tone',
     subtitle: 'Shape your sound with the knobs',
@@ -2018,7 +2020,7 @@ export const LESSONS = [
   },
   {
     id: 'full-song-open-road',
-    number: 30,
+    number: 38,
     grade: 3,
     title: 'Play a full song end to end',
     subtitle: 'Open Road, from intro to outro',
@@ -2078,7 +2080,7 @@ export const LESSONS = [
   },
   {
     id: 'first-gig',
-    number: 31,
+    number: 39,
     grade: 3,
     title: 'Your first gig',
     subtitle: 'Put your set together and play it',
@@ -2144,7 +2146,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-barre-strength',
-    number: 32,
+    number: 40,
     grade: 4,
     title: 'Full barre chord: build strength slowly',
     subtitle: 'F and Bm, a little at a time',
@@ -2204,7 +2206,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-power-shapes',
-    number: 33,
+    number: 41,
     grade: 4,
     title: 'Power chords up the low strings',
     subtitle: 'Move one shape and keep it tight',
@@ -2263,7 +2265,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-pentatonic-neck',
-    number: 34,
+    number: 42,
     grade: 4,
     title: 'Pentatonic scale up the neck',
     subtitle: 'Five notes, higher up the fretboard',
@@ -2321,7 +2323,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-bends-vibrato',
-    number: 35,
+    number: 43,
     grade: 4,
     title: 'Bend to pitch and add vibrato',
     subtitle: 'Make one note sing',
@@ -2378,7 +2380,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-hammer-riff',
-    number: 36,
+    number: 44,
     grade: 4,
     title: 'Hammer-on and pull-off riff',
     subtitle: 'A rock riff with one pick stroke',
@@ -2435,7 +2437,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-palm-mute-chug',
-    number: 37,
+    number: 45,
     grade: 4,
     title: 'Palm mute and chug in time',
     subtitle: 'A tight rock rhythm',
@@ -2492,7 +2494,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-arpeggios',
-    number: 38,
+    number: 46,
     grade: 4,
     title: 'Arpeggios: pick chords one string at a time',
     subtitle: 'Break a chord into single notes',
@@ -2555,7 +2557,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-strum-feel',
-    number: 39,
+    number: 47,
     grade: 4,
     title: 'Strum with accents and swing',
     subtitle: 'Make the rhythm move',
@@ -2614,7 +2616,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-ear-training',
-    number: 40,
+    number: 48,
     grade: 4,
     title: 'Find notes and chords by ear',
     subtitle: 'Listen first, then play',
@@ -2674,7 +2676,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-metronome',
-    number: 41,
+    number: 49,
     grade: 4,
     title: 'Play in time with the metronome',
     subtitle: 'Steady speed, no rushing',
@@ -2733,7 +2735,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-tone-rig',
-    number: 42,
+    number: 50,
     grade: 4,
     title: 'Build a rock tone',
     subtitle: 'Amp, EQ and Tonebridge style effects',
@@ -2792,7 +2794,7 @@ export const LESSONS = [
   },
   {
     id: 'grade4-graduation',
-    number: 43,
+    number: 51,
     grade: 4,
     title: 'Graduation: play a full song',
     subtitle: 'Put it all together',
