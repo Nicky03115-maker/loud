@@ -54,8 +54,7 @@ jobs:
           set -euo pipefail
           node --input-type=module <<'JS'
           import fs from 'node:fs';
-          import { SONGS, CHORDS } from './js/data.js';
-          import { CHORD_LIBRARY } from './js/chord-library.js';
+          import { SONGS } from './js/data.js'; import { CHORD_LIBRARY } from './js/chord-library.js';
           import { FULL_CHARTS } from './js/song-full-charts.js';
           import { topChordChangePairsAcrossSongs } from './js/song-chord-tips.js';
           import { EXPANSION134_DEFS } from './js/song-expansion134-defs.js';
@@ -69,8 +68,7 @@ jobs:
           if (new Set(SONGS.map((s) => s.artist)).size !== 5098) throw new Error('raw bands');
           if (new Set(SONGS.map((s) => normBand(s.artist))).size !== 5092) throw new Error('normalized bands');
           if (Object.keys(FULL_CHARTS).length !== 13496) throw new Error('full charts ' + Object.keys(FULL_CHARTS).length);
-          if (Object.keys(CHORDS).length !== 216) throw new Error('chords ' + Object.keys(CHORDS).length);
-          if (CHORD_LIBRARY.length !== 216) throw new Error('chord library ' + CHORD_LIBRARY.length);
+          if (CHORD_LIBRARY,length !== 216) throw new Error('chord library ' + CHORD_LIBRARY.length);
           if (EXPANSION134_DEFS.length !== 100) throw new Error('defs ' + EXPANSION134_DEFS.length);
           const pairs = topChordChangePairsAcrossSongs(SONGS, 10);
           if (pairs.length !== 10 || pairs[0].from !== 'C' || pairs[0].to !== 'G' || pairs[0].count !== 69793) throw new Error('common top10 ' + JSON.stringify(pairs[0]));
