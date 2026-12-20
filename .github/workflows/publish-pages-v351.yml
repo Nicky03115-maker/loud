@@ -1,0 +1,50 @@
+name: Publish LOUD pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v351 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/dl/1797808858.4e706921c6b7b45c/w4Afhjt6Yk6Q/loud-v351.tar.gz" -o /tmp/loud-v351.tar.gz
+          echo "d399c0d1d32d2051ef5c9fb41a84ac84  /tmp/loud-v351.tar.gz" | md5sum -c -
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v351.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          grep -qF "loud-shell-v351" sw.js
+          ! grep -qF "loud-shell-v350" sw.js
+          ! grep -qF "Five short warm-ups" js/views/learn.js js/views/today.js
+          ! grep -qF "Timer with a beep" js/views/learn.js
+          ! grep -qF "1 to 3 min each" js/views/learn.js
+          ! grep -qF "full steps and timers" js/views/tools.js
+          grep -qF "One guided warm-up for small hands: 5 steps, 30 seconds each, with a countdown and no sound." js/views/today.js
+          grep -qF "One guided warm-up for small hands: 5 steps, 30 seconds each, with a countdown and no sound." js/views/learn.js
+          grep -qF "data-daily-plan-warmup-link" js/views/today.js
+          grep -qF "daily-plan-pick-link" css/daily-plan.css
+          test "$(grep -c "^  '\./" sw.js)" -eq 428
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 430
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v351"
+          git push origin HEAD:main
