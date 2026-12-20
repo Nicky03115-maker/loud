@@ -1,0 +1,87 @@
+name: Publish LOUD pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v336 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/dl/1797774522.b8020643b15380f7/wSAvhlAXz1HK/loud-v336.tar.gz" -o /tmp/loud-v336.tar.gz
+          echo "b295de015feeffcdc9698ab7e2d0271b  /tmp/loud-v336.tar.gz" | md5sum -c -
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v336.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f js/song-expansion128-defs.js
+          test -f js/song-expansion128-charts.js
+          test -f js/song-catalog.js
+          test -f js/song-full-charts.js
+          test -f js/views/songs.js
+          grep -qF "loud-shell-v336" sw.js
+          ! grep -qF "loud-shell-v335" sw.js
+          grep -qF "import { EXPANSION128_DEFS, EXPANSION128_KEYS } from './song-expansion128-defs.js';" js/song-catalog.js
+          grep -qF "...EXPANSION127_DEFS, ...EXPANSION128_DEFS," js/song-catalog.js
+          grep -qF "DEFS.push(...EXPANSION128_DEFS);" js/song-catalog.js
+          grep -qF "EXPANSION128_KEYS[def[0]]" js/song-catalog.js
+          grep -qF "import { EXPANSION128_CHARTS } from './song-expansion128-charts.js';" js/song-full-charts.js
+          grep -qF "Object.assign(FULL_CHARTS, EXPANSION128_CHARTS);" js/song-full-charts.js
+          grep -qF "import { EXPANSION128_DEFS } from '../song-expansion128-defs.js';" js/views/songs.js
+          grep -A2 -F 'const RECENT_ADDED_FILES = [' js/views/songs.js | grep -qF 'EXPANSION128_DEFS'
+          grep -qF "'./js/song-expansion128-defs.js'" sw.js
+          grep -qF "'./js/song-expansion128-charts.js'" sw.js
+          grep -qF 'Czech rock' js/song-expansion128-defs.js
+          grep -qF 'Dutch rock' js/song-expansion128-defs.js
+          grep -qF 'Pre-Chorus 2' js/song-expansion128-charts.js
+          test "$(grep -c "^  '\./" sw.js)" -eq 410
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 412
+
+      - name: Check catalog totals
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import { SONGS } from './js/data.js';
+          import { CHORD_LIBRARY } from './js/chord-library.js';
+          import { FULL_CHARTS } from './js/song-full-charts.js';
+          import { EXPANSION128_DEFS } from './js/song-expansion128-defs.js';
+          import { artistKey } from './js/playlist.js';
+          const bands = new Set(SONGS.map((s) => artistKey(s.artist)));
+          if (SONGS.length !== 12896) throw new Error('songs ' + SONGS.length);
+          if (bands.size !== 4792) throw new Error('bands ' + bands.size);
+          if (EXPANSION128_DEFS.length !== 100) throw new Error('defs ' + EXPANSION128_DEFS.length);
+          if (Object.keys(FULL_CHARTS).length !== 12896) throw new Error('charts ' + Object.keys(FULL_CHARTS).length);
+          const lib = new Map(CHORD_LIBRARY.map((c) => [c.name, c]));
+          const secs = ['Intro', 'Verse 1', 'Pre-Chorus 1', 'Chorus 1', 'Verse 2', 'Pre-Chorus 2', 'Chorus 2', 'Bridge', 'Solo', 'Chorus 3', 'Outro'];
+          for (const def of EXPANSION128_DEFS) {
+            const chart = FULL_CHARTS[def[0]];
+            if (!chart || chart.sections.length !== 11) throw new Error('sections ' + def[0]);
+            if (chart.sections.map((s) => s.name).join('|') !== secs.join('|')) throw new Error('labels ' + def[0]);
+            for (const sec of chart.sections) for (const bar of sec.bars) for (const n of bar) {
+              const c = lib.get(n);
+              if (!c || !c.shapes.some((sh) => sh.label === 'Easy')) throw new Error('chord ' + def[0] + ' ' + n);
+            }
+          }
+          JS
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v336"
+          git push origin HEAD:main
