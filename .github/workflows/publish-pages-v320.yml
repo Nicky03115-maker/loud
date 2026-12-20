@@ -78,8 +78,8 @@ jobs:
           grep -qF "Indianapolis rock" js/song-expansion120-defs.js
           grep -qF "Cincinnati rock" js/song-expansion120-defs.js
           grep -qF "Columbus rock" js/song-expansion120-defs.js
-          grep -qF "cooper-young-cadence-young-avenue-afterglow" js/song-expansion120-defs.js
-          grep -qF "merion-village-mist-merion-village-mayfly" js/song-expansion120-defs.js
+          grep -qF "Cooper Young Cadence" js/song-expansion120-defs.js
+          grep -qF "Merion Village Mayfly" js/song-expansion120-defs.js
           grep -qF "BACKUP_KEY = 'loud.backup.v1'" js/views/me.js
           grep -qF "data-backup-last" js/views/me.js
           grep -qF "Save a backup" js/views/me.js
