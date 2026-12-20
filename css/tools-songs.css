@@ -2374,6 +2374,17 @@ html[data-theme="contrast"] .lib-random-note {
   text-wrap: balance;
 }
 
+.song-more-similar {
+  position: relative;
+  max-width: 100%;
+  margin: 0 0 8px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
 .song-more {
   position: relative;
   z-index: 1;

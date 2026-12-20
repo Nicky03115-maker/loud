@@ -60,6 +60,7 @@ import {
   keyInfo,
   normalizeChordName,
   simpleKeyLabel,
+  songChordNames,
   transposedChordsForSong,
   transposedEasyChordsForSong,
   transposedEasyNames,
@@ -2280,6 +2281,41 @@ export function renderBand(view, band) {
   };
 }
 
+let SHARED_CHORD_SETS = null;
+const SHARED_CHORD_COUNTS = new Map();
+
+// Count other songs that share at least 2 chords with this song.
+function sharedChordCountFor(song) {
+  if (SHARED_CHORD_COUNTS.has(song.id)) return SHARED_CHORD_COUNTS.get(song.id);
+  if (!SHARED_CHORD_SETS) {
+    SHARED_CHORD_SETS = new Map();
+    for (const item of SONGS) {
+      const set = new Set(songChordNames(item));
+      if (set.size >= 2) SHARED_CHORD_SETS.set(item.id, set);
+    }
+  }
+  const own = SHARED_CHORD_SETS.get(song.id);
+  let count = 0;
+  if (own) {
+    for (const [id, other] of SHARED_CHORD_SETS) {
+      if (id === song.id) continue;
+      let shared = 0;
+      for (const chord of own) {
+        if (!other.has(chord)) continue;
+        shared += 1;
+        if (shared >= 2) { count += 1; break; }
+      }
+    }
+  }
+  SHARED_CHORD_COUNTS.set(song.id, count);
+  return count;
+}
+
+function sharedChordLineMarkup(song) {
+  const count = sharedChordCountFor(song);
+  return `<p class="song-more-similar" data-song-more-similar>${count} other ${count === 1 ? 'song shares' : 'songs share'} 2 or more chords with this one.</p>`;
+}
+
 function songMoreMarkup(song) {
   const key = artistKey(song.artist);
   const others = SONGS
@@ -2393,6 +2429,7 @@ export function renderSong(view, song, options = {}) {
       <header class="song-hero">
         <p class="eyebrow">${esc(song.artist)}</p>
         <h1>${esc(song.title)}</h1>
+        ${sharedChordLineMarkup(song)}
         ${songMoreMarkup(song)}
         ${songExportMarkup(song)}
         <p class="song-hero-blurb">${esc(song.blurb)}</p>
