@@ -152,6 +152,13 @@
   overflow-wrap: anywhere;
 }
 
+.daily-plan-pick-link {
+  display: block;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .daily-plan-open {
   display: inline-flex;
   align-items: center;

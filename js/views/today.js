@@ -281,7 +281,7 @@ function stepInfo(state, id) {
 
 function dailyPlanPick(state, id) {
   const items = state.items;
-  if (id === 'warmup') return items.warmup.title || 'Finger Warm-Up';
+  if (id === 'warmup') return 'Guided hand warm-up';
   if (id === 'changes') return `${items.changes.a} → ${items.changes.b}`;
   if (id === 'learn') return items.learn.number ? `Lesson ${items.learn.number}: ${items.learn.title}` : items.learn.title;
   if (id === 'play') return items.play.artist ? `"${items.play.title}" by ${items.play.artist}` : `"${items.play.title}"`;
@@ -335,7 +335,7 @@ function dailyPlanCardHTML(state, now = new Date()) {
               <strong>${esc(DAILY_PLAN_LABELS[id])}</strong>
               <span class="daily-plan-time">${DAILY_PLAN_MINUTES[id]} min</span>
             </div>
-            <p class="daily-plan-pick" data-daily-plan-pick="${id}">${esc(dailyPlanPick(state, id))}</p>
+            <p class="daily-plan-pick" data-daily-plan-pick="${id}">${id === 'warmup' ? `<a class="daily-plan-pick-link" href="${esc(dailyPlanHref(state, id))}" data-daily-plan-warmup-link>${esc(dailyPlanPick(state, id))}</a>` : esc(dailyPlanPick(state, id))}</p>
           </div>
           <a class="daily-plan-open" href="${esc(dailyPlanHref(state, id))}" data-daily-plan-open="${id}" aria-label="Open ${esc(DAILY_PLAN_LABELS[id])}">Open ${icon('arrowRight')}</a>
         </li>`;
@@ -836,7 +836,7 @@ export function renderToday(view) {
       <span class="today-finder-icon" aria-hidden="true">${icon('heart')}</span>
       <span class="today-finder-copy">
         <strong>Finger Warm-Ups</strong>
-        <small>Five short warm-ups for small hands. Stretch, walk and loosen up before you play.</small>
+        <small>One guided warm-up for small hands: 5 steps, 30 seconds each, with a countdown and no sound.</small>
       </span>
       <span class="today-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
     </a>
@@ -1177,7 +1177,19 @@ export function renderToday(view) {
     });
     DAILY_PLAN_STEP_IDS.forEach((id) => {
       const pick = planCard.querySelector(`[data-daily-plan-pick="${id}"]`);
-      if (pick) pick.textContent = dailyPlanPick(dailyPlan, id);
+      if (pick && id === 'warmup') {
+        let warmupLink = pick.querySelector('[data-daily-plan-warmup-link]');
+        if (!warmupLink) {
+          warmupLink = document.createElement('a');
+          warmupLink.className = 'daily-plan-pick-link';
+          warmupLink.dataset.dailyPlanWarmupLink = '';
+          pick.replaceChildren(warmupLink);
+        }
+        warmupLink.textContent = dailyPlanPick(dailyPlan, id);
+        warmupLink.setAttribute('href', dailyPlanHref(dailyPlan, id));
+      } else if (pick) {
+        pick.textContent = dailyPlanPick(dailyPlan, id);
+      }
       const link = planCard.querySelector(`[data-daily-plan-open="${id}"]`);
       if (link) link.setAttribute('href', dailyPlanHref(dailyPlan, id));
     });

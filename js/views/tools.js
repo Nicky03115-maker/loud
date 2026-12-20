@@ -784,7 +784,7 @@ function chordWarmupsMarkup() {
         </div>
         <span class="tag tag-yellow">6 short routines</span>
       </div>
-      <p class="section-copy chord-warmups-copy">Six short warm-ups for small hands. Left-handed setup: your left hand strums and your right hand frets. This list is read-only. Open Finger Warm-Ups for full steps and timers.</p>
+      <p class="section-copy chord-warmups-copy">Six short warm-ups for small hands. Left-handed setup: your left hand strums and your right hand frets. This list is read-only. Open Finger Warm-Ups for one guided warm-up: 5 steps, 30 seconds each, with a countdown and no sound.</p>
       <ol class="chord-warmup-list" data-chord-warmup-list>
         ${CHORD_WARMUPS.map((w) => `
           <li class="chord-warmup-row" data-chord-warmup="${esc(w.id)}">
