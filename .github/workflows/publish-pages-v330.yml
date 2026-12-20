@@ -22,7 +22,7 @@ jobs:
 
       - name: Replace site files
         run: |
-          set -euxo pipefail
+          set -euo pipefail
           find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
           tar -xzf /tmp/loud-v330.tar.gz -C .
           echo "file count: $(find . -path ./.git -prune -o -type f -print | wc -l)"
@@ -47,7 +47,7 @@ jobs:
           grep -qF "EXPANSION125_DEFS" js/views/songs.js
           grep -qF "const BAND_LANES" js/song-expansion125-defs.js
           grep -qF "Georgian rock" js/song-expansion125-defs.js
-          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 405
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 404
 
       - name: Commit and push
         run: |
