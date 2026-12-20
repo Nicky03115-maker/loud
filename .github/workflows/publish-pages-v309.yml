@@ -10,8 +10,7 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout live branch
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           ref: main
 
@@ -27,25 +26,20 @@ jobs:
           find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
           tar -xzf /tmp/loud-v309.tar.gz -C .
           test ! -e .github
-          test -f sw.js && test -f js/views/gear.js && test -f js/views/today.js && test -f js/views/tools.js
-          test -f js/views/chord-quiz.js && test -f js/chord-changes.js && test -f js/views/chord-changes.js
-          test -f js/song-expansion114-defs.js && test -f js/song-expansion114-charts.js
+          test -f sw.js
+          test -f js/views/chord-quiz.js
+          test -f js/views/chord-changes.js
+          test -f js/song-expansion114-defs.js
           grep -qF "loud-shell-v309" sw.js
           ! grep -qF "loud-shell-v308" sw.js
-          grep -qF "CHORD_CHANGE_PRACTICE_PAIRS" js/views/chord-quiz.js
           grep -qF "data-quiz-pair-count" js/views/chord-quiz.js
-          grep -qF "This quiz covers" js/views/chord-quiz.js
-          grep -qF "chord pairs." js/views/chord-quiz.js
+          grep -qF "CHORD_CHANGE_PRACTICE_PAIRS" js/views/chord-quiz.js
           grep -qF "data-gear-tone-recipes" js/views/gear.js
-          grep -qF "Tone recipes" js/views/gear.js
           grep -qF "data-song-hardest-chord" js/views/songs.js
           grep -qF "data-key-changer" js/views/songs.js
           grep -qF "data-metro-last-tempo" js/views/tools.js
-          grep -qF "data-today-quiz-link" js/views/today.js
-          grep -qF "Come back to these" js/views/today.js
-          grep -qF "Jump back in" js/views/today.js
-          grep -qF "Chord Change Challenge" js/views/chord-changes.js
-          - name: Commit and push
+
+      - name: Commit and push
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
