@@ -1,7 +1,8 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
 // v341 adds same-root, same-family and basic-chord fallback songs to the chord practice card.
-const CACHE_VERSION = 'loud-shell-v341';
+// v342 adds 100 new rock songs in song batch 129 (song expansion 131).
+const CACHE_VERSION = 'loud-shell-v342';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -361,6 +362,8 @@ const APP_SHELL = [
   './js/song-expansion129-charts.js',
   './js/song-expansion130-defs.js',
   './js/song-expansion130-charts.js',
+  './js/song-expansion131-defs.js',
+  './js/song-expansion131-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
