@@ -414,6 +414,90 @@
   overflow-wrap: anywhere;
 }
 
+.mygear-tone-intro {
+  margin: 0 0 12px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.mygear-tone-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.mygear-tone-recipe {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card-2);
+}
+
+.mygear-tone-recipe h3 {
+  margin: 0 0 4px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.mygear-tone-when {
+  margin: 0 0 10px;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.mygear-tone-lists {
+  display: grid;
+  gap: 8px;
+}
+
+.mygear-tone-block {
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.mygear-tone-block h4 {
+  margin: 0 0 5px;
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.mygear-tone-block ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  line-height: 1.42;
+}
+
+.mygear-tone-block li + li {
+  margin-top: 3px;
+}
+
+.mygear-tone-block li::marker {
+  color: var(--orange-hot);
+}
+
+.mygear-tone-block strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
 .gear-mini-card .section-head {
   align-items: flex-start;
   margin-bottom: 8px;
@@ -441,5 +525,11 @@ html[data-big-text="on"] .mygear-hands {
 
   .mygear-setting {
     flex-wrap: wrap;
+  }
+}
+
+@media print {
+  .mygear-tone-card {
+    display: none !important;
   }
 }

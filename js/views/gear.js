@@ -249,6 +249,102 @@ function plugInMarkup() {
     </div>`;
 }
 
+function toneRecipesMarkup() {
+  const recipes = [
+    {
+      id: 'woman-tone',
+      name: 'Woman tone',
+      when: 'When you want a thick, round Cream lead sound.',
+      guitar: ['Volume all the way up.', 'Cut the treble on the side panel.'],
+      amp: [
+        ['Gain', '7'],
+        ['Bass', '6'],
+        ['Mid', '8'],
+        ['Treble', '3'],
+        ['Fuzz pedal before the amp.', '']
+      ]
+    },
+    {
+      id: 'punk-crunch',
+      name: 'Punk crunch',
+      when: 'When you need a fast, tight punk sound.',
+      guitar: ['Volume up.', 'Treble a little higher.'],
+      amp: [
+        ['Gain', '5'],
+        ['Bass', '5'],
+        ['Mid', '6'],
+        ['Treble', '7']
+      ]
+    },
+    {
+      id: 'metal-scoop',
+      name: 'Metal scoop',
+      when: 'When you want a heavy, wide metal sound.',
+      guitar: ['Volume up.', 'Bass up a touch.'],
+      amp: [
+        ['Gain', '8'],
+        ['Bass', '7'],
+        ['Mid', '3'],
+        ['Treble', '7']
+      ]
+    },
+    {
+      id: 'clean-acoustic',
+      name: 'Clean acoustic',
+      when: 'When you strum and sing and want a clean sound.',
+      guitar: ['Flat settings.', 'Volume up.'],
+      amp: [
+        ['No amp model.', ''],
+        ['Just a little reverb.', '']
+      ]
+    },
+    {
+      id: 'edge-of-breakup',
+      name: 'Edge of breakup',
+      when: 'When you play blues and rock and want a warm, almost dirty sound.',
+      guitar: ['Volume up.', 'Roll the volume back slightly to clean it up.'],
+      amp: [
+        ['Gain', '4'],
+        ['Bass', '6'],
+        ['Mid', '6'],
+        ['Treble', '6']
+      ]
+    }
+  ];
+  return `
+    <section class="sheet mygear-tone-card" aria-labelledby="mygear-tone-title" data-gear-tone-recipes>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Your sound</p>
+          <h2 id="mygear-tone-title">Tone recipes</h2>
+        </div>
+        <span class="tag tag-ghost">5 cards</span>
+      </div>
+      <p class="mygear-tone-intro" data-gear-tone-intro>An acoustic-electric will never match an electric exactly because it has no pickup switch, and the amp app does most of the work.</p>
+      <div class="mygear-tone-grid">
+        ${recipes.map((recipe) => `
+          <article class="mygear-tone-recipe" data-tone-recipe="${recipe.id}">
+            <h3>${esc(recipe.name)}</h3>
+            <p class="mygear-tone-when">${esc(recipe.when)}</p>
+            <div class="mygear-tone-lists">
+              <div class="mygear-tone-block">
+                <h4>On your guitar</h4>
+                <ul>
+                  ${recipe.guitar.map((item) => `<li>${esc(item)}</li>`).join('')}
+                </ul>
+              </div>
+              <div class="mygear-tone-block">
+                <h4>In your amp app</h4>
+                <ul>
+                  ${recipe.amp.map(([label, value]) => `<li>${esc(label)}${value ? `: <strong>${esc(value)}</strong>` : ''}</li>`).join('')}
+                </ul>
+              </div>
+            </div>
+          </article>`).join('')}
+      </div>
+    </section>`;
+}
+
 export function renderGear(view) {
   const saved = store.getGear();
   const nickname = saved.nickname || '';
@@ -366,7 +462,9 @@ export function renderGear(view) {
       </form>
       <p class="mygear-note-saved" data-gear-note-saved role="status" aria-live="polite">${nickname || note ? `Saved: ${nickname ? `“${esc(nickname)}”` : 'no nickname'}${note ? ` — ${esc(note)}` : ''}` : 'Nothing saved yet.'}</p>
       <p class="fineprint">Saved on this phone only. No account needed.</p>
-    </section>`;
+    </section>
+
+    ${toneRecipesMarkup()}`;
 
   const form = view.querySelector('[data-gear-note-form]');
   const nickInput = view.querySelector('#gear-nickname');
