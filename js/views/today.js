@@ -388,6 +388,20 @@ function getTodayWeekSummary(now = new Date()) {
   return { minutes, days: activeDays.size, hasEntries: entries.length > 0 };
 }
 
+function daysPracticedThisMonth(now = new Date()) {
+  const todayKey = practiceDateKey(now);
+  const monthPrefix = todayKey.slice(0, 7);
+  const days = new Set();
+  readPracticeLog().forEach((entry) => {
+    if (entry.date.startsWith(monthPrefix) && entry.date <= todayKey) days.add(entry.date);
+  });
+  return days.size;
+}
+
+function practiceMonthText(days) {
+  return `${days} ${days === 1 ? 'day' : 'days'} practiced this month`;
+}
+
 function todayWeekLine(summary) {
   if (summary.minutes <= 0) {
     return summary.hasEntries
@@ -400,9 +414,10 @@ function todayWeekLine(summary) {
   return 'Good start this week. Keep it going.';
 }
 
-function todayWeekCardHTML(summary) {
+function todayWeekCardHTML(summary, now = new Date()) {
   const minWord = summary.minutes === 1 ? 'minute' : 'minutes';
   const dayWord = summary.days === 1 ? 'day' : 'days';
+  const monthDays = daysPracticedThisMonth(now);
   return `
     <div class="today-week-head">
       <div>
@@ -421,7 +436,8 @@ function todayWeekCardHTML(summary) {
         <span data-today-week-days-label>${dayWord} practiced</span>
       </div>
     </div>
-    <p class="today-week-line" data-today-week-line role="status" aria-live="polite">${esc(todayWeekLine(summary))}</p>`;
+    <p class="today-week-line" data-today-week-line role="status" aria-live="polite">${esc(todayWeekLine(summary))}</p>
+    <p class="today-month-line" data-today-month-line data-today-month-days="${monthDays}" role="status" aria-live="polite">${esc(practiceMonthText(monthDays))}</p>`;
 }
 
 function practiceTimerCardHTML(selected) {
@@ -679,7 +695,7 @@ export function renderToday(view) {
     </section>
 
     <section class="sheet today-week-card" aria-labelledby="today-week-title" data-today-week data-today-week-total-minutes="${todayWeek.minutes}" data-today-week-total-days="${todayWeek.days}" data-today-week-empty="${todayWeek.minutes > 0 ? 'false' : 'true'}">
-      ${todayWeekCardHTML(todayWeek)}
+      ${todayWeekCardHTML(todayWeek, now)}
     </section>
 
     <section class="sheet today-playable-card" aria-labelledby="today-playable-title" aria-live="polite" data-today-playable data-today-playable-state="${playableCard.state}" data-today-playable-song="${playableCard.song ? esc(playableCard.song.id) : ''}" data-today-playable-count="${playableCard.poolSize}">
@@ -1346,7 +1362,8 @@ export function renderToday(view) {
 
   function paintTodayWeek() {
     if (!todayWeekCardEl) return;
-    const summary = getTodayWeekSummary(new Date());
+    const now = new Date();
+    const summary = getTodayWeekSummary(now);
     const minutesEl = todayWeekCardEl.querySelector('[data-today-week-minutes]');
     const daysEl = todayWeekCardEl.querySelector('[data-today-week-days]');
     const minutesLabelEl = todayWeekCardEl.querySelector('[data-today-week-minutes-label]');
@@ -1354,6 +1371,8 @@ export function renderToday(view) {
     const minutesStatEl = todayWeekCardEl.querySelector('[data-today-week-minutes-stat]');
     const daysStatEl = todayWeekCardEl.querySelector('[data-today-week-days-stat]');
     const lineEl = todayWeekCardEl.querySelector('[data-today-week-line]');
+    const monthLineEl = todayWeekCardEl.querySelector('[data-today-month-line]');
+    const monthDays = daysPracticedThisMonth(now);
     const minWord = summary.minutes === 1 ? 'minute' : 'minutes';
     const dayWord = summary.days === 1 ? 'day' : 'days';
     todayWeekCardEl.dataset.todayWeekTotalMinutes = String(summary.minutes);
@@ -1366,6 +1385,10 @@ export function renderToday(view) {
     if (minutesStatEl) minutesStatEl.setAttribute('aria-label', `${summary.minutes} ${minWord} practiced in the last 7 days`);
     if (daysStatEl) daysStatEl.setAttribute('aria-label', `${summary.days} ${dayWord} practiced in the last 7 days`);
     if (lineEl) lineEl.textContent = todayWeekLine(summary);
+    if (monthLineEl) {
+      monthLineEl.textContent = practiceMonthText(monthDays);
+      monthLineEl.dataset.todayMonthDays = String(monthDays);
+    }
   }
 
   const onTodayWeekStorage = (event) => {

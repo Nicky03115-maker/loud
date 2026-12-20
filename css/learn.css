@@ -9576,6 +9576,20 @@ html[data-theme="light"] .today-search-btn {
   overflow-wrap: anywhere;
 }
 
+.today-month-line {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+html[data-theme="light"] .today-month-line,
+html[data-theme="contrast"] .today-month-line {
+  color: #333333;
+}
+
 @media (max-width: 359px) {
   .learn-search-card {
     padding: 12px;
@@ -9590,6 +9604,7 @@ html[data-theme="light"] .today-search-btn {
   .today-setlist-next-card,
   .today-practice-timer,
   .today-week-card,
+  .today-month-line,
   .song-sections-nav,
   .song-sections-toggle,
   .song-sections-list,
