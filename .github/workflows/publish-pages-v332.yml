@@ -1,0 +1,56 @@
+name: Publish LOUD pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v332 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/dl/1797767244.05363d7397fdc5ca/woAFsQx05RyD/loud-v332.tar.gz" -o /tmp/loud-v332.tar.gz
+          echo "c63008327ef96cbee22f5a05a42ee027  /tmp/loud-v332.tar.gz" | md5sum -c -
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v332.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f js/song-expansion126-defs.js
+          test -f js/song-expansion126-charts.js
+          test -f js/song-catalog.js
+          test -f js/song-full-charts.js
+          test -f js/views/songs.js
+          grep -qF "loud-shell-v332" sw.js
+          ! grep -qF "loud-shell-v331" sw.js
+          grep -qF "./js/song-expansion126-defs.js" sw.js
+          grep -qF "./js/song-expansion126-charts.js" sw.js
+          grep -qF "EXPANSION126_DEFS" js/song-catalog.js
+          grep -qF "EXPANSION126_KEYS" js/song-catalog.js
+          grep -qF "DEFS.push(...EXPANSION126_DEFS);" js/song-catalog.js
+          grep -qF "EXPANSION126_CHARTS" js/song-full-charts.js
+          grep -qF "Object.assign(FULL_CHARTS, EXPANSION126_CHARTS);" js/song-full-charts.js
+          grep -qF "EXPANSION126_DEFS" js/views/songs.js
+          grep -A2 "const RECENT_ADDED_FILES = \[" js/views/songs.js | grep -q "EXPANSION126_DEFS"
+          grep -qF "song-expansion126-defs.js" js/song-expansion126-charts.js
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 407
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v332"
+          git push origin HEAD:main
