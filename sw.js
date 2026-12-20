@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v330 adds 100 new songs in five fresh lanes. The v329 Big chords toggle stays.
-const CACHE_VERSION = 'loud-shell-v330';
+// v331 adds read-only Chord change tips cards on every song page.
+const CACHE_VERSION = 'loud-shell-v331';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -94,6 +94,7 @@ const APP_SHELL = [
   './js/lesson-print.js',
   './js/chord-print.js',
   './js/song-notes.js',
+  './js/song-chord-tips.js',
   './js/song-coming-soon-defs.js',
   './js/song-coming-soon-charts.js',
   './js/song-expansion-defs.js',

@@ -15,6 +15,7 @@ import { bindSectionPractice } from '../section-timer.js';
 import { bindSongToolkit, songToolkitMarkup } from '../song-toolkit.js';
 import { bindSongPrint, songExportMarkup } from '../song-print.js';
 import { bindSongNotes, getAllSongNotes, getSongStatusCounts, songNotesMarkup } from '../song-notes.js';
+import { chordChangeTipsMarkup } from '../song-chord-tips.js';
 import { buildPracticeSections } from '../song-practice.js';
 import { showToast } from '../toast.js';
 import { recordRecentSong } from '../recent-songs.js';
@@ -2749,6 +2750,8 @@ export function renderSong(view, song, options = {}) {
       </header>
 
       ${learnStepsMarkup(song, practiceSections)}
+
+      ${chordChangeTipsMarkup(song)}
 
       ${songNotesMarkup(song)}
 
