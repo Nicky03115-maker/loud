@@ -4,7 +4,8 @@
 // v342 adds 100 new rock songs in song batch 129 (song expansion 131).
 // v343 adds a Speed builder inside the metronome panel.
 // v344 adds 100 new rock songs in song batch 130 (song expansion 132).
-const CACHE_VERSION = 'loud-shell-v344';
+// v345 adds a Capo helper row to the existing key changer on every song page.
+const CACHE_VERSION = 'loud-shell-v345';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
