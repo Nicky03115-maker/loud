@@ -789,6 +789,14 @@ function chordsMarkup() {
         </span>
         <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
       </a>
+      <a class="trainer-tools-link" href="#/common-chord-changes" data-chords-common-changes-link>
+        <span class="trainer-tools-icon" aria-hidden="true">${icon('flame')}</span>
+        <span class="trainer-tools-copy">
+          <strong>Most common chord changes</strong>
+          <span>The ten chord changes you meet most in songs, with shapes and a trainer link for each.</span>
+        </span>
+        <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+      </a>
       <a class="trainer-tools-link" href="#/strumming" data-strumming-tools-link>
         <span class="trainer-tools-icon" aria-hidden="true">${icon('bolt')}</span>
         <span class="trainer-tools-copy">

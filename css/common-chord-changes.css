@@ -1,0 +1,195 @@
+/* Most common chord changes page (#/common-chord-changes). Theme-aware: all colors come from app vars. */
+
+.mccc-head {
+  margin-bottom: 14px;
+}
+
+.mccc-intro {
+  max-width: 38rem;
+}
+
+.mccc-card {
+  margin: 0 0 16px;
+  padding: 16px;
+}
+
+.mccc-card .section-head {
+  margin-bottom: 8px;
+}
+
+.mccc-note {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.mccc-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mccc-row {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card-2);
+}
+
+.mccc-row-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.mccc-rank {
+  display: grid;
+  flex: 0 0 27px;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--orange-hot);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.mccc-pair {
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(16px, 4.8vw, 22px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+
+.mccc-pair strong {
+  font-weight: 800;
+}
+
+.mccc-shapes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.mccc-shape {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+  padding: 7px 4px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--panel);
+}
+
+.mccc-shape-name {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.mccc-diagram {
+  width: 100%;
+  max-width: 128px;
+  margin: 0 auto;
+}
+
+.mccc-diagram .chord-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.mccc-shape-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.mccc-arrow {
+  color: var(--orange);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.mccc-practice {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  text-decoration: none;
+}
+
+/* Light and high contrast themes keep the rows and shapes crisp. */
+
+html[data-theme='light'] .mccc-row,
+html[data-theme='contrast'] .mccc-row {
+  background: var(--card-2);
+  border-color: var(--line);
+}
+
+html[data-theme='light'] .mccc-shape,
+html[data-theme='contrast'] .mccc-shape {
+  background: var(--panel);
+  border-color: var(--line);
+}
+
+html[data-theme='light'] .mccc-rank,
+html[data-theme='contrast'] .mccc-rank {
+  color: var(--orange-hot);
+}
+
+html[data-theme='light'] .mccc-count,
+html[data-theme='contrast'] .mccc-count {
+  color: var(--ink-soft);
+}
+
+@media (max-width: 360px) {
+  .mccc-card {
+    padding: 12px;
+  }
+
+  .mccc-row {
+    gap: 8px;
+    padding: 9px;
+  }
+
+  .mccc-shape {
+    padding: 6px 3px;
+  }
+
+  .mccc-shape-name {
+    font-size: 19px;
+  }
+
+  .mccc-arrow {
+    font-size: 17px;
+  }
+}

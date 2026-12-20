@@ -26,6 +26,7 @@ import { renderGear } from './views/gear.js';
 import { renderBadges } from './views/badges.js';
 import { renderChordTrainer } from './views/trainer.js';
 import { renderChordChanges } from './views/chord-changes.js';
+import { renderCommonChordChanges } from './views/common-chord-changes.js';
 import { renderChordQuiz } from './views/chord-quiz.js';
 import { renderFretboard } from './views/fretboard.js';
 import { renderScales } from './views/scales.js';
@@ -110,6 +111,9 @@ function parseRoute() {
   if (section === 'chord-trainer' || (section === 'learn' && parts[1] === 'chord-trainer')) {
     const offset = section === 'chord-trainer' ? 1 : 2;
     return { name: 'chordTrainer', pairA: parts[offset] || '', pairB: parts[offset + 1] || '', tab: 'learn' };
+  }
+  if (section === 'common-chord-changes' || (section === 'learn' && parts[1] === 'common-chord-changes')) {
+    return { name: 'commonChordChanges', tab: 'tools' };
   }
   if (section === 'chord-quiz' || (section === 'learn' && parts[1] === 'chord-quiz')) {
     return { name: 'chordQuiz', tab: 'learn' };
@@ -218,6 +222,9 @@ function renderRoute() {
   } else if (route.name === 'chordChanges') {
     assignedCleanup = renderChordChanges(view, { pairId: route.pairId || '' });
     title = 'Chord Change Challenge';
+  } else if (route.name === 'commonChordChanges') {
+    renderCommonChordChanges(view);
+    title = 'Most common chord changes';
   } else if (route.name === 'chordTrainer') {
     assignedCleanup = renderChordTrainer(view, { pairA: route.pairA, pairB: route.pairB });
     title = 'Chord Change Trainer';

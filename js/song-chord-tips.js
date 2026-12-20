@@ -101,13 +101,8 @@ export function songChordSequence(song) {
   return tokens;
 }
 
-// Count each ordered change (from a to b), then sort by count. Equal counts
-// keep the order in which the change first appears in the chart.
-export function topChordChangePairs(song, limit = 3) {
-  const tokens = songChordSequence(song);
-  const counts = new Map();
-  const firstSeen = new Map();
-  let sequence = 0;
+function countChordChanges(tokens, counts, firstSeen, sequenceStart) {
+  let sequence = sequenceStart;
   for (let index = 0; index + 1 < tokens.length; index += 1) {
     const from = tokens[index];
     const to = tokens[index + 1];
@@ -120,6 +115,10 @@ export function topChordChangePairs(song, limit = 3) {
     }
     counts.set(key, counts.get(key) + 1);
   }
+  return sequence;
+}
+
+function rankedChordChangePairs(counts, firstSeen, limit) {
   return [...counts.entries()]
     .map(([key, count]) => {
       const splitAt = key.indexOf('>');
@@ -127,6 +126,26 @@ export function topChordChangePairs(song, limit = 3) {
     })
     .sort((a, b) => b.count - a.count || a.order - b.order)
     .slice(0, Math.max(0, limit));
+}
+
+// Count each ordered change (from a to b), then sort by count. Equal counts
+// keep the order in which the change first appears in the chart.
+export function topChordChangePairs(song, limit = 3) {
+  const counts = new Map();
+  const firstSeen = new Map();
+  countChordChanges(songChordSequence(song), counts, firstSeen, 0);
+  return rankedChordChangePairs(counts, firstSeen, limit);
+}
+
+// Count ordered changes across a whole library of songs with the same rule.
+export function topChordChangePairsAcrossSongs(songs, limit = 10) {
+  const counts = new Map();
+  const firstSeen = new Map();
+  let sequence = 0;
+  for (const song of Array.isArray(songs) ? songs : []) {
+    sequence = countChordChanges(songChordSequence(song), counts, firstSeen, sequence);
+  }
+  return rankedChordChangePairs(counts, firstSeen, limit);
 }
 
 export function chordChangeTipFor(from, to) {
