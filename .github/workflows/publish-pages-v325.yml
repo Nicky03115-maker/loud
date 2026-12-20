@@ -1,0 +1,67 @@
+name: Publish LOUD pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v325 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/dl/1797754360.5ee638fe91df13d4/wxAEsQ2TutvJ/loud-v325.tar.gz" -o /tmp/loud-v325.tar.gz
+          echo "a5c020655ff4ed2976b03b01e630d84f  /tmp/loud-v325.tar.gz" | md5sum -c -
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v325.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f js/chord-print.js
+          test -f css/chord-print.css
+          test -f js/song-expansion122-defs.js
+          test -f js/song-expansion122-charts.js
+          test -f js/views/today.js
+          test -f js/views/tools.js
+          grep -qF "loud-shell-v325" sw.js
+          ! grep -qF "loud-shell-v324" sw.js
+          ! grep -qF "loud-shell-v323" sw.js
+          grep -qF "v325 adds the Copy chord chart button" sw.js
+          grep -qF "./js/song-expansion122-defs.js" sw.js
+          grep -qF "./js/song-expansion122-charts.js" sw.js
+          grep -qF "data-chord-print" js/chord-print.js
+          grep -qF "Print my chords" js/chord-print.js
+          grep -qF "data-chord-copy-chart" js/chord-print.js
+          grep -qF "Copy chord chart" js/chord-print.js
+          grep -qF "chordPrintText" js/chord-print.js
+          grep -qF "No chords marked yet. Mark chords you know on the Chords page." js/chord-print.js
+          grep -qF "data-chord-print-empty-line" js/chord-print.js
+          grep -qF "chord-print-empty" css/chord-print.css
+          grep -qF "repeat(6, minmax(0, 1fr))" css/chord-print.css
+          grep -qF "chord-print-fingering" css/chord-print.css
+          grep -qF "html body .app" css/chord-print.css
+          grep -qF ".tabbar" css/chord-print.css
+          grep -qF "chordPrintButtonMarkup" js/views/tools.js
+          grep -qF "bindChordPrint" js/views/tools.js
+          grep -qF "data-today-month-line" js/views/today.js
+          grep -qF "loud.practiceLog.v1" js/views/today.js
+          test ! -e .github
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v325" || echo "No changes to publish"
+          git push origin HEAD:main
