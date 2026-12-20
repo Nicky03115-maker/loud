@@ -8,7 +8,8 @@
 // v346 adds 100 new rock songs in song batch 131 (song expansion 133).
 // v347 adds a simple up-counting practice timer and 7-day bars to the Today card.
 // v348 adds 100 new rock songs in song batch 132 (song expansion 134).
-const CACHE_VERSION = 'loud-shell-v348';
+// v349 turns the Finger Warm-Ups page into a guided five-step warm-up timer.
+const CACHE_VERSION = 'loud-shell-v349';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

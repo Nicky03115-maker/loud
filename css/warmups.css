@@ -1,5 +1,6 @@
-/* Finger Warm-Ups page. All colors come from the theme variables so every
-   color pack and the light theme keep their own look. */
+/* Finger Warm-Ups page: one guided five-step warm-up card.
+   All colors come from the theme variables so every color pack and the
+   light and contrast themes keep their own look. */
 
 .wu-page {
   display: flex;
@@ -7,7 +8,7 @@
   gap: 14px;
 }
 
-.wu-head .page-title {
+.wu-page-head .page-title {
   overflow-wrap: anywhere;
 }
 
@@ -50,12 +51,6 @@
   height: 18px;
 }
 
-.wu-list {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
 .wu-card {
   margin: 0;
   padding: 16px;
@@ -69,12 +64,29 @@
   transition: border-color 0.15s ease;
 }
 
+.wu-card [hidden] {
+  display: none !important;
+}
+
 .wu-card[data-wu-state="running"] {
   border-color: var(--accent-line);
 }
 
 .wu-card[data-wu-state="done"] {
   border-color: var(--green);
+}
+
+.wu-idle,
+.wu-step-screen,
+.wu-done {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.wu-idle {
+  gap: 12px;
 }
 
 .wu-head {
@@ -92,7 +104,7 @@
 
 .wu-head .eyebrow {
   margin: 0 0 5px;
-  color: var(--orange-hot);
+  color: var(--ink-soft);
 }
 
 .wu-head h2 {
@@ -112,6 +124,13 @@
   margin-top: 2px;
 }
 
+.wu-card-copy {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
 .wu-meta {
   display: flex;
   flex-wrap: wrap;
@@ -123,125 +142,88 @@
   letter-spacing: 0.06em;
 }
 
-.wu-how {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.wu-start,
+.wu-restart {
+  min-height: 52px;
+  padding: 12px 16px;
+  font-size: 20px;
 }
 
-.wu-how li {
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr);
-  gap: 9px;
-  align-items: start;
-  color: var(--ink-soft);
-  font-size: 14px;
-  line-height: 1.45;
-}
-
-.wu-how-num {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border: 1px solid var(--accent-line);
-  border-radius: 8px;
-  background: var(--accent-soft);
-  color: var(--orange-hot);
-  font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 800;
-  line-height: 1;
-}
-
-.wu-tip {
+.wu-step-top {
   display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin: 0;
-  padding: 10px 12px;
-  border-left: 3px solid var(--orange);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  background: var(--accent-soft);
-  color: var(--ink-soft);
-  font-size: 13px;
-  line-height: 1.45;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
 }
 
-.wu-tip .icon {
-  width: 17px;
-  height: 17px;
-  margin-top: 1px;
+.wu-step-top .eyebrow {
+  margin: 0;
   color: var(--orange-hot);
 }
 
-.wu-tip strong {
-  color: var(--ink);
+.wu-step-tag {
+  flex: 0 0 auto;
+  font-size: 11px;
 }
 
-.wu-timer-box {
+.wu-step-name {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 0.96;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.wu-step-line {
+  margin: 0;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.wu-countdown-box {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 14px 10px 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--card-2);
+  text-align: center;
 }
 
-.wu-timer-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.wu-timer-top .eyebrow {
-  margin: 0 0 2px;
-  color: var(--muted);
-}
-
-.wu-time {
+.wu-countdown {
   display: block;
+  margin: 0;
   color: var(--ink);
   font-family: var(--font-display);
-  font-size: 46px;
+  font-size: clamp(72px, 23vw, 104px);
   font-weight: 800;
-  line-height: 0.95;
+  line-height: 0.88;
   letter-spacing: 0.01em;
   font-variant-numeric: tabular-nums;
 }
 
-.wu-card[data-wu-state="running"] .wu-time {
-  color: var(--orange-hot);
-}
-
-.wu-card[data-wu-state="done"] .wu-time {
-  color: var(--green);
-}
-
-.wu-state-tag {
-  flex: 0 0 auto;
-  margin-top: 2px;
-}
-
-.wu-card[data-wu-state="running"] .wu-state-tag {
-  border-color: var(--accent-line);
-  background: var(--accent-soft);
-  color: var(--orange-hot);
-}
-
-.wu-card[data-wu-state="done"] .wu-state-tag {
-  border-color: var(--green);
-  background: transparent;
-  color: var(--green);
+.wu-countdown-unit {
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .wu-progress {
   width: 100%;
-  height: 8px;
+  height: 10px;
   margin: 0;
   border-radius: 999px;
   background: var(--card-3);
@@ -251,91 +233,10 @@
 .wu-progress > span {
   display: block;
   height: 100%;
-  width: 0%;
+  width: 100%;
   border-radius: inherit;
   background: var(--accent);
-  transition: width 0.2s linear;
-}
-
-.wu-timer-actions {
-  display: flex;
-  align-items: stretch;
-  gap: 8px;
-}
-
-.wu-toggle {
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 46px;
-  padding: 10px 14px;
-  font-size: 18px;
-}
-
-.wu-reset {
-  flex: 0 0 auto;
-  min-width: 86px;
-  min-height: 46px;
-  padding: 10px 12px;
-  font-size: 16px;
-}
-
-.wu-status {
-  min-height: 1.2em;
-  margin: 0;
-  color: var(--muted);
-  font-size: 12.5px;
-  line-height: 1.4;
-}
-
-.wu-card[data-wu-state="done"] .wu-status {
-  color: var(--green);
-  font-weight: 600;
-}
-
-.wu-counter-box {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--card);
-}
-
-.wu-counter-copy {
-  display: flex;
-  flex: 1 1 140px;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.wu-counter-copy .eyebrow {
-  margin: 0 0 2px;
-  color: var(--muted);
-}
-
-.wu-counter-value {
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: 27px;
-  font-weight: 800;
-  line-height: 1.05;
-  font-variant-numeric: tabular-nums;
-}
-
-.wu-counter-sub {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.35;
-}
-
-.wu-count-btn {
-  flex: 0 0 auto;
-  min-height: 44px;
-  padding: 9px 12px;
-  font-size: 16px;
+  transition: width 0.15s linear;
 }
 
 .wu-card .progress.wu-progress {
@@ -344,6 +245,81 @@
 
 .wu-card .progress.wu-progress > span {
   background: var(--accent);
+}
+
+.wu-step-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.wu-step-actions .btn {
+  flex: 1 1 110px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 12px;
+  font-size: 16px;
+}
+
+.wu-next-row {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.wu-next {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  margin: 0;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.2;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.wu-next:hover {
+  color: var(--ink);
+}
+
+.wu-next:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  color: var(--ink);
+}
+
+.wu-done {
+  align-items: stretch;
+  gap: 14px;
+  padding: 10px 0 2px;
+}
+
+.wu-done-line {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(24px, 7.5vw, 36px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.005em;
+  text-align: center;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.wu-card .page-note,
+.wu-page > .page-note {
+  margin: 0;
 }
 
 @media (max-width: 360px) {
@@ -355,11 +331,26 @@
     font-size: 27px;
   }
 
-  .wu-time {
-    font-size: 42px;
+  .wu-step-name {
+    font-size: 34px;
   }
 
-  .wu-count-btn {
-    width: 100%;
+  .wu-step-line {
+    font-size: 16px;
+  }
+
+  .wu-countdown {
+    font-size: clamp(64px, 25vw, 84px);
+  }
+
+  .wu-step-actions .btn {
+    min-height: 44px;
+    font-size: 15px;
+  }
+
+  .wu-start,
+  .wu-restart {
+    min-height: 48px;
+    font-size: 18px;
   }
 }
