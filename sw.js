@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v327 adds the "Learn this in 3 steps" card to every song page. The v326 song batch stays.
-const CACHE_VERSION = 'loud-shell-v327';
+// v328 adds song batch 124 (100 songs, 50 bands). The v327 Learn this in 3 steps card stays.
+const CACHE_VERSION = 'loud-shell-v328';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -342,6 +342,8 @@ const APP_SHELL = [
   './js/song-expansion122-charts.js',
   './js/song-expansion123-defs.js',
   './js/song-expansion123-charts.js',
+  './js/song-expansion124-defs.js',
+  './js/song-expansion124-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
