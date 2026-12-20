@@ -1,0 +1,64 @@
+name: Publish LOUD pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout live branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v302 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/dl/1797727037.77704f905ddedfa7/whAKsC3PH0EH/loud-v302.tar.gz" -o /tmp/loud-v302.tar.gz
+          echo "be2eb0f6e8d8ca9675c777e225cff5b9  /tmp/loud-v302.tar.gz" | md5sum -c -
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v302.tar.gz -C .
+          test ! -e .github
+          test -f sw.js && test -f js/views/today.js && test -f js/views/tools.js && test -f js/views/chord-quiz.js
+          test -f js/song-expansion109-defs.js && test -f js/song-expansion110-defs.js
+          test -f js/song-expansion111-defs.js && test -f js/song-expansion111-charts.js
+          grep -qF "loud-shell-v302" sw.js
+          ! grep -qF "loud-shell-v301" sw.js
+          grep -qF "./js/song-expansion111-defs.js" sw.js
+          grep -qF "./js/song-expansion111-charts.js" sw.js
+          grep -qF "EXPANSION111_DEFS" js/song-catalog.js
+          grep -qF "EXPANSION111_KEYS" js/song-catalog.js
+          grep -qF "EXPANSION111_CHARTS" js/song-full-charts.js
+          grep -qF "EXPANSION111_DEFS" js/views/songs.js
+          awk '/const RECENT_ADDED_FILES = \[/{getline; if ($0 ~ /EXPANSION111_DEFS,/) found=1} END{exit(found?0:1)}' js/views/songs.js
+          grep -qF "data-metro-last-tempo" js/views/tools.js
+          grep -qF "Last tempo:" js/views/tools.js
+          grep -qF "data-metro-last-load" js/views/tools.js
+          grep -qF "LAST_METRO_KEY = 'loud.metronome.v1'" js/views/tools.js
+          grep -qF "setupTapTempo" js/views/tools.js
+          grep -qF "data-tap-pad" js/views/tools.js
+          grep -qF ".metro-last-tempo" css/tools-songs.css
+          grep -qF "data-today-quiz-link" js/views/today.js
+          grep -qF "data-chord-quiz-tools-link" js/views/tools.js
+          grep -qF "getComeBackSongs" js/views/today.js
+          grep -qF "Come back to these" js/views/today.js
+          grep -qF "Jump back in" js/views/today.js
+          grep -qF "Next chord to try:" js/views/my-progress.js
+          grep -qF "getChordOfDay" js/chord-of-day.js
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v302" || echo "No changes to publish"
+          git push origin HEAD:main
