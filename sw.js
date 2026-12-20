@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v303 adds a shared-chord count line above the More from this band list on song pages.
-const CACHE_VERSION = 'loud-shell-v303';
+// v304 adds song batch 110: 100 songs across five fresh US regional lanes.
+const CACHE_VERSION = 'loud-shell-v304';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -316,6 +316,8 @@ const APP_SHELL = [
   './js/song-expansion110-charts.js',
   './js/song-expansion111-defs.js',
   './js/song-expansion111-charts.js',
+  './js/song-expansion112-defs.js',
+  './js/song-expansion112-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
