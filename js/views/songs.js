@@ -2272,6 +2272,69 @@ export function getBand(bandKey) {
   return bandGroups(songEntries()).find((group) => group.key === key) || null;
 }
 
+// Count chord changes in the full chart, including repeated sections.
+function songChangeCount(song) {
+  const bars = [];
+  if (Array.isArray(song.sections) && song.sections.length) {
+    for (const section of song.sections) {
+      const repeat = Math.max(1, Math.round(Number(section.repeat) || 1));
+      for (let pass = 0; pass < repeat; pass++) {
+        for (const bar of section.bars || []) bars.push(bar);
+      }
+    }
+  } else if (Array.isArray(song.progression)) {
+    for (const bar of song.progression) bars.push(bar);
+  }
+  let changes = 0;
+  let previous = '';
+  for (const bar of bars) {
+    const tokens = Array.isArray(bar) ? bar : [bar];
+    for (const token of tokens) {
+      const name = String(token || '').trim();
+      if (!name) continue;
+      if (previous && name !== previous) changes += 1;
+      previous = name;
+    }
+  }
+  return changes;
+}
+
+// Pick easy songs by fewest different chords first, then fewest chord changes.
+function bandStartPicks(entries) {
+  return entries
+    .filter((entry) => entry.chart)
+    .slice()
+    .sort((a, b) => chordCountForSort(a) - chordCountForSort(b)
+      || songChangeCount(a.chart) - songChangeCount(b.chart)
+      || a.title.localeCompare(b.title, undefined, { sensitivity: 'base' })
+      || a.artist.localeCompare(b.artist))
+    .slice(0, 3);
+}
+
+function bandStartMarkup(entries) {
+  const picks = bandStartPicks(entries);
+  if (!picks.length) return '';
+  const note = entries.length > 3
+    ? '<p class="band-start-note" data-band-start-note>Three songs with the fewest chords.</p>'
+    : '';
+  const rows = picks.map((entry) => {
+    const chords = chartChords(entry.chart);
+    return `
+      <a class="band-start-pick" href="#/songs/${esc(entry.chart.id)}" data-band-start-pick="${esc(entry.chart.id)}">
+        <strong class="band-start-name" data-band-start-name>${esc(entry.title)}</strong>
+        <span class="song-chips band-start-chords" data-band-start-chords>${chords.map((name) => `<span class="song-chip">${esc(name)}</span>`).join('')}</span>
+      </a>`;
+  }).join('');
+  return `
+    <section class="sheet band-start-card" data-band-start-card aria-labelledby="band-start-title">
+      <h2 class="band-start-title" id="band-start-title" data-band-start-title>Start with these</h2>
+      ${note}
+      <div class="band-start-list">
+        ${rows}
+      </div>
+    </section>`;
+}
+
 export function renderBand(view, band) {
   const songs = band.entries
     .slice()
@@ -2288,6 +2351,7 @@ export function renderBand(view, band) {
       </div>
       <p class="page-lede">${songs.length} ${songs.length === 1 ? 'song' : 'songs'} ready to play. Open a song for the full chart and easy acoustic version.</p>
     </header>
+    ${bandStartMarkup(songs)}
     <section class="song-browser band-page" data-band-page="${esc(band.key)}" aria-label="${esc(band.name)} songs">
       <p class="song-count" data-band-page-count>${songs.length} ${songs.length === 1 ? 'song' : 'songs'} · ${ready} ready</p>
       <div class="song-list song-browser-list" data-band-page-list>
