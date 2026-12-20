@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v338 adds song batch 127 across five new lanes: Macedonian, Albanian, Bosnian, Moldovan and Portuguese rock.
-const CACHE_VERSION = 'loud-shell-v338';
+// v339 adds a Songs to practice this chord card on every chord page.
+const CACHE_VERSION = 'loud-shell-v339';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -32,6 +32,7 @@ const APP_SHELL = [
   './css/chord-print.css',
   './css/update-notice.css',
   './css/back-to-top.css',
+  './css/chord-practice-songs.css',
   './css/chord-changes.css',
   './css/common-chord-changes.css',
   './css/capo-helper.css',
@@ -88,6 +89,7 @@ const APP_SHELL = [
   './js/song-finder.js',
   './js/known-chords-filter.js',
   './js/chord-songs.js',
+  './js/chord-practice-songs.js',
   './js/next-chord.js',
   './js/song-tools.js',
   './js/song-toolkit.js',

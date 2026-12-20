@@ -13,6 +13,7 @@ import { setupTapTempo } from '../tap-tempo.js';
 import { setupChordListener } from '../chord-listener.js';
 import { chordTypeNoteNames, playChordShape, playChordSlowly, stopSlowChord } from '../chord-preview.js';
 import { songsForChord, preloadChordSongs } from '../chord-songs.js';
+import { chordPracticeSongsMarkup } from '../chord-practice-songs.js';
 import { showToast } from '../toast.js';
 import { playTimerChime } from '../sound.js';
 import { addPracticeSession, formatClock } from '../practice-timer.js';
@@ -566,12 +567,13 @@ function barreNote(shape) {
   return `Barre: finger ${barre.finger} across ${count} ${count === 1 ? 'string' : 'strings'}, ${range}, at fret ${barre.fret}.`;
 }
 
-function chordCardHTML(chord, marks, known = false) {
+function chordCardHTML(chord, marks, known = false, practiceChordId = '') {
   const shapes = chordShapes(chord);
   const ways = shapes.length === 1 ? '1 way' : `${shapes.length} ways`;
   const starred = Boolean(marks.starred[chord.id]);
   const learned = Boolean(marks.learned[chord.id]);
   const smallHand = isSmallHandChord(chord);
+  const practiceCard = chord.id === practiceChordId ? chordPracticeSongsMarkup(chord) : '';
   return `
     <article class="lib-chord${starred ? ' is-starred' : ''}${learned ? ' is-learned' : ''}${known ? ' is-known' : ''}${smallHand ? ' is-small-hand' : ''}" data-chord-card="${esc(chord.id)}"${known ? ' data-chord-known="true"' : ''}${shapes.some((shape) => shape.isEasy) ? ' data-chord-easy="true"' : ''}>
       <header class="lib-chord-head">
@@ -623,6 +625,7 @@ function chordCardHTML(chord, marks, known = false) {
         </button>
       </div>
       ${chord.type === 'power' && shapes[0] && shapes[0].isEasy && shapes[0].tip ? `<p class="lib-shape-tip lib-easy-tip" data-easy-tip>${esc(shapes[0].tip)}</p>` : ''}
+      ${practiceCard}
       <p class="lib-chord-notes" data-chord-notes="${esc(chord.id)}" aria-live="polite" hidden></p>
       <div class="lib-chord-songs" id="chord-songs-${esc(chord.id)}" data-chord-songs-panel="${esc(chord.id)}" hidden></div>
     </article>`;
@@ -647,7 +650,7 @@ function chordSongsPanelHTML(chord) {
   return `${note}<ul class="lib-songs-list">${rows}</ul>${more}`;
 }
 
-function chordGroupsHTML(chords, marks, knownEmpty = false) {
+function chordGroupsHTML(chords, marks, knownEmpty = false, practiceChordId = '') {
   if (!chords.length) {
     if (knownEmpty) {
       return `
@@ -675,7 +678,7 @@ function chordGroupsHTML(chords, marks, knownEmpty = false) {
           <span class="group-count">${group.length}</span>
         </div>
         <p class="group-note">${esc(category.note)}</p>
-        <div class="lib-chord-list">${group.map((chord) => chordCardHTML(chord, marks, chordKnownInList(chord, knownList))).join('')}</div>
+        <div class="lib-chord-list">${group.map((chord) => chordCardHTML(chord, marks, chordKnownInList(chord, knownList), practiceChordId)).join('')}</div>
       </section>`;
   }).join('');
 }
@@ -901,7 +904,7 @@ function chordsMarkup() {
         <p class="lib-summary" data-chord-summary aria-live="polite">Showing all ${CHORD_LIBRARY_STATS.names} chords · ${CHORD_LIBRARY_STATS.shapes} shapes</p>
         <p class="lib-practice-note" data-chord-practice-note${practiceModeOn ? '' : ' hidden'}>Practice mode is on. Tap a card to show its chord name.</p>
       </div>
-      <div data-chord-groups>${chordGroupsHTML(CHORD_LIBRARY, store.getChordMarks())}</div>
+      <div data-chord-groups>${chordGroupsHTML(CHORD_LIBRARY, store.getChordMarks(), false, chordFocusFromHash())}</div>
     </section>`;
 }
 
@@ -1020,7 +1023,17 @@ function setupChordLibrary(view) {
     }
     const { chords, marks, knownEmpty } = currentMatches();
     const shapes = chordShapeCount(chords);
-    holder.innerHTML = chordGroupsHTML(chords, marks, knownEmpty);
+    const focusId = chordFocusFromHash();
+    holder.innerHTML = chordGroupsHTML(chords, marks, knownEmpty, focusId);
+    if (focusId) {
+      const focusedCard = findChordCard(focusId);
+      if (focusedCard) {
+        focusedCard.classList.add('is-focused');
+        if (state.practice) focusedCard.classList.add('is-revealed');
+        focusedCard.dataset.chordFocus = focusId;
+        focusedCard.setAttribute('tabindex', '-1');
+      }
+    }
     const filtered = Boolean(state.query.trim()) || state.type !== 'all' || state.root !== 'all' || state.letter !== 'all' || state.easy || state.quick !== 'all' || state.still;
     if (!filtered) {
       summary.textContent = `Showing all ${CHORD_LIBRARY_STATS.names} chords · ${CHORD_LIBRARY_STATS.shapes} shapes`;
