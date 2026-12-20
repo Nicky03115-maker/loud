@@ -4,10 +4,72 @@
 export const METRONOME_SIGNATURES = ['4/4', '3/4', '6/8'];
 const BEATS_BY_SIGNATURE = { '4/4': 4, '3/4': 3, '6/8': 6 };
 
+export const SPEED_BUILDER_KEY = 'loud.speedBuilder.v1';
+export const SPEED_BUILDER_STEP_BPM = 4;
+export const SPEED_BUILDER_DEFAULTS = Object.freeze({
+  enabled: false,
+  startBpm: 60,
+  targetBpm: 100,
+  bars: 4
+});
+const SPEED_BPM_MIN = 40;
+const SPEED_BPM_MAX = 220;
+const SPEED_BARS_MIN = 1;
+const SPEED_BARS_MAX = 32;
+
 function clampBpm(value) {
   const number = Math.round(Number(value));
   if (!Number.isFinite(number)) return 100;
   return Math.min(220, Math.max(40, number));
+}
+
+function clampSpeedBpm(value, fallback) {
+  if (value === null || value === undefined) return fallback;
+  if (typeof value === 'string' && value.trim() === '') return fallback;
+  const number = Math.round(Number(value));
+  if (!Number.isFinite(number)) return fallback;
+  return Math.min(SPEED_BPM_MAX, Math.max(SPEED_BPM_MIN, number));
+}
+
+function clampSpeedBars(value, fallback = SPEED_BUILDER_DEFAULTS.bars) {
+  if (value === null || value === undefined) return fallback;
+  if (typeof value === 'string' && value.trim() === '') return fallback;
+  const number = Math.round(Number(value));
+  if (!Number.isFinite(number)) return fallback;
+  return Math.min(SPEED_BARS_MAX, Math.max(SPEED_BARS_MIN, number));
+}
+
+function normalizeSpeedBuilder(saved) {
+  const source = saved && typeof saved === 'object' ? saved : {};
+  const startBpm = clampSpeedBpm(source.startBpm, SPEED_BUILDER_DEFAULTS.startBpm);
+  let targetBpm = clampSpeedBpm(source.targetBpm, SPEED_BUILDER_DEFAULTS.targetBpm);
+  if (targetBpm < startBpm) targetBpm = startBpm;
+  return {
+    enabled: source.enabled === true,
+    startBpm,
+    targetBpm,
+    bars: clampSpeedBars(source.bars)
+  };
+}
+
+export function readSpeedBuilderSettings() {
+  if (typeof window === 'undefined' || !window.localStorage) return { ...SPEED_BUILDER_DEFAULTS };
+  try {
+    const raw = window.localStorage.getItem(SPEED_BUILDER_KEY);
+    if (!raw) return { ...SPEED_BUILDER_DEFAULTS };
+    return normalizeSpeedBuilder(JSON.parse(raw));
+  } catch {
+    return { ...SPEED_BUILDER_DEFAULTS };
+  }
+}
+
+function writeSpeedBuilderSettings(settings) {
+  if (typeof window === 'undefined' || !window.localStorage) return;
+  try {
+    window.localStorage.setItem(SPEED_BUILDER_KEY, JSON.stringify(normalizeSpeedBuilder(settings)));
+  } catch {
+    // Storage can be blocked. The controls still work for this visit.
+  }
 }
 
 function cleanSignature(value) {
@@ -62,6 +124,9 @@ export function createMetronome(root, options = {}) {
   let nextNoteTime = 0;
   let beat = 0;
   const visualTimers = new Set();
+  const speedRoot = scope && typeof scope.querySelector === 'function' ? scope.querySelector('[data-speed-builder]') : null;
+  let speed = speedRoot ? readSpeedBuilderSettings() : { ...SPEED_BUILDER_DEFAULTS, enabled: false };
+  let speedBarsDone = 0;
 
   const el = {
     num: root.querySelector('[data-metro-num]'),
@@ -76,6 +141,17 @@ export function createMetronome(root, options = {}) {
     sigButtons: Array.from(root.querySelectorAll('[data-metro-sig]')),
     presets: Array.from(scope.querySelectorAll('[data-quick]'))
   };
+
+  const speedEl = speedRoot ? {
+    toggle: speedRoot.querySelector('[data-speed-toggle]'),
+    state: speedRoot.querySelector('[data-speed-toggle-state]'),
+    start: speedRoot.querySelector('[data-speed-start]'),
+    target: speedRoot.querySelector('[data-speed-target]'),
+    bars: speedRoot.querySelector('[data-speed-bars]'),
+    status: speedRoot.querySelector('[data-speed-status]'),
+    line: speedRoot.querySelector('[data-speed-line]'),
+    atTarget: speedRoot.querySelector('[data-speed-at-target]')
+  } : null;
 
   function paintDots() {
     if (!el.dotsWrap) {
@@ -118,6 +194,7 @@ export function createMetronome(root, options = {}) {
   }
 
   function paintBpm() {
+    root.dataset.bpm = String(bpm);
     el.num.textContent = String(bpm);
     el.word.textContent = tempoWord(bpm);
     el.range.value = String(bpm);
@@ -126,6 +203,28 @@ export function createMetronome(root, options = {}) {
     el.presets.forEach((button) => {
       button.classList.toggle('is-active', Number(button.dataset.quick) === bpm);
     });
+  }
+
+  function paintSpeed(forceInputs = false) {
+    if (!speedRoot || !speedEl) return;
+    const showStatus = speed.enabled && playing;
+    const atTarget = showStatus && bpm >= speed.targetBpm;
+    speedRoot.dataset.enabled = speed.enabled ? 'true' : 'false';
+    speedRoot.dataset.running = showStatus ? 'true' : 'false';
+    speedRoot.dataset.bpm = String(bpm);
+    speedRoot.dataset.target = String(speed.targetBpm);
+    speedRoot.dataset.atTarget = atTarget ? 'true' : 'false';
+    if (speedEl.toggle) speedEl.toggle.checked = speed.enabled;
+    if (speedEl.state) speedEl.state.textContent = speed.enabled ? 'On' : 'Off';
+    if (speedEl.start && (forceInputs || document.activeElement !== speedEl.start)) speedEl.start.value = String(speed.startBpm);
+    if (speedEl.target && (forceInputs || document.activeElement !== speedEl.target)) speedEl.target.value = String(speed.targetBpm);
+    if (speedEl.bars && (forceInputs || document.activeElement !== speedEl.bars)) speedEl.bars.value = String(speed.bars);
+    if (speedEl.status) speedEl.status.hidden = !showStatus;
+    if (speedEl.line) speedEl.line.textContent = `Speed ${bpm}, target ${speed.targetBpm}`;
+    if (speedEl.atTarget) {
+      speedEl.atTarget.hidden = !atTarget;
+      speedEl.atTarget.textContent = `at ${speed.targetBpm}`;
+    }
   }
 
   function paintPlaying() {
@@ -138,9 +237,10 @@ export function createMetronome(root, options = {}) {
       : '<span class="toggle-icon toggle-play" aria-hidden="true"></span> Start click';
   }
 
-  function setBpm(value) {
+  function setBpm(value, options = {}) {
     bpm = clampBpm(value);
     paintBpm();
+    paintSpeed(Boolean(options.forceInputs));
     onChange(bpm);
   }
 
@@ -186,6 +286,19 @@ export function createMetronome(root, options = {}) {
       }, delay);
       visualTimers.add(visualId);
 
+      const lastBeatOfBar = beat === beats - 1;
+      if (lastBeatOfBar && speedRoot && speed.enabled) {
+        speedBarsDone += 1;
+        if (speedBarsDone >= speed.bars) {
+          speedBarsDone = 0;
+          if (bpm < speed.targetBpm) {
+            bpm = Math.min(speed.targetBpm, bpm + SPEED_BUILDER_STEP_BPM);
+            paintBpm();
+            paintSpeed();
+            onChange(bpm);
+          }
+        }
+      }
       nextNoteTime += 60 / bpm;
       beat = (beat + 1) % beats;
     }
@@ -205,10 +318,18 @@ export function createMetronome(root, options = {}) {
     }
     if (ctx !== audio) return;
     playing = true;
+    speedBarsDone = 0;
+    if (speedRoot && speed.enabled) {
+      bpm = clampBpm(speed.startBpm);
+      paintBpm();
+      paintSpeed();
+      onChange(bpm);
+    }
     beat = 0;
     nextNoteTime = audio.currentTime + 0.06;
     clearActiveBeat();
     paintPlaying();
+    paintSpeed();
     schedule();
   }
 
@@ -220,6 +341,7 @@ export function createMetronome(root, options = {}) {
     visualTimers.clear();
     clearActiveBeat();
     paintPlaying();
+    paintSpeed();
   }
 
   function toggle() {
@@ -247,17 +369,84 @@ export function createMetronome(root, options = {}) {
     setSignature(event.currentTarget.dataset.metroSig);
   }
 
+  function readSpeedInputs() {
+    const startBpm = clampSpeedBpm(
+      speedEl.start ? speedEl.start.value : speed.startBpm,
+      speed.startBpm
+    );
+    const targetValue = clampSpeedBpm(
+      speedEl.target ? speedEl.target.value : speed.targetBpm,
+      speed.targetBpm
+    );
+    const bars = clampSpeedBars(
+      speedEl.bars ? speedEl.bars.value : speed.bars,
+      speed.bars
+    );
+    return { ...speed, startBpm, targetBpm: Math.max(startBpm, targetValue), bars };
+  }
+
+  function onSpeedToggle() {
+    if (!speedRoot || !speedEl) return;
+    speed = { ...speed, enabled: Boolean(speedEl.toggle && speedEl.toggle.checked) };
+    writeSpeedBuilderSettings(speed);
+    if (speed.enabled) {
+      speedBarsDone = 0;
+      bpm = clampBpm(speed.startBpm);
+      paintBpm();
+      onChange(bpm);
+    }
+    paintSpeed(true);
+  }
+
+  function onSpeedInput(event) {
+    if (!speedRoot || !speedEl) return;
+    const next = readSpeedInputs();
+    const startChanged = next.startBpm !== speed.startBpm;
+    const targetChanged = next.targetBpm !== speed.targetBpm;
+    const barsChanged = next.bars !== speed.bars;
+    if (!startChanged && !targetChanged && !barsChanged) {
+      if (event.type === 'change') paintSpeed(true);
+      return;
+    }
+    speed = next;
+    writeSpeedBuilderSettings(speed);
+    if (startChanged) {
+      speedBarsDone = 0;
+      if (speed.enabled) {
+        bpm = clampBpm(speed.startBpm);
+        paintBpm();
+        onChange(bpm);
+      }
+    } else if (barsChanged) {
+      speedBarsDone = 0;
+    } else if (targetChanged && speed.enabled && bpm > speed.targetBpm) {
+      bpm = speed.targetBpm;
+      paintBpm();
+      onChange(bpm);
+    }
+    paintSpeed(event.type === 'change');
+  }
+
   el.range.addEventListener('input', onRange);
   el.minus.addEventListener('click', onMinus);
   el.plus.addEventListener('click', onPlus);
   el.toggle.addEventListener('click', toggle);
   el.presets.forEach((button) => button.addEventListener('click', onPreset));
   el.sigButtons.forEach((button) => button.addEventListener('click', onSignature));
+  if (speedEl) {
+    if (speedEl.toggle) speedEl.toggle.addEventListener('change', onSpeedToggle);
+    [speedEl.start, speedEl.target, speedEl.bars].forEach((input) => {
+      if (!input) return;
+      input.addEventListener('input', onSpeedInput);
+      input.addEventListener('change', onSpeedInput);
+    });
+  }
 
   el.range.value = String(bpm);
   paintDots();
   paintSignature();
   paintBpm();
+  paintSpeed(true);
   paintPlaying();
   clearActiveBeat();
 
@@ -276,6 +465,14 @@ export function createMetronome(root, options = {}) {
       el.toggle.removeEventListener('click', toggle);
       el.presets.forEach((button) => button.removeEventListener('click', onPreset));
       el.sigButtons.forEach((button) => button.removeEventListener('click', onSignature));
+      if (speedEl) {
+        if (speedEl.toggle) speedEl.toggle.removeEventListener('change', onSpeedToggle);
+        [speedEl.start, speedEl.target, speedEl.bars].forEach((input) => {
+          if (!input) return;
+          input.removeEventListener('input', onSpeedInput);
+          input.removeEventListener('change', onSpeedInput);
+        });
+      }
       if (ctx) {
         const old = ctx;
         ctx = null;

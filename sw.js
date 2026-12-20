@@ -2,7 +2,8 @@
 
 // v341 adds same-root, same-family and basic-chord fallback songs to the chord practice card.
 // v342 adds 100 new rock songs in song batch 129 (song expansion 131).
-const CACHE_VERSION = 'loud-shell-v342';
+// v343 adds a Speed builder inside the metronome panel.
+const CACHE_VERSION = 'loud-shell-v343';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

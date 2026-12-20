@@ -7,7 +7,7 @@ import { esc, topbar } from '../ui.js';
 import { icon } from '../icons.js';
 import { createReferenceNotes, createTuner, referenceNotesMarkup, tuningNotesHTML } from '../tuner.js';
 import { TUNINGS, getTuning } from '../tuner-engine.js';
-import { createMetronome } from '../metronome.js';
+import { createMetronome, readSpeedBuilderSettings } from '../metronome.js';
 import { store } from '../store.js';
 import { setupTapTempo } from '../tap-tempo.js';
 import { setupChordListener } from '../chord-listener.js';
@@ -232,6 +232,7 @@ function readLastMetronome() {
 
 function metronomeMarkup(bpm, signature = '4/4') {
   const lastTempo = readLastMetronome();
+  const speed = readSpeedBuilderSettings();
   const presets = [
     [60, 'Slow'],
     [90, 'Steady'],
@@ -285,6 +286,40 @@ function metronomeMarkup(bpm, signature = '4/4') {
         </button>
         <p class="metro-hint" data-metro-hint>${hint}</p>
       </div>
+
+      <section class="sheet speed-builder-card" data-speed-builder data-enabled="${speed.enabled ? 'true' : 'false'}" data-running="false" data-at-target="false" aria-labelledby="speed-builder-title">
+        <div class="speed-builder-head">
+          <div>
+            <p class="eyebrow">Metronome option</p>
+            <h2 id="speed-builder-title">Speed builder</h2>
+          </div>
+          <label class="switch-row speed-builder-switch">
+            <span class="speed-builder-state" data-speed-toggle-state>${speed.enabled ? 'On' : 'Off'}</span>
+            <input type="checkbox" data-speed-toggle aria-label="Speed builder"${speed.enabled ? ' checked' : ''}>
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </label>
+        </div>
+        <p class="speed-builder-help" data-speed-help>Play along. The click gets faster every few bars. Stop and start to go back to the slow speed.</p>
+        <div class="speed-builder-fields">
+          <label class="speed-field">
+            <span class="speed-field-label">Start speed <span class="speed-field-unit">BPM</span></span>
+            <input type="number" inputmode="numeric" min="40" max="220" step="1" value="${speed.startBpm}" data-speed-start aria-label="Start speed in beats per minute">
+          </label>
+          <label class="speed-field">
+            <span class="speed-field-label">Target speed <span class="speed-field-unit">BPM</span></span>
+            <input type="number" inputmode="numeric" min="40" max="220" step="1" value="${speed.targetBpm}" data-speed-target aria-label="Target speed in beats per minute">
+          </label>
+          <label class="speed-field">
+            <span class="speed-field-label">Bars before step up</span>
+            <input type="number" inputmode="numeric" min="1" max="32" step="1" value="${speed.bars}" data-speed-bars aria-label="Bars before step up">
+          </label>
+        </div>
+        <p class="speed-builder-live" data-speed-status role="status" aria-live="polite" hidden>
+          <span class="speed-builder-line" data-speed-line>Speed ${speed.startBpm}, target ${speed.targetBpm}</span>
+          <span class="speed-builder-target" data-speed-at-target hidden>at ${speed.targetBpm}</span>
+        </p>
+        <p class="speed-builder-note">Each step adds 4 BPM. It stops at the target.</p>
+      </section>
 
       <div class="quick-grid" role="group" aria-label="Tempo presets">
         ${presets.map(([value, label]) => (
