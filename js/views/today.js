@@ -43,8 +43,7 @@ import {
 const SONG_BY_ID = new Map(SONGS.map((song) => [String(song.id), song]));
 const STATUS_LABEL = new Map(SONG_STATUSES.map((status) => [status.id, status.label]));
 const LOG_PRACTICE_MINUTES = [5, 10, 15, 20, 30];
-const TODAY_TIMER_PRESETS = [5, 10, 15];
-const TODAY_TIMER_DEFAULT_MINUTES = 5;
+const PRACTICE_TIMER_KEY = 'loud.practiceTimer.v1';
 const KNOWN_MATCHER = createKnownChordsMatcher(SONGS);
 const PLAYABLE_PICK_KEY = 'loud.todayPlayable.v1';
 let lastPlayablePickId = '';
@@ -440,35 +439,124 @@ function todayWeekCardHTML(summary, now = new Date()) {
     <p class="today-month-line" data-today-month-line data-today-month-days="${monthDays}" role="status" aria-live="polite">${esc(practiceMonthText(monthDays))}</p>`;
 }
 
-function practiceTimerCardHTML(selected) {
+function readSavedTimerState() {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return null;
+    const raw = window.localStorage.getItem(PRACTICE_TIMER_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return null;
+    const status = parsed.status === 'running' || parsed.status === 'paused' ? parsed.status : '';
+    if (!status) return null;
+    const elapsedMs = Math.max(0, Number(parsed.elapsedMs) || 0);
+    const startedAt = Math.max(0, Number(parsed.startedAt) || 0);
+    if (status === 'running' && startedAt > 0) return { status, elapsedMs, startedAt };
+    return { status: 'paused', elapsedMs, startedAt: 0 };
+  } catch {
+    return null;
+  }
+}
+
+function writeSavedTimerState(state) {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return false;
+    window.localStorage.setItem(PRACTICE_TIMER_KEY, JSON.stringify({
+      version: 1,
+      status: state.status,
+      elapsedMs: Math.max(0, Math.round(Number(state.elapsedMs) || 0)),
+      startedAt: Math.max(0, Math.round(Number(state.startedAt) || 0)),
+      updatedAt: Date.now()
+    }));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function clearSavedTimerState() {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) window.localStorage.removeItem(PRACTICE_TIMER_KEY);
+  } catch {
+    // Keep the timer usable when storage is blocked.
+  }
+}
+
+function lastSevenDaysData(now = new Date()) {
+  const keys = lastSevenDayKeys(now).slice().reverse();
+  const totals = new Map();
+  readPracticeLog().forEach((entry) => {
+    totals.set(entry.date, (totals.get(entry.date) || 0) + entry.minutes);
+  });
+  const todayKey = practiceDateKey(now);
+  return keys.map((key) => {
+    const [year, month, day] = key.split('-').map(Number);
+    const date = new Date(year, (month || 1) - 1, day || 1, 12, 0, 0, 0);
+    let weekday = '';
+    try {
+      weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short' }).format(date);
+    } catch {
+      weekday = '';
+    }
+    return {
+      key,
+      day: day || 0,
+      minutes: totals.get(key) || 0,
+      isToday: key === todayKey,
+      weekday
+    };
+  });
+}
+
+function weekMinutesLine(minutes) {
+  return `This week: ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
+}
+
+function todayWeekBarsHTML(now = new Date()) {
+  const days = lastSevenDaysData(now);
+  const maxMinutes = Math.max(1, ...days.map((day) => day.minutes));
+  return days.map((day) => {
+    const height = day.minutes > 0 ? Math.max(6, Math.round((day.minutes / maxMinutes) * 44)) : 2;
+    const dayWord = `${day.minutes === 1 ? 'minute' : 'minutes'}`;
+    const label = `${day.isToday ? 'Today' : day.weekday || day.key}, ${day.key}: ${day.minutes} ${dayWord}`;
+    return `
+      <div class="today-week-bar${day.isToday ? ' is-today' : ''}${day.minutes === 0 ? ' is-zero' : ''}" data-today-week-bar="${day.key}" data-today-week-minutes="${day.minutes}" data-today-week-today="${day.isToday ? 'true' : 'false'}" role="img" aria-label="${esc(label)}">
+        <span class="today-week-bar-value" data-today-week-bar-value>${day.minutes}</span>
+        <span class="today-week-bar-track" aria-hidden="true"><span class="today-week-bar-fill" style="height:${height}px"></span></span>
+        <span class="today-week-bar-day" data-today-week-bar-day>${day.day}</span>
+      </div>`;
+  }).join('');
+}
+
+function practiceTimerCardHTML(now = new Date()) {
+  const total = lastSevenDaysData(now).reduce((sum, day) => sum + day.minutes, 0);
   return `
     <div class="today-timer-head">
       <div>
-        <p class="eyebrow">Focus session</p>
+        <p class="eyebrow">Time played</p>
         <h2 id="today-timer-title">Practice timer</h2>
-        <p class="today-timer-lede">Pick 5, 10 or 15 minutes. The time counts down here.</p>
+        <p class="today-timer-lede">Start when you pick up the guitar. Stop when you finish.</p>
       </div>
       <span class="today-timer-phase" data-today-timer-phase>Ready</span>
     </div>
-    <div class="today-timer-picks" role="group" aria-labelledby="today-timer-picks-label">
-      <p class="today-timer-picks-label" id="today-timer-picks-label">Session length</p>
-      <div class="today-timer-pick-row">
-        ${TODAY_TIMER_PRESETS.map((minutes) => `
-          <button type="button" class="today-timer-pick${minutes === selected ? ' is-active' : ''}" data-today-timer-preset="${minutes}" aria-pressed="${minutes === selected ? 'true' : 'false'}" aria-label="${minutes} minutes">
-            <strong>${minutes}</strong><span>min</span>
-          </button>`).join('')}
-      </div>
-    </div>
     <div class="today-timer-display-wrap">
-      <span class="today-timer-display-label" data-today-timer-label>Time left</span>
-      <strong class="today-timer-display" data-today-timer-display role="timer" aria-live="off" aria-label="${selected} minutes left">${formatClock(selected * 60000, true)}</strong>
+      <span class="today-timer-display-label" data-today-timer-label>Practice time</span>
+      <strong class="today-timer-display" data-today-timer-display role="timer" aria-live="off" aria-label="0 minutes and 0 seconds">00:00</strong>
     </div>
-    <div class="today-timer-actions">
-      <button type="button" class="btn btn-primary today-timer-btn today-timer-start" data-today-timer-start>Start</button>
-      <button type="button" class="btn btn-secondary today-timer-btn today-timer-pause" data-today-timer-pause disabled aria-disabled="true">Pause</button>
-      <button type="button" class="btn btn-ghost today-timer-btn today-timer-stop" data-today-timer-stop disabled aria-disabled="true">Stop</button>
+    <div class="today-timer-main">
+      <button type="button" class="btn btn-primary today-timer-btn today-timer-start" data-today-timer-start aria-label="Start practice">Start practice</button>
     </div>
-    <p class="today-timer-status" data-today-timer-status role="status" aria-live="polite">Pick a time and tap Start.</p>`;
+    <div class="today-timer-secondary" data-today-timer-secondary hidden>
+      <button type="button" class="btn btn-secondary today-timer-btn today-timer-pause" data-today-timer-pause hidden disabled aria-disabled="true">Pause</button>
+      <button type="button" class="today-timer-discard" data-today-timer-discard hidden>Discard</button>
+    </div>
+    <p class="today-timer-status" data-today-timer-status role="status" aria-live="polite">Ready when you are.</p>
+    <div class="today-timer-week" data-today-timer-week data-today-timer-week-sum="${total}">
+      <p class="today-timer-week-title">Last 7 days</p>
+      <div class="today-week-bars" data-today-week-bars role="group" aria-label="Practice minutes for the last 7 days">
+        ${todayWeekBarsHTML(now)}
+      </div>
+      <p class="today-timer-week-total" data-today-timer-week-total>${esc(weekMinutesLine(total))}</p>
+    </div>`;
 }
 
 function chordOfDayCardHTML(cotd) {
@@ -648,6 +736,10 @@ export function renderToday(view) {
       <div class="shop-badge-row">${avatarBadgeMarkup()}</div>
     </header>
 
+    <section class="sheet today-practice-timer" aria-labelledby="today-timer-title" data-today-timer data-today-timer-state="idle">
+      ${practiceTimerCardHTML(now)}
+    </section>
+
     <nav class="today-shortcut-row" aria-label="Quick shortcuts" data-today-shortcuts>
       <a class="today-shortcut-chip" href="#/tools/metronome" data-today-metronome-link aria-label="Open the metronome on the Tools page">${icon('metro')}<span>Metronome</span></a>
     </nav>
@@ -688,10 +780,6 @@ export function renderToday(view) {
 
     <section class="sheet daily-plan-card" aria-labelledby="today-daily-plan-title" data-daily-plan-card>
       ${dailyPlanCardHTML(dailyPlan, now)}
-    </section>
-
-    <section class="sheet today-practice-timer" aria-labelledby="today-timer-title" data-today-timer data-today-timer-state="idle" data-today-timer-selected="${TODAY_TIMER_DEFAULT_MINUTES}">
-      ${practiceTimerCardHTML(TODAY_TIMER_DEFAULT_MINUTES)}
     </section>
 
     <section class="sheet today-week-card" aria-labelledby="today-week-title" data-today-week data-today-week-total-minutes="${todayWeek.minutes}" data-today-week-total-days="${todayWeek.days}" data-today-week-empty="${todayWeek.minutes > 0 ? 'false' : 'true'}">
@@ -1174,8 +1262,8 @@ export function renderToday(view) {
         return;
       }
       recordManualPracticeDay(practiceNow);
-      if (planWeekEl) planWeekEl.textContent = practiceWeekText(weeklyPracticeMinutes(new Date()));
       paintTodayWeek();
+      paintPracticeWeek(practiceNow);
       closeLogPanel();
       showToast(`Saved ${minutes} ${minutes === 1 ? 'minute' : 'minutes'} of practice.`, 'ok');
       playSuccess();
@@ -1191,18 +1279,13 @@ export function renderToday(view) {
   const timerPhaseEl = timerCardEl ? timerCardEl.querySelector('[data-today-timer-phase]') : null;
   const timerStartBtn = timerCardEl ? timerCardEl.querySelector('[data-today-timer-start]') : null;
   const timerPauseBtn = timerCardEl ? timerCardEl.querySelector('[data-today-timer-pause]') : null;
-  const timerStopBtn = timerCardEl ? timerCardEl.querySelector('[data-today-timer-stop]') : null;
-  const timerPresetBtns = timerCardEl ? Array.from(timerCardEl.querySelectorAll('[data-today-timer-preset]')) : [];
-  let timerMinutes = TODAY_TIMER_DEFAULT_MINUTES;
+  const timerDiscardBtn = timerCardEl ? timerCardEl.querySelector('[data-today-timer-discard]') : null;
+  const timerSecondaryEl = timerCardEl ? timerCardEl.querySelector('[data-today-timer-secondary]') : null;
   let timerActive = false;
   let timerRunning = false;
   let timerElapsedMs = 0;
   let timerRunStartedAt = 0;
   let timerIntervalId = 0;
-
-  function timerTargetMs() {
-    return timerMinutes * 60000;
-  }
 
   function timerTotalMs(nowMs = Date.now()) {
     return timerElapsedMs + (timerRunning ? Math.max(0, nowMs - timerRunStartedAt) : 0);
@@ -1224,86 +1307,85 @@ export function renderToday(view) {
     if (timerStatusEl) timerStatusEl.textContent = text;
   }
 
-  function paintTodayTimer(total = timerElapsedMs) {
-    const target = timerTargetMs();
+  function paintTodayTimer(total = timerActive ? timerTotalMs() : 0) {
     const paused = timerActive && !timerRunning;
-    const remaining = timerActive ? Math.max(0, target - total) : target;
+    const shown = timerActive ? Math.max(0, total) : 0;
     if (timerDisplayEl) {
-      timerDisplayEl.textContent = formatClock(remaining, true);
-      const secondsLeft = Math.ceil(Math.max(0, remaining) / 1000);
-      timerDisplayEl.setAttribute('aria-label', `Time left: ${Math.floor(secondsLeft / 60)} minutes and ${secondsLeft % 60} seconds`);
+      const text = formatClock(shown);
+      if (timerDisplayEl.textContent !== text) timerDisplayEl.textContent = text;
+      const seconds = Math.floor(shown / 1000);
+      timerDisplayEl.setAttribute('aria-label', `${Math.floor(seconds / 60)} minutes and ${seconds % 60} seconds`);
     }
-    if (timerLabelEl) timerLabelEl.textContent = paused ? 'Paused' : 'Time left';
+    if (timerLabelEl) timerLabelEl.textContent = paused ? 'Paused' : 'Practice time';
     const phase = !timerActive ? 'idle' : timerRunning ? 'running' : 'paused';
     if (timerPhaseEl) timerPhaseEl.textContent = phase === 'idle' ? 'Ready' : phase === 'running' ? 'Running' : 'Paused';
     if (timerCardEl) {
       timerCardEl.dataset.todayTimerState = phase;
-      timerCardEl.dataset.todayTimerSelected = String(timerMinutes);
+      timerCardEl.dataset.todayTimerElapsedMs = String(Math.round(shown));
       timerCardEl.classList.toggle('is-running', phase === 'running');
       timerCardEl.classList.toggle('is-paused', phase === 'paused');
     }
     if (timerStartBtn) {
-      timerStartBtn.disabled = timerActive;
-      timerStartBtn.setAttribute('aria-disabled', timerActive ? 'true' : 'false');
+      timerStartBtn.textContent = timerActive ? 'Stop' : 'Start practice';
+      timerStartBtn.setAttribute('aria-label', timerActive ? 'Stop practice' : 'Start practice');
+      timerStartBtn.classList.toggle('today-timer-stop', timerActive);
+      timerStartBtn.classList.toggle('today-timer-start', !timerActive);
     }
+    if (timerSecondaryEl) timerSecondaryEl.hidden = !timerActive;
     if (timerPauseBtn) {
+      timerPauseBtn.hidden = !timerActive;
       timerPauseBtn.disabled = !timerActive;
       timerPauseBtn.setAttribute('aria-disabled', !timerActive ? 'true' : 'false');
       timerPauseBtn.textContent = paused ? 'Resume' : 'Pause';
+      timerPauseBtn.setAttribute('aria-label', paused ? 'Resume practice' : 'Pause practice');
     }
-    if (timerStopBtn) {
-      timerStopBtn.disabled = !timerActive;
-      timerStopBtn.setAttribute('aria-disabled', !timerActive ? 'true' : 'false');
-    }
-    timerPresetBtns.forEach((button) => {
-      const on = Number(button.dataset.todayTimerPreset) === timerMinutes;
-      button.classList.toggle('is-active', on);
-      button.setAttribute('aria-pressed', on ? 'true' : 'false');
-      button.disabled = timerActive;
-      button.setAttribute('aria-disabled', timerActive ? 'true' : 'false');
-    });
+    if (timerDiscardBtn) timerDiscardBtn.hidden = !timerActive;
   }
 
-  function finishTodayTimer(reason = 'stop') {
+  function finishTodayTimer() {
     if (!timerActive) return;
     const nowMs = Date.now();
     const total = timerTotalMs(nowMs);
-    const target = timerTargetMs();
-    const practicedMs = reason === 'up' ? Math.min(total, target) : total;
+    const minutes = Math.floor(total / 60000);
     stopTimerTicker();
+    if (minutes < 1) {
+      timerActive = false;
+      timerRunning = false;
+      timerElapsedMs = 0;
+      timerRunStartedAt = 0;
+      clearSavedTimerState();
+      setTimerStatus('Under 1 minute. Nothing saved.');
+      paintTodayTimer(0);
+      return;
+    }
+    const now = new Date(nowMs);
+    const result = addPracticeSession(minutes, now);
+    if (!result.saved) {
+      timerRunning = false;
+      timerRunStartedAt = 0;
+      timerElapsedMs = total;
+      timerActive = true;
+      writeSavedTimerState({ status: 'paused', elapsedMs: total, startedAt: 0 });
+      setTimerStatus('Could not save this session. Try Stop again.');
+      paintTodayTimer(total);
+      return;
+    }
     timerActive = false;
     timerRunning = false;
     timerElapsedMs = 0;
     timerRunStartedAt = 0;
-    const minutes = Math.max(1, Math.round(practicedMs / 60000));
-    const now = new Date(nowMs);
-    const result = addPracticeSession(minutes, now);
-    if (result.saved) {
-      if (planWeekEl) planWeekEl.textContent = practiceWeekText(weeklyPracticeMinutes(now));
-      paintTodayWeek();
-      const minuteLabel = `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
-      setTimerStatus(reason === 'up'
-        ? `Time is up! Session saved: ${minuteLabel}.`
-        : `Stopped. Session saved: ${minuteLabel}.`);
-      showToast(`Saved ${minuteLabel} of practice.`, 'ok');
-      playSuccess();
-    } else {
-      setTimerStatus(reason === 'up'
-        ? 'Time is up! This browser did not let the app save the session.'
-        : 'Stopped. This browser did not let the app save the session.');
-      showToast('Could not save this practice session.', 'info');
-    }
+    clearSavedTimerState();
+    paintTodayWeek();
+    paintPracticeWeek(now);
+    const minuteLabel = `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
+    setTimerStatus(`Saved ${minuteLabel}.`);
+    showToast(`Saved ${minuteLabel} of practice.`, 'ok');
     paintTodayTimer(0);
   }
 
   function tickTodayTimer() {
     if (!timerActive || !timerRunning) return;
-    const total = timerTotalMs(Date.now());
-    if (total >= timerTargetMs()) {
-      finishTodayTimer('up');
-      return;
-    }
-    paintTodayTimer(total);
+    paintTodayTimer(timerTotalMs());
   }
 
   function startTodayTimer() {
@@ -1313,7 +1395,8 @@ export function renderToday(view) {
     timerRunning = true;
     timerElapsedMs = 0;
     timerRunStartedAt = Date.now();
-    setTimerStatus('Timer running. Stay with it.');
+    writeSavedTimerState({ status: 'running', elapsedMs: 0, startedAt: timerRunStartedAt });
+    setTimerStatus('Timer running.');
     paintTodayTimer(0);
     startTimerTicker();
   }
@@ -1322,22 +1405,20 @@ export function renderToday(view) {
     if (!timerActive || !timerRunning) return;
     const total = timerTotalMs(Date.now());
     stopTimerTicker();
-    if (total >= timerTargetMs()) {
-      finishTodayTimer('up');
-      return;
-    }
     timerElapsedMs = total;
     timerRunStartedAt = 0;
     timerRunning = false;
+    writeSavedTimerState({ status: 'paused', elapsedMs: total, startedAt: 0 });
     setTimerStatus('Paused. Tap Resume to keep going.');
-    paintTodayTimer(timerElapsedMs);
+    paintTodayTimer(total);
   }
 
   function resumeTodayTimer() {
     if (!timerActive || timerRunning) return;
     timerRunStartedAt = Date.now();
     timerRunning = true;
-    setTimerStatus('Timer running. Stay with it.');
+    writeSavedTimerState({ status: 'running', elapsedMs: timerElapsedMs, startedAt: timerRunStartedAt });
+    setTimerStatus('Timer running.');
     paintTodayTimer(timerElapsedMs);
     startTimerTicker();
   }
@@ -1348,13 +1429,15 @@ export function renderToday(view) {
     else resumeTodayTimer();
   }
 
-  function onTodayTimerPreset(button) {
-    if (!button || timerActive) return;
-    const next = Number(button.dataset.todayTimerPreset) || TODAY_TIMER_DEFAULT_MINUTES;
-    if (!TODAY_TIMER_PRESETS.includes(next)) return;
-    timerMinutes = next;
+  function discardTodayTimer() {
+    if (!timerActive) return;
+    stopTimerTicker();
+    timerActive = false;
+    timerRunning = false;
     timerElapsedMs = 0;
-    setTimerStatus(`Ready for ${timerMinutes} minutes. Tap Start when you are ready.`);
+    timerRunStartedAt = 0;
+    clearSavedTimerState();
+    setTimerStatus('Practice discarded. Nothing saved.');
     paintTodayTimer(0);
   }
 
@@ -1391,8 +1474,24 @@ export function renderToday(view) {
     }
   }
 
+  function paintPracticeWeek(now = new Date()) {
+    const days = lastSevenDaysData(now);
+    const total = days.reduce((sum, day) => sum + day.minutes, 0);
+    if (planWeekEl) planWeekEl.textContent = practiceWeekText(weeklyPracticeMinutes(now));
+    if (!timerCardEl) return;
+    const barsEl = timerCardEl.querySelector('[data-today-week-bars]');
+    if (barsEl) barsEl.innerHTML = todayWeekBarsHTML(now);
+    const totalEl = timerCardEl.querySelector('[data-today-timer-week-total]');
+    if (totalEl) totalEl.textContent = weekMinutesLine(total);
+    const weekEl = timerCardEl.querySelector('[data-today-timer-week]');
+    if (weekEl) weekEl.dataset.todayTimerWeekSum = String(total);
+  }
+
   const onTodayWeekStorage = (event) => {
-    if (event.key === 'loud.practiceLog.v1' || event.key === null) paintTodayWeek();
+    if (event.key === 'loud.practiceLog.v1' || event.key === null) {
+      paintTodayWeek();
+      paintPracticeWeek();
+    }
   };
   window.addEventListener('storage', onTodayWeekStorage);
 
@@ -1405,14 +1504,29 @@ export function renderToday(view) {
   }
 
   if (timerCardEl) {
-    if (timerStartBtn) timerStartBtn.addEventListener('click', startTodayTimer);
+    if (timerStartBtn) {
+      timerStartBtn.addEventListener('click', () => {
+        if (timerActive) finishTodayTimer();
+        else startTodayTimer();
+      });
+    }
     if (timerPauseBtn) timerPauseBtn.addEventListener('click', onTodayTimerPause);
-    if (timerStopBtn) timerStopBtn.addEventListener('click', () => finishTodayTimer('stop'));
-    timerPresetBtns.forEach((button) => button.addEventListener('click', () => onTodayTimerPreset(button)));
+    if (timerDiscardBtn) timerDiscardBtn.addEventListener('click', discardTodayTimer);
     document.addEventListener('visibilitychange', onTodayTimerVisibility);
     window.addEventListener('focus', onTodayTimerVisible);
     window.addEventListener('pageshow', onTodayTimerVisible);
-    paintTodayTimer(0);
+    const savedTimer = readSavedTimerState();
+    if (savedTimer) {
+      timerActive = true;
+      timerRunning = savedTimer.status === 'running';
+      timerElapsedMs = savedTimer.elapsedMs;
+      timerRunStartedAt = savedTimer.startedAt;
+      setTimerStatus(timerRunning ? 'Timer running.' : 'Paused. Tap Resume to keep going.');
+      paintTodayTimer(timerTotalMs());
+      if (timerRunning) startTimerTicker();
+    } else {
+      paintTodayTimer(0);
+    }
   }
 
   tickButtons.forEach((button) => {
@@ -1437,6 +1551,7 @@ export function renderToday(view) {
   paint();
   paintDailyPlan();
   paintTodayWeek();
+  paintPracticeWeek();
 
   if (coinInfo && coinInfo.todayCoins > 0) {
     showToast(`All ${TODAY_TOTAL} done! +${coinInfo.todayCoins} coins.`, 'ok');

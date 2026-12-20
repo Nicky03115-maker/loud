@@ -6,7 +6,8 @@
 // v344 adds 100 new rock songs in song batch 130 (song expansion 132).
 // v345 adds a Capo helper row to the existing key changer on every song page.
 // v346 adds 100 new rock songs in song batch 131 (song expansion 133).
-const CACHE_VERSION = 'loud-shell-v346';
+// v347 adds a simple up-counting practice timer and 7-day bars to the Today card.
+const CACHE_VERSION = 'loud-shell-v347';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

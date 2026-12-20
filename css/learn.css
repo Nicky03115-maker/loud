@@ -9246,7 +9246,7 @@ html[data-theme="light"] .today-search-btn {
   margin-top: 2px;
 }
 
-/* Today practice timer card */
+/* Today practice timer card and last 7 days bars */
 
 .today-practice-timer {
   margin: 0 0 16px;
@@ -9317,81 +9317,6 @@ html[data-theme="light"] .today-search-btn {
   color: var(--yellow);
 }
 
-.today-timer-picks {
-  margin-bottom: 10px;
-}
-
-.today-timer-picks-label {
-  margin: 0 0 6px;
-  color: var(--ink-soft);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.today-timer-pick-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.today-timer-pick {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 4px;
-  min-width: 0;
-  min-height: 48px;
-  padding: 8px 4px;
-  border: 1px solid var(--line-strong);
-  border-radius: 14px;
-  background: var(--card-2);
-  color: var(--ink-soft);
-  font-family: var(--font-display);
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
-}
-
-.today-timer-pick strong {
-  color: var(--ink);
-  font-size: 24px;
-  font-weight: 900;
-  line-height: 1;
-}
-
-.today-timer-pick span {
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.today-timer-pick.is-active {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-
-.today-timer-pick.is-active strong,
-.today-timer-pick.is-active span {
-  color: var(--accent-ink);
-}
-
-.today-timer-pick:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-
-.today-timer-pick.is-active:disabled {
-  opacity: 1;
-}
-
-.today-timer-pick:focus-visible {
-  outline: 2px solid var(--yellow);
-  outline-offset: 2px;
-}
-
 .today-timer-display-wrap {
   display: flex;
   flex-direction: column;
@@ -9431,29 +9356,35 @@ html[data-theme="light"] .today-search-btn {
   max-width: 100%;
   color: var(--ink);
   font-family: var(--font-display);
-  font-size: clamp(58px, 21vw, 92px);
+  font-size: clamp(56px, 20vw, 86px);
   font-variant-numeric: tabular-nums;
   font-weight: 900;
   line-height: 0.94;
   letter-spacing: 0.01em;
 }
 
-.today-timer-actions {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+.today-timer-main {
+  display: flex;
+  width: 100%;
+}
+
+.today-timer-main .today-timer-btn {
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 20px;
 }
 
 .today-practice-timer .today-timer-btn {
   min-width: 0;
-  min-height: 48px;
-  padding: 8px 6px;
   border-radius: 14px;
   font-family: var(--font-display);
-  font-size: 15px;
   font-weight: 800;
   letter-spacing: 0.03em;
+  line-height: 1.1;
   white-space: nowrap;
+  touch-action: manipulation;
 }
 
 .today-practice-timer .today-timer-btn:disabled {
@@ -9462,14 +9393,177 @@ html[data-theme="light"] .today-search-btn {
   cursor: default;
 }
 
+.today-timer-secondary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.today-timer-secondary[hidden],
+.today-timer-secondary .today-timer-btn[hidden],
+.today-timer-secondary .today-timer-discard[hidden] {
+  display: none;
+}
+
+.today-timer-secondary .today-timer-btn {
+  flex: 1 1 auto;
+  width: auto;
+  min-height: 46px;
+  padding: 8px 10px;
+  font-size: 15px;
+}
+
+.today-timer-discard {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.today-timer-discard:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}
+
 .today-timer-status {
-  min-height: 2.9em;
+  min-height: 2.8em;
   margin: 10px 0 0;
   color: var(--ink);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.4;
   overflow-wrap: anywhere;
+}
+
+.today-timer-week {
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.today-timer-week-title {
+  margin: 0 0 8px;
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.today-week-bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  align-items: end;
+}
+
+.today-week-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+
+.today-week-bar-value {
+  max-width: 100%;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  line-height: 1;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.today-week-bar.is-zero .today-week-bar-value {
+  color: var(--muted);
+}
+
+.today-week-bar-track {
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 48px;
+  padding: 2px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--card-2);
+}
+
+.today-week-bar-fill {
+  display: block;
+  width: 100%;
+  min-height: 2px;
+  border-radius: 5px;
+  background: var(--accent);
+}
+
+.today-week-bar.is-zero .today-week-bar-fill {
+  background: var(--line-strong);
+}
+
+.today-week-bar.is-today .today-week-bar-track {
+  border-color: var(--accent-line);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.today-week-bar.is-today .today-week-bar-day {
+  color: var(--ink);
+}
+
+.today-week-bar-day {
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.today-timer-week-total {
+  margin: 10px 0 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 359px) {
+  .today-week-bars {
+    gap: 3px;
+  }
+
+  .today-week-bar-value {
+    font-size: 11px;
+  }
+
+  .today-week-bar-day {
+    font-size: 10px;
+  }
+
+  .today-timer-secondary {
+    gap: 6px;
+  }
+
+  .today-timer-discard {
+    padding: 8px 6px;
+  }
 }
 
 /* Today this week card */
