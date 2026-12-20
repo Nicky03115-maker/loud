@@ -52,6 +52,11 @@
   overflow-wrap: anywhere;
 }
 
+.chord-practice-fallback {
+  color: var(--ink);
+  font-weight: 700;
+}
+
 .chord-practice-list {
   display: grid;
   gap: 8px;
@@ -204,6 +209,11 @@ html[data-theme="contrast"] .chord-practice-song {
 html[data-theme="light"] .chord-practice-intro,
 html[data-theme="contrast"] .chord-practice-intro {
   color: #333333;
+}
+
+html[data-theme="light"] .chord-practice-fallback,
+html[data-theme="contrast"] .chord-practice-fallback {
+  color: #0a0a0a;
 }
 
 html[data-theme="light"] .chord-practice-row,

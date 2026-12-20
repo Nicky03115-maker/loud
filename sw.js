@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v340 adds song batch 128 across five lanes: South African, Egyptian, Moroccan, Nigerian and Kenyan rock.
-const CACHE_VERSION = 'loud-shell-v340';
+// v341 adds same-root, same-family and basic-chord fallback songs to the chord practice card.
+const CACHE_VERSION = 'loud-shell-v341';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
