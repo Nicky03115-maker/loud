@@ -117,9 +117,58 @@ function calendarMarkup(calendar, extras) {
     </section>`;
 }
 
+const BACKUP_KEY = 'loud.backup.v1';
+const BACKUP_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
 function backupDateStamp(now = new Date()) {
   const pad = (value) => String(value).padStart(2, '0');
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+function readBackupDate(value) {
+  if (typeof value !== 'string') return '';
+  let raw = value.trim();
+  if (!raw) return '';
+  try {
+    const parsed = JSON.parse(raw);
+    if (typeof parsed === 'string') raw = parsed;
+    else if (parsed && typeof parsed === 'object' && typeof parsed.date === 'string') raw = parsed.date;
+  } catch {
+    // Plain date text is accepted too.
+  }
+  const match = /(\d{4})-(\d{2})-(\d{2})/.exec(raw);
+  return match ? `${match[1]}-${match[2]}-${match[3]}` : '';
+}
+
+function formatBackupDate(stamp) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(stamp || ''));
+  if (!match) return '';
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return '';
+  return `${BACKUP_MONTHS[month - 1]} ${day}, ${year}`;
+}
+
+function readLastBackupDate() {
+  try {
+    return readBackupDate(localStorage.getItem(BACKUP_KEY));
+  } catch {
+    return '';
+  }
+}
+
+function lastBackupLineText() {
+  const label = formatBackupDate(readLastBackupDate());
+  return label ? `Last backup: ${label}` : 'Last backup: Not saved yet.';
+}
+
+function backupFileDate(file, backupData) {
+  const name = String(file && file.name ? file.name : '');
+  const fromName = /(\d{4})-(\d{2})-(\d{2})/.exec(name);
+  if (fromName) return `${fromName[1]}-${fromName[2]}-${fromName[3]}`;
+  if (file && Number.isFinite(file.lastModified) && file.lastModified > 0) return backupDateStamp(new Date(file.lastModified));
+  return readBackupDate(backupData && backupData[BACKUP_KEY]);
 }
 
 function collectLoudBackup() {
@@ -373,10 +422,11 @@ export function renderMe(view) {
         </div>
       </div>
       <div class="me-backup-actions">
-        <button type="button" class="btn btn-primary" data-backup-save>${icon('download')} Save backup</button>
-        <button type="button" class="btn btn-secondary" data-backup-restore>${icon('reset')} Restore backup</button>
+        <button type="button" class="btn btn-primary" data-backup-save>${icon('download')} Save a backup</button>
+        <button type="button" class="btn btn-secondary" data-backup-restore>${icon('reset')} Restore a backup</button>
       </div>
       <input type="file" class="me-backup-file" accept=".json,application/json" data-backup-file hidden>
+      <p class="me-backup-last" data-backup-last aria-live="polite">${esc(lastBackupLineText())}</p>
       <p class="me-backup-help">Progress is saved on this device only. Save a backup before clearing Safari data or switching phones.</p>
     </section>`;
 
@@ -506,8 +556,12 @@ export function renderMe(view) {
   if (backupSave) {
     backupSave.addEventListener('click', () => {
       try {
+        const stamp = backupDateStamp();
+        localStorage.setItem(BACKUP_KEY, stamp);
         const backup = collectLoudBackup();
-        const fileName = `loud-backup-${backupDateStamp()}.json`;
+        const lastLine = view.querySelector('[data-backup-last]');
+        if (lastLine) lastLine.textContent = lastBackupLineText();
+        const fileName = `loud-backup-${stamp}.json`;
         const blob = new Blob([`${JSON.stringify(backup, null, 2)}\n`], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
@@ -551,15 +605,13 @@ export function renderMe(view) {
         showToast('That backup has no loud.* keys.', 'info');
         return;
       }
-      if (loudKeys.length !== keys.length) {
-        showToast('That backup has keys that are not loud.* keys.', 'info');
-        return;
-      }
       if (loudKeys.some((key) => typeof data[key] !== 'string')) {
         showToast('That backup has values that are not text.', 'info');
         return;
       }
-      const ok = window.confirm('Replace my saved progress with this backup?');
+      const dateLabel = formatBackupDate(backupFileDate(file, data)) || 'Unknown date';
+      const itemLabel = `${loudKeys.length} ${loudKeys.length === 1 ? 'item' : 'items'}`;
+      const ok = window.confirm(`Restore this backup?\nFile date: ${dateLabel}\nThis backup holds ${itemLabel}.\n\nThis replaces your saved LOUD data on this phone.`);
       if (!ok) return;
       try {
         for (const key of Object.keys(localStorage)) {
