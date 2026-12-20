@@ -1,0 +1,90 @@
+name: Publish LOUD pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v326 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/dl/1797756045.4e7bc162600f9c75/wBAWsjGO2kyd/loud-v326.tar.gz" -o /tmp/loud-v326.tar.gz
+          echo "ccd062448ec34db17f0b09c5dcb57907  /tmp/loud-v326.tar.gz" | md5sum -c -
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v326.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f js/song-expansion123-defs.js
+          test -f js/song-expansion123-charts.js
+          test -f js/chord-print.js
+          test -f css/chord-print.css
+          test -f js/song-expansion122-defs.js
+          test -f js/song-expansion122-charts.js
+          test -f js/song-expansion121-defs.js
+          test -f js/views/today.js
+          test -f js/views/tools.js
+          grep -qF "loud-shell-v326" sw.js
+          ! grep -qF "loud-shell-v325" sw.js
+          ! grep -qF "loud-shell-v324" sw.js
+          ! grep -qF "loud-shell-v323" sw.js
+          grep -qF "v326 adds song batch 123" sw.js
+          grep -qF "./js/song-expansion123-defs.js" sw.js
+          grep -qF "./js/song-expansion123-charts.js" sw.js
+          grep -qF "./js/song-expansion122-defs.js" sw.js
+          grep -qF "./css/chord-print.css" sw.js
+          grep -qF "hundred-and-twenty-third" js/song-expansion123-defs.js
+          grep -qF "Puerto Rican rock" js/song-expansion123-defs.js
+          grep -qF "Cuban rock" js/song-expansion123-defs.js
+          grep -qF "Dominican rock" js/song-expansion123-defs.js
+          grep -qF "Hawaiian rock" js/song-expansion123-defs.js
+          grep -qF "Alaskan rock" js/song-expansion123-defs.js
+          grep -qF "Old San Juan Tide Bell" js/song-expansion123-defs.js
+          grep -qF "Harbor Gate at Dusk" js/song-expansion123-defs.js
+          grep -qF "Utqiagvik Ice Ridge Radio" js/song-expansion123-defs.js
+          grep -qF "Arctic Coast Glow" js/song-expansion123-defs.js
+          grep -qF "EXPANSION123_DEFS" js/song-expansion123-defs.js
+          grep -qF "EXPANSION123_KEYS" js/song-expansion123-defs.js
+          grep -qF "EXPANSION123_PATTERNS" js/song-expansion123-defs.js
+          grep -qF "EXPANSION123_DEFS" js/song-expansion123-charts.js
+          grep -qF "EXPANSION123_CHARTS" js/song-expansion123-charts.js
+          grep -qF "song-expansion123-defs.js" js/song-expansion123-charts.js
+          grep -qF "Pre-Chorus 1" js/song-expansion123-charts.js
+          grep -qF "Chorus 3" js/song-expansion123-charts.js
+          grep -qF "Outro" js/song-expansion123-charts.js
+          grep -qF "EXPANSION123_DEFS" js/song-catalog.js
+          grep -qF "EXPANSION123_KEYS" js/song-catalog.js
+          grep -qF "song-expansion123-defs.js" js/song-catalog.js
+          grep -qF "DEFS.push(...EXPANSION123_DEFS);" js/song-catalog.js
+          grep -qF "EXPANSION123_CHARTS" js/song-full-charts.js
+          grep -qF "song-expansion123-charts.js" js/song-full-charts.js
+          grep -qF "Object.assign(FULL_CHARTS, EXPANSION123_CHARTS);" js/song-full-charts.js
+          grep -qF "import { EXPANSION123_DEFS }" js/views/songs.js
+          grep -qF "EXPANSION123_DEFS," js/views/songs.js
+          grep -qF "Copy chord chart" js/chord-print.js
+          grep -qF "repeat(6, minmax(0, 1fr))" css/chord-print.css
+          grep -qF "data-today-month-line" js/views/today.js
+          grep -qF "chordPrintButtonMarkup" js/views/tools.js
+          grep -qF "bindChordPrint" js/views/tools.js
+          test ! -e .github
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v326" || echo "No changes to publish"
+          git push origin HEAD:main
