@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v333 adds 8 beginner lessons at the end of Grade 1.
-const CACHE_VERSION = 'loud-shell-v333';
+// v334 adds song expansion 127 in five Southeast Asian rock lanes.
+const CACHE_VERSION = 'loud-shell-v334';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -350,6 +350,8 @@ const APP_SHELL = [
   './js/song-expansion125-charts.js',
   './js/song-expansion126-defs.js',
   './js/song-expansion126-charts.js',
+  './js/song-expansion127-defs.js',
+  './js/song-expansion127-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
