@@ -1,0 +1,59 @@
+name: Publish LOUD pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v312 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/dl/1797737002.573f3ee82be93bb2/wCAcsuQBED1B/loud-v312.tar.gz" -o /tmp/loud-v312.tar.gz
+          echo "fad8dcbad19c0f0ee436eca83f12a959  /tmp/loud-v312.tar.gz" | md5sum -c -
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v312.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f js/views/chord-quiz.js
+          test -f js/views/chord-changes.js
+          test -f js/song-expansion114-defs.js
+          test -f js/song-expansion115-defs.js
+          test -f js/song-expansion115-charts.js
+          test -f js/song-expansion116-defs.js
+          test -f js/song-expansion116-charts.js
+          grep -qF "loud-shell-v312" sw.js
+          ! grep -qF "loud-shell-v311" sw.js
+          grep -qF "data-quiz-pair-count" js/views/chord-quiz.js
+          grep -qF "CHORD_CHANGE_PRACTICE_PAIRS" js/views/chord-quiz.js
+          grep -qF "data-gear-tone-recipes" js/views/gear.js
+          grep -qF "data-song-hardest-chord" js/views/songs.js
+          grep -qF "data-key-changer" js/views/songs.js
+          grep -qF "data-metro-last-tempo" js/views/tools.js
+          grep -qF "EXPANSION115_DEFS" js/song-catalog.js
+          grep -qF "EXPANSION115_CHARTS" js/song-full-charts.js
+          grep -qF "EXPANSION116_DEFS" js/song-catalog.js
+          grep -qF "EXPANSION116_CHARTS" js/song-full-charts.js
+          grep -qF "data-known-only-line" js/views/songs.js
+          grep -qF "only the chords you know" js/views/songs.js
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v312" || echo "No changes to publish"
+          git push origin HEAD:main
