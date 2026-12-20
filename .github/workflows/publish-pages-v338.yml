@@ -17,8 +17,8 @@ jobs:
       - name: Download v338 build
         run: |
           set -euo pipefail
-          curl -L --fail -s "https://tmpfiles.org/dl/1797779787.c9b83abe64f8a4f5/wlA9hMgNYXbF/loud-v338.tar.gz" -o /tmp/loud-v338.tar.gz
-          echo "9f30e4429b60a0fcbadc83924f2bb924  /tmp/loud-v338.tar.gz" | md5sum -c -
+          curl -L --fail -s "https://tmpfiles.org/dl/1797779916.9649d3ea6938e7d1/w6AEh1gwiN1d/loud-v338.tar.gz" -o /tmp/loud-v338.tar.gz
+          echo "ce41bcfc1ff85d6c55552ad57fbd576c  /tmp/loud-v338.tar.gz" | md5sum -c -
 
       - name: Replace site files
         run: |
