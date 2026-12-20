@@ -13,6 +13,7 @@ import { icon } from './icons.js';
 // Same group order as CHORD_CATEGORIES on the Chords page.
 const CHORD_CATEGORIES = ['open', 'barre', 'power', 'rest'];
 const KNOWN_CHORDS_KEY = 'loud.knownChords.v1';
+const EMPTY_PRINT_LINE = 'No chords marked yet. Mark chords you know on the Chords page.';
 
 function chordCategory(chord) {
   if (chord.type === 'power') return 'power';
@@ -77,18 +78,24 @@ export function buildChordPrintData(now = new Date()) {
 }
 
 export function chordPrintMarkup(data) {
-  if (!data || !Array.isArray(data.chords) || !data.chords.length) return '';
+  if (!data || !Array.isArray(data.chords)) return '';
+  if (!data.chords.length) {
+    return `
+    <article class="chord-print-sheet chord-print-empty-sheet" data-chord-print-sheet data-chord-print-empty>
+      <p class="chord-print-empty" data-chord-print-empty-line>${esc(EMPTY_PRINT_LINE)}</p>
+    </article>`;
+  }
   const items = data.chords.map(({ chord, shape, frets, fingers }) => `
         <li class="chord-print-item" data-print-chord="${esc(chord.name)}" data-chord-id="${esc(chord.id)}" data-chord-category="${esc(chordCategory(chord))}" data-easy-shape="true">
           <div class="chord-print-name-row">
             <h2 class="chord-print-name">${esc(chord.name)}</h2>
             <p class="chord-print-full">${esc(chord.full)} · Easy</p>
           </div>
-          <div class="chord-print-diagram chord-diagram">${chordDiagram(shape.diagram)}</div>
           <p class="chord-print-fingering">
             <span><strong>Frets 6 to 1:</strong> ${esc(frets)}</span>
             <span><strong>Fingers 6 to 1:</strong> ${esc(fingers)}</span>
           </p>
+          <div class="chord-print-diagram chord-diagram">${chordDiagram(shape.diagram)}</div>
         </li>`).join('');
   return `
     <article class="chord-print-sheet" data-chord-print-sheet>
@@ -101,6 +108,26 @@ export function chordPrintMarkup(data) {
       <ul class="chord-print-list" data-chord-print-list>${items}
       </ul>
     </article>`;
+}
+
+export function chordPrintText(data = buildChordPrintData()) {
+  if (!data || !Array.isArray(data.chords)) return '';
+  if (!data.chords.length) return `${EMPTY_PRINT_LINE}\n`;
+  const lines = [
+    'LOUD · Guitar chords',
+    'My chords',
+    data.dateLabel,
+    'Finger labels: T thumb · 1 index · 2 middle · 3 ring · 4 pinky · O open · X muted',
+    ''
+  ];
+  data.chords.forEach(({ chord, frets, fingers }) => {
+    lines.push(chord.name);
+    lines.push(`${chord.full} · Easy`);
+    lines.push(`Frets 6 to 1: ${frets}`);
+    lines.push(`Fingers 6 to 1: ${fingers}`);
+    lines.push('');
+  });
+  return `${lines.join('\n').trimEnd()}\n`;
 }
 
 function removeOtherPrintViews() {
@@ -124,14 +151,10 @@ function printView() {
 
 export function showChordPrint(now = new Date()) {
   const data = buildChordPrintData(now);
-  if (!data.chords.length) {
-    const old = document.getElementById('chord-print-view');
-    if (old) old.remove();
-    return null;
-  }
   removeOtherPrintViews();
   const el = printView();
   el.innerHTML = chordPrintMarkup(data);
+  el.dataset.chordPrintEmpty = data.chords.length ? 'false' : 'true';
   return el;
 }
 
@@ -139,20 +162,71 @@ export function chordPrintButtonMarkup() {
   const hasChords = chordEntries(readSavedKnownChordList()).length > 0;
   return `
         <div class="chord-print-row" data-chord-print-row>
-          <button type="button" class="chord-print-btn" data-chord-print${hasChords ? '' : ' hidden'}>${icon('print')}<span>Print my chords</span></button>
-          <p class="chord-print-hint" data-chord-print-hint${hasChords ? ' hidden' : ''}>Mark chords first in Songs I can play, then come back here.</p>
+          <div class="chord-print-actions">
+            <button type="button" class="chord-print-btn" data-chord-print>${icon('print')}<span>Print my chords</span></button>
+            <button type="button" class="chord-print-btn chord-copy-btn" data-chord-copy-chart>${icon('grid')}<span>Copy chord chart</span></button>
+          </div>
+          <p class="chord-print-hint" data-chord-print-hint${hasChords ? ' hidden' : ''}>${esc(EMPTY_PRINT_LINE)}</p>
+          <p class="chord-copy-status" data-chord-copy-status role="status" aria-live="polite"></p>
         </div>`;
+}
+
+async function copyPlainText(text) {
+  if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall back to a selected text box below.
+    }
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.top = '-1000px';
+    area.style.left = '0';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.focus();
+    area.select();
+    area.setSelectionRange(0, area.value.length);
+    const ok = document.execCommand('copy');
+    area.remove();
+    return ok;
+  } catch {
+    return false;
+  }
 }
 
 export function bindChordPrint(view) {
   const btn = view.querySelector('[data-chord-print]');
+  const copyBtn = view.querySelector('[data-chord-copy-chart]');
   const hint = view.querySelector('[data-chord-print-hint]');
-  if (!btn) return () => {};
+  const statusEl = view.querySelector('[data-chord-copy-status]');
+  if (!btn && !copyBtn) return () => {};
+  let statusTimer = 0;
 
+  const setStatus = (message, isError = false) => {
+    if (statusEl) {
+      window.clearTimeout(statusTimer);
+      statusEl.textContent = message;
+      statusEl.classList.toggle('is-error', isError);
+      if (message) {
+        statusTimer = window.setTimeout(() => {
+          statusEl.textContent = '';
+          statusEl.classList.remove('is-error');
+        }, 3200);
+      }
+    }
+  };
   const sync = () => {
     const hasChords = chordEntries(readSavedKnownChordList()).length > 0;
-    btn.hidden = !hasChords;
-    if (hint) hint.hidden = hasChords;
+    if (hint) {
+      hint.hidden = hasChords;
+      hint.textContent = EMPTY_PRINT_LINE;
+    }
   };
   const onPrint = () => {
     const el = showChordPrint();
@@ -162,16 +236,24 @@ export function bindChordPrint(view) {
     }
     window.print();
   };
+  const onCopy = async () => {
+    const ok = await copyPlainText(chordPrintText());
+    if (ok) setStatus('Copied');
+    else setStatus('Could not copy. Select the chart and copy it by hand.', true);
+  };
   const onKnownStorage = (event) => {
     if (!event || event.key === null || event.key === KNOWN_CHORDS_KEY) sync();
   };
 
-  btn.addEventListener('click', onPrint);
+  btn?.addEventListener('click', onPrint);
+  copyBtn?.addEventListener('click', onCopy);
   window.addEventListener('loud:known-chords', sync);
   window.addEventListener('storage', onKnownStorage);
   sync();
   return () => {
-    btn.removeEventListener('click', onPrint);
+    window.clearTimeout(statusTimer);
+    btn?.removeEventListener('click', onPrint);
+    copyBtn?.removeEventListener('click', onCopy);
     window.removeEventListener('loud:known-chords', sync);
     window.removeEventListener('storage', onKnownStorage);
     const el = document.getElementById('chord-print-view');

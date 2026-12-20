@@ -10,29 +10,41 @@
   margin: 0 0 12px;
 }
 
+.chord-print-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
 .chord-print-btn {
   display: inline-flex;
+  flex: 1 1 0;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 4px;
+  min-width: 0;
   min-height: 44px;
   max-width: 100%;
-  padding: 10px 15px;
+  padding: 10px 6px;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
   background: var(--card-2);
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   line-height: 1.1;
+  white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
 .chord-print-btn .icon {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   flex: 0 0 auto;
   color: var(--accent);
 }
@@ -54,7 +66,8 @@
 }
 
 .chord-print-btn[hidden],
-.chord-print-hint[hidden] {
+.chord-print-hint[hidden],
+.chord-copy-status[hidden] {
   display: none !important;
 }
 
@@ -67,15 +80,40 @@
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 360px) {
+.chord-copy-status {
+  margin: 0;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.chord-copy-status:empty {
+  display: none;
+}
+
+.chord-copy-status.is-error {
+  color: var(--red);
+}
+
+@media (max-width: 380px) {
   .chord-print-row {
     gap: 6px 10px;
     margin-bottom: 10px;
   }
 
   .chord-print-btn {
-    padding: 10px 13px;
-    font-size: 13.5px;
+    padding: 10px 4px;
+    font-size: 12px;
+    gap: 0;
+  }
+
+  .chord-print-btn .icon {
+    display: none;
+  }
+
+  .chord-print-actions {
+    gap: 6px;
   }
 }
 
@@ -102,8 +140,11 @@
   }
 
   .chord-print-row,
+  .chord-print-actions,
   .chord-print-btn,
-  .chord-print-hint {
+  .chord-print-hint,
+  .chord-copy-status,
+  .tabbar {
     display: none !important;
   }
 
@@ -133,55 +174,66 @@
     display: block;
   }
 
+  .chord-print-empty {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12pt;
+    font-weight: 700;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
   .chord-print-head {
-    margin: 0 0 5mm;
-    padding: 0 0 3mm;
-    border-bottom: 2px solid #000;
+    margin: 0 0 3mm;
+    padding: 0 0 2mm;
+    border-bottom: 1.5pt solid #000;
     break-after: avoid;
     page-break-after: avoid;
   }
 
   .chord-print-kicker {
-    margin: 0 0 1.5mm;
+    margin: 0 0 0.8mm;
     font-family: Arial, Helvetica, sans-serif;
-    font-size: 8.5pt;
+    font-size: 8pt;
+    line-height: 1.2;
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
   }
 
   .chord-print-title {
-    margin: 0 0 1.5mm;
+    margin: 0 0 0.8mm;
     font-family: Arial, Helvetica, sans-serif;
-    font-size: 22pt;
+    font-size: 17pt;
     font-weight: 800;
-    line-height: 1.05;
+    line-height: 1.0;
     letter-spacing: 0;
     text-transform: none;
     overflow-wrap: anywhere;
   }
 
   .chord-print-date {
-    margin: 0 0 2mm;
+    margin: 0 0 1.2mm;
     font-family: Arial, Helvetica, sans-serif;
-    font-size: 10.5pt;
+    font-size: 9.5pt;
     font-weight: 600;
-    line-height: 1.2;
+    line-height: 1.15;
   }
 
   .chord-print-legend {
     margin: 0;
     font-family: Arial, Helvetica, sans-serif;
-    font-size: 8.5pt;
+    font-size: 7.5pt;
     font-weight: 600;
-    line-height: 1.35;
+    line-height: 1.25;
     overflow-wrap: anywhere;
   }
 
   .chord-print-list {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(36mm, 1fr));
-    gap: 3mm;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 2mm;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -190,17 +242,17 @@
   .chord-print-item {
     min-width: 0;
     margin: 0;
-    padding: 2mm 1.8mm;
+    padding: 1.2mm 1mm;
     border: 0.5pt solid #000;
-    border-radius: 1.5mm;
+    border-radius: 1.2mm;
     background: transparent;
     break-inside: avoid;
     page-break-inside: avoid;
   }
 
   .chord-print-name-row {
-    margin: 0 0 1mm;
-    padding: 0 0 1mm;
+    margin: 0 0 0.8mm;
+    padding: 0 0 0.6mm;
     border-bottom: 0.5pt solid #000;
     text-align: center;
     break-after: avoid;
@@ -210,16 +262,16 @@
   .chord-print-name {
     margin: 0;
     font-family: Arial, Helvetica, sans-serif;
-    font-size: 14pt;
+    font-size: 10.5pt;
     font-weight: 800;
     line-height: 1.05;
     overflow-wrap: anywhere;
   }
 
   .chord-print-full {
-    margin: 0.5mm 0 0;
+    margin: 0.2mm 0 0;
     font-family: Arial, Helvetica, sans-serif;
-    font-size: 7pt;
+    font-size: 6pt;
     font-weight: 600;
     line-height: 1.2;
     overflow-wrap: anywhere;
@@ -227,8 +279,8 @@
 
   .chord-print-item .chord-print-diagram {
     width: 100%;
-    max-width: 34mm;
-    margin: 1.5mm auto 0;
+    max-width: 25mm;
+    margin: 0.8mm auto 0;
     padding: 0;
   }
 
@@ -241,10 +293,10 @@
 
   .chord-print-fingering {
     display: grid;
-    gap: 0.5mm;
-    margin: 1.5mm 0 0;
+    gap: 0.2mm;
+    margin: 0.8mm 0 0;
     font-family: Arial, Helvetica, sans-serif;
-    font-size: 7pt;
+    font-size: 5.5pt;
     font-weight: 600;
     line-height: 1.25;
     text-align: left;

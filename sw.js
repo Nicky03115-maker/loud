@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v324 adds song batch 122 (100 songs, 50 bands). The v323 Today line and v322 song batch stay.
-const CACHE_VERSION = 'loud-shell-v324';
+// v325 adds the Copy chord chart button beside Print my chords. The v324 song batch stays.
+const CACHE_VERSION = 'loud-shell-v325';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
