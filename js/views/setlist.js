@@ -4,7 +4,7 @@ import { SONGS } from '../data.js';
 import { store } from '../store.js';
 import { detailTopbar, esc } from '../ui.js';
 import { icon } from '../icons.js';
-import { bindSetlistPrint } from '../song-print.js';
+import { bindSetlistPrint, setlistText } from '../song-print.js';
 
 const SONG_BY_ID = new Map(SONGS.map((song) => [song.id, song]));
 const MAX_RESULTS = 20;
@@ -46,6 +46,35 @@ function emptyMarkup() {
     <p>Your setlist is empty. Add songs from the <a class="setlist-empty-link" href="#/songs" data-setlist-add-songs-link>Songs page</a>.</p>
     <button type="button" class="btn btn-secondary btn-block" data-setlist-find>${icon('songs')} Search songs</button>
   </div>`;
+}
+
+async function copyPlainText(text) {
+  if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall back to a selected text box below.
+    }
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.top = '-1000px';
+    area.style.left = '0';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.focus();
+    area.select();
+    area.setSelectionRange(0, area.value.length);
+    const ok = document.execCommand('copy');
+    area.remove();
+    return ok;
+  } catch {
+    return false;
+  }
 }
 
 function chordCountFor(song) {
@@ -140,6 +169,7 @@ export function renderSetlist(view) {
       <p id="setlist-top-title" class="setlist-total" data-setlist-total>${esc(totalLine(initialItems))}</p>
       <div data-setlist-start-wrap>${startMarkup(initialItems)}</div>
       <button type="button" class="song-export-btn setlist-print-btn" data-setlist-print${initialItems.length ? '' : ' disabled'}>${icon('print')}<span>Print setlist</span></button>
+      <button type="button" class="song-export-btn setlist-print-btn setlist-copy-btn" data-setlist-copy${initialItems.length ? '' : ' disabled'} aria-label="${initialItems.length ? 'Copy setlist as text' : 'Your setlist is empty'}">${icon('grid')}<span>${initialItems.length ? 'Copy setlist' : 'Your setlist is empty'}</span></button>
       <button type="button" class="song-export-btn setlist-print-btn setlist-clear-btn" data-setlist-clear${initialItems.length ? '' : ' disabled'}>Clear setlist</button>
       <p class="setlist-status" data-setlist-status role="status" aria-live="polite"></p>
     </section>
@@ -171,6 +201,7 @@ export function renderSetlist(view) {
   const resultCount = view.querySelector('[data-setlist-result-count]');
   const resultsEl = view.querySelector('[data-setlist-results]');
   const printBtn = view.querySelector('[data-setlist-print]');
+  const copyBtn = view.querySelector('[data-setlist-copy]');
   const clearBtn = view.querySelector('[data-setlist-clear]');
 
   function setMessage(text) {
@@ -192,12 +223,35 @@ export function renderSetlist(view) {
     if (totalEl) totalEl.textContent = totalLine(items);
     if (startWrap) startWrap.innerHTML = startMarkup(items);
     if (printBtn) printBtn.disabled = items.length === 0;
+    if (copyBtn) {
+      copyBtn.disabled = items.length === 0;
+      copyBtn.setAttribute('aria-label', items.length ? 'Copy setlist as text' : 'Your setlist is empty');
+      const copyLabel = copyBtn.querySelector('span');
+      if (copyLabel) copyLabel.textContent = items.length ? 'Copy setlist' : 'Your setlist is empty';
+    }
     if (clearBtn) clearBtn.disabled = items.length === 0;
     if (listWrap) listWrap.innerHTML = listMarkup(items);
     paintResults();
   }
 
+  async function onCopy() {
+    const current = store.getSetlist();
+    const items = itemsFor(current);
+    if (!items.length) {
+      setMessage('Your setlist is empty.');
+      return;
+    }
+    const ok = await copyPlainText(setlistText(current.name, items));
+    setMessage(ok ? 'Setlist copied as text.' : 'Could not copy the setlist. Try again.');
+  }
+
   function onClick(event) {
+    const copy = event.target.closest('[data-setlist-copy]');
+    if (copy) {
+      if (copy.disabled || !store.getSetlist().songs.length) return;
+      onCopy();
+      return;
+    }
     const up = event.target.closest('[data-setlist-up]');
     if (up) {
       const id = up.dataset.setlistUp;

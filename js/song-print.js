@@ -122,6 +122,34 @@ export function songTextFilename(song) {
   return `${base || 'song'}-chords.txt`;
 }
 
+export function setlistText(title, songs) {
+  const list = (Array.isArray(songs) ? songs : []).filter(Boolean);
+  if (!list.length) return '';
+  const setTitle = String(title || 'My setlist').trim() || 'My setlist';
+  const lines = [setTitle, `${list.length} ${list.length === 1 ? 'song' : 'songs'}`, ''];
+  list.forEach((song, index) => {
+    const data = printDataForSong(song, 0);
+    lines.push(`${index + 1}. ${data.title}`);
+    lines.push(`Artist: ${data.artist}`);
+    const chordNames = data.chords.map((chord) => chord.name);
+    lines.push(`Chords: ${chordNames.length ? chordNames.join(' ') : 'None noted'}`);
+    lines.push(`Key: ${data.key}`);
+    lines.push(`Capo: ${data.capo}`);
+    lines.push(`Tuning: ${data.tuning}`);
+    lines.push('');
+    data.sections.forEach((section, sectionIndex) => {
+      lines.push(section.repeat > 1 ? `${section.name} (x${section.repeat})` : section.name);
+      for (let barIndex = 0; barIndex < section.bars.length; barIndex += 4) {
+        const cells = section.bars.slice(barIndex, barIndex + 4).map((bar) => bar.join(' '));
+        lines.push(`| ${cells.join(' | ')} |`);
+      }
+      if (sectionIndex < data.sections.length - 1) lines.push('');
+    });
+    lines.push('');
+  });
+  return `${lines.join('\n').trimEnd()}\n`;
+}
+
 export function songChartText(song, offset = 0) {
   const data = printDataForSong(song, offset);
   const lines = [

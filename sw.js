@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v312 adds song batch 114: 100 songs and 50 bands in five fresh lanes.
-const CACHE_VERSION = 'loud-shell-v312';
+// v313 adds Copy setlist as text to the Setlist page.
+const CACHE_VERSION = 'loud-shell-v313';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
