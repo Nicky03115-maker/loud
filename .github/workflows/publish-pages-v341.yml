@@ -17,7 +17,7 @@ jobs:
       - name: Download v341 build
         run: |
           set -euo pipefail
-          curl -L --fail -s "https://tmpfiles.org/dl/1797787230.6643ad942afca017/wJAShEVVIih6/loud-v341.tar.gz" -o /tmp/loud-v341.tar.gz
+          curl -L --fail -s "https://tmpfiles.org/dl/1797787823.5162cf8010140238/wJAShEVVIih6/loud-v341.tar.gz" -o /tmp/loud-v341.tar.gz
           echo "b98ccfbe330bd6de56d2b01ca6bd17de  /tmp/loud-v341.tar.gz" | md5sum -c -
 
       - name: Replace site files
