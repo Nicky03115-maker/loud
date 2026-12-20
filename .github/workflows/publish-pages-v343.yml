@@ -1,0 +1,81 @@
+name: Publish LOUD pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v343 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/dl/1797793244.d424efda65cd2242/wPAJhhofcYEB/loud-v343.tar.gz" -o /tmp/loud-v343.tar.gz
+          echo "371d5bc46b775273552dee54fa5fcf10  /tmp/loud-v343.tar.gz" | md5sum -c -
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v343.tar.gz -C .
+          test ! -e .github
+          test -f js/metronome.js
+          grep -qF "loud-shell-v343" sw.js
+          ! grep -qF "loud-shell-v342" sw.js
+          grep -qF "SPEED_BUILDER_KEY = 'loud.speedBuilder.v1'" js/metronome.js
+          grep -qF "SPEED_BUILDER_STEP_BPM = 4" js/metronome.js
+          grep -qF "Play along. The click gets faster every few bars. Stop and start to go back to the slow speed." js/views/tools.js
+          grep -qF "data-speed-builder" js/views/tools.js
+          grep -qF "data-speed-toggle" js/views/tools.js
+          grep -qF "data-speed-start" js/views/tools.js
+          grep -qF "data-speed-target" js/views/tools.js
+          grep -qF "data-speed-bars" js/views/tools.js
+          grep -qF ".speed-builder-card" css/tools-songs.css
+          test "$(grep -c "^  '\./" sw.js)" -eq 420
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 422
+
+      - name: Check page data
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import { SONGS } from './js/data.js';
+          import { CHORD_LIBRARY } from './js/chord-library.js';
+          import { FULL_CHARTS } from './js/song-full-charts.js';
+          import { topChordChangePairsAcrossSongs } from './js/song-chord-tips.js';
+          import { SPEED_BUILDER_DEFAULTS, SPEED_BUILDER_KEY, SPEED_BUILDER_STEP_BPM } from './js/metronome.js';
+          if (SONGS.length !== 13196) throw new Error('songs ' + SONGS.length);
+          if (Object.keys(FULL_CHARTS).length !== 13196) throw new Error('charts');
+          if (CHORD_LIBRARY.length !== 216) throw new Error('chords');
+          if (SPEED_BUILDER_KEY !== 'loud.speedBuilder.v1') throw new Error('speed key ' + SPEED_BUILDER_KEY);
+          if (SPEED_BUILDER_STEP_BPM !== 4) throw new Error('step ' + SPEED_BUILDER_STEP_BPM);
+          const defs = SPEED_BUILDER_DEFAULTS;
+          if (Object.keys(defs).length !== 4 || defs.enabled !== false || defs.startBpm !== 60 || defs.targetBpm !== 100 || defs.bars !== 4) throw new Error('defaults ' + JSON.stringify(defs));
+          const swSrc = fs.readFileSync('./sw.js', 'utf8');
+          if (!swSrc.includes("const CACHE_VERSION = 'loud-shell-v343';")) throw new Error('sw version');
+          if ((swSrc.match(/^  '\.\//gm) || []).length !== 420) throw new Error('sw shell');
+          const tools = fs.readFileSync('./js/views/tools.js', 'utf8');
+          if (!tools.includes("data-speed-builder") || !tools.includes("Speed builder") || !tools.includes("Play along. The click gets faster every few bars. Stop and start to go back to the slow speed.")) throw new Error('tools markup');
+          const css = fs.readFileSync('./css/tools-songs.css', 'utf8');
+          if (!css.includes('.speed-builder-card') || !css.includes('.speed-builder-fields')) throw new Error('css');
+          const me = fs.readFileSync('./js/views/me.js', 'utf8');
+          if (!me.includes("if (key && key.startsWith('loud.')) data[key] = localStorage.getItem(key);")) throw new Error('backup format');
+          const pairs = topChordChangePairsAcrossSongs(SONGS, 10);
+          if (pairs.length !== 10 || pairs[0].from !== 'C' || pairs[0].to !== 'G' || pairs[0].count !== 68023) throw new Error('common top10 ' + JSON.stringify(pairs[0]));
+          JS
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v343"
+          git push origin HEAD:main
