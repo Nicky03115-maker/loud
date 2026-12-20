@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v299 adds the Chord quiz card on Today.
-const CACHE_VERSION = 'loud-shell-v299';
+// v300 adds song batch 108: 100 songs across five fresh regional lanes.
+const CACHE_VERSION = 'loud-shell-v300';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -312,6 +312,8 @@ const APP_SHELL = [
   './js/song-expansion108-charts.js',
   './js/song-expansion109-defs.js',
   './js/song-expansion109-charts.js',
+  './js/song-expansion110-defs.js',
+  './js/song-expansion110-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
