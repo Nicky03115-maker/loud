@@ -1,0 +1,67 @@
+name: Publish LOUD pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v321 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/dl/1797749279.106545f81637cbec/wkAmskSg0GTv/loud-v321.tar.gz" -o /tmp/loud-v321.tar.gz
+          echo "df78d17595a51e227be0ed3272a020fa  /tmp/loud-v321.tar.gz" | md5sum -c -
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v321.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f js/chord-warmups.js
+          test -f js/views/warmups.js
+          test -f js/section-timer.js
+          test -f js/views/me.js
+          test -f js/views/songs.js
+          test -f js/song-expansion120-defs.js
+          grep -qF "loud-shell-v321" sw.js
+          ! grep -qF "loud-shell-v320" sw.js
+          grep -qF "js/chord-warmups.js" sw.js
+          grep -qF "CHORD_WARMUPS" js/chord-warmups.js
+          ! grep -qF "localStorage" js/chord-warmups.js
+          grep -qF "chord-warmups.js" js/views/tools.js
+          grep -qF "chordWarmupsMarkup" js/views/tools.js
+          grep -qF "data-chord-warmups" js/views/tools.js
+          grep -qF "6 short routines" js/views/tools.js
+          grep -qF "data-chord-warmup-name" js/views/tools.js
+          grep -qF "data-chord-warmup-how" js/views/tools.js
+          grep -qF "data-chord-warmup-time" js/views/tools.js
+          grep -qF "chord-warmups-card" css/tools-songs.css
+          grep -qF 'html[data-theme="light"] .chord-warmups-card' css/tools-songs.css
+          grep -qF 'html[data-theme="contrast"] .chord-warmups-card' css/tools-songs.css
+          grep -qF "chord-warmup-row" css/tools-songs.css
+          grep -qF "data-today-warmups-link" js/views/today.js
+          grep -qF "data-learn-warmups-card" js/views/learn.js
+          grep -qF "Five short warm-ups" js/views/warmups.js
+          grep -qF "data-wu-toggle" js/views/warmups.js
+          grep -qF "bindSectionPractice" js/views/songs.js
+          grep -qF "BACKUP_KEY = 'loud.backup.v1'" js/views/me.js
+          grep -qF "EXPANSION120_DEFS" js/song-catalog.js
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v321" || echo "No changes to publish"
+          git push origin HEAD:main
