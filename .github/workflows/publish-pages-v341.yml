@@ -1,0 +1,172 @@
+name: Publish LOUD pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v341 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/dl/1797787230.6643ad942afca017/wJAShEVVIih6/loud-v341.tar.gz" -o /tmp/loud-v341.tar.gz
+          echo "b98ccfbe330bd6de56d2b01ca6bd17de  /tmp/loud-v341.tar.gz" | md5sum -c -
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v341.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f css/chord-practice-songs.css
+          test -f js/chord-practice-songs.js
+          test -f js/song-expansion130-defs.js
+          test -f js/song-expansion130-charts.js
+          grep -qF "loud-shell-v341" sw.js
+          ! grep -qF "loud-shell-v340" sw.js
+          grep -qF "'./css/chord-practice-songs.css'" sw.js
+          grep -qF "'./js/chord-practice-songs.js'" sw.js
+          grep -qF '<link rel="stylesheet" href="./css/chord-practice-songs.css">' index.html
+          grep -qF "import { chordPracticeSongsMarkup } from '../chord-practice-songs.js';" js/views/tools.js
+          grep -qF "const practiceCard = chord.id === practiceChordId ? chordPracticeSongsMarkup(chord) : '';" js/views/tools.js
+          grep -qF '${practiceCard}' js/views/tools.js
+          grep -qF "focusedCard.classList.add('is-focused');" js/views/tools.js
+          grep -qF "chordGroupsHTML(CHORD_LIBRARY, store.getChordMarks(), false, chordFocusFromHash())" js/views/tools.js
+          grep -qF "chordGroupsHTML(chords, marks, knownEmpty, focusId)" js/views/tools.js
+          grep -qF "No songs use " js/chord-practice-songs.js
+          grep -qF "data-chord-practice-fallback" js/chord-practice-songs.js
+          grep -qF "CHORD_FAMILIES" js/chord-practice-songs.js
+          grep -qF "type === 'power'" js/chord-practice-songs.js
+          grep -qF ".chord-practice-fallback" css/chord-practice-songs.css
+          ! grep -qE "localStorage|sessionStorage" js/chord-practice-songs.js
+          test "$(grep -c "^  '\./" sw.js)" -eq 418
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 420
+
+      - name: Check page data
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import { SONGS } from './js/data.js';
+          import { CHORD_LIBRARY } from './js/chord-library.js';
+          import { chordPracticeSongsFor, chordPracticeSongsMarkup } from './js/chord-practice-songs.js';
+          import { topChordChangePairsAcrossSongs } from './js/song-chord-tips.js';
+          import { trainerChordByName } from './js/chord-trainer.js';
+          import { EXPANSION130_DEFS } from './js/song-expansion130-defs.js';
+          import { FULL_CHARTS } from './js/song-full-charts.js';
+          const pairs = topChordChangePairsAcrossSongs(SONGS, 10);
+          const expected = [
+            'C|G|67433', 'G|D|67036', 'D5|F5|49146', 'D|A|43902', 'D|Em|42070',
+            'F|C|41604', 'Em|C|41453', 'E5|G5|40325', 'G5|A5|34385', 'F5|G5|33453'
+          ];
+          const got = pairs.map((p) => `${p.from}|${p.to}|${p.count}`);
+          if (SONGS.length !== 13096) throw new Error('songs ' + SONGS.length);
+          if (Object.keys(FULL_CHARTS).length !== 13096) throw new Error('full charts ' + Object.keys(FULL_CHARTS).length);
+          if (CHORD_LIBRARY.length !== 216) throw new Error('chords ' + CHORD_LIBRARY.length);
+          if (EXPANSION130_DEFS.length !== 100) throw new Error('defs ' + EXPANSION130_DEFS.length);
+          const ids = new Set(SONGS.map((s) => s.id));
+          const artists = new Set(EXPANSION130_DEFS.map((d) => d[2]));
+          if (artists.size !== 50) throw new Error('batch artists ' + artists.size);
+          for (const d of EXPANSION130_DEFS) {
+            if (!ids.has(d[0]) || !FULL_CHARTS[d[0]]) throw new Error('missing new song ' + d[0]);
+          }
+          if (JSON.stringify(got) !== JSON.stringify(expected)) throw new Error('top10 ' + got.join(','));
+          for (const p of pairs) {
+            const a = trainerChordByName(p.from);
+            const b = trainerChordByName(p.to);
+            if (a.name !== p.from || b.name !== p.to) throw new Error('chord ' + p.from + '/' + p.to);
+            if (!a.diagram || !b.diagram) throw new Error('diagram ' + p.from + '/' + p.to);
+          }
+          const wantChord = (id, total, rowIds) => {
+            const chord = CHORD_LIBRARY.find((c) => c.id === id);
+            if (!chord) throw new Error('missing chord ' + id);
+            const res = chordPracticeSongsFor(chord);
+            if (res.total !== total) throw new Error(id + ' total ' + res.total);
+            if (res.fallback) throw new Error(id + ' unexpected fallback');
+            const rowGot = res.songs.map((s) => s.song.id).join(',');
+            if (rowGot !== rowIds.join(',')) throw new Error(id + ' rows ' + rowGot);
+            for (let i = 0; i < res.songs.length; i++) {
+              const row = res.songs[i];
+              if (!row.chords.includes(chord.name)) throw new Error(id + ' row lacks chord');
+              if (i > 0) {
+                const prev = res.songs[i - 1];
+                if (row.distinct < prev.distinct || (row.distinct === prev.distinct && row.uses > prev.uses)) throw new Error(id + ' order');
+              }
+            }
+            return res;
+          };
+          wantChord('G:major', 6102, ['i-wanna-be-sedated', 'semi-charmed-life', 'given-to-fly']);
+          wantChord('E:minor', 2812, ['indifference', 'better-be-lonely-samantha-fish', 'empty-promises-christone-kingfish-ingram']);
+          wantChord('G:maj7', 17, ['golden-jill-scott', 'south-of-the-river-tom-misch', 'ex-factor-lauryn-hill']);
+          wantChord('C:minor', 14, ['creep-radiohead', 'welcome-to-horrorwood', 'gone-away-ffdp']);
+          wantChord('A:nine', 3, ['save-room-john-legend', 'best-part-daniel-caesar', 'river-leon-bridges']);
+          const cadd9 = CHORD_LIBRARY.find((c) => c.id === 'C:add9');
+          const cadd9Res = chordPracticeSongsFor(cadd9);
+          if (!cadd9Res.fallback || cadd9Res.fallbackName !== 'C' || cadd9Res.fallbackKind !== 'root' || cadd9Res.total !== 5251) throw new Error('Cadd9 fallback');
+          const cadd9Html = chordPracticeSongsMarkup(cadd9);
+          if (!cadd9Html.includes('No songs use Cadd9 by name. These use C instead.')) throw new Error('Cadd9 label');
+          if (!cadd9Html.includes('data-chord-practice-fallback="true"')) throw new Error('Cadd9 marker');
+          if (!cadd9Res.songs.every((row) => row.chords.includes('C') && !row.chords.includes('Cadd9'))) throw new Error('Cadd9 rows');
+          const abmaj7 = CHORD_LIBRARY.find((c) => c.id === 'Ab:maj7');
+          const abRes = chordPracticeSongsFor(abmaj7);
+          if (!abRes.fallback || abRes.fallbackName !== 'Gmaj7' || abRes.fallbackKind !== 'family' || abRes.total !== 17) throw new Error('Abmaj7 fallback');
+          const abd = chordPracticeSongsFor(CHORD_LIBRARY.find((c) => c.id === 'Ab:sus4'));
+          if (abd.total !== 0 || abd.songs.length || !chordPracticeSongsMarkup(CHORD_LIBRARY.find((c) => c.id === 'Ab:sus4')).includes('data-chord-practice-empty')) throw new Error('Absus4 empty');
+          let exactPages = 0;
+          let fallbackPages = 0;
+          let emptyPages = 0;
+          for (const chord of CHORD_LIBRARY) {
+            const html = chordPracticeSongsMarkup(chord);
+            if (!html.includes('data-chord-practice-card')) throw new Error('no card ' + chord.id);
+            if (!html.includes('Songs to practice this chord')) throw new Error('heading ' + chord.id);
+            const res = chordPracticeSongsFor(chord);
+            if (res.songs.length > 3) throw new Error('too many rows ' + chord.id);
+            if (!res.total) {
+              emptyPages += 1;
+              if (!html.includes('data-chord-practice-empty')) throw new Error('empty card ' + chord.id);
+              if (res.songs.length) throw new Error('rows in empty ' + chord.id);
+              continue;
+            }
+            if (res.fallback) fallbackPages += 1;
+            else exactPages += 1;
+            if (res.fallback) {
+              const fb = CHORD_LIBRARY.find((c) => c.name === res.fallbackName);
+              if (!fb || fb.type === 'power') throw new Error('power fallback ' + chord.id);
+              if (!html.includes(`No songs use ${chord.name} by name. These use ${res.fallbackName} instead.`)) throw new Error('fallback label ' + chord.id);
+            } else if (html.includes('data-chord-practice-fallback')) {
+              throw new Error('exact card changed ' + chord.id);
+            }
+            const target = res.fallback ? res.fallbackName : chord.name;
+            for (let i = 0; i < res.songs.length; i++) {
+              const row = res.songs[i];
+              if (!row.chords.includes(target)) throw new Error('row chord ' + chord.id);
+              if (res.fallback && row.chords.includes(chord.name)) throw new Error('fallback row target ' + chord.id);
+              if (i > 0) {
+                const prev = res.songs[i - 1];
+                if (row.distinct < prev.distinct || (row.distinct === prev.distinct && row.uses > prev.uses)) throw new Error('order ' + chord.id);
+              }
+            }
+          }
+          if (exactPages !== 41 || fallbackPages !== 171 || emptyPages !== 4) throw new Error('page counts ' + exactPages + '/' + fallbackPages + '/' + emptyPages);
+          const gHtml = chordPracticeSongsMarkup(CHORD_LIBRARY.find((c) => c.id === 'G:major'));
+          if (!gHtml.includes('6102 songs in the library use G')) throw new Error('G intro');
+          if (!gHtml.includes('href="#/songs/i-wanna-be-sedated"')) throw new Error('G link');
+          if (!gHtml.includes('Full chord list')) throw new Error('G chord list');
+          JS
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v341"
+          git push origin HEAD:main
