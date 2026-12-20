@@ -57,6 +57,7 @@ import { EXPANSION76_DEFS } from '../song-expansion76-defs.js';
 import { EXPANSION75_DEFS } from '../song-expansion75-defs.js';
 import {
   capoFinderFor,
+  chordFingeringCost,
   difficultyInfo,
   keyInfo,
   normalizeChordName,
@@ -1565,6 +1566,7 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
   const tagEl = root.querySelector('[data-key-offset-tag]');
   const statusEl = root.querySelector('[data-key-status]');
   const capoBody = view.querySelector('[data-capo-body]');
+  const hardestEl = view.querySelector('[data-song-hardest-chord]');
   const factValue = view.querySelector('[data-key-fact-value]');
   const factSub = view.querySelector('[data-key-fact-sub]');
   const chartNotes = [...view.querySelectorAll('[data-chart-key-note]')];
@@ -1612,6 +1614,11 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
       usedGrid.innerHTML = chordGrid(transposedChordsForSong(song, offset), {
         showTuning: Boolean(song.chords.some((chord) => chord.tuning))
       });
+    }
+    if (hardestEl) {
+      const names = songChordNames(song).map((name) => (offset === 0 ? name : transposeChordName(name, offset)));
+      const hardest = hardestChordForNames(names);
+      if (hardest) hardestEl.textContent = `Hardest chord here: ${hardest}.`;
     }
     const easyGrid = view.querySelector('[data-chord-grid="easy"]');
     if (easyGrid) easyGrid.innerHTML = chordGrid(transposedEasyChordsForSong(song, offset), { compact: true });
@@ -2287,6 +2294,25 @@ let SHARED_CHORD_SETS = null;
 const SHARED_CHORD_COUNTS = new Map();
 
 // Count other songs that share at least 2 chords with this song.
+function hardestChordForNames(names) {
+  let hardest = '';
+  let bestCost = -Infinity;
+  for (const name of names) {
+    const cost = chordFingeringCost(name);
+    if (cost > bestCost) {
+      bestCost = cost;
+      hardest = name;
+    }
+  }
+  return hardest;
+}
+
+function hardestChordMarkup(song) {
+  const name = hardestChordForNames(songChordNames(song));
+  if (!name) return '';
+  return `<p class="song-hardest-chord" data-song-hardest-chord>Hardest chord here: ${esc(name)}.</p>`;
+}
+
 function sharedChordCountFor(song) {
   if (SHARED_CHORD_COUNTS.has(song.id)) return SHARED_CHORD_COUNTS.get(song.id);
   if (!SHARED_CHORD_SETS) {
@@ -2537,6 +2563,7 @@ export function renderSong(view, song, options = {}) {
           </div>
         </div>
         <div data-chord-grid="used">${chordGrid(chords, { showTuning: Boolean(song.chords.some((chord) => chord.tuning)) })}</div>
+        ${hardestChordMarkup(song)}
         ${songFingeringsMarkup(song, chords)}
       </section>
 

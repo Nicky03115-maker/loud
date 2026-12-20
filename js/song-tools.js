@@ -434,9 +434,20 @@ export function transposedEasyChordsForSong(song, semitones = 0) {
     .filter(Boolean);
 }
 
-function shapeCost(name) {
-  if (EASY_SHAPES[name]) return 0;
-  const lib = LIB_BY_NAME.get(name);
+// Fingering difficulty used by the capo finder and the song page:
+// easy shapes first, then open shapes, power chords, barre chords and high shapes.
+export function chordFingeringCost(rawName) {
+  const name = String(rawName || '').trim();
+  const normalized = normalizeChordName(name);
+  if (EASY_SHAPES[normalized]) return 0;
+  const legacy = CHORDS[name] || CHORDS[normalized];
+  if (legacy && legacy.group === 'barre') return 2.4;
+  let lib = LIB_BY_NAME.get(normalized);
+  if (!lib) {
+    const base = normalizeChordName(baseChordName(normalized));
+    if (EASY_SHAPES[base]) return 0;
+    lib = LIB_BY_NAME.get(base);
+  }
   if (!lib) return 10;
   if (lib.type === 'power') {
     const hasOpen = lib.shapes.some((shape) => shape.frets.some((fret) => fret === 0));
@@ -446,6 +457,10 @@ function shapeCost(name) {
   if (lib.hasOpen) return 1.1;
   if (lib.hasBarre) return 2.4;
   return 1.8;
+}
+
+function shapeCost(name) {
+  return chordFingeringCost(name);
 }
 
 function capoShapeRef(name) {
