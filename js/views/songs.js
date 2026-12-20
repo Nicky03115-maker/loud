@@ -649,6 +649,18 @@ function knownPlayLineHTML() {
   return `<div class="known-play-line" data-known-play-line data-known-play-state="${line.state}">${line.html}</div>`;
 }
 
+// Library count of songs whose full chart uses only the saved known chords.
+// Reads loud.knownChords.v1 only and stores nothing.
+function knownOnlyLineText() {
+  const savedList = readSavedKnownChordList();
+  const count = savedList.length ? KNOWN_MATCHER.prepare(savedList, { easy: false }).ids.size : 0;
+  return `${count.toLocaleString('en-US')} ${count === 1 ? 'song uses' : 'songs use'} only the chords you know.`;
+}
+
+function knownOnlyLineHTML() {
+  return `<div class="known-play-line known-only-line" data-known-only-line><p class="known-play-copy">${esc(knownOnlyLineText())}</p></div>`;
+}
+
 function favouriteButtonHTML(markId, title, on) {
   return `<button type="button" class="song-fav-btn${on ? ' is-on' : ''}" data-song-fav="${esc(markId)}" data-song-title="${esc(title)}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${on ? 'Remove' : 'Add'} ${esc(title)} ${on ? 'from' : 'to'} favorites" title="${on ? 'Favorite saved' : 'Add to favorites'}">${icon('heart')}</button>`;
 }
@@ -1845,6 +1857,8 @@ export function renderSongs(view, options = {}) {
 
     ${knownPlayLineHTML()}
 
+    ${knownOnlyLineHTML()}
+
     ${knownFilterNoteHTML()}
 
     <div class="known-filter-note chord-filter-note" data-chord-filter-note${filter.chord ? '' : ' hidden'}>
@@ -1887,6 +1901,7 @@ export function renderSongs(view, options = {}) {
   const knownChordsEl = view.querySelector('[data-known-chords]');
   const knownCountEl = view.querySelector('[data-known-count]');
   const knownPlayEl = view.querySelector('[data-known-play-line]');
+  const knownOnlyEl = view.querySelector('[data-known-only-line]');
   const chordNoteEl = view.querySelector('[data-chord-filter-note]');
   const chordNoteNameEl = view.querySelector('[data-chord-filter-name]');
   const chordNoteCountEl = view.querySelector('[data-chord-filter-count]');
@@ -1929,7 +1944,14 @@ export function renderSongs(view, options = {}) {
     }
   };
 
+  const syncKnownOnlyLine = () => {
+    if (!knownOnlyEl) return;
+    const copy = knownOnlyEl.querySelector('.known-play-copy');
+    if (copy) copy.textContent = knownOnlyLineText();
+  };
+
   const syncKnownPlayLine = () => {
+    syncKnownOnlyLine();
     if (!knownPlayEl) return;
     const line = knownPlayLineContent();
     knownPlayEl.dataset.knownPlayState = line.state;
