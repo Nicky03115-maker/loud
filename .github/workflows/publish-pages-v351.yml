@@ -17,7 +17,10 @@ jobs:
       - name: Download v351 build
         run: |
           set -euo pipefail
-          curl -L --fail -s "https://tmpfiles.org/dl/1797808858.4e706921c6b7b45c/w4Afhjt6Yk6Q/loud-v351.tar.gz" -o /tmp/loud-v351.tar.gz
+          PAGE_HTML=$(curl -L --fail -s "https://tmpfiles.org/w4Afhjt6Yk6Q/loud-v351.tar.gz")
+          DL_URL=$(printf '%s' "$PAGE_HTML" | grep -o 'https://tmpfiles.org/dl/[^"]*loud-v351.tar.gz' | head -n 1)
+          test -n "$DL_URL"
+          curl -L --fail -s "$DL_URL" -o /tmp/loud-v351.tar.gz
           echo "d399c0d1d32d2051ef5c9fb41a84ac84  /tmp/loud-v351.tar.gz" | md5sum -c -
 
       - name: Replace site files
