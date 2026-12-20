@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v301 adds the Last tempo line on the metronome page.
-const CACHE_VERSION = 'loud-shell-v301';
+// v302 adds song batch 109: 100 songs across five fresh regional lanes.
+const CACHE_VERSION = 'loud-shell-v302';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -314,6 +314,8 @@ const APP_SHELL = [
   './js/song-expansion109-charts.js',
   './js/song-expansion110-defs.js',
   './js/song-expansion110-charts.js',
+  './js/song-expansion111-defs.js',
+  './js/song-expansion111-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
