@@ -11,6 +11,7 @@ import { chartChordNames, chordIdForKnown, chordKnownInList, chordNameForKnown, 
 import { icon } from '../icons.js';
 import { hasLaneForSong } from '../lane-engine.js';
 import { sectionLoopMarkup, bindSectionLoop } from '../song-loop.js';
+import { bindSectionPractice } from '../section-timer.js';
 import { bindSongToolkit, songToolkitMarkup } from '../song-toolkit.js';
 import { bindSongPrint, songExportMarkup } from '../song-print.js';
 import { bindSongNotes, getAllSongNotes, getSongStatusCounts, songNotesMarkup } from '../song-notes.js';
@@ -1077,6 +1078,7 @@ function chordsInOrderMarkup(song) {
         ${done ? `<span class="wc-section-tick" role="img" aria-label="Practiced in practice mode">${icon('check')}</span>` : ''}
         ${line.repeat > 1 ? `<span class="wc-section-repeat">x${line.repeat}</span>` : ''}
         <span class="wc-section-meta">${line.sectionBarCount} ${line.sectionBarCount === 1 ? 'bar' : 'bars'}</span>
+        <button type="button" class="wc-section-practice-btn" data-section-practice-btn="${line.sectionIndex}" aria-expanded="false" aria-controls="section-practice-${esc(song.id)}-${line.sectionIndex}">Practice this</button>
       </div>` : '';
     return `${heading}
     <button type="button" class="wc-line${index === 0 ? ' is-active' : ''}" data-wc-line="${index}" aria-current="${index === 0 ? 'true' : 'false'}">
@@ -2747,6 +2749,7 @@ export function renderSong(view, song, options = {}) {
   const cleanupVideo = bindVideo(view, song);
   const cleanupSongSections = bindSongSections(view);
   const cleanupChordsInOrder = bindChordsInOrder(view, song);
+  const cleanupSectionPractice = bindSectionPractice(view);
   const cleanupSectionLoop = bindSectionLoop(view, song, { undo });
   const cleanupSongTools = bindSongTools(view, song, cleanupSectionLoop, undo);
   const cleanupSongPrint = bindSongPrint(view, song);
@@ -2762,6 +2765,7 @@ export function renderSong(view, song, options = {}) {
     cleanupVideo();
     cleanupSongSections();
     cleanupChordsInOrder();
+    cleanupSectionPractice();
     cleanupSectionLoop();
     cleanupSongTools();
     cleanupSongPrint();

@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v318 adds song batch 117: 100 songs and 50 bands in five fresh lanes.
-const CACHE_VERSION = 'loud-shell-v318';
+// v319 adds the read-only per-section practice timer. Song batch 117 stays.
+const CACHE_VERSION = 'loud-shell-v319';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -79,6 +79,7 @@ const APP_SHELL = [
   './js/sound.js',
   './js/song-catalog.js',
   './js/song-loop.js',
+  './js/section-timer.js',
   './js/song-of-the-day.js',
   './js/song-practice.js',
   './js/song-finder.js',
