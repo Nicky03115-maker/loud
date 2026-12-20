@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v317 adds the Backup date line and restore details on the Me page.
-const CACHE_VERSION = 'loud-shell-v317';
+// v318 adds song batch 117: 100 songs and 50 bands in five fresh lanes.
+const CACHE_VERSION = 'loud-shell-v318';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -330,6 +330,8 @@ const APP_SHELL = [
   './js/song-expansion117-charts.js',
   './js/song-expansion118-defs.js',
   './js/song-expansion118-charts.js',
+  './js/song-expansion119-defs.js',
+  './js/song-expansion119-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
