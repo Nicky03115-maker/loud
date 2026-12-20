@@ -210,7 +210,26 @@ function toolTimerMarkup() {
     </section>`;
 }
 
+const LAST_METRO_KEY = 'loud.metronome.v1';
+const LAST_METRO_SIGNATURES = ['4/4', '3/4', '6/8'];
+
+// Reads only the saved metronome key. No other key is read or written here.
+function readLastMetronome() {
+  let saved = null;
+  try {
+    const raw = window.localStorage.getItem(LAST_METRO_KEY);
+    saved = raw ? JSON.parse(raw) : null;
+  } catch {
+    saved = null;
+  }
+  const value = saved && Number(saved.bpm);
+  const bpm = Number.isFinite(value) ? Math.min(220, Math.max(40, Math.round(value))) : 100;
+  const signature = saved && LAST_METRO_SIGNATURES.includes(saved.timeSignature) ? saved.timeSignature : '4/4';
+  return { bpm, signature };
+}
+
 function metronomeMarkup(bpm, signature = '4/4') {
+  const lastTempo = readLastMetronome();
   const presets = [
     [60, 'Slow'],
     [90, 'Steady'],
@@ -270,6 +289,11 @@ function metronomeMarkup(bpm, signature = '4/4') {
           `<button type="button" class="quick-btn" data-quick="${value}"><strong>${value}</strong><span>${label}</span></button>`
         )).join('')}
       </div>
+
+      <p class="metro-last-tempo" data-metro-last-tempo>
+        <span>Last tempo: <strong data-metro-last-value>${lastTempo.bpm} BPM · ${lastTempo.signature}</strong></span>
+        <button type="button" class="metro-last-load" data-metro-last-load aria-label="Load last tempo ${lastTempo.bpm} BPM in ${lastTempo.signature}">Load</button>
+      </p>
 
       ${toolTimerMarkup()}
 
@@ -1584,12 +1608,33 @@ export function renderTools(view, tool) {
   }
 
   if (active === 'metronome') {
+    const lastValueEl = view.querySelector('[data-metro-last-value]');
+    const lastLoadBtn = view.querySelector('[data-metro-last-load]');
+    function paintLastTempo() {
+      const last = readLastMetronome();
+      if (lastValueEl) lastValueEl.textContent = `${last.bpm} BPM · ${last.signature}`;
+      if (lastLoadBtn) lastLoadBtn.setAttribute('aria-label', `Load last tempo ${last.bpm} BPM in ${last.signature}`);
+    }
     const controller = createMetronome(view.querySelector('[data-metro]'), {
       bpm: store.getMetronomeBpm(),
       signature: store.getMetronomeTimeSignature(),
-      onChange: (bpm) => store.setMetronomeBpm(bpm),
-      onSignatureChange: (signature) => store.setMetronomeTimeSignature(signature)
+      onChange: (bpm) => {
+        store.setMetronomeBpm(bpm);
+        paintLastTempo();
+      },
+      onSignatureChange: (signature) => {
+        store.setMetronomeTimeSignature(signature);
+        paintLastTempo();
+      }
     });
+    function onLastLoad() {
+      const last = readLastMetronome();
+      controller.setBpm(last.bpm);
+      controller.setSignature(last.signature);
+      paintLastTempo();
+    }
+    if (lastLoadBtn) lastLoadBtn.addEventListener('click', onLastLoad);
+    paintLastTempo();
     const cleanupTap = setupTapTempo(view, {
       onBpm: (bpm) => controller.setBpm(bpm)
     });
@@ -1597,6 +1642,7 @@ export function renderTools(view, tool) {
     return () => {
       cleanupTimer();
       cleanupTap();
+      if (lastLoadBtn) lastLoadBtn.removeEventListener('click', onLastLoad);
       controller.destroy();
     };
   }
