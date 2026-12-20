@@ -1,0 +1,57 @@
+name: Publish LOUD pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v335 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/dl/1797772737.f83d357dd6d58cfb/w7AUh5waY2Gc/loud-v335.tar.gz" -o /tmp/loud-v335.tar.gz
+          echo "19036e24dcb3efc3abdbd9ab8b49cae8  /tmp/loud-v335.tar.gz" | md5sum -c -
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v335.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f js/views/songs.js
+          test -f js/song-print.js
+          test -f css/tools-songs.css
+          grep -qF "loud-shell-v335" sw.js
+          ! grep -qF "loud-shell-v334" sw.js
+          grep -qF "const knownList = readSavedKnownChordList();" js/views/songs.js
+          grep -qF "You know every chord in this song." js/views/songs.js
+          grep -qF "You do not know any of these chords yet." js/views/songs.js
+          grep -qF 'Start with ${easiest}.' js/views/songs.js
+          grep -qF "easiestChordForNames" js/views/songs.js
+          grep -qF "data-song-know-none" js/views/songs.js
+          awk '/function songKnownChordsMarkup/,/^}/' js/views/songs.js > /tmp/songknow.js
+          test -s /tmp/songknow.js
+          ! grep -qE "localStorage\.(setItem|removeItem)|store\.setKnownChords|<button" /tmp/songknow.js
+          grep -qF 'html[data-theme="light"] .song-know,' css/tools-songs.css
+          grep -qF 'html[data-theme="contrast"] .song-know {' css/tools-songs.css
+          ! grep -qF "song-know" js/song-print.js
+          test "$(grep -c "^  '\./" sw.js)" -eq 408
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 410
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v335"
+          git push origin HEAD:main
