@@ -1,0 +1,84 @@
+name: Publish LOUD pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v324 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/dl/1797752566.be32fc3afbe081f7/w8AtsprEot7o/loud-v324.tar.gz" -o /tmp/loud-v324.tar.gz
+          echo "971775612e4e0e4ae46c829c324a39fe  /tmp/loud-v324.tar.gz" | md5sum -c -
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v324.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f js/song-expansion122-defs.js
+          test -f js/song-expansion122-charts.js
+          test -f js/views/today.js
+          test -f css/learn.css
+          test -f js/song-expansion121-defs.js
+          test -f js/chord-warmups.js
+          grep -qF "loud-shell-v324" sw.js
+          ! grep -qF "loud-shell-v323" sw.js
+          ! grep -qF "loud-shell-v322" sw.js
+          grep -qF "v324 adds song batch 122" sw.js
+          grep -qF "song-expansion122-defs.js" sw.js
+          grep -qF "song-expansion122-charts.js" sw.js
+          grep -qF "song-expansion121-defs.js" sw.js
+          grep -qF "EXPANSION122_DEFS" js/song-catalog.js
+          grep -qF "EXPANSION122_KEYS" js/song-catalog.js
+          grep -qF "DEFS.push(...EXPANSION122_DEFS);" js/song-catalog.js
+          grep -qF "EXPANSION122_KEYS[def[0]]" js/song-catalog.js
+          grep -qF "EXPANSION122_CHARTS" js/song-full-charts.js
+          grep -qF "Object.assign(FULL_CHARTS, EXPANSION122_CHARTS);" js/song-full-charts.js
+          grep -qF "EXPANSION122_DEFS" js/views/songs.js
+          grep -qF "song-expansion122-defs.js" js/views/songs.js
+          grep -qF "EXPANSION122_DEFS" js/song-expansion122-defs.js
+          grep -qF "EXPANSION122_KEYS" js/song-expansion122-defs.js
+          grep -qF "EXPANSION122_PATTERNS" js/song-expansion122-defs.js
+          grep -qF "hundred-and-twenty-second" js/song-expansion122-defs.js
+          grep -qF "Peruvian rock" js/song-expansion122-defs.js
+          grep -qF "Chilean rock" js/song-expansion122-defs.js
+          grep -qF "Colombian rock" js/song-expansion122-defs.js
+          grep -qF "Venezuelan rock" js/song-expansion122-defs.js
+          grep -qF "Uruguayan rock" js/song-expansion122-defs.js
+          grep -qF "Lima Market Lantern" js/song-expansion122-defs.js
+          grep -qF "Mercedes Rambla Signal" js/song-expansion122-defs.js
+          grep -qF "Miraflores Cliff Glow" js/song-expansion122-defs.js
+          grep -qF "Soriano Sunset Glow" js/song-expansion122-defs.js
+          grep -qF "EXPANSION122_CHARTS" js/song-expansion122-charts.js
+          grep -qF "song-expansion122-defs.js" js/song-expansion122-charts.js
+          ! grep -qF "EXPANSION121" js/song-expansion122-charts.js
+          ! grep -qF "song-expansion121-defs.js" js/song-expansion122-charts.js
+          grep -qF "EXPANSION121_DEFS" js/song-expansion121-defs.js
+          grep -qF "data-today-month-line" js/views/today.js
+          grep -qF "daysPracticedThisMonth" js/views/today.js
+          grep -qF "loud.practiceLog.v1" js/views/today.js
+          grep -qF 'html[data-theme="light"] .today-month-line' css/learn.css
+          grep -qF 'html[data-theme="contrast"] .today-month-line' css/learn.css
+          grep -qF "data-chord-warmups" js/views/tools.js
+          test ! -e .github
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v324" || echo "No changes to publish"
+          git push origin HEAD:main
