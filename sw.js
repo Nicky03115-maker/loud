@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v337 adds the Most common chord changes page.
-const CACHE_VERSION = 'loud-shell-v337';
+// v338 adds song batch 127 across five new lanes: Macedonian, Albanian, Bosnian, Moldovan and Portuguese rock.
+const CACHE_VERSION = 'loud-shell-v338';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -355,6 +355,8 @@ const APP_SHELL = [
   './js/song-expansion127-charts.js',
   './js/song-expansion128-defs.js',
   './js/song-expansion128-charts.js',
+  './js/song-expansion129-defs.js',
+  './js/song-expansion129-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
