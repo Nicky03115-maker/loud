@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v334 adds song expansion 127 in five Southeast Asian rock lanes.
-const CACHE_VERSION = 'loud-shell-v334';
+// v335 adds the read-only chords-you-know line on every song page.
+const CACHE_VERSION = 'loud-shell-v335';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

@@ -1,7 +1,7 @@
 // Songs tab: a searchable browser with All songs, Favorites and Bands views,
 // plus one song page with chords, easy acoustic version, practice chart and lane.
 
-import { resolveChord, RIFF_NOTE, SONGS } from '../data.js';
+import { easyChordFor, resolveChord, RIFF_NOTE, SONGS } from '../data.js';
 import { artistKey, normalizeName, songKey } from '../playlist.js';
 import { store } from '../store.js';
 import { chordGrid, detailTopbar, difficultyPips, esc, topbar } from '../ui.js';
@@ -294,11 +294,33 @@ function songChartChordNames(song) {
   return names;
 }
 
+// Easiest chord to start on: lowest fingering cost, then fewest fingers.
+function easiestChordForNames(names) {
+  let easiest = '';
+  let bestCost = Infinity;
+  let bestFingers = Infinity;
+  for (const name of names) {
+    const cost = chordFingeringCost(name);
+    const chord = resolveChord(name);
+    const shape = chord ? (easyChordFor(chord) || chord) : null;
+    const fingers = shape && Array.isArray(shape.fingers)
+      ? shape.fingers.filter((finger) => Number(finger) > 0).length
+      : 99;
+    if (cost < bestCost || (cost === bestCost && fingers < bestFingers)) {
+      bestCost = cost;
+      bestFingers = fingers;
+      easiest = name;
+    }
+  }
+  return easiest;
+}
+
 // Chords in this song: one chip per distinct chart chord, with known ones checked.
+// Reads the saved Chords I know list only. Missing or empty means none known.
 function songKnownChordsMarkup(song) {
   const names = songChartChordNames(song);
   if (!names.length) return '';
-  const knownList = readKnownChordList();
+  const knownList = readSavedKnownChordList();
   const entries = names.map((name) => {
     const pageId = chordPageIdForName(name);
     const known = pageId ? chordKnownInList(pageId, knownList) : chordKnownInList(name, knownList);
@@ -306,7 +328,13 @@ function songKnownChordsMarkup(song) {
   });
   const total = entries.length;
   const knownCount = entries.filter((entry) => entry.known).length;
-  const countText = `You know ${knownCount} of ${total} ${total === 1 ? 'chord' : 'chords'} in this song`;
+  const allKnown = knownCount === total;
+  const easiest = knownCount === 0 ? easiestChordForNames(entries.map((entry) => entry.name)) : '';
+  const countText = allKnown
+    ? 'You know every chord in this song.'
+    : knownCount === 0
+      ? `You do not know any of these chords yet.${easiest ? ` Start with ${easiest}.` : ''}`
+      : `You know ${knownCount} of ${total} ${total === 1 ? 'chord' : 'chords'} in this song.`;
   const chips = entries.map((entry) => {
     const href = entry.pageId
       ? `#/tools/chords/${encodeURIComponent(entry.pageId)}`
@@ -322,11 +350,11 @@ function songKnownChordsMarkup(song) {
         : '#/tools/chords';
       return `<a class="song-know-unlearned-link" href="${href}" data-song-know-unlearned-chord="${esc(entry.name)}" data-chord-page="${esc(entry.pageId)}" aria-label="Open ${esc(entry.name)} chord">${esc(entry.name)}</a>`;
     }).join('<span class="song-know-sep" aria-hidden="true">, </span>')}</p>`
-    : '<p class="song-know-unlearned is-all-known" data-song-know-all-known>You know every chord in this song.</p>';
+    : '';
   return `
     <section class="song-know" data-song-know data-song-know-total="${total}" data-song-know-known="${knownCount}" aria-labelledby="song-know-count">
       <p class="eyebrow">Chords in this song</p>
-      <p class="song-know-count" id="song-know-count" data-song-know-count>${esc(countText)}</p>
+      <p class="song-know-count" id="song-know-count" data-song-know-count${allKnown ? ' data-song-know-all-known' : ''}${knownCount === 0 ? ' data-song-know-none' : ''}>${esc(countText)}</p>
       <div class="song-know-chips">${chips}</div>
       ${unlearnedLine}
       ${knownCount === 0 ? '<p class="song-know-hint">Tap a chord to learn it.</p>' : ''}
@@ -2913,7 +2941,18 @@ export function renderSong(view, song, options = {}) {
     if (slot) slot.innerHTML = setlistStripMarkup(song);
   });
   const cleanupBigChords = bindBigChords(view);
+  const refreshSongKnown = () => {
+    const section = view.querySelector('[data-song-know]');
+    if (section) section.outerHTML = songKnownChordsMarkup(song);
+  };
+  const onKnownStorage = (event) => {
+    if (event.key === 'loud.knownChords.v1' || event.key === null) refreshSongKnown();
+  };
+  window.addEventListener('loud:known-chords', refreshSongKnown);
+  window.addEventListener('storage', onKnownStorage);
   return () => {
+    window.removeEventListener('loud:known-chords', refreshSongKnown);
+    window.removeEventListener('storage', onKnownStorage);
     if (metroBtn) metroBtn.removeEventListener('click', onMetroClick);
     cleanupVideo();
     cleanupSongSections();

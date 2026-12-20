@@ -2225,6 +2225,7 @@ html[data-theme="contrast"] .lib-random-note {
 
 /* Chords in this song check line */
 .song-know {
+  min-width: 0;
   margin-bottom: 16px;
   padding: 13px 14px;
   border: 1px solid var(--line);
@@ -2246,6 +2247,7 @@ html[data-theme="contrast"] .lib-random-note {
   font-size: 14px;
   font-weight: 700;
   line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .song-know-chips {
@@ -2351,6 +2353,56 @@ html[data-theme="contrast"] .lib-random-note {
 .song-know-unlearned.is-all-known {
   color: var(--ink);
   font-weight: 600;
+}
+
+html[data-theme="light"] .song-know,
+html[data-theme="contrast"] .song-know {
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.35);
+  color: #111827;
+}
+
+html[data-theme="light"] .song-know .eyebrow,
+html[data-theme="contrast"] .song-know .eyebrow {
+  color: #9a2d08;
+}
+
+html[data-theme="light"] .song-know-count,
+html[data-theme="contrast"] .song-know-count {
+  color: #0a0a0a;
+}
+
+html[data-theme="light"] .song-know-chip,
+html[data-theme="contrast"] .song-know-chip {
+  border-color: rgba(0, 0, 0, 0.25);
+  background: #f7f7f7;
+  color: #333333;
+}
+
+html[data-theme="light"] .song-know-chip.is-known,
+html[data-theme="contrast"] .song-know-chip.is-known {
+  border-color: rgba(0, 0, 0, 0.4);
+  background: #f7f7f7;
+  color: #0a0a0a;
+}
+
+html[data-theme="light"] .song-know-hint,
+html[data-theme="contrast"] .song-know-hint,
+html[data-theme="light"] .song-know-unlearned,
+html[data-theme="contrast"] .song-know-unlearned,
+html[data-theme="light"] .song-know-unlearned-label,
+html[data-theme="contrast"] .song-know-unlearned-label {
+  color: #333333;
+}
+
+html[data-theme="light"] .song-know-unlearned.is-all-known,
+html[data-theme="contrast"] .song-know-unlearned.is-all-known {
+  color: #0a0a0a;
+}
+
+html[data-theme="light"] .song-know-unlearned-link,
+html[data-theme="contrast"] .song-know-unlearned-link {
+  color: #9a2d08;
 }
 
 .song-hero {
