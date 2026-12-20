@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v325 adds the Copy chord chart button beside Print my chords. The v324 song batch stays.
-const CACHE_VERSION = 'loud-shell-v325';
+// v326 adds song batch 123 (100 songs, 50 bands). The v325 chord chart Copy button stays.
+const CACHE_VERSION = 'loud-shell-v326';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -340,6 +340,8 @@ const APP_SHELL = [
   './js/song-expansion121-charts.js',
   './js/song-expansion122-defs.js',
   './js/song-expansion122-charts.js',
+  './js/song-expansion123-defs.js',
+  './js/song-expansion123-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
