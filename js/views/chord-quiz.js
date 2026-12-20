@@ -1,6 +1,7 @@
 // Chord Quiz: a tap game for chord names and chord shapes. No microphone.
 
 import { chordDiagram } from '../diagrams.js';
+import { CHORD_CHANGE_PRACTICE_PAIRS } from '../chord-changes.js';
 import { store } from '../store.js';
 import {
   buildQuizRound,
@@ -11,6 +12,8 @@ import {
 } from '../chord-quiz.js';
 import { detailTopbar, esc } from '../ui.js';
 import { icon } from '../icons.js';
+
+const CHORD_PAIR_COUNT = CHORD_CHANGE_PRACTICE_PAIRS.length;
 
 function modeInfo(id) {
   return QUIZ_MODES.find((mode) => mode.id === id) || QUIZ_MODES[0];
@@ -85,6 +88,7 @@ export function renderChordQuiz(view) {
       <p class="eyebrow">Chord Quiz</p>
       <h1 class="page-title">Know your <span class="hero-hot">chords.</span></h1>
       <p class="page-lede">Tap the right chord name or chord shape. 10 quick questions. No microphone needed.</p>
+      <p class="fineprint quiz-pair-count" data-quiz-pair-count>This quiz covers ${CHORD_PAIR_COUNT} chord pairs.</p>
     </header>
 
     <section class="sheet quiz-setup-card" data-quiz-setup aria-labelledby="quiz-setup-title">
