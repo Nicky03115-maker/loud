@@ -21,6 +21,7 @@ import { chartChordNames, chordIdForKnown, chordKnownInList, looseChordName, rea
 import { nextChordToLearn, chordSongCountLine } from '../next-chord.js';
 import { bindChordPrint, chordPrintButtonMarkup } from '../chord-print.js';
 import { isSmallHandChord } from '../chord-of-day.js';
+import { CHORD_WARMUPS } from '../chord-warmups.js';
 
 const TOOL_TABS = [
   { id: 'tuner', label: 'Tuner', icon: 'wave' },
@@ -735,6 +736,31 @@ function chordListenerMarkup() {
     </section>`;
 }
 
+function chordWarmupsMarkup() {
+  return `
+    <section class="sheet chord-warmups-card" aria-labelledby="chord-warmups-title" data-chord-warmups data-read-only="true">
+      <div class="section-head chord-warmups-head">
+        <div>
+          <p class="eyebrow">Before you play</p>
+          <h2 id="chord-warmups-title">Warm-ups</h2>
+        </div>
+        <span class="tag tag-yellow">6 short routines</span>
+      </div>
+      <p class="section-copy chord-warmups-copy">Six short warm-ups for small hands. Left-handed setup: your left hand strums and your right hand frets. This list is read-only. Open Finger Warm-Ups for full steps and timers.</p>
+      <ol class="chord-warmup-list" data-chord-warmup-list>
+        ${CHORD_WARMUPS.map((w) => `
+          <li class="chord-warmup-row" data-chord-warmup="${esc(w.id)}">
+            <div class="chord-warmup-copy">
+              <strong class="chord-warmup-name" data-chord-warmup-name>${esc(w.name)}</strong>
+              <p class="chord-warmup-how" data-chord-warmup-how>${esc(w.how)}</p>
+            </div>
+            <span class="tag tag-ghost chord-warmup-time" data-chord-warmup-time data-seconds="${w.seconds}" aria-label="${w.seconds} seconds">${w.seconds} sec</span>
+          </li>`).join('')}
+      </ol>
+      <p class="chord-warmups-link-row"><a class="chord-warmups-link" href="#/warmups" data-chord-warmups-link>Open Finger Warm-Ups</a></p>
+    </section>`;
+}
+
 function chordsMarkup() {
   const lefty = store.getLeftHanded();
   return `
@@ -781,6 +807,7 @@ function chordsMarkup() {
       </a>
       ${chordListenerMarkup()}
       <div data-top-song-chords-slot>${topSongChordsMarkup()}</div>
+      ${chordWarmupsMarkup()}
       <div class="sheet chord-lib-head">
         <p class="eyebrow">Chord library</p>
         <h2>${CHORD_LIBRARY_STATS.names} chords · ${CHORD_LIBRARY_STATS.shapes} shapes</h2>

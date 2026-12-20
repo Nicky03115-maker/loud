@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v320 adds song batch 118 (100 songs, 50 bands). The v319 section timer stays.
-const CACHE_VERSION = 'loud-shell-v320';
+// v321 adds a read-only Warm-ups list to the Chords page. The v320 song batch stays.
+const CACHE_VERSION = 'loud-shell-v321';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -41,6 +41,7 @@ const APP_SHELL = [
   './js/back-to-top.js',
   './js/chord-library.js',
   './js/chord-of-day.js',
+  './js/chord-warmups.js',
   './js/chord-listener.js',
   './js/chord-preview.js',
   './js/chord-backing.js',
