@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v307 adds tone recipes for the guitar and amp app at the bottom of My gear.
-const CACHE_VERSION = 'loud-shell-v307';
+// v308 adds song batch 112: 100 songs and 50 bands in five US regional lanes.
+const CACHE_VERSION = 'loud-shell-v308';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -320,6 +320,8 @@ const APP_SHELL = [
   './js/song-expansion112-charts.js',
   './js/song-expansion113-defs.js',
   './js/song-expansion113-charts.js',
+  './js/song-expansion114-defs.js',
+  './js/song-expansion114-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
