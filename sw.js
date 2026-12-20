@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v323 adds the Days practiced this month line on Today. The v322 song batch and v321 warm-ups stay.
-const CACHE_VERSION = 'loud-shell-v323';
+// v324 adds song batch 122 (100 songs, 50 bands). The v323 Today line and v322 song batch stay.
+const CACHE_VERSION = 'loud-shell-v324';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -338,6 +338,8 @@ const APP_SHELL = [
   './js/song-expansion120-charts.js',
   './js/song-expansion121-defs.js',
   './js/song-expansion121-charts.js',
+  './js/song-expansion122-defs.js',
+  './js/song-expansion122-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
