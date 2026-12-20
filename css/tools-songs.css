@@ -10306,3 +10306,201 @@ html[data-theme="contrast"] .chord-warmups-link {
     display: none !important;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Big chords toggle on song pages                                    */
+/* ------------------------------------------------------------------ */
+
+.song-big-chords-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(9, 9, 12, 0.35);
+}
+
+.song-big-chords-switch {
+  margin: 0;
+  min-height: 44px;
+}
+
+.song-big-chords-switch .switch-title {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.song-big-chords-state {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+/* Big chords: one diagram per row, about 1.5x the normal diagram and name. */
+.song-view[data-big-chords="on"] [data-chord-grid] > .chord-grid {
+  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  margin-top: 12px;
+}
+
+.song-view[data-big-chords="on"] [data-chord-grid] .chord-card {
+  padding: 18px 10px 20px;
+}
+
+.song-view[data-big-chords="on"] [data-chord-grid] .chord-card.is-compact {
+  padding: 16px 8px 18px;
+}
+
+.song-view[data-big-chords="on"] [data-chord-grid] .chord-head {
+  gap: 3px;
+  padding: 0 4px 10px;
+}
+
+.song-view[data-big-chords="on"] [data-chord-grid] .chord-card.is-compact .chord-head {
+  gap: 4px 10px;
+  padding: 0 4px 8px;
+}
+
+.song-view[data-big-chords="on"] [data-chord-grid] .chord-head h3 {
+  max-width: 100%;
+  font-size: 48px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.song-view[data-big-chords="on"] [data-chord-grid] .chord-card.is-compact .chord-head h3 {
+  font-size: 37.5px;
+}
+
+.song-view[data-big-chords="on"] [data-chord-grid] .chord-full {
+  max-width: 100%;
+  font-size: 15.5px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.song-view[data-big-chords="on"] [data-chord-grid] .chord-diagram {
+  width: min(100%, 267px);
+  max-width: 267px;
+  margin: 10px auto 12px;
+  padding-top: 6px;
+}
+
+.song-view[data-big-chords="on"] [data-chord-grid] .chord-card.is-compact .chord-diagram {
+  width: min(100%, 225px);
+  max-width: 225px;
+  margin: 8px auto 10px;
+  padding-top: 4px;
+}
+
+/* Two-column songs keep their normal diagram size as the 1.5x reference. */
+.song-view[data-big-chords="on"] [data-chord-grid] .chord-grid:not(.has-easy-chord) .chord-card:not(.is-compact) > .chord-diagram {
+  width: min(100%, calc(75cqw - 38px));
+}
+
+.song-view[data-big-chords="on"] [data-chord-grid] .chord-grid:not(.has-easy-chord) .chord-card.is-compact > .chord-diagram {
+  width: min(100%, calc(75cqw - 35px));
+}
+
+/* Easy and Full variant pairs stack in big mode so neither diagram clips. */
+.song-view[data-big-chords="on"] [data-chord-grid] .chord-variants {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.song-view[data-big-chords="on"] [data-chord-grid] .chord-card.is-compact .chord-variants {
+  gap: 12px;
+}
+
+.song-view[data-big-chords="on"] [data-chord-grid] .chord-variant {
+  padding: 12px 10px 14px;
+}
+
+.song-view[data-big-chords="on"] [data-chord-grid] .chord-card.is-compact .chord-variant {
+  padding: 10px 8px 12px;
+}
+
+.song-view[data-big-chords="on"] [data-chord-grid] .chord-variant .chord-diagram {
+  width: min(100%, calc(75cqw - 39px));
+  max-width: 225px;
+  margin: 2px auto 8px;
+  padding-top: 4px;
+}
+
+.song-view[data-big-chords="on"] [data-chord-grid] .chord-card.is-compact .chord-variant .chord-diagram {
+  width: min(100%, calc(75cqw - 30px));
+  max-width: 204px;
+  margin: 2px auto 6px;
+}
+
+.song-view[data-big-chords="on"] [data-chord-grid] .chord-tip,
+.song-view[data-big-chords="on"] [data-chord-grid] .chord-variant-tip {
+  margin-top: 8px;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.song-view[data-big-chords="on"] [data-chord-grid] .chord-card.is-compact .chord-variant-tip {
+  font-size: 13px;
+}
+
+html[data-theme="light"] .song-big-chords-row,
+html[data-theme="contrast"] .song-big-chords-row {
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.35);
+  color: #0a0a0a;
+  box-shadow: none;
+}
+
+html[data-theme="light"] .song-big-chords-switch .switch-title,
+html[data-theme="contrast"] .song-big-chords-switch .switch-title {
+  color: #0a0a0a;
+}
+
+html[data-theme="light"] .song-big-chords-switch .switch-sub,
+html[data-theme="contrast"] .song-big-chords-switch .switch-sub,
+html[data-theme="light"] .song-big-chords-state,
+html[data-theme="contrast"] .song-big-chords-state {
+  color: #333333;
+}
+
+@media (max-width: 360px) {
+  .song-big-chords-row {
+    padding: 10px 10px;
+  }
+
+  .song-view[data-big-chords="on"] [data-chord-grid] {
+    margin-left: -8px;
+    margin-right: -8px;
+  }
+
+  .song-view[data-big-chords="on"] [data-chord-grid] .chord-card,
+  .song-view[data-big-chords="on"] [data-chord-grid] .chord-card.is-compact {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+  .song-view[data-big-chords="on"] [data-chord-grid] .chord-grid:not(.has-easy-chord) .chord-card:not(.is-compact) > .chord-diagram {
+    width: min(100%, calc(75cqw - 50px));
+  }
+
+  .song-view[data-big-chords="on"] [data-chord-grid] .chord-grid:not(.has-easy-chord) .chord-card.is-compact > .chord-diagram {
+    width: min(100%, calc(75cqw - 47px));
+  }
+
+  .song-view[data-big-chords="on"] [data-chord-grid] .chord-variant .chord-diagram {
+    width: min(100%, calc(75cqw - 50px));
+  }
+
+  .song-view[data-big-chords="on"] [data-chord-grid] .chord-card.is-compact .chord-variant .chord-diagram {
+    width: min(100%, calc(75cqw - 42px));
+  }
+}

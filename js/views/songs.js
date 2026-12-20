@@ -2624,6 +2624,42 @@ function songFingeringsMarkup(song, chords) {
     </details>`;
 }
 
+function bigChordsMarkup(bigOn) {
+  return `
+    <div class="song-big-chords-row" data-big-chords-row>
+      <label class="switch-row song-big-chords-switch" for="song-big-chords-switch">
+        <span class="switch-copy">
+          <span class="switch-title">Big chords</span>
+          <span class="switch-sub">Make each chord diagram and chord name larger.</span>
+        </span>
+        <input id="song-big-chords-switch" type="checkbox" role="switch" data-big-chords-toggle${bigOn ? ' checked' : ''} aria-label="Big chords">
+        <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+      </label>
+      <p class="fineprint song-big-chords-state" data-big-chords-state aria-live="polite">${bigOn ? 'On. Chord diagrams and names are larger.' : 'Off. Normal chord size.'}</p>
+    </div>`;
+}
+
+function bindBigChords(view) {
+  const songView = view.querySelector('.song-view');
+  const toggle = view.querySelector('[data-big-chords-toggle]');
+  const status = view.querySelector('[data-big-chords-state]');
+  if (!songView || !toggle) return () => {};
+  const paint = (on) => {
+    songView.dataset.bigChords = on ? 'on' : 'off';
+    toggle.checked = on;
+    toggle.setAttribute('aria-checked', on ? 'true' : 'false');
+    if (status) status.textContent = on ? 'On. Chord diagrams and names are larger.' : 'Off. Normal chord size.';
+  };
+  paint(Boolean(store.getBigChords()));
+  const onChange = () => {
+    const on = Boolean(toggle.checked);
+    store.setBigChords(on);
+    paint(on);
+  };
+  toggle.addEventListener('change', onChange);
+  return () => toggle.removeEventListener('change', onChange);
+}
+
 export function renderSong(view, song, options = {}) {
   const chords = song.chords.map(resolveChord);
   const allPower = chords.every((chord) => chord.group === 'power');
@@ -2635,6 +2671,7 @@ export function renderSong(view, song, options = {}) {
   recordRecentSong(song);
   const topTag = wasNew ? 'New song' : song.firstWeek ? 'First week' : 'Ready song';
   const leftHanded = store.getLeftHanded();
+  const bigChords = Boolean(store.getBigChords());
   const tabText = leftHanded ? mirrorTab(song.riff.tab) : song.riff.tab;
   const legendText = leftHanded ? mirrorLegend(song.riff.legend) : song.riff.legend;
   const diff = difficultyInfo(song);
@@ -2657,7 +2694,7 @@ export function renderSong(view, song, options = {}) {
   view.innerHTML = `
     ${detailTopbar(inSetAtTop ? '#/setlist' : '#/songs', inSetAtTop ? 'My setlist' : 'Songs', `<span class="tag tag-hero${song.firstWeek ? ' tag-firstweek' : ''}">${esc(topTag)}</span>`)}
     ${setMode ? `<div data-setlist-strip-slot>${setStrip}</div>` : ''}
-    <article class="song-view theme-${song.theme}">
+    <article class="song-view theme-${song.theme}" data-big-chords="${bigChords ? 'on' : 'off'}">
       ${songSectionsNavMarkup(song)}
       <header class="song-hero">
         <p class="eyebrow">${esc(song.artist)}</p>
@@ -2769,6 +2806,7 @@ export function renderSong(view, song, options = {}) {
             ${progression.map((bar) => `<span class="song-order-bar">${bar.map((name) => `<span class="song-chip" data-orig-chord="${esc(name)}">${esc(name)}</span>`).join('')}</span>`).join('<span class="song-order-sep" aria-hidden="true">|</span>')}
           </div>
         </div>
+        ${bigChordsMarkup(bigChords)}
         <div data-chord-grid="used">${chordGrid(chords, { showTuning: Boolean(song.chords.some((chord) => chord.tuning)) })}</div>
         ${hardestChordMarkup(song)}
         ${songFingeringsMarkup(song, chords)}
@@ -2865,6 +2903,7 @@ export function renderSong(view, song, options = {}) {
     const slot = view.querySelector('[data-setlist-strip-slot]');
     if (slot) slot.innerHTML = setlistStripMarkup(song);
   });
+  const cleanupBigChords = bindBigChords(view);
   return () => {
     if (metroBtn) metroBtn.removeEventListener('click', onMetroClick);
     cleanupVideo();
@@ -2877,6 +2916,7 @@ export function renderSong(view, song, options = {}) {
     cleanupSongNotes();
     cleanupSongToolkit();
     cleanupSongMarks();
+    cleanupBigChords();
     undo.destroy();
   };
 }

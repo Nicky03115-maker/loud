@@ -31,6 +31,7 @@ const EAR_TRAINING_KEY = 'loud.earTraining.v1';
 const CHORD_EAR_KEY = 'loud.chordEar.v1';
 const RHYTHM_TAP_KEY = 'loud.rhythmTap.v1';
 const LOOK_KEY = 'loud.look.v1';
+const BIG_CHORDS_KEY = 'loud.bigChords.v1';
 const TUNING_IDS = ['standard', 'drop-d', 'half-step-down', 'full-step-down', 'dadgad', 'open-g', 'drop-c'];
 const OLD_WORDS_CHORDS_KEYS = ['loud.songWordsChords.v1', 'loud.songWordsChords.v2'];
 const TUNER_STRING_NUMBERS = ['1', '2', '3', '4', '5', '6'];
@@ -391,6 +392,25 @@ function readLook() {
   return { theme, bigText: Boolean(saved && saved.bigText), chordTextSize };
 }
 
+function readBigChords() {
+  if (typeof window === 'undefined') return false;
+  try {
+    const raw = window.localStorage.getItem(BIG_CHORDS_KEY);
+    return raw === 'on' || raw === '"on"';
+  } catch {
+    return false;
+  }
+}
+
+function writeBigChords(on) {
+  try {
+    window.localStorage.setItem(BIG_CHORDS_KEY, on ? 'on' : 'off');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function clampCents(value) {
   const number = Math.round(Number(value));
   if (!Number.isFinite(number)) return 0;
@@ -628,6 +648,7 @@ let earTraining = readEarTraining();
 let chordEar = readChordEar();
 let rhythmTap = readRhythmTap();
 let look = readLook();
+let bigChords = readBigChords();
 
 function applyLook() {
   if (typeof document === 'undefined' || !document.documentElement) return;
@@ -1014,6 +1035,15 @@ export const store = {
     look = { ...look, chordTextSize: size };
     applyLook();
     return write(LOOK_KEY, look);
+  },
+
+  getBigChords() {
+    return bigChords;
+  },
+
+  setBigChords(on) {
+    bigChords = Boolean(on);
+    return writeBigChords(bigChords);
   },
 
   applyLookSettings() {

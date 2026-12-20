@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v328 adds song batch 124 (100 songs, 50 bands). The v327 Learn this in 3 steps card stays.
-const CACHE_VERSION = 'loud-shell-v328';
+// v329 adds the Big chords toggle to every song page. The v328 song batch stays.
+const CACHE_VERSION = 'loud-shell-v329';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
