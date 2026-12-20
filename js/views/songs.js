@@ -1656,6 +1656,18 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
       const hardest = hardestChordForNames(names);
       if (hardest) hardestEl.textContent = `Hardest chord here: ${hardest}.`;
     }
+    const learnCard = view.querySelector('[data-song-learn-card]');
+    if (learnCard) {
+      const sectionEl = learnCard.querySelector('[data-learn-hardest-section]');
+      const sectionName = hardestSectionForSections(buildPracticeSections(song), offset);
+      if (sectionEl && sectionName) sectionEl.textContent = sectionName;
+      const chordEl = learnCard.querySelector('[data-learn-hardest-chord]');
+      if (chordEl) {
+        const names = songChordNames(song).map((name) => (offset === 0 ? name : transposeChordName(name, offset)));
+        const hardest = hardestChordForNames(names);
+        if (hardest) chordEl.textContent = hardest;
+      }
+    }
     const easyGrid = view.querySelector('[data-chord-grid="easy"]');
     if (easyGrid) easyGrid.innerHTML = chordGrid(transposedEasyChordsForSong(song, offset), { compact: true });
     if (easyPattern) {
@@ -2423,6 +2435,87 @@ function hardestChordMarkup(song) {
   return `<p class="song-hardest-chord" data-song-hardest-chord>Hardest chord here: ${esc(name)}.</p>`;
 }
 
+// Chords in first-play order from the full chart, then the short progression.
+function orderedLearnChordNames(song) {
+  const names = [];
+  const seen = new Set();
+  const add = (raw) => {
+    const name = String(raw || '').trim();
+    if (!name || seen.has(name)) return;
+    seen.add(name);
+    names.push(name);
+  };
+  (Array.isArray(song.sections) ? song.sections : []).forEach((section) => {
+    (section && Array.isArray(section.bars) ? section.bars : []).forEach((bar) => {
+      (Array.isArray(bar) ? bar : []).forEach(add);
+    });
+  });
+  if (!names.length && Array.isArray(song.progression)) {
+    song.progression.forEach((bar) => (Array.isArray(bar) ? bar : []).forEach(add));
+  }
+  if (!names.length) songChordNames(song).forEach(add);
+  return names;
+}
+
+// Hardest section uses the same chordFingeringCost scale as hardestChordForNames.
+// The highest chord cost wins. A higher average cost breaks ties.
+function hardestSectionForSections(sections, offset = 0) {
+  let best = '';
+  let bestMax = -Infinity;
+  let bestAvg = -Infinity;
+  (Array.isArray(sections) ? sections : []).forEach((section) => {
+    let max = -Infinity;
+    let sum = 0;
+    let count = 0;
+    (Array.isArray(section.bars) ? section.bars : []).forEach((bar) => {
+      (Array.isArray(bar) ? bar : []).forEach((raw) => {
+        const name = String(raw || '').trim();
+        if (!name) return;
+        const cost = chordFingeringCost(offset === 0 ? name : transposeChordName(name, offset));
+        if (!Number.isFinite(cost)) return;
+        count += 1;
+        sum += cost;
+        if (cost > max) max = cost;
+      });
+    });
+    if (!count) return;
+    const avg = sum / count;
+    if (max > bestMax || (max === bestMax && avg > bestAvg + 1e-9)) {
+      best = String(section.name || '').trim();
+      bestMax = max;
+      bestAvg = avg;
+    }
+  });
+  return best;
+}
+
+function learnStepsMarkup(song, sections) {
+  const chordNames = orderedLearnChordNames(song);
+  const hardest = hardestChordForNames(songChordNames(song));
+  const hardestSection = hardestSectionForSections(sections);
+  const sectionCount = Array.isArray(sections) ? sections.length : 0;
+  if (!chordNames.length || !hardest || !hardestSection || !sectionCount) return '';
+  const chordList = chordNames.map((name, index) => `${index ? ' → ' : ''}<span class="song-learn-chord" data-learn-chord="${esc(name)}" data-orig-chord="${esc(name)}">${esc(name)}</span>`).join('');
+  return `
+      <section class="song-learn-card" data-song-learn-card aria-labelledby="song-learn-title">
+        <h2 id="song-learn-title">Learn this in 3 steps</h2>
+        <ol class="song-learn-steps">
+          <li class="song-learn-step" data-learn-step="1">
+            <span class="song-learn-step-num" aria-hidden="true">1</span>
+            <p class="song-learn-step-text">Play the chords slowly with the metronome at about 60 BPM. Chords in order: ${chordList}.</p>
+          </li>
+          <li class="song-learn-step" data-learn-step="2">
+            <span class="song-learn-step-num" aria-hidden="true">2</span>
+            <p class="song-learn-step-text">Practice the hardest section on its own: <strong data-learn-hardest-section>${esc(hardestSection)}</strong>.</p>
+          </li>
+          <li class="song-learn-step" data-learn-step="3">
+            <span class="song-learn-step-num" aria-hidden="true">3</span>
+            <p class="song-learn-step-text">Play the whole song at the tempo you can hold. It has <span data-learn-section-count>${sectionCount}</span> ${sectionCount === 1 ? 'section' : 'sections'}. Hardest chord: <strong data-learn-hardest-chord>${esc(hardest)}</strong>.</p>
+          </li>
+        </ol>
+      </section>`;
+}
+
 function sharedChordCountFor(song) {
   if (SHARED_CHORD_COUNTS.has(song.id)) return SHARED_CHORD_COUNTS.get(song.id);
   if (!SHARED_CHORD_SETS) {
@@ -2613,6 +2706,8 @@ export function renderSong(view, song, options = {}) {
         </div>
         ${songMarksMarkup(song)}
       </header>
+
+      ${learnStepsMarkup(song, practiceSections)}
 
       ${songNotesMarkup(song)}
 
