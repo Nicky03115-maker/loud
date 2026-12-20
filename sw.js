@@ -1,7 +1,7 @@
 // Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
 
-// v309 adds a chord pair count line to the Chord quiz page.
-const CACHE_VERSION = 'loud-shell-v309';
+// v310 adds song batch 113: 100 songs and 50 bands in five fresh lanes.
+const CACHE_VERSION = 'loud-shell-v310';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -322,6 +322,8 @@ const APP_SHELL = [
   './js/song-expansion113-charts.js',
   './js/song-expansion114-defs.js',
   './js/song-expansion114-charts.js',
+  './js/song-expansion115-defs.js',
+  './js/song-expansion115-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
