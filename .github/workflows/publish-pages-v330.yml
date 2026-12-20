@@ -22,9 +22,10 @@ jobs:
 
       - name: Replace site files
         run: |
-          set -euo pipefail
+          set -euxo pipefail
           find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
           tar -xzf /tmp/loud-v330.tar.gz -C .
+          echo "file count: $(find . -path ./.git -prune -o -type f -print | wc -l)"
           test ! -e .github
           test -f sw.js
           test -f js/song-expansion125-defs.js
