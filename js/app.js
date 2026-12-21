@@ -42,6 +42,7 @@ import { renderToday } from './views/today.js';
 import { renderGame } from './views/game.js';
 import { renderLaneHub, renderLane } from './views/lane.js';
 import { getLaneChart } from './lane-engine.js';
+import { initWakeLock, setWakeRoute } from './wake-lock.js';
 
 const TABS = [
   { id: 'learn', label: 'Learn' },
@@ -353,6 +354,7 @@ function renderRoute() {
 
   cleanup = typeof assignedCleanup === 'function' ? assignedCleanup : null;
   view.dataset.route = route.name;
+  setWakeRoute(route);
   const showBackToTop = route.name === 'songs'
     || route.name === 'bands'
     || route.name === 'band'
@@ -372,6 +374,7 @@ function renderRoute() {
 
 store.applyLookSettings();
 installTapSounds();
+initWakeLock();
 
 if (!window.location.hash) {
   window.history.replaceState(null, '', '#/learn');

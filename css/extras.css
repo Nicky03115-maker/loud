@@ -4563,6 +4563,31 @@ html[data-theme='contrast'] .prog-diagram .fret-finger {
 }
 
 /* ------------------------------------------------------------------ */
+/* Keep screen awake setting in Me                                    */
+/* ------------------------------------------------------------------ */
+
+.keep-awake-card .switch-row {
+  align-items: flex-start;
+}
+
+.keep-awake-card .switch-track {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+.keep-awake-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.keep-awake-note[hidden] {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ */
 /* Progress backup card in Me                                         */
 /* ------------------------------------------------------------------ */
 

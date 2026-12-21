@@ -33,6 +33,7 @@ const CHORD_EAR_KEY = 'loud.chordEar.v1';
 const RHYTHM_TAP_KEY = 'loud.rhythmTap.v1';
 const LOOK_KEY = 'loud.look.v1';
 const BIG_CHORDS_KEY = 'loud.bigChords.v1';
+const KEEP_AWAKE_KEY = 'loud.keepAwake.v1';
 const TUNING_IDS = ['standard', 'drop-d', 'half-step-down', 'full-step-down', 'dadgad', 'open-g', 'drop-c'];
 const OLD_WORDS_CHORDS_KEYS = ['loud.songWordsChords.v1', 'loud.songWordsChords.v2'];
 const TUNER_STRING_NUMBERS = ['1', '2', '3', '4', '5', '6'];
@@ -142,6 +143,11 @@ function readDrumBeatOn() {
     if (typeof saved.on === 'boolean') return saved.on;
   }
   return false;
+}
+
+function readKeepAwake() {
+  const saved = read(KEEP_AWAKE_KEY);
+  return Boolean(saved && saved.keepAwake === true);
 }
 
 function readTunerTuning() {
@@ -670,6 +676,7 @@ let chordEar = readChordEar();
 let rhythmTap = readRhythmTap();
 let look = readLook();
 let bigChords = readBigChords();
+let keepAwake = readKeepAwake();
 
 function applyLook() {
   if (typeof document === 'undefined' || !document.documentElement) return;
@@ -844,6 +851,15 @@ export const store = {
   setSoundOn(on) {
     soundOn = Boolean(on);
     return write(SOUND_KEY, { soundOn });
+  },
+
+  getKeepAwake() {
+    return keepAwake;
+  },
+
+  setKeepAwake(on) {
+    keepAwake = Boolean(on);
+    return write(KEEP_AWAKE_KEY, { keepAwake });
   },
 
   getDrumBeatOn() {

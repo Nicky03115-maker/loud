@@ -16,7 +16,8 @@
 // v354 adds 100 new rock songs in song batch 135 (song expansion 137).
 // v355 adds a Riff of the day card to Today with a daily chord riff.
 // v356 adds 100 new rock songs in song batch 136 (song expansion 138).
-const CACHE_VERSION = 'loud-shell-v356';
+// v357 adds a Keep the screen on setting for practice pages.
+const CACHE_VERSION = 'loud-shell-v357';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -54,6 +55,7 @@ const APP_SHELL = [
   './css/progression-builder.css',
   './css/daily-plan.css',
   './js/app.js',
+  './js/wake-lock.js',
   './js/update-notice.js',
   './js/back-to-top.js',
   './js/chord-library.js',

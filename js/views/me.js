@@ -8,6 +8,7 @@ import { showToast } from '../toast.js';
 import { playShred, playStep } from '../sound.js';
 import { GAME_HIT_COINS, SHRED_COINS, SHRED_POINTS, getBadges, getExtras, getPracticeCalendar, recordShredPress } from '../extras.js';
 import { avatarBadgeMarkup, getUnlockedThemePacks, themePreviewMarkup, themeSwatchMarkup } from '../shop.js';
+import { getWakeLockInfo, refreshWakeLock, subscribeWakeLock } from '../wake-lock.js';
 
 const SHRED_MOVES = [
   { riff: 'CHUGGA CHUGGA!', move: 'Palm-mute chug', tip: 'Chug four times like a tiny angry train. Then stop.' },
@@ -198,6 +199,11 @@ export function renderMe(view) {
   const gear = store.getGear();
   const leftHanded = store.getLeftHanded();
   const soundOn = store.getSoundOn();
+  const keepAwake = store.getKeepAwake();
+  const wakeInfo = getWakeLockInfo();
+  const keepAwakeNote = wakeInfo.supported
+    ? 'This device could not keep the screen on right now.'
+    : 'This device cannot keep the screen on.';
   const extras = getExtras();
   const badges = getBadges();
   const badgesUnlocked = badges.filter((badge) => badge.unlocked).length;
@@ -358,6 +364,20 @@ export function renderMe(view) {
       <p class="fineprint" data-sound-state>${soundOn ? 'On. Sounds stay quiet while the mic is listening.' : 'Off. The app is silent.'}</p>
     </section>
 
+    <section class="sheet setting-card keep-awake-card" aria-labelledby="keep-awake-title" data-keep-awake-card>
+      <p class="eyebrow">Screen</p>
+      <h2 id="keep-awake-title">Keep the screen on</h2>
+      <label class="switch-row" for="keep-awake-switch">
+        <span class="switch-copy">
+          <span class="switch-title">Keep the screen on while I practice</span>
+          <span class="switch-sub">Stops the screen going dark on the practice timer, the metronome, a lesson and a song page.</span>
+        </span>
+        <input id="keep-awake-switch" type="checkbox" role="switch" data-keep-awake-toggle${keepAwake ? ' checked' : ''}>
+        <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+      </label>
+      <p class="fineprint keep-awake-note" data-keep-awake-note${wakeInfo.supported && !wakeInfo.failed ? ' hidden' : ''}>${esc(keepAwakeNote)}</p>
+    </section>
+
     <section class="sheet setting-card cal-entry-card" aria-labelledby="me-cal-title">
       <p class="eyebrow">Calibration</p>
       <h2 id="me-cal-title">Calibration</h2>
@@ -453,6 +473,31 @@ export function renderMe(view) {
       if (soundState) soundState.textContent = on ? 'On. Sounds stay quiet while the mic is listening.' : 'Off. The app is silent.';
       if (on) playStep();
       showToast(on ? 'Sounds on.' : 'Sounds off.', saved ? 'ok' : 'info');
+    });
+  }
+
+  const keepAwakeSwitch = view.querySelector('[data-keep-awake-toggle]');
+  const keepAwakeNoteEl = view.querySelector('[data-keep-awake-note]');
+  const updateKeepAwakeNote = (info = getWakeLockInfo()) => {
+    if (!keepAwakeNoteEl) return;
+    if (!info.supported) {
+      keepAwakeNoteEl.textContent = 'This device cannot keep the screen on.';
+      keepAwakeNoteEl.hidden = false;
+    } else if (info.failed) {
+      keepAwakeNoteEl.textContent = 'This device could not keep the screen on right now.';
+      keepAwakeNoteEl.hidden = false;
+    } else {
+      keepAwakeNoteEl.hidden = true;
+    }
+  };
+  const unsubscribeWakeLock = subscribeWakeLock(updateKeepAwakeNote);
+  if (keepAwakeSwitch) {
+    keepAwakeSwitch.addEventListener('change', () => {
+      const on = keepAwakeSwitch.checked;
+      const saved = store.setKeepAwake(on);
+      refreshWakeLock();
+      updateKeepAwakeNote();
+      showToast(on ? 'Keep awake on.' : 'Keep awake off.', saved ? 'ok' : 'info');
     });
   }
 
@@ -668,4 +713,8 @@ export function renderMe(view) {
     versionLine.addEventListener('pointercancel', cancelPress);
     versionLine.addEventListener('pointerleave', cancelPress);
   }
+
+  return () => {
+    unsubscribeWakeLock();
+  };
 }
