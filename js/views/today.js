@@ -18,7 +18,7 @@ import { getAllSongNotes, SONG_STATUSES } from '../song-notes.js';
 import { SONGS } from '../data.js';
 import { CHORD_LIBRARY } from '../chord-library.js';
 import { chordTip, getChordOfDay, shapeLabel } from '../chord-of-day.js';
-import { chordKnownInList, createKnownChordsMatcher, readKnownChordList, readSavedKnownChordList } from '../known-chords-filter.js';
+import { chartChordNames, chordKnownInList, createKnownChordsMatcher, readKnownChordList, readSavedKnownChordList } from '../known-chords-filter.js';
 import { chordDiagram } from '../diagrams.js';
 import { playChordShape, playChordSlowly, stopSlowChord } from '../chord-preview.js';
 import {
@@ -46,74 +46,86 @@ const STATUS_LABEL = new Map(SONG_STATUSES.map((status) => [status.id, status.la
 const LOG_PRACTICE_MINUTES = [5, 10, 15, 20, 30];
 const PRACTICE_TIMER_KEY = 'loud.practiceTimer.v1';
 const KNOWN_MATCHER = createKnownChordsMatcher(SONGS);
-const PLAYABLE_PICK_KEY = 'loud.todayPlayable.v1';
-let lastPlayablePickId = '';
+const PLAYABLE_SONG_LIMIT = 3;
+const PLAYABLE_SHUFFLE_MIN = 6;
+let playableShuffleStep = 0;
+let playableShuffleDay = '';
+let playableKnownSignature = '';
 
-function readPlayablePickId() {
-  try {
-    return window.sessionStorage.getItem(PLAYABLE_PICK_KEY) || lastPlayablePickId;
-  } catch {
-    return lastPlayablePickId;
+function todayDayNumber(now = new Date()) {
+  return Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+}
+
+function resetPlayableShuffleForDay(now = new Date()) {
+  const day = practiceDateKey(now);
+  if (day !== playableShuffleDay) {
+    playableShuffleDay = day;
+    playableShuffleStep = 0;
   }
 }
 
-function savePlayablePickId(id) {
-  lastPlayablePickId = String(id || '');
-  try {
-    if (lastPlayablePickId) window.sessionStorage.setItem(PLAYABLE_PICK_KEY, lastPlayablePickId);
-  } catch {
-    // Keep the pick in memory when session storage is blocked.
-  }
+function playableChordCount(song) {
+  return chartChordNames(song).length;
 }
 
-function playableTodayState() {
+function playableTodayState(now = new Date(), avoidSongIds = null) {
   const savedKnown = readSavedKnownChordList();
-  if (!savedKnown.length) return { state: 'none', savedKnown, songs: [], poolSize: 0, song: null };
-  const playableIds = KNOWN_MATCHER.prepare(savedKnown, { easy: false }).ids;
-  const songs = SONGS.filter((song) => playableIds.has(song.id));
-  if (!songs.length) return { state: 'zero', savedKnown, songs: [], poolSize: 0, song: null };
-  const storedId = readPlayablePickId();
-  let song = songs.find((item) => item.id === storedId) || null;
-  if (!song) {
-    const now = new Date();
-    const dayNumber = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
-    song = songs[((dayNumber % songs.length) + songs.length) % songs.length];
-    savePlayablePickId(song.id);
+  const signature = savedKnown.join('\u0001');
+  if (signature !== playableKnownSignature) {
+    playableKnownSignature = signature;
+    playableShuffleStep = 0;
   }
-  return { state: 'some', savedKnown, songs, poolSize: songs.length, song };
+  if (!savedKnown.length) return { state: 'none', savedKnown, songs: [], matches: 0, selected: [], canShuffle: false };
+  const playableIds = KNOWN_MATCHER.prepare(savedKnown, { easy: false }).ids;
+  const matches = SONGS.filter((song) => playableIds.has(song.id));
+  if (!matches.length) return { state: 'zero', savedKnown, songs: [], matches: 0, selected: [], canShuffle: false };
+  const avoid = avoidSongIds instanceof Set ? avoidSongIds : new Set(avoidSongIds || []);
+  const unblocked = avoid.size ? matches.filter((song) => !avoid.has(String(song.id))) : matches;
+  const want = Math.min(PLAYABLE_SONG_LIMIT, matches.length);
+  const pool = unblocked.length >= want ? unblocked : matches;
+  resetPlayableShuffleForDay(now);
+  const total = pool.length;
+  const start = (((todayDayNumber(now) + playableShuffleStep) * PLAYABLE_SONG_LIMIT) % total + total) % total;
+  const selected = [];
+  for (let index = 0; index < Math.min(PLAYABLE_SONG_LIMIT, total); index += 1) {
+    selected.push(pool[(start + index) % total]);
+  }
+  return { state: 'some', savedKnown, songs: pool, matches: matches.length, selected, canShuffle: total >= PLAYABLE_SHUFFLE_MIN };
 }
 
-function playableSongCardInnerHTML(info) {
+function playableTodayHTML(info) {
   if (info.state === 'none') {
-    return `
-      <p class="eyebrow">Song you can play today</p>
-      <h2 class="today-playable-title" id="today-playable-title">Find your next song</h2>
-      <p class="today-playable-copy" data-today-playable-copy>Mark chords you know to get song ideas.</p>
-      <div class="today-playable-actions">
-        <a class="btn btn-secondary today-playable-btn" href="#/tools/chords" data-today-playable-chords>Open Chords ${icon('arrowRight')}</a>
-      </div>`;
+    return `<a class="today-playable-empty" href="#/tools/chords" data-today-playable-empty data-today-playable-chords data-today-playable-state="none"><span>Mark the chords you know on the <strong>Chords page</strong> to see songs you can play right now.</span>${icon('arrowRight')}</a>`;
   }
   if (info.state === 'zero') {
-    const count = info.savedKnown.length;
-    return `
-      <p class="eyebrow">Song you can play today</p>
-      <h2 class="today-playable-title" id="today-playable-title">Keep building</h2>
-      <p class="today-playable-copy" data-today-playable-copy>You're close! You marked ${count} ${count === 1 ? 'chord' : 'chords'}. Mark more on the Chords page to find a song you can play.</p>
-      <div class="today-playable-actions">
-        <a class="btn btn-secondary today-playable-btn" href="#/tools/chords" data-today-playable-chords>Open Chords ${icon('arrowRight')}</a>
-      </div>`;
+    return `<a class="today-playable-empty" href="#/tools/chords" data-today-playable-empty data-today-playable-chords data-today-playable-state="zero"><span>No songs use only the chords you marked yet. Add a chord or two on the <strong>Chords page</strong>.</span>${icon('arrowRight')}</a>`;
   }
-  const song = info.song;
-  const onlyOne = info.songs.length <= 1;
+  const rows = info.selected.map((song) => {
+    const count = playableChordCount(song);
+    const countLabel = `${count} ${count === 1 ? 'chord' : 'chords'}`;
+    return `
+        <li class="today-playable-item" data-today-playable-item="${esc(song.id)}">
+          <a class="today-playable-song" href="#/songs/${encodeURIComponent(song.id)}" data-today-playable-open="${esc(song.id)}" aria-label="${esc(song.title)} by ${esc(song.artist)}, ${countLabel}">
+            <span class="today-playable-song-copy">
+              <strong class="today-playable-song-title" data-today-playable-name>${esc(song.title)}</strong>
+              <span class="today-playable-song-artist" data-today-playable-artist>${esc(song.artist)}</span>
+            </span>
+            <span class="today-playable-song-meta" data-today-playable-chords="${count}">${countLabel}</span>
+            <span class="today-playable-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+          </a>
+        </li>`;
+  }).join('');
   return `
-    <p class="eyebrow">Song you can play today</p>
-    <h2 class="today-playable-title" id="today-playable-title" data-today-playable-title>${esc(song.title)}</h2>
-    <p class="today-playable-artist" data-today-playable-artist>${esc(song.artist)}</p>
-    <p class="today-playable-copy" data-today-playable-copy>Every chord in this song is in Chords I know.</p>
-    <div class="today-playable-actions">
-      <a class="btn btn-primary today-playable-btn today-playable-open" href="#/songs/${encodeURIComponent(song.id)}" data-today-playable-open>Open song ${icon('arrowRight')}</a>
-      <button type="button" class="btn btn-secondary today-playable-btn today-playable-shuffle" data-today-playable-shuffle aria-label="Pick another song you can play"${onlyOne ? ' disabled aria-disabled="true" title="Only one playable song right now"' : ''}>${icon('reset')} <span>Pick another</span></button>
-    </div>`;
+      <section class="sheet today-playable-card" aria-labelledby="today-playable-title" data-today-playable data-today-playable-state="some" data-today-playable-count="${info.matches}" data-today-playable-shown="${info.selected.length}">
+        <p class="eyebrow">Chords I know</p>
+        <h2 class="today-playable-title" id="today-playable-title" data-today-playable-heading>Songs you can play right now</h2>
+        <p class="today-playable-copy" data-today-playable-copy>All of these songs use only the chords you marked as known.</p>
+        <ol class="today-playable-list">${rows}
+        </ol>
+        <div class="today-playable-actions">
+          <button type="button" class="btn btn-secondary today-playable-btn today-playable-shuffle" data-today-playable-shuffle aria-label="Show me 3 other songs you can play"${info.canShuffle ? '' : ' disabled aria-disabled="true" title="Need at least 6 matching songs for three others"'}>${icon('reset')} <span>Show me 3 others</span></button>
+        </div>
+      </section>`;
 }
 
 function fmtBadgeCount(value) {
@@ -846,7 +858,17 @@ export function renderToday(view) {
   const recentSongs = recentSongsForToday();
   const comeBackSongs = getComeBackSongs(3);
   const todayWeek = getTodayWeekSummary(now);
-  const playableCard = playableTodayState();
+  const avoidSongIds = new Set();
+  const avoidSong = (id) => { if (id) avoidSongIds.add(String(id)); };
+  avoidSong(sotd && sotd.song && sotd.song.id);
+  avoidSong(state && state.plan && state.plan.song && state.plan.song.id);
+  avoidSong(dailyPlan && dailyPlan.items && dailyPlan.items.play && dailyPlan.items.play.id);
+  avoidSong(cotd && cotd.song && cotd.song.id);
+  avoidSong(riff && riff.song && riff.song.id);
+  avoidSong(setlistNextItems[0] && setlistNextItems[0].id);
+  recentSongs.forEach((item) => avoidSong(item.id));
+  comeBackSongs.forEach((item) => avoidSong(item.id));
+  const playableCard = playableTodayState(now, avoidSongIds);
   const steps = TODAY_STEP_IDS.map((id, index) => ({
     id,
     index,
@@ -917,9 +939,9 @@ export function renderToday(view) {
       ${todayWeekCardHTML(todayWeek, now)}
     </section>
 
-    <section class="sheet today-playable-card" aria-labelledby="today-playable-title" aria-live="polite" data-today-playable data-today-playable-state="${playableCard.state}" data-today-playable-song="${playableCard.song ? esc(playableCard.song.id) : ''}" data-today-playable-count="${playableCard.poolSize}">
-      ${playableSongCardInnerHTML(playableCard)}
-    </section>
+    <div class="today-playable-slot" data-today-playable-slot aria-live="polite">
+      ${playableTodayHTML(playableCard)}
+    </div>
 
     ${todaySetlistCardHTML(setlistNextItems, 0)}
 
@@ -1079,34 +1101,27 @@ export function renderToday(view) {
     paintSetlistCard();
   }
 
-  const playableCardEl = view.querySelector('[data-today-playable]');
+  const playableSlotEl = view.querySelector('[data-today-playable-slot]');
   function paintPlayableCard() {
-    if (!playableCardEl) return null;
-    const info = playableTodayState();
-    playableCardEl.dataset.todayPlayableState = info.state;
-    playableCardEl.dataset.todayPlayableSong = info.song ? info.song.id : '';
-    playableCardEl.dataset.todayPlayableCount = String(info.poolSize || 0);
-    playableCardEl.innerHTML = playableSongCardInnerHTML(info);
+    if (!playableSlotEl) return null;
+    const info = playableTodayState(now, avoidSongIds);
+    playableSlotEl.innerHTML = playableTodayHTML(info);
     return info;
   }
-  if (playableCardEl) {
-    playableCardEl.addEventListener('click', (event) => {
+  if (playableSlotEl) {
+    playableSlotEl.addEventListener('click', (event) => {
       const shuffleBtn = event.target.closest('[data-today-playable-shuffle]');
       if (!shuffleBtn || shuffleBtn.disabled) return;
-      const info = playableTodayState();
-      if (info.state !== 'some' || info.songs.length <= 1 || !info.song) return;
-      const currentId = info.song.id;
-      const choices = info.songs.filter((song) => song.id !== currentId);
-      if (!choices.length) return;
-      const next = choices[Math.floor(Math.random() * choices.length)];
-      if (!next || next.id === currentId) return;
-      savePlayablePickId(next.id);
+      const info = playableTodayState(now, avoidSongIds);
+      if (info.state !== 'some' || !info.canShuffle) return;
+      playableShuffleStep += 1;
       paintPlayableCard();
-      const nextShuffle = playableCardEl.querySelector('[data-today-playable-shuffle]');
+      const nextShuffle = playableSlotEl.querySelector('[data-today-playable-shuffle]');
       if (nextShuffle && !nextShuffle.disabled) nextShuffle.focus();
     });
   }
   const onPlayableKnownChange = () => {
+    playableShuffleStep = 0;
     if (view.isConnected) paintPlayableCard();
   };
   const onPlayableStorage = (event) => {

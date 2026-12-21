@@ -28,7 +28,8 @@
 // v366 adds 100 new rock songs in song batch 141 (song expansion 143).
 // v367 adds a chord-limit filter for easy songs on the Songs page.
 // v368 adds 100 new rock songs in song batch 142 (song expansion 144).
-const CACHE_VERSION = 'loud-shell-v368';
+// v369 adds a three-song known-chords card on Today with a shuffle button.
+const CACHE_VERSION = 'loud-shell-v369';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
