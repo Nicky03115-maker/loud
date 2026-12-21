@@ -53,7 +53,7 @@ jobs:
           ! grep -qF "today-timer-week" js/views/today.js
           ! grep -qF "loud.practiceWeek" js/views/today.js
           test "$(grep -c "^  '\./" sw.js)" -eq 464
-          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 467
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 466
 
       - name: Commit and push
         run: |
