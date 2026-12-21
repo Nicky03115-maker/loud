@@ -995,7 +995,14 @@ function favouritesHTML() {
   return { html, count, countLabel: 'Favorites', matchCount: rows.length };
 }
 
-function allSongsHTML() {
+const SONG_PAGE_SIZE = 50;
+let ALL_SONGS_PAGE_STATE = null;
+
+function songPageShowingText(shown, total) {
+  return `Showing ${shown.toLocaleString('en-US')} of ${total.toLocaleString('en-US')}`;
+}
+
+function allSongsHTML(limit = SONG_PAGE_SIZE) {
   const all = songEntries();
   const rows = all.filter((entry) => matchesEntry(entry));
   const ready = rows.filter((entry) => entry.chart).length;
@@ -1011,7 +1018,20 @@ function allSongsHTML() {
     .filter(({ entry }) => !exactIds.has(markIdForEntry(entry)) && matchesFilters(entry, BROWSER.filters))
     .slice(0, CLOSE_MATCH_LIMIT)
     .map(({ entry }) => entry);
-  let html = sorted.length ? sorted.map((entry) => entryRowHTML(entry)).join('') : '';
+  // Recently added keeps its full list. Other All songs results show 50 at a time.
+  const paged = !BROWSER.filters.recent;
+  const pageLimit = paged ? Math.min(Math.max(1, limit), sorted.length) : sorted.length;
+  const visibleRows = paged ? sorted.slice(0, pageLimit) : sorted;
+  ALL_SONGS_PAGE_STATE = paged ? { sorted, shown: visibleRows.length } : null;
+  let html = visibleRows.map((entry) => entryRowHTML(entry)).join('');
+  if (paged && sorted.length > 0) {
+    const hasMore = visibleRows.length < sorted.length;
+    html += `
+      <div class="song-page-foot" data-song-page-foot>
+        <p class="song-showing" data-song-showing>${esc(songPageShowingText(visibleRows.length, sorted.length))}</p>
+        ${hasMore ? '<button type="button" class="btn btn-secondary song-show-more" data-song-show-more>Show more</button>' : ''}
+      </div>`;
+  }
   if (closeRows.length) {
     html += closeMatchesHeadingHTML(closeRows.length, 'songs') + closeRows.map((entry) => entryRowHTML(entry)).join('');
   }
@@ -1215,10 +1235,16 @@ function bandsHTML() {
   };
 }
 
-function browserParts() {
-  if (BROWSER.view === 'favourites') return favouritesHTML();
-  if (BROWSER.view === 'bands') return bandsHTML();
-  return allSongsHTML();
+function browserParts(limit = SONG_PAGE_SIZE) {
+  if (BROWSER.view === 'favourites') {
+    ALL_SONGS_PAGE_STATE = null;
+    return favouritesHTML();
+  }
+  if (BROWSER.view === 'bands') {
+    ALL_SONGS_PAGE_STATE = null;
+    return bandsHTML();
+  }
+  return allSongsHTML(limit);
 }
 
 function browserProgress() {
@@ -2301,7 +2327,8 @@ export function renderSongs(view, options = {}) {
   prepareKnownFilter();
   const recentCount = recentlyAddedMatchCount();
   let recentSearches = readRecentSearches();
-  const initial = browserParts();
+  let visibleCount = SONG_PAGE_SIZE;
+  const initial = browserParts(visibleCount);
   const initialProgress = browserProgress();
   const activeCount = activeFilterCount();
 
@@ -2649,8 +2676,9 @@ export function renderSongs(view, options = {}) {
   };
 
   const refresh = () => {
+    visibleCount = SONG_PAGE_SIZE;
     prepareKnownFilter();
-    const next = browserParts();
+    const next = browserParts(visibleCount);
     const progress = browserProgress();
     listEl.innerHTML = next.html;
     countEl.textContent = next.count;
@@ -2792,6 +2820,27 @@ export function renderSongs(view, options = {}) {
   }
 
   listEl.addEventListener('click', (event) => {
+    const showMoreBtn = event.target.closest('[data-song-show-more]');
+    if (showMoreBtn) {
+      event.preventDefault();
+      if (BROWSER.view !== 'all' || BROWSER.filters.recent) return;
+      const state = ALL_SONGS_PAGE_STATE;
+      if (!state || visibleCount >= state.sorted.length) return;
+      const foot = listEl.querySelector('[data-song-page-foot]');
+      if (!foot) return;
+      const start = visibleCount;
+      const end = Math.min(start + SONG_PAGE_SIZE, state.sorted.length);
+      foot.insertAdjacentHTML('beforebegin', state.sorted.slice(start, end).map((entry) => entryRowHTML(entry)).join(''));
+      visibleCount = end;
+      state.shown = end;
+      const showingEl = foot.querySelector('[data-song-showing]');
+      if (showingEl) showingEl.textContent = songPageShowingText(end, state.sorted.length);
+      if (end >= state.sorted.length) {
+        const more = foot.querySelector('[data-song-show-more]');
+        if (more) more.remove();
+      }
+      return;
+    }
     if (event.target.closest('[data-band-empty-clear]')) {
       event.preventDefault();
       BROWSER.bandPlay = false;
@@ -2845,6 +2894,7 @@ export function renderSongs(view, options = {}) {
   renderRecentSearches();
 
   return () => {
+    ALL_SONGS_PAGE_STATE = null;
     window.removeEventListener('storage', onKnownStorage);
     window.removeEventListener('loud:known-chords', onKnownChange);
     bandRandomBtns.forEach((button) => button.removeEventListener('click', pickRandomBand));
