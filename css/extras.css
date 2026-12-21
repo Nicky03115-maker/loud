@@ -2792,6 +2792,116 @@ html[data-theme='contrast'] .quiz-result-number {
 }
 
 /* ------------------------------------------------------------------ */
+/* Strumming helper card v377                                         */
+/* ------------------------------------------------------------------ */
+
+.strum-stage[data-handed="left"] .strum-arrow {
+  transform: scaleX(-1);
+}
+
+.strum-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center;
+}
+
+.strum-arrow-svg {
+  display: block;
+  width: 26px;
+  height: 34px;
+}
+
+.strum-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.strum-legend .strum-arrow-svg {
+  width: 12px;
+  height: 16px;
+}
+
+.strum-cell.is-rest .strum-rest-mark,
+.strum-legend .strum-rest-mark {
+  display: inline-block;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--dim);
+}
+
+.strum-legend .strum-rest-mark {
+  font-size: 14px;
+}
+
+.strum-beat-line {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+
+.strum-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.strum-actions .btn {
+  min-height: 48px;
+}
+
+.strum-start[aria-disabled="true"],
+.strum-stop[aria-disabled="true"] {
+  opacity: 0.55;
+}
+
+.strum-speed .range {
+  min-height: 44px;
+}
+
+.strum-tap-box {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.strum-tap-row {
+  flex-wrap: wrap;
+}
+
+.strum-tap-reset {
+  min-height: 48px;
+  padding: 10px 14px;
+  font-size: 16px;
+}
+
+.strum-tap-readout {
+  flex: 0 0 auto;
+  width: 100%;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.strum-pick {
+  min-height: 48px;
+}
+
+.strum-pick-name {
+  text-transform: none;
+}
+
+/* ------------------------------------------------------------------ */
 /* Ear Training (#/ear-training)                                      */
 /* ------------------------------------------------------------------ */
 

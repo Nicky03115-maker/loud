@@ -3131,6 +3131,12 @@ html[data-theme="contrast"] .song-know-unlearned-link {
   }
 }
 
+.song-metronome-btn.song-strumming-btn {
+  min-height: 44px;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
 .fact-value {
   display: flex;
   flex-wrap: wrap;

@@ -153,3 +153,46 @@ export function patternAria(pattern) {
     return `beat ${place}: ${strokeWord(stroke)}`;
   }).join(', ');
 }
+
+// Strumming helper card. Five plain patterns, easiest first.
+// These patterns use the shared metronome tempo range of 40 to 220 BPM.
+export const STRUM_HELPER_BPM = Object.freeze({ min: 40, max: 220, default: 100 });
+
+export const STRUM_HELPER_PATTERNS = [
+  {
+    id: 'all-down',
+    name: 'All down',
+    where: 'One down strum on every beat. Start here.',
+    stepsPerBeat: 1,
+    strokes: ['down', 'down', 'down', 'down']
+  },
+  {
+    id: 'down-down-up',
+    name: 'Down down up',
+    where: 'Down on beat 1, down on beat 2, then up. Do it again for beats 3 and 4.',
+    stepsPerBeat: 2,
+    strokes: ['down', 'rest', 'down', 'up', 'down', 'rest', 'down', 'up']
+  },
+  {
+    id: 'down-down-up-up-down-up',
+    name: 'Down down up up down up',
+    where: 'Six strums across one bar. Count 1 and 2 and 3 and 4 and.',
+    stepsPerBeat: 2,
+    strokes: ['down', 'down', 'up', 'up', 'down', 'rest', 'up', 'rest']
+  },
+  {
+    id: 'down-up-down-up',
+    name: 'Down up down up',
+    where: 'One down and one up on every beat.',
+    stepsPerBeat: 2,
+    strokes: ['down', 'up', 'down', 'up', 'down', 'up', 'down', 'up']
+  },
+  {
+    id: 'slow-folk',
+    name: 'Slow folk',
+    where: 'A slow folk pattern with a rest before the next down strum.',
+    stepsPerBeat: 2,
+    strokes: ['down', 'rest', 'down', 'up', 'up', 'rest', 'down', 'up']
+  }
+];
+

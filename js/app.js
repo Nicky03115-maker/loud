@@ -87,7 +87,7 @@ function parseRoute() {
     return { name: 'chordQuiz', tab: 'learn' };
   }
   if (section === 'strumming' || (section === 'learn' && parts[1] === 'strumming')) {
-    return { name: 'strumming', tab: 'learn' };
+    return { name: 'strumming', tab: 'learn', bpm: query.get('bpm') || '' };
   }
   if (section === 'rhythm-tap' || (section === 'learn' && parts[1] === 'rhythm-tap')) {
     return { name: 'rhythmTap', tab: 'learn' };
@@ -224,7 +224,7 @@ async function renderRoute() {
   } else if (route.name === 'strumming') {
     const [{ renderStrumming }] = await loadRoute('./views/strumming.js');
     if (stale()) return;
-    assignedCleanup = renderStrumming(view);
+    assignedCleanup = renderStrumming(view, { bpm: route.bpm });
     title = 'Strumming Patterns';
   } else if (route.name === 'rhythmTap') {
     const [{ renderRhythmTap }] = await loadRoute('./views/rhythm-tap.js');

@@ -3485,6 +3485,7 @@ export function renderSong(view, song, options = {}) {
             <div class="fact-label-row">
               <span class="fact-label">BPM</span>
               <a class="song-metronome-btn" href="#/tools/metronome" data-song-metronome data-bpm="${metroBpm}" aria-label="Open the metronome at ${metroBpm} beats per minute">${icon('metro')}<span>Metronome</span></a>
+              <a class="song-metronome-btn song-strumming-btn" href="#/strumming?bpm=${metroBpm}" data-song-strumming data-bpm="${metroBpm}" aria-label="Open the strumming helper at ${metroBpm} beats per minute">${icon('bolt')}<span>Strum pattern</span></a>
             </div>
             <div class="fact-value"><strong>${songBpm}</strong></div>
             <span class="fact-sub">${bpmClamped ? `Metronome uses ${metroBpm} BPM` : 'Beats per minute'}</span>
@@ -3642,6 +3643,12 @@ export function renderSong(view, song, options = {}) {
     store.setMetronomeBpm(metroBtn.dataset.bpm);
   };
   if (metroBtn) metroBtn.addEventListener('click', onMetroClick);
+  const strumBtn = view.querySelector('[data-song-strumming]');
+  const onStrumClick = () => {
+    if (!strumBtn) return;
+    store.setMetronomeBpm(strumBtn.dataset.bpm);
+  };
+  if (strumBtn) strumBtn.addEventListener('click', onStrumClick);
   const undo = createSongUndo(view);
   const cleanupVideo = bindVideo(view, song);
   const cleanupSongSections = bindSongSections(view);
@@ -3671,6 +3678,7 @@ export function renderSong(view, song, options = {}) {
     window.removeEventListener('loud:known-chords', refreshSongKnown);
     window.removeEventListener('storage', onKnownStorage);
     if (metroBtn) metroBtn.removeEventListener('click', onMetroClick);
+    if (strumBtn) strumBtn.removeEventListener('click', onStrumClick);
     cleanupVideo();
     cleanupSongSections();
     cleanupChordsInOrder();

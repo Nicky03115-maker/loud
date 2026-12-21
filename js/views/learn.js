@@ -455,13 +455,13 @@ export function renderLearn(view) {
           <p class="eyebrow">New · Strumming Patterns</p>
           <h2 id="learn-strum-title">Strum on the beat.</h2>
         </div>
-        <span class="tag tag-yellow">${icon('bolt')} 12 patterns</span>
+        <span class="tag tag-yellow">${icon('bolt')} 5 patterns</span>
       </div>
       <p>See the arrows on beats 1 2 3 4. Play along with the click. Made for left-handed players. No guitar or microphone needed.</p>
       <div class="trainer-learn-facts" aria-hidden="true">
-        <span>↓ down · ↑ up · × chug</span>
-        <span>4 clicks count in</span>
-        <span>3 songs to try</span>
+        <span>Filled down arrow · open up arrow</span>
+        <span>Uses the metronome tempo</span>
+        <span>Start and Stop</span>
       </div>
       <a class="btn btn-primary btn-block" href="#/strumming" data-learn-strum-open>Open Strumming Patterns ${icon('arrowRight')}</a>
     </section>
@@ -568,7 +568,7 @@ export function renderLearn(view) {
           <div><dt>Riff Course</dt><dd>10 short riffs from easy to hard. Each riff has big string and fret numbers, a slow and faster speed, an optional mic check and a pass check. Passing a riff gives 3 coins. Pass 5 for Riff Player and all 10 for Riff Master.</dd></div>
           <div><dt>Chord Change Trainer</dt><dd>Pick two chords and change between them on the click for 60 seconds. Choose Slow, Medium or Fast and 1, 2 or 4 beats for each chord. It saves your best score for each pair, gives 3 coins on your first finished round each day, and unlocks the Chord Switcher badge at 5 rounds. No microphone is needed.</dd></div>
           <div><dt>Chord Quiz</dt><dd>Tap the chord name or chord shape for 10 quick questions. Start with easy chords, or turn on All chords. A finished quiz gives 3 coins once a day, and the Chord Sharp badge unlocks with 10 out of 10 once or 5 finished quizzes. No microphone is needed.</dd></div>
-          <div><dt>Strumming Patterns</dt><dd>Pick one of 12 patterns and watch the arrows on beats 1 to 4. Set the speed, tap Play for a 4-click count in, and play along. Use Tap tempo to set the speed by tapping. Each pattern has 3 songs to try. No guitar or microphone is needed.</dd></div>
+          <div><dt>Strumming Patterns</dt><dd>Pick one of 5 patterns and watch the arrows on beats 1 to 4. Filled arrows are down. Open arrows are up. Tap Start to play and Stop to stop. The tempo is the same as the metronome, and Tap tempo sets it by tapping. No guitar or microphone is needed.</dd></div>
           <div><dt>Rhythm Tap</dt><dd>Pick a strumming pattern and a speed from 50 to 120 BPM. Tap the big pad on each D or U for 8 bars. A drum bar counts you in. The app scores each tap as on time, close, early or late and saves your best score for each pattern and speed. The first finished run each day gives 3 coins. No guitar or microphone is needed.</dd></div>
           <div><dt>Ear Training</dt><dd>Two short listening games. Higher or Lower plays two notes for 12 turns. Hear the chord plays one chord for 10 turns, with an Easy set or All chords switch. Tap Replay to hear the sound again. Best scores save on this phone, the first finished round each day gives 3 coins, and a perfect round unlocks the Golden Ears badge. No guitar or microphone is needed.</dd></div>
           <div><dt>Chords by Ear</dt><dd>Five short listening levels to help you spot chords in songs. Start with Em or Am, then try major or minor, open chords, power chords and up or down. Each round has 10 questions. Tap Replay to hear the chord again. After a wrong answer, tap Play both to compare the chords. Best scores save for every level on this phone. The first finished round each day gives 3 coins. No guitar or microphone is needed.</dd></div>

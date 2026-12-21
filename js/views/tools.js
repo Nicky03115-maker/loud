@@ -957,7 +957,7 @@ function chordsMarkup() {
         <span class="trainer-tools-icon" aria-hidden="true">${icon('bolt')}</span>
         <span class="trainer-tools-copy">
           <strong>Strumming Patterns</strong>
-          <span>12 patterns on the beat. Watch the arrows and play along. No mic needed.</span>
+          <span>5 patterns on the beat. Watch the arrows and play along. No mic needed.</span>
         </span>
         <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
       </a>
