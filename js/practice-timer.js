@@ -99,6 +99,48 @@ export function formatPracticeDate(dateKey, todayKey = '') {
   return todayKey && dateKey === todayKey ? `Today · ${label}` : label;
 }
 
+function shiftPracticeDate(key, delta) {
+  const [year, month, day] = String(key).split('-').map(Number);
+  const date = new Date(year, month - 1, day + delta, 12, 0, 0, 0);
+  return practiceDateKey(date);
+}
+
+// Count days with saved practice time. The run can end today or yesterday.
+export function getPracticeStreak(now = new Date()) {
+  const todayKey = practiceDateKey(now);
+  const days = new Set();
+  readPracticeLog().forEach((entry) => {
+    if (entry.minutes > 0 && entry.date <= todayKey) days.add(entry.date);
+  });
+  if (!days.size) {
+    return { hasHistory: false, current: 0, best: 0, todayDone: false, aliveFromYesterday: false, todayKey };
+  }
+  const sorted = [...days].sort();
+  let best = 0;
+  let run = 0;
+  let previous = '';
+  sorted.forEach((key) => {
+    run = previous && shiftPracticeDate(previous, 1) === key ? run + 1 : 1;
+    if (run > best) best = run;
+    previous = key;
+  });
+  const yesterdayKey = shiftPracticeDate(todayKey, -1);
+  let cursor = days.has(todayKey) ? todayKey : (days.has(yesterdayKey) ? yesterdayKey : null);
+  let current = 0;
+  while (cursor && days.has(cursor)) {
+    current += 1;
+    cursor = shiftPracticeDate(cursor, -1);
+  }
+  return {
+    hasHistory: true,
+    current,
+    best: Math.max(best, current),
+    todayDone: days.has(todayKey),
+    aliveFromYesterday: current > 0 && !days.has(todayKey),
+    todayKey
+  };
+}
+
 export function getPracticeSummary(now = new Date()) {
   const entries = readPracticeLog();
   const todayKey = practiceDateKey(now);

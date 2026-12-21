@@ -9775,6 +9775,40 @@ html[data-theme="contrast"] .today-month-line {
   color: #333333;
 }
 
+.today-streak {
+  min-width: 0;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.today-streak[hidden] {
+  display: none;
+}
+
+.today-streak-run {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.today-streak-best {
+  margin: 3px 0 0;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+html[data-theme="light"] .today-streak-best,
+html[data-theme="contrast"] .today-streak-best {
+  color: #333333;
+}
+
 @media (max-width: 360px) {
   .today-riff-card {
     padding: 12px;

@@ -5,7 +5,7 @@ import { icon } from '../icons.js';
 import { showToast } from '../toast.js';
 import { playSuccess } from '../sound.js';
 import { getBadges, getDailyChallenge, getExtras, getNextBadge, getThisWeek, recordManualPracticeDay, recordTodayComplete, TODAY_COINS } from '../extras.js';
-import { addPracticeSession, formatClock, practiceDateKey, readPracticeLog } from '../practice-timer.js';
+import { addPracticeSession, formatClock, getPracticeStreak, practiceDateKey, readPracticeLog } from '../practice-timer.js';
 import { avatarBadgeMarkup } from '../shop.js';
 import { prepareSongsSearch } from './songs.js';
 import { getGoalsSummary } from '../goals.js';
@@ -414,10 +414,24 @@ function todayWeekLine(summary) {
   return 'Good start this week. Keep it going.';
 }
 
+function practiceStreakView(streak) {
+  if (!streak.hasHistory) return { visible: false, run: '', best: '' };
+  const dayWord = streak.current === 1 ? 'day' : 'days';
+  const bestWord = streak.best === 1 ? 'day' : 'days';
+  const tail = streak.aliveFromYesterday ? '. Practice today to keep it going.' : '';
+  return {
+    visible: true,
+    run: `${streak.current} ${dayWord} in a row${tail}`,
+    best: `Best: ${streak.best} ${bestWord}`
+  };
+}
+
 function todayWeekCardHTML(summary, now = new Date()) {
   const minWord = summary.minutes === 1 ? 'minute' : 'minutes';
   const dayWord = summary.days === 1 ? 'day' : 'days';
   const monthDays = daysPracticedThisMonth(now);
+  const streak = getPracticeStreak(now);
+  const streakView = practiceStreakView(streak);
   return `
     <div class="today-week-head">
       <div>
@@ -437,7 +451,11 @@ function todayWeekCardHTML(summary, now = new Date()) {
       </div>
     </div>
     <p class="today-week-line" data-today-week-line role="status" aria-live="polite">${esc(todayWeekLine(summary))}</p>
-    <p class="today-month-line" data-today-month-line data-today-month-days="${monthDays}" role="status" aria-live="polite">${esc(practiceMonthText(monthDays))}</p>`;
+    <p class="today-month-line" data-today-month-line data-today-month-days="${monthDays}" role="status" aria-live="polite">${esc(practiceMonthText(monthDays))}</p>
+    <div class="today-streak" data-today-streak data-today-streak-current="${streak.current}" data-today-streak-best-days="${streak.best}"${streakView.visible ? '' : ' hidden'}>
+      <p class="today-streak-run" data-today-streak-run role="status" aria-live="polite">${esc(streakView.run)}</p>
+      <p class="today-streak-best" data-today-streak-best>${esc(streakView.best)}</p>
+    </div>`;
 }
 
 function readSavedTimerState() {
@@ -1617,6 +1635,18 @@ export function renderToday(view) {
     if (monthLineEl) {
       monthLineEl.textContent = practiceMonthText(monthDays);
       monthLineEl.dataset.todayMonthDays = String(monthDays);
+    }
+    const streakEl = todayWeekCardEl.querySelector('[data-today-streak]');
+    if (streakEl) {
+      const streak = getPracticeStreak(now);
+      const streakView = practiceStreakView(streak);
+      streakEl.hidden = !streakView.visible;
+      streakEl.dataset.todayStreakCurrent = String(streak.current);
+      streakEl.dataset.todayStreakBestDays = String(streak.best);
+      const streakRunEl = streakEl.querySelector('[data-today-streak-run]');
+      const streakBestEl = streakEl.querySelector('[data-today-streak-best]');
+      if (streakRunEl) streakRunEl.textContent = streakView.run;
+      if (streakBestEl) streakBestEl.textContent = streakView.best;
     }
   }
 
