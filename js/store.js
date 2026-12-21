@@ -135,6 +135,72 @@ function cleanMetronomeSignature(value) {
   return value === '4/4' || value === '3/4' || value === '6/8' ? value : '4/4';
 }
 
+function cleanMetronomeBeats(value, timeSignature) {
+  const number = Number(value);
+  if (number === 3 || number === 4 || number === 6) return number;
+  if (timeSignature === '3/4') return 3;
+  if (timeSignature === '6/8') return 6;
+  return 4;
+}
+
+function metronomeSignatureForBeats(beats) {
+  if (beats === 3) return '3/4';
+  if (beats === 6) return '6/8';
+  return '4/4';
+}
+
+function cleanMetronomeAccent(value) {
+  return typeof value === 'boolean' ? value : true;
+}
+
+function cleanMetronomeSubdivision(value) {
+  return value === true;
+}
+
+function cleanMetronomeVolume(value) {
+  if (value === null || value === undefined || value === '') return 100;
+  const number = Number(value);
+  if (!Number.isFinite(number)) return 100;
+  return Math.min(100, Math.max(0, Math.round(number)));
+}
+
+function readMetronomeSettings() {
+  const saved = read(METRONOME_KEY);
+  const source = saved && typeof saved === 'object' ? saved : {};
+  const rawBpm = Number(source.bpm);
+  const bpm = Number.isFinite(rawBpm) ? Math.min(220, Math.max(40, Math.round(rawBpm))) : 100;
+  let beatsPerBar = 4;
+  const rawBeats = Number(source.beatsPerBar);
+  if (rawBeats === 3 || rawBeats === 4 || rawBeats === 6) beatsPerBar = rawBeats;
+  else if (source.timeSignature === '3/4') beatsPerBar = 3;
+  else if (source.timeSignature === '6/8') beatsPerBar = 6;
+  const rawAccent = source.accentFirstBeat !== undefined ? source.accentFirstBeat : source.accent;
+  return {
+    bpm,
+    timeSignature: metronomeSignatureForBeats(beatsPerBar),
+    beatsPerBar,
+    accentFirstBeat: cleanMetronomeAccent(rawAccent),
+    subdivision: cleanMetronomeSubdivision(source.subdivision),
+    volume: cleanMetronomeVolume(source.volume)
+  };
+}
+
+function writeMetronomeSettings(settings) {
+  const source = settings && typeof settings === 'object' ? settings : {};
+  const rawBpm = Number(source.bpm);
+  const bpm = Number.isFinite(rawBpm) ? Math.min(220, Math.max(40, Math.round(rawBpm))) : 100;
+  const beatsPerBar = cleanMetronomeBeats(source.beatsPerBar, source.timeSignature);
+  const rawAccent = source.accentFirstBeat !== undefined ? source.accentFirstBeat : source.accent;
+  return write(METRONOME_KEY, {
+    bpm,
+    timeSignature: metronomeSignatureForBeats(beatsPerBar),
+    beatsPerBar,
+    accentFirstBeat: cleanMetronomeAccent(rawAccent),
+    subdivision: cleanMetronomeSubdivision(source.subdivision),
+    volume: cleanMetronomeVolume(source.volume)
+  });
+}
+
 function readDrumBeatOn() {
   const saved = read(DRUM_BEAT_KEY);
   if (typeof saved === 'boolean') return saved;
@@ -773,34 +839,70 @@ export const store = {
       .filter((index) => Number.isInteger(index) && index >= 0);
   },
 
+  getMetronomeSettings() {
+    return readMetronomeSettings();
+  },
+
+  setMetronomeSettings(patch) {
+    const current = readMetronomeSettings();
+    const incoming = patch && typeof patch === 'object' ? patch : {};
+    const merged = { ...current, ...incoming };
+    if (incoming.beatsPerBar === undefined && incoming.timeSignature !== undefined) {
+      merged.beatsPerBar = cleanMetronomeBeats(undefined, cleanMetronomeSignature(incoming.timeSignature));
+    }
+    if (incoming.beatsPerBar !== undefined) {
+      merged.beatsPerBar = cleanMetronomeBeats(incoming.beatsPerBar, incoming.timeSignature);
+    }
+    merged.timeSignature = metronomeSignatureForBeats(merged.beatsPerBar);
+    return writeMetronomeSettings(merged);
+  },
+
   getMetronomeBpm() {
-    const saved = read(METRONOME_KEY);
-    const value = saved && Number(saved.bpm);
-    return Number.isFinite(value) ? Math.min(220, Math.max(40, Math.round(value))) : 100;
+    return readMetronomeSettings().bpm;
   },
 
   setMetronomeBpm(bpm) {
-    const saved = read(METRONOME_KEY);
-    const value = Math.min(220, Math.max(40, Math.round(Number(bpm))));
-    return write(METRONOME_KEY, {
-      bpm: Number.isFinite(value) ? value : 100,
-      timeSignature: cleanMetronomeSignature(saved && saved.timeSignature)
-    });
+    const current = readMetronomeSettings();
+    return writeMetronomeSettings({ ...current, bpm });
   },
 
   getMetronomeTimeSignature() {
-    const saved = read(METRONOME_KEY);
-    return cleanMetronomeSignature(saved && saved.timeSignature);
+    return readMetronomeSettings().timeSignature;
   },
 
   setMetronomeTimeSignature(signature) {
-    const saved = read(METRONOME_KEY);
-    const value = saved && Number(saved.bpm);
-    const bpm = Number.isFinite(value) ? Math.min(220, Math.max(40, Math.round(value))) : 100;
-    return write(METRONOME_KEY, {
-      bpm,
-      timeSignature: cleanMetronomeSignature(signature)
+    const current = readMetronomeSettings();
+    const nextSignature = cleanMetronomeSignature(signature);
+    return writeMetronomeSettings({
+      ...current,
+      timeSignature: nextSignature,
+      beatsPerBar: cleanMetronomeBeats(undefined, nextSignature)
     });
+  },
+
+  setMetronomeBeatsPerBar(beats) {
+    const current = readMetronomeSettings();
+    const nextBeats = cleanMetronomeBeats(beats, current.timeSignature);
+    return writeMetronomeSettings({
+      ...current,
+      beatsPerBar: nextBeats,
+      timeSignature: metronomeSignatureForBeats(nextBeats)
+    });
+  },
+
+  setMetronomeAccent(on) {
+    const current = readMetronomeSettings();
+    return writeMetronomeSettings({ ...current, accentFirstBeat: cleanMetronomeAccent(on) });
+  },
+
+  setMetronomeSubdivision(on) {
+    const current = readMetronomeSettings();
+    return writeMetronomeSettings({ ...current, subdivision: cleanMetronomeSubdivision(on) });
+  },
+
+  setMetronomeVolume(volume) {
+    const current = readMetronomeSettings();
+    return writeMetronomeSettings({ ...current, volume: cleanMetronomeVolume(volume) });
   },
 
   getGear() {

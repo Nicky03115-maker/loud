@@ -2,7 +2,18 @@
 // Uses Web Audio so the click stays steady and works offline.
 
 export const METRONOME_SIGNATURES = ['4/4', '3/4', '6/8'];
+export const METRONOME_BEATS = [4, 3, 6];
+export const METRONOME_DEFAULTS = Object.freeze({
+  bpm: 100,
+  timeSignature: '4/4',
+  beatsPerBar: 4,
+  accentFirstBeat: true,
+  subdivision: false,
+  volume: 100
+});
 const BEATS_BY_SIGNATURE = { '4/4': 4, '3/4': 3, '6/8': 6 };
+const SIGNATURE_BY_BEATS = { 4: '4/4', 3: '3/4', 6: '6/8' };
+const SUBDIVISION_VOLUME = 0.5;
 
 export const SPEED_BUILDER_KEY = 'loud.speedBuilder.v1';
 export const SPEED_BUILDER_STEP_BPM = 4;
@@ -76,6 +87,28 @@ function cleanSignature(value) {
   return METRONOME_SIGNATURES.includes(value) ? value : '4/4';
 }
 
+function cleanBeats(value, fallbackSignature) {
+  const number = Number(value);
+  if (number === 3 || number === 4 || number === 6) return number;
+  if (fallbackSignature && BEATS_BY_SIGNATURE[fallbackSignature]) return BEATS_BY_SIGNATURE[fallbackSignature];
+  return 4;
+}
+
+function cleanAccent(value) {
+  return typeof value === 'boolean' ? value : true;
+}
+
+function cleanSubdivision(value) {
+  return value === true;
+}
+
+function cleanVolumePercent(value) {
+  if (value === null || value === undefined || value === '') return 100;
+  const number = Number(value);
+  if (!Number.isFinite(number)) return 100;
+  return Math.min(100, Math.max(0, Math.round(number)));
+}
+
 function tempoWord(bpm) {
   if (bpm < 60) return 'Very slow';
   if (bpm < 80) return 'Slow';
@@ -85,13 +118,16 @@ function tempoWord(bpm) {
   return 'Shred';
 }
 
-// One click sound, shared by the metronome, Chord Change Trainer and Strumming Patterns.
-export function playClick(ctx, time, accent, medium = false) {
+// One click sound, shared by the metronome, Chord Change Trainer, Strumming Patterns,
+// Play along and Loop a section. The volume argument is optional and defaults to full.
+export function playClick(ctx, time, accent, medium = false, volume = 1) {
+  const level = Math.min(1, Math.max(0, Number(volume)));
+  if (!Number.isFinite(level) || level <= 0) return;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   osc.type = 'square';
   osc.frequency.setValueAtTime(accent ? 1560 : medium ? 1240 : 1040, time);
-  const peak = accent ? 0.26 : medium ? 0.215 : 0.17;
+  const peak = (accent ? 0.26 : medium ? 0.215 : 0.17) * level;
   gain.gain.setValueAtTime(0.0001, time);
   gain.gain.exponentialRampToValueAtTime(peak, time + 0.002);
   gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.05);
@@ -115,9 +151,16 @@ export function createMetronome(root, options = {}) {
   const scope = root.closest('.tool-panel') || root;
   const onChange = options.onChange || (() => {});
   const onSignatureChange = options.onSignatureChange || (() => {});
+  const onAccentChange = options.onAccentChange || (() => {});
+  const onSubdivisionChange = options.onSubdivisionChange || (() => {});
+  const onVolumeChange = options.onVolumeChange || (() => {});
   let bpm = clampBpm(options.bpm || 100);
   let signature = cleanSignature(options.signature);
-  let beats = BEATS_BY_SIGNATURE[signature];
+  let beats = cleanBeats(options.beatsPerBar, signature);
+  signature = SIGNATURE_BY_BEATS[beats];
+  let accentFirstBeat = cleanAccent(options.accentFirstBeat !== undefined ? options.accentFirstBeat : options.accent);
+  let subdivision = cleanSubdivision(options.subdivision);
+  let volume = cleanVolumePercent(options.volume);
   let playing = false;
   let ctx = null;
   let schedulerId = 0;
@@ -139,7 +182,14 @@ export function createMetronome(root, options = {}) {
     dotsWrap: root.querySelector('.beat-dots'),
     dots: Array.from(root.querySelectorAll('[data-beat-dot]')),
     sigButtons: Array.from(root.querySelectorAll('[data-metro-sig]')),
-    presets: Array.from(scope.querySelectorAll('[data-quick]'))
+    presets: Array.from(scope.querySelectorAll('[data-quick]')),
+    accent: root.querySelector('[data-metro-accent]'),
+    accentState: root.querySelector('[data-metro-accent-state]'),
+    subdivision: root.querySelector('[data-metro-subdivision]'),
+    subdivisionState: root.querySelector('[data-metro-subdivision-state]'),
+    volume: root.querySelector('[data-metro-volume]'),
+    volumeValue: root.querySelector('[data-metro-volume-value]'),
+    bigBeats: root.querySelector('[data-metro-big-beats]')
   };
 
   const speedEl = speedRoot ? {
@@ -159,10 +209,35 @@ export function createMetronome(root, options = {}) {
       return;
     }
     el.dotsWrap.dataset.beats = String(beats);
+    if (el.bigBeats) {
+      el.bigBeats.dataset.beats = String(beats);
+      el.bigBeats.dataset.accent = accentFirstBeat ? 'on' : 'off';
+    }
     el.dotsWrap.innerHTML = Array.from({ length: beats }, (_, index) => (
-      `<span class="beat-dot${index === 0 ? ' is-accent' : ''}" data-beat-dot><span>${index + 1}</span></span>`
+      `<span class="beat-dot${accentFirstBeat && index === 0 ? ' is-accent' : ''}" data-beat-dot data-beat-index="${index}"><span>${index + 1}</span></span>`
     )).join('');
     el.dots = Array.from(el.dotsWrap.querySelectorAll('[data-beat-dot]'));
+  }
+
+  function paintOptions() {
+    root.dataset.accent = accentFirstBeat ? 'on' : 'off';
+    root.dataset.subdivision = subdivision ? 'on' : 'off';
+    root.dataset.volume = String(volume);
+    root.dataset.beats = String(beats);
+    if (el.bigBeats) {
+      el.bigBeats.dataset.beats = String(beats);
+      el.bigBeats.dataset.accent = accentFirstBeat ? 'on' : 'off';
+    }
+    if (el.accent) el.accent.checked = accentFirstBeat;
+    if (el.accentState) el.accentState.textContent = accentFirstBeat ? 'On' : 'Off';
+    if (el.subdivision) el.subdivision.checked = subdivision;
+    if (el.subdivisionState) el.subdivisionState.textContent = subdivision ? 'On' : 'Off';
+    if (el.volume) {
+      el.volume.value = String(volume);
+      el.volume.style.setProperty('--fill', `${volume}%`);
+      el.volume.setAttribute('aria-valuetext', volume === 0 ? 'Volume off' : `Volume ${volume} percent`);
+    }
+    if (el.volumeValue) el.volumeValue.textContent = volume === 0 ? 'Off' : `${volume}%`;
   }
 
   function paintSignature() {
@@ -173,7 +248,9 @@ export function createMetronome(root, options = {}) {
       button.setAttribute('aria-pressed', selected ? 'true' : 'false');
     });
     if (el.hint) {
-      if (signature === '6/8') {
+      if (!accentFirstBeat) {
+        el.hint.textContent = `${beats} beats in a bar. Accent is off.`;
+      } else if (signature === '6/8') {
         el.hint.textContent = '6 beats in a bar. Beat 1 is strongest. Beat 4 is a little stronger than the rest.';
       } else if (signature === '3/4') {
         el.hint.textContent = '3 beats in a bar. The first click is higher.';
@@ -187,6 +264,8 @@ export function createMetronome(root, options = {}) {
     el.dots.forEach((dot, i) => {
       dot.classList.toggle('is-active', i === index);
     });
+    if (el.dotsWrap) el.dotsWrap.dataset.activeBeat = index >= 0 ? String(index + 1) : '0';
+    root.dataset.beat = index >= 0 ? String(index + 1) : '0';
   }
 
   function clearActiveBeat() {
@@ -254,6 +333,7 @@ export function createMetronome(root, options = {}) {
     beats = BEATS_BY_SIGNATURE[signature];
     paintDots();
     paintSignature();
+    paintOptions();
     clearActiveBeat();
     if (playing) {
       stop();
@@ -262,6 +342,45 @@ export function createMetronome(root, options = {}) {
       beat = 0;
     }
     onSignatureChange(signature);
+  }
+
+  function setAccentFirstBeat(value) {
+    const next = cleanAccent(value);
+    if (next === accentFirstBeat) {
+      paintOptions();
+      return;
+    }
+    accentFirstBeat = next;
+    if (el.dots[0]) el.dots[0].classList.toggle('is-accent', accentFirstBeat);
+    paintSignature();
+    paintOptions();
+    onAccentChange(accentFirstBeat);
+  }
+
+  function setSubdivision(value) {
+    const next = cleanSubdivision(value);
+    if (next === subdivision) {
+      paintOptions();
+      return;
+    }
+    subdivision = next;
+    paintOptions();
+    onSubdivisionChange(subdivision);
+  }
+
+  function setVolume(value) {
+    const next = cleanVolumePercent(value);
+    if (next === volume) {
+      paintOptions();
+      return;
+    }
+    volume = next;
+    paintOptions();
+    onVolumeChange(volume);
+  }
+
+  function setBeatsPerBar(value) {
+    setSignature(SIGNATURE_BY_BEATS[cleanBeats(value, signature)]);
   }
 
   function ensureContext() {
@@ -273,11 +392,18 @@ export function createMetronome(root, options = {}) {
   function schedule() {
     if (!playing || !ctx) return;
     while (nextNoteTime < ctx.currentTime + 0.12) {
-      const accent = beat === 0;
-      const medium = signature === '6/8' && beat === 3;
+      const beatDuration = 60 / bpm;
+      const level = volume / 100;
+      const accent = accentFirstBeat && beat === 0;
+      const medium = accentFirstBeat && signature === '6/8' && beat === 3;
       const shownBeat = beat;
       const when = nextNoteTime;
-      playClick(ctx, when, accent, medium);
+      if (level > 0) {
+        try { playClick(ctx, when, accent, medium, level); } catch { /* keep the beat moving */ }
+        if (subdivision) {
+          try { playClick(ctx, when + beatDuration / 2, false, false, level * SUBDIVISION_VOLUME); } catch { /* keep the beat moving */ }
+        }
+      }
 
       const delay = Math.max(0, (when - ctx.currentTime) * 1000);
       const visualId = window.setTimeout(() => {
@@ -299,7 +425,7 @@ export function createMetronome(root, options = {}) {
           }
         }
       }
-      nextNoteTime += 60 / bpm;
+      nextNoteTime += beatDuration;
       beat = (beat + 1) % beats;
     }
     schedulerId = window.setTimeout(schedule, 25);
@@ -370,6 +496,18 @@ export function createMetronome(root, options = {}) {
     setSignature(event.currentTarget.dataset.metroSig);
   }
 
+  function onAccentToggle() {
+    setAccentFirstBeat(Boolean(el.accent && el.accent.checked));
+  }
+
+  function onSubdivisionToggle() {
+    setSubdivision(Boolean(el.subdivision && el.subdivision.checked));
+  }
+
+  function onVolumeInput() {
+    setVolume(el.volume ? el.volume.value : volume);
+  }
+
   function readSpeedInputs() {
     const startBpm = clampSpeedBpm(
       speedEl.start ? speedEl.start.value : speed.startBpm,
@@ -434,6 +572,12 @@ export function createMetronome(root, options = {}) {
   el.toggle.addEventListener('click', toggle);
   el.presets.forEach((button) => button.addEventListener('click', onPreset));
   el.sigButtons.forEach((button) => button.addEventListener('click', onSignature));
+  if (el.accent) el.accent.addEventListener('change', onAccentToggle);
+  if (el.subdivision) el.subdivision.addEventListener('change', onSubdivisionToggle);
+  if (el.volume) {
+    el.volume.addEventListener('input', onVolumeInput);
+    el.volume.addEventListener('change', onVolumeInput);
+  }
   if (speedEl) {
     if (speedEl.toggle) speedEl.toggle.addEventListener('change', onSpeedToggle);
     [speedEl.start, speedEl.target, speedEl.bars].forEach((input) => {
@@ -446,6 +590,7 @@ export function createMetronome(root, options = {}) {
   el.range.value = String(bpm);
   paintDots();
   paintSignature();
+  paintOptions();
   paintBpm();
   paintSpeed(true);
   paintPlaying();
@@ -457,6 +602,21 @@ export function createMetronome(root, options = {}) {
     },
     setSignature(value) {
       setSignature(value);
+    },
+    setBeatsPerBar(value) {
+      setBeatsPerBar(value);
+    },
+    setAccentFirstBeat(value) {
+      setAccentFirstBeat(value);
+    },
+    setSubdivision(value) {
+      setSubdivision(value);
+    },
+    setVolume(value) {
+      setVolume(value);
+    },
+    getSettings() {
+      return { bpm, signature, beatsPerBar: beats, accentFirstBeat, subdivision, volume };
     },
     start(startOptions) {
       return start(startOptions);
@@ -472,6 +632,12 @@ export function createMetronome(root, options = {}) {
       el.toggle.removeEventListener('click', toggle);
       el.presets.forEach((button) => button.removeEventListener('click', onPreset));
       el.sigButtons.forEach((button) => button.removeEventListener('click', onSignature));
+      if (el.accent) el.accent.removeEventListener('change', onAccentToggle);
+      if (el.subdivision) el.subdivision.removeEventListener('change', onSubdivisionToggle);
+      if (el.volume) {
+        el.volume.removeEventListener('input', onVolumeInput);
+        el.volume.removeEventListener('change', onVolumeInput);
+      }
       if (speedEl) {
         if (speedEl.toggle) speedEl.toggle.removeEventListener('change', onSpeedToggle);
         [speedEl.start, speedEl.target, speedEl.bars].forEach((input) => {

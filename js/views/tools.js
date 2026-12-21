@@ -208,25 +208,14 @@ function toolTimerMarkup() {
     </section>`;
 }
 
-const LAST_METRO_KEY = 'loud.metronome.v1';
-const LAST_METRO_SIGNATURES = ['4/4', '3/4', '6/8'];
-
-// Reads only the saved metronome key. No other key is read or written here.
+// Reads only the saved metronome key through the shared store. No other key is read or written here.
 function readLastMetronome() {
-  let saved = null;
-  try {
-    const raw = window.localStorage.getItem(LAST_METRO_KEY);
-    saved = raw ? JSON.parse(raw) : null;
-  } catch {
-    saved = null;
-  }
-  const value = saved && Number(saved.bpm);
-  const bpm = Number.isFinite(value) ? Math.min(220, Math.max(40, Math.round(value))) : 100;
-  const signature = saved && LAST_METRO_SIGNATURES.includes(saved.timeSignature) ? saved.timeSignature : '4/4';
-  return { bpm, signature };
+  const settings = store.getMetronomeSettings();
+  return { bpm: settings.bpm, signature: settings.timeSignature };
 }
 
-function metronomeMarkup(bpm, signature = '4/4') {
+function metronomeMarkup(settings = {}) {
+  const saved = settings && typeof settings === 'object' ? settings : {};
   const lastTempo = readLastMetronome();
   const speed = readSpeedBuilderSettings();
   const presets = [
@@ -235,15 +224,30 @@ function metronomeMarkup(bpm, signature = '4/4') {
     [120, 'Rock'],
     [160, 'Fast']
   ];
-  const signatures = ['4/4', '3/4', '6/8'];
-  const safeSignature = signatures.includes(signature) ? signature : '4/4';
-  const beatCount = safeSignature === '6/8' ? 6 : safeSignature === '3/4' ? 3 : 4;
+  const beatChoices = [
+    [4, '4/4'],
+    [3, '3/4'],
+    [6, '6/8']
+  ];
+  const rawBpm = Number(saved.bpm);
+  const bpm = Number.isFinite(rawBpm) ? Math.min(220, Math.max(40, Math.round(rawBpm))) : 100;
+  const safeSignature = beatChoices.some(([, sig]) => sig === saved.timeSignature) ? saved.timeSignature : '4/4';
+  const savedBeats = Number(saved.beatsPerBar);
+  const beatCount = savedBeats === 3 || savedBeats === 4 || savedBeats === 6
+    ? savedBeats
+    : safeSignature === '6/8' ? 6 : safeSignature === '3/4' ? 3 : 4;
+  const accentOn = saved.accentFirstBeat !== false;
+  const subdivisionOn = saved.subdivision === true;
+  const rawVolume = Number(saved.volume);
+  const volume = Number.isFinite(rawVolume) ? Math.min(100, Math.max(0, Math.round(rawVolume))) : 100;
   const dots = Array.from({ length: beatCount }, (_, index) => (
-    `<span class="beat-dot${index === 0 ? ' is-accent' : ''}" data-beat-dot><span>${index + 1}</span></span>`
+    `<span class="beat-dot${accentOn && index === 0 ? ' is-accent' : ''}" data-beat-dot data-beat-index="${index}"><span>${index + 1}</span></span>`
   )).join('');
-  const hint = safeSignature === '6/8'
-    ? '6 beats in a bar. Beat 1 is strongest. Beat 4 is a little stronger than the rest.'
-    : `${beatCount} beats in a bar. The first click is higher.`;
+  const hint = !accentOn
+    ? `${beatCount} beats in a bar. Accent is off.`
+    : safeSignature === '6/8'
+      ? '6 beats in a bar. Beat 1 is strongest. Beat 4 is a little stronger than the rest.'
+      : `${beatCount} beats in a bar. The first click is higher.`;
 
   return `
     <section class="tool-panel" aria-label="Metronome">
@@ -283,12 +287,39 @@ function metronomeMarkup(bpm, signature = '4/4') {
           </div>
         </div>
         <div class="metro-sig-row">
-          <span class="eyebrow" id="metro-sig-label">Time signature</span>
+          <span class="eyebrow" id="metro-sig-label">Beats per bar</span>
           <div class="metro-sig-group" role="group" aria-labelledby="metro-sig-label" data-metro-sig-group>
-            ${signatures.map((item) => `<button type="button" class="metro-sig-btn${item === safeSignature ? ' is-active' : ''}" data-metro-sig="${item}" aria-pressed="${item === safeSignature ? 'true' : 'false'}">${item}</button>`).join('')}
+            ${beatChoices.map(([count, sig]) => `<button type="button" class="metro-sig-btn${count === beatCount ? ' is-active' : ''}" data-metro-sig="${sig}" data-metro-beats="${count}" aria-pressed="${count === beatCount ? 'true' : 'false'}" aria-label="${count} beats per bar">${count}</button>`).join('')}
           </div>
         </div>
-        <div class="beat-dots" data-beats="${beatCount}" aria-hidden="true">${dots}</div>
+        <div class="metro-options" data-metro-options>
+          <label class="switch-row metro-option-row">
+            <span class="metro-option-copy">
+              <span class="metro-option-title">Accent the first beat</span>
+              <span class="metro-option-note">Beat 1 plays a higher click.</span>
+            </span>
+            <span class="metro-option-state" data-metro-accent-state>${accentOn ? 'On' : 'Off'}</span>
+            <input type="checkbox" data-metro-accent aria-label="Accent the first beat"${accentOn ? ' checked' : ''}>
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </label>
+          <label class="switch-row metro-option-row">
+            <span class="metro-option-copy">
+              <span class="metro-option-title">Eighth notes</span>
+              <span class="metro-option-note">A quieter click between the beats.</span>
+            </span>
+            <span class="metro-option-state" data-metro-subdivision-state>${subdivisionOn ? 'On' : 'Off'}</span>
+            <input type="checkbox" data-metro-subdivision aria-label="Eighth notes"${subdivisionOn ? ' checked' : ''}>
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </label>
+          <label class="metro-volume-row">
+            <span class="metro-volume-head">
+              <span class="metro-option-title">Volume</span>
+              <span class="metro-option-state" data-metro-volume-value>${volume === 0 ? 'Off' : `${volume}%`}</span>
+            </span>
+            <input class="range metro-volume-range" type="range" min="0" max="100" step="1" value="${volume}" data-metro-volume aria-label="Volume">
+          </label>
+        </div>
+        <div class="beat-dots metro-big-beats" data-metro-big-beats data-beats="${beatCount}" data-accent="${accentOn ? 'on' : 'off'}" aria-hidden="true">${dots}</div>
         <button type="button" class="btn btn-primary btn-block" data-metro-toggle aria-pressed="false">
           <span class="toggle-icon toggle-play" aria-hidden="true"></span> Start click
         </button>
@@ -2176,7 +2207,7 @@ export function renderTools(view, tool) {
 
     ${chordReadCardMarkup()}
 
-    ${active === 'tuner' ? tunerMarkup() : active === 'metronome' ? metronomeMarkup(store.getMetronomeBpm(), store.getMetronomeTimeSignature()) : chordsMarkup()}`;
+    ${active === 'tuner' ? tunerMarkup() : active === 'metronome' ? metronomeMarkup(store.getMetronomeSettings()) : chordsMarkup()}`;
 
   if (active === 'tuner') {
     const controller = createTuner(view.querySelector('[data-tuner]'));
@@ -2195,9 +2226,14 @@ export function renderTools(view, tool) {
       if (lastValueEl) lastValueEl.textContent = `${last.bpm} BPM · ${last.signature}`;
       if (lastLoadBtn) lastLoadBtn.setAttribute('aria-label', `Load last tempo ${last.bpm} BPM in ${last.signature}`);
     }
+    const metroSettings = store.getMetronomeSettings();
     const controller = createMetronome(view.querySelector('[data-metro]'), {
-      bpm: store.getMetronomeBpm(),
-      signature: store.getMetronomeTimeSignature(),
+      bpm: metroSettings.bpm,
+      signature: metroSettings.timeSignature,
+      beatsPerBar: metroSettings.beatsPerBar,
+      accentFirstBeat: metroSettings.accentFirstBeat,
+      subdivision: metroSettings.subdivision,
+      volume: metroSettings.volume,
       onChange: (bpm) => {
         store.setMetronomeBpm(bpm);
         paintLastTempo();
@@ -2205,6 +2241,15 @@ export function renderTools(view, tool) {
       onSignatureChange: (signature) => {
         store.setMetronomeTimeSignature(signature);
         paintLastTempo();
+      },
+      onAccentChange: (on) => {
+        store.setMetronomeAccent(on);
+      },
+      onSubdivisionChange: (on) => {
+        store.setMetronomeSubdivision(on);
+      },
+      onVolumeChange: (volume) => {
+        store.setMetronomeVolume(volume);
       }
     });
     function onLastLoad() {
