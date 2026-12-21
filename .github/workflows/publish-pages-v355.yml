@@ -1,0 +1,71 @@
+name: Publish LOUD pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v355 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/waAphKjKyn37/loud-v355.tar.gz" -o /tmp/page.html
+          grep -q "loud-v355.tar.gz" /tmp/page.html
+          DIRECT=$(grep -oE 'https://tmpfiles\.org/dl/[^"]*loud-v355\.tar\.gz' /tmp/page.html | head -n 1)
+          test -n "$DIRECT"
+          curl -L --fail -s "$DIRECT" -o /tmp/loud-v355.tar.gz
+          echo "ab56a564410fbfa1a029a766d4ac2fc3  /tmp/loud-v355.tar.gz" | md5sum -c -
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v355.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f js/store.js
+          test -f js/views/today.js
+          test -f css/learn.css
+          test -f js/song-catalog.js
+          test -f js/song-full-charts.js
+          test -f js/song-expansion137-defs.js
+          test -f js/song-expansion137-charts.js
+          grep -qF "loud-shell-v355" sw.js
+          ! grep -qF "loud-shell-v354" sw.js
+          test "$(grep -c "^  '\./" sw.js)" -eq 432
+          grep -qF "./js/song-expansion137-defs.js" sw.js
+          grep -qF "./js/song-expansion137-charts.js" sw.js
+          grep -qF "EXPANSION137_DEFS" js/song-catalog.js
+          grep -qF "EXPANSION137_KEYS" js/song-catalog.js
+          grep -qF "EXPANSION137_CHARTS" js/song-full-charts.js
+          grep -qF "EXPANSION137_DEFS" js/views/songs.js
+          grep -qF "Latvian rock (20 songs, 10 bands)" js/song-expansion137-defs.js
+          grep -qF "Jumprava" js/song-expansion137-defs.js
+          grep -qF "Rozen Tal" js/song-expansion137-defs.js
+          grep -qF "EXPANSION137_CHARTS" js/song-expansion137-charts.js
+          grep -qF "Riff of the day" js/views/today.js
+          grep -qF "data-riff-card" js/views/today.js
+          grep -qF "data-riff-another" js/views/today.js
+          grep -qF "Open the song" js/views/today.js
+          grep -qF "buildRiffPool" js/views/today.js
+          grep -qF "today-riff-card" css/learn.css
+          grep -qF ".riff-chip" css/learn.css
+          ! grep -qF "loud.riff" js/views/today.js
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 434
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v355"
+          git push origin HEAD:main
