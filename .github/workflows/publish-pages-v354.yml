@@ -48,8 +48,8 @@ jobs:
           grep -qF "EXPANSION137_CHARTS" js/song-full-charts.js
           grep -qF "EXPANSION137_DEFS" js/views/songs.js
           grep -qF "Latvian rock (20 songs, 10 bands)" js/song-expansion137-defs.js
-          grep -qF "jumprava-par-rozem" js/song-expansion137-defs.js
-          grep -qF "rozen-tal-red-light" js/song-expansion137-defs.js
+          grep -qF "Jumprava" js/song-expansion137-defs.js
+          grep -qF "Rozen Tal" js/song-expansion137-defs.js
           grep -qF "EXPANSION137_CHARTS" js/song-expansion137-charts.js
           test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 434
 
