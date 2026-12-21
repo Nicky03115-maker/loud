@@ -1,0 +1,62 @@
+name: Publish LOUD pages v374
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v374 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/wsAVhFNmufKW/loud-v374.tar.gz" -o /tmp/page.html
+          grep -q "loud-v374.tar.gz" /tmp/page.html
+          DIRECT=$(grep -oE 'https://tmpfiles\.org/dl/[^"]*loud-v374\.tar\.gz' /tmp/page.html | head -n 1)
+          test -n "$DIRECT"
+          curl -L --fail -s "$DIRECT" -o /tmp/loud-v374.tar.gz
+          echo "d5c55e327367ac1505ea23c5c2feb72e  /tmp/loud-v374.tar.gz" | md5sum -c -
+          test "$(stat -c%s /tmp/loud-v374.tar.gz)" -gt 1000000
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v374.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f js/song-expansion147-defs.js
+          test -f js/song-expansion147-charts.js
+          test -f js/views/songs.js
+          grep -qF "EXPANSION147_DEFS" js/song-catalog.js
+          grep -qF "EXPANSION147_KEYS" js/song-catalog.js
+          grep -qF "EXPANSION147_CHARTS" js/song-full-charts.js
+          grep -qF "song-expansion147-defs.js" js/views/songs.js
+          grep -qF "song-expansion147-defs.js" sw.js
+          grep -qF "song-expansion147-charts.js" sw.js
+          grep -qF "Chthonic" js/song-expansion147-defs.js
+          grep -qF "Os Paralamas do Sucesso" js/song-expansion147-defs.js
+          grep -qF "Mamonas Assassinas" js/song-expansion147-defs.js
+          grep -qF "EXPANSION147_CHARTS" js/song-expansion147-charts.js
+          grep -qF "loud-shell-v374" sw.js
+          ! grep -qF "loud-shell-v373" sw.js
+          test "$(grep -c "^  '\./" sw.js)" -eq 455
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 457
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v374"
+          git push origin HEAD:main
