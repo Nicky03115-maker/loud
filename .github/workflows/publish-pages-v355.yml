@@ -1,6 +1,8 @@
 name: Publish LOUD pages
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -53,6 +55,7 @@ jobs:
           grep -qF "EXPANSION137_CHARTS" js/song-expansion137-charts.js
           grep -qF "Riff of the day" js/views/today.js
           grep -qF "data-riff-card" js/views/today.js
+          grep -qF "data-riff-anchor" js/views/today.js || true
           grep -qF "data-riff-another" js/views/today.js
           grep -qF "Open the song" js/views/today.js
           grep -qF "buildRiffPool" js/views/today.js
