@@ -11,7 +11,6 @@ import { chordDiagram } from '../diagrams.js';
 import { chartChordNames, chordIdForKnown, chordKnownInList, chordNameForKnown, createKnownChordsMatcher, looseChordName, readKnownChordList, readSavedKnownChordList } from '../known-chords-filter.js';
 import { icon } from '../icons.js';
 import { hasLaneForSong } from '../lane-engine.js';
-import { sectionLoopMarkup, bindSectionLoop } from '../song-loop.js';
 import { bindSectionPractice } from '../section-timer.js';
 import { bindSongToolkit, songToolkitMarkup } from '../song-toolkit.js';
 import { bindSongPrint, songExportMarkup } from '../song-print.js';
@@ -3465,6 +3464,7 @@ export function renderSong(view, song, options = {}) {
         <div class="song-practice-cta" data-song-practice-cta>
           <a class="btn btn-primary btn-block" href="#/songs/${encodeURIComponent(song.id)}/practice" data-song-practice-link>${icon('play')} Practice this song</a>
           <button type="button" class="btn btn-secondary btn-block song-play-along-open" data-song-play-along-open aria-expanded="false" aria-controls="song-play-along-panel">${icon('play')} Play along</button>
+          <button type="button" class="btn btn-secondary btn-block song-section-loop-open" data-song-section-loop-open aria-expanded="false" aria-controls="song-section-loop-panel">${icon('reset')} Loop a section</button>
           <p class="song-practice-note" data-song-practice-note>${practiceDone > 0 ? `${icon('check')} ${practiceDone} of ${practiceSections.length} sections practiced.` : 'Pick a section. Use the click at any speed.'}</p>
         </div>
         <div class="song-facts">
@@ -3507,6 +3507,7 @@ export function renderSong(view, song, options = {}) {
       </header>
 
       <div id="song-play-along-panel" class="song-play-along-panel" data-song-play-along-panel hidden></div>
+      <div id="song-section-loop-panel" class="song-section-loop-panel" data-song-section-loop-panel hidden></div>
 
       ${learnStepsMarkup(song, practiceSections)}
 
@@ -3545,8 +3546,6 @@ export function renderSong(view, song, options = {}) {
       ${songKnownChordsMarkup(song)}
 
       ${chordsInOrderMarkup(song)}
-
-      ${sectionLoopMarkup(song)}
 
       <section class="song-guide" aria-label="Song guide">
         <div class="song-guide-card">
@@ -3663,8 +3662,18 @@ export function renderSong(view, song, options = {}) {
   const cleanupSongSections = bindSongSections(view);
   const cleanupChordsInOrder = bindChordsInOrder(view, song);
   const cleanupSectionPractice = bindSectionPractice(view);
-  const cleanupSectionLoop = bindSectionLoop(view, song, { undo });
-  const cleanupSongTools = bindSongTools(view, song, cleanupSectionLoop, undo);
+  let sectionLoopCleanup = null;
+  let sectionLoopLoading = false;
+  let sectionLoopChordMap = (name) => name;
+  const sectionLoopBridge = {
+    setChords(map) {
+      sectionLoopChordMap = typeof map === 'function' ? map : (name) => name;
+      if (sectionLoopCleanup && typeof sectionLoopCleanup.setChords === 'function') {
+        sectionLoopCleanup.setChords(sectionLoopChordMap);
+      }
+    }
+  };
+  const cleanupSongTools = bindSongTools(view, song, sectionLoopBridge, undo);
   const cleanupSongPrint = bindSongPrint(view, song);
   const cleanupSongNotes = bindSongNotes(view, song);
   const cleanupSongToolkit = bindSongToolkit(view, song);
@@ -3708,6 +3717,61 @@ export function renderSong(view, song, options = {}) {
     }
   };
   if (playAlongBtn) playAlongBtn.addEventListener('click', onPlayAlongClick);
+  const sectionLoopBtn = view.querySelector('[data-song-section-loop-open]');
+  const sectionLoopPanel = view.querySelector('[data-song-section-loop-panel]');
+  const closeSectionLoop = (moveFocus = false) => {
+    if (sectionLoopCleanup) {
+      try { sectionLoopCleanup(); } catch { /* ignore cleanup errors */ }
+      sectionLoopCleanup = null;
+    }
+    if (sectionLoopPanel) {
+      sectionLoopPanel.hidden = true;
+      sectionLoopPanel.innerHTML = '';
+    }
+    if (sectionLoopBtn) {
+      sectionLoopBtn.setAttribute('aria-expanded', 'false');
+      sectionLoopBtn.setAttribute('aria-busy', 'false');
+      if (moveFocus) sectionLoopBtn.focus();
+    }
+    sectionLoopLoading = false;
+  };
+  const onSectionLoopClick = async () => {
+    if (!sectionLoopBtn || !sectionLoopPanel || songDisposed) return;
+    if (sectionLoopCleanup) {
+      const motion = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      sectionLoopPanel.scrollIntoView({ block: 'start', behavior: motion });
+      return;
+    }
+    if (sectionLoopLoading) return;
+    sectionLoopLoading = true;
+    sectionLoopBtn.setAttribute('aria-busy', 'true');
+    try {
+      const { mountSectionLoop } = await import('../song-loop.js');
+      if (songDisposed || !view.isConnected || !view.contains(sectionLoopPanel)) {
+        sectionLoopLoading = false;
+        sectionLoopBtn.setAttribute('aria-busy', 'false');
+        return;
+      }
+      sectionLoopPanel.hidden = false;
+      sectionLoopCleanup = mountSectionLoop(sectionLoopPanel, song, {
+        mapChord: sectionLoopChordMap,
+        onClose: () => closeSectionLoop(true)
+      });
+      sectionLoopBtn.setAttribute('aria-expanded', 'true');
+      sectionLoopBtn.setAttribute('aria-busy', 'false');
+      sectionLoopLoading = false;
+      const motion = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      sectionLoopPanel.scrollIntoView({ block: 'start', behavior: motion });
+    } catch {
+      sectionLoopLoading = false;
+      sectionLoopBtn.setAttribute('aria-busy', 'false');
+      if (!songDisposed && sectionLoopPanel) {
+        sectionLoopPanel.hidden = false;
+        sectionLoopPanel.innerHTML = '<section class="sheet song-section song-section-loop"><p class="fineprint">Section loop could not load. Refresh the page and try again.</p></section>';
+      }
+    }
+  };
+  if (sectionLoopBtn) sectionLoopBtn.addEventListener('click', onSectionLoopClick);
   const refreshSongKnown = () => {
     const section = view.querySelector('[data-song-know]');
     if (section) section.outerHTML = songKnownChordsMarkup(song);
@@ -3724,15 +3788,16 @@ export function renderSong(view, song, options = {}) {
     if (metroBtn) metroBtn.removeEventListener('click', onMetroClick);
     if (strumBtn) strumBtn.removeEventListener('click', onStrumClick);
     if (playAlongBtn) playAlongBtn.removeEventListener('click', onPlayAlongClick);
+    if (sectionLoopBtn) sectionLoopBtn.removeEventListener('click', onSectionLoopClick);
     if (playAlongCleanup) {
       playAlongCleanup();
       playAlongCleanup = null;
     }
+    closeSectionLoop(false);
     cleanupVideo();
     cleanupSongSections();
     cleanupChordsInOrder();
     cleanupSectionPractice();
-    cleanupSectionLoop();
     cleanupSongTools();
     cleanupSongPrint();
     cleanupSongNotes();

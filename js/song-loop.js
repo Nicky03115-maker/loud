@@ -1,9 +1,19 @@
-// Loop practice for one song section. Counts in, shows the bars, repeats the
-// section until Stop, and can click on every beat at the section tempo.
+// Section loop for song pages (v383).
+// Loaded only when "Loop a section" is pressed.
+// In-memory only: no storage keys and no saved progress. Chords only.
 
-import { primeAudio } from './mic.js';
 import { store } from './store.js';
 import { icon } from './icons.js';
+import { chordDiagram } from './diagrams.js';
+import { resolveChord, easyChordFor } from './core-data.js';
+import { CHORD_LIBRARY } from './chord-library.js';
+import { playClick } from './metronome.js';
+
+const BEATS_PER_BAR = 4;
+const COUNT_IN_BEATS = 2;
+const MIN_SPEED = 50;
+const MAX_SPEED = 100;
+const LIB_BY_NAME = new Map(CHORD_LIBRARY.map((shape) => [shape.name, shape]));
 
 function esc(value) {
   return String(value)
@@ -13,371 +23,715 @@ function esc(value) {
     .replaceAll('"', '&quot;');
 }
 
-function cleanSections(song) {
-  const list = Array.isArray(song.sections) && song.sections.length
+function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function cleanChords(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((chord) => {
+      if (typeof chord === 'string') return chord.trim();
+      if (chord && typeof chord.name === 'string') return chord.name.trim();
+      return '';
+    })
+    .filter(Boolean);
+}
+
+function fallbackSections(song) {
+  const progression = Array.isArray(song.progression) ? cleanChords(song.progression) : [];
+  const chords = cleanChords(song.chords);
+  const source = progression.length ? progression : chords;
+  if (!source.length) return [];
+  const bars = [];
+  for (let index = 0; index < source.length; index += BEATS_PER_BAR) {
+    bars.push(source.slice(index, index + BEATS_PER_BAR));
+  }
+  return [{ name: 'Whole song', bars, repeat: 1 }];
+}
+
+export function buildLoopSections(song) {
+  const songBpm = clamp(Number(song?.bpm) || 100, 40, 220);
+  const source = Array.isArray(song?.sections) && song.sections.length
     ? song.sections
-    : [{
-        name: 'Whole song',
-        bpm: song.bpm,
-        bars: (song.progression && song.progression.length)
-          ? song.progression
-          : [song.chords.map((chord) => chord.name)]
-      }];
-  return list
-    .map((section) => ({
-      name: String(section.name || 'Section'),
-      bpm: Math.max(40, Math.min(220, Math.round(Number(section.bpm) || Number(song.bpm) || 90))),
-      bars: (section.bars || [])
-        .map((bar) => (Array.isArray(bar) ? bar.map(String).filter(Boolean) : []))
-        .filter((bar) => bar.length)
-    }))
-    .filter((section) => section.bars.length);
+    : fallbackSections(song || {});
+  const sections = [];
+  source.forEach((raw, sourceIndex) => {
+    if (!raw || typeof raw !== 'object') return;
+    const name = String(raw.name || `Part ${sourceIndex + 1}`).trim() || `Part ${sourceIndex + 1}`;
+    const baseBars = (Array.isArray(raw.bars) ? raw.bars : [])
+      .map((bar) => cleanChords(bar))
+      .filter((bar) => bar.length);
+    if (!baseBars.length) return;
+    const repeat = clamp(Math.round(Number(raw.repeat) || 1), 1, 16);
+    const bars = [];
+    for (let repeatIndex = 0; repeatIndex < repeat; repeatIndex += 1) {
+      baseBars.forEach((chords, barIndex) => {
+        bars.push({ chords: chords.slice(), barIndex, repeatIndex });
+      });
+    }
+    const chordCount = bars.reduce((total, bar) => total + bar.chords.length, 0);
+    sections.push({
+      index: sections.length,
+      sourceIndex,
+      name,
+      bpm: songBpm,
+      repeat,
+      baseBarCount: baseBars.length,
+      barCount: bars.length,
+      chordCount,
+      bars
+    });
+  });
+  return sections;
 }
 
-function defaultIndex(sections) {
-  const find = (pattern) => sections.findIndex((section) => pattern.test(section.name));
-  const verse1 = find(/^verse\s*1$/i);
-  if (verse1 >= 0) return verse1;
-  const verse = find(/^verse\b/i);
-  if (verse >= 0) return verse;
-  const chorus1 = find(/^chorus\s*1$/i);
-  if (chorus1 >= 0) return chorus1;
-  const chorus = find(/^chorus\b/i);
-  if (chorus >= 0) return chorus;
-  return 0;
+function chordShapeFor(song, rawName) {
+  const name = String(rawName || '').trim() || 'C';
+  const rawList = song && Array.isArray(song.chords) ? song.chords : [];
+  const raw = rawList.find((chord) => chord && chord.name === name) || resolveChord(name) || null;
+  const isTuned = Boolean(raw && raw.tuning && raw.tuningLabel);
+  const lib = !isTuned ? LIB_BY_NAME.get(name) : null;
+  const libShapes = lib && Array.isArray(lib.shapes) ? lib.shapes : [];
+  const libShape = libShapes.find((item) => item.isEasy) || libShapes[0] || null;
+  if (libShape) {
+    return {
+      name,
+      full: lib.full || (raw && raw.full) || name,
+      diagram: {
+        ...libShape.diagram,
+        name,
+        variant: libShape.isEasy ? 'Easy' : libShape.label || '',
+        frets: libShape.frets,
+        fingers: libShape.fingers,
+        barre: libShape.barre || null,
+        startFret: libShape.startFret
+      },
+      label: libShape.isEasy ? 'Easy shape' : (libShape.position || 'Shape'),
+      tip: libShape.tip || ''
+    };
+  }
+  if (!raw) return { name, full: name, diagram: null, label: '', tip: '' };
+  const easy = easyChordFor(raw);
+  const shape = easy || raw;
+  return {
+    name,
+    full: raw.full || name,
+    diagram: {
+      ...shape,
+      name,
+      variant: shape.variant || (easy ? 'Easy' : ''),
+      tuning: raw.tuning || shape.tuning
+    },
+    label: easy ? 'Easy shape' : 'Shape',
+    tip: shape.tip || raw.tip || ''
+  };
 }
 
-function barsMarkup(section, mapChord = (name) => name) {
-  return section.bars.map((bar, index) => `
-    <div class="loop-bar" data-loop-bar-index="${index}">
-      <span class="loop-bar-num">Bar ${index + 1}</span>
-      <span class="loop-bar-chords">${bar.map((name) => `<span class="loop-chord" data-orig-chord="${esc(name)}">${esc(mapChord(name))}</span>`).join('')}</span>
-    </div>`).join('');
-}
-
-export function sectionLoopMarkup(song) {
-  const sections = cleanSections(song);
-  if (!sections.length) return '';
-  const pick = defaultIndex(sections);
-  const section = sections[pick];
+function diagramMarkup(shape) {
+  const art = shape.diagram ? chordDiagram(shape.diagram) : '';
   return `
-    <section class="sheet song-section song-loop-section" data-song-loop data-state="idle" aria-labelledby="loop-title">
+    <figure class="section-loop-diagram">
+      <div class="section-loop-diagram-head">
+        <strong class="section-loop-diagram-name">${esc(shape.name)}</strong>
+        ${shape.label ? `<span class="section-loop-diagram-label">${esc(shape.label)}</span>` : ''}
+      </div>
+      <div class="chord-diagram">${art}</div>
+      <figcaption class="section-loop-diagram-tip">${esc(shape.tip || shape.full || shape.name)}</figcaption>
+    </figure>
+  `;
+}
+
+export function mountSectionLoop(container, song, options = {}) {
+  const noop = () => {};
+  if (!container) return Object.assign(noop, { setChords: noop });
+  const sections = buildLoopSections(song);
+  if (!sections.length) {
+    container.innerHTML = '<section class="sheet song-section song-section-loop"><p class="section-copy">No chart sections are saved for this song yet.</p></section>';
+    return Object.assign(noop, { setChords: noop });
+  }
+
+  const songBpm = clamp(Number(song?.bpm) || 100, 40, 220);
+  const onClose = typeof options.onClose === 'function' ? options.onClose : noop;
+  let mapChord = typeof options.mapChord === 'function' ? options.mapChord : (name) => name;
+
+  let disposed = false;
+  let phase = 'pick';
+  let pausedFrom = '';
+  let selectedIndex = -1;
+  let section = null;
+  let bars = [];
+  let activeBar = -1;
+  let currentBeat = 0;
+  let countInBeat = 0;
+  let passes = 0;
+  let speedPercent = MAX_SPEED;
+  let beatTimer = 0;
+  let nextBeatAt = 0;
+  let runToken = 0;
+  let audio = null;
+  let blockEls = [];
+  const shapeCache = new Map();
+
+  container.innerHTML = `
+    <section class="sheet song-section song-section-loop" data-section-loop-stage data-loop-stage
+      data-phase="pick" data-section-index="-1" data-section-name="" data-active-index="0" data-active-chords=""
+      data-passes="0" data-bpm="${songBpm}" data-song-bpm="${songBpm}" data-speed="100" data-countin="0" data-beat="1"
+      aria-labelledby="section-loop-title">
       <div class="section-head">
         <div>
-          <p class="eyebrow">Loop practice</p>
-          <h2 id="loop-title">Loop one section</h2>
+          <p class="eyebrow">Section loop</p>
+          <h2 id="section-loop-title">Loop a section</h2>
         </div>
-        <span class="tag tag-yellow" data-loop-tag>${section.bars.length} ${section.bars.length === 1 ? 'bar' : 'bars'}</span>
+        <button type="button" class="btn btn-ghost section-loop-done" data-loop-done data-section-loop-done>Done</button>
       </div>
-      <p class="section-copy">Pick a part of the song. LOUD counts 3, 2, 1, then loops the chords until you stop.</p>
-      <p class="chart-key-note" data-chart-key-note hidden></p>
-      <div class="loop-picker">
-        <label class="song-field loop-field">
-          <span class="song-field-label">Section</span>
-          <select data-loop-section aria-label="Pick a section to loop">
-            ${sections.map((item, index) => (
-              `<option value="${index}"${index === pick ? ' selected' : ''}>${esc(item.name)} · ${item.bars.length} ${item.bars.length === 1 ? 'bar' : 'bars'}</option>`
-            )).join('')}
-          </select>
+      <div class="section-loop-picker" data-loop-picker data-section-loop-picker>
+        <p class="section-copy">Pick a part of the song. LOUD counts in 2 beats, then loops those chords at the song tempo. Chords only.</p>
+        <ul class="section-loop-list">
+          ${sections.map((item) => `
+            <li>
+              <button type="button" class="section-loop-pick" data-loop-pick="${item.index}" data-section-loop-pick
+                aria-label="Loop ${esc(item.name)}, ${item.chordCount} ${item.chordCount === 1 ? 'chord' : 'chords'}">
+                <span class="section-loop-pick-copy">
+                  <strong class="section-loop-pick-name">${esc(item.name)}</strong>
+                  <span class="section-loop-pick-meta">${item.chordCount} ${item.chordCount === 1 ? 'chord' : 'chords'} · ${item.barCount} ${item.barCount === 1 ? 'bar' : 'bars'}</span>
+                </span>
+                <span class="section-loop-pick-action">Loop</span>
+              </button>
+            </li>
+          `).join('')}
+        </ul>
+      </div>
+      <div class="section-loop-player" data-loop-player data-section-loop-player hidden>
+        <div class="section-loop-top">
+          <div class="section-loop-title-wrap">
+            <p class="eyebrow">Now looping</p>
+            <h3 class="section-loop-name" data-loop-name></h3>
+            <p class="section-loop-sub" data-loop-sub></p>
+          </div>
+          <div class="section-loop-passes-box" role="status" aria-live="polite">
+            <span class="section-loop-passes-label">Full passes</span>
+            <strong class="section-loop-passes" data-loop-passes data-section-loop-passes aria-label="Full passes: 0">0</strong>
+          </div>
+        </div>
+        <div class="section-loop-countin" data-loop-countin data-section-loop-countin hidden>
+          <div class="section-loop-countin-copy">
+            <p class="eyebrow">Count in</p>
+            <p class="section-loop-countin-text" data-loop-countin-text>2 beats before each pass</p>
+          </div>
+          <strong class="section-loop-countin-num" data-loop-countin-num aria-hidden="true">1</strong>
+        </div>
+        <div class="section-loop-now" data-loop-now>
+          <div class="section-loop-now-top">
+            <div class="section-loop-now-copy">
+              <p class="eyebrow">Current chord</p>
+              <p class="section-loop-current-name" data-loop-current-name></p>
+              <p class="section-loop-current-full" data-loop-current-full></p>
+              <p class="section-loop-current-where" data-loop-current-where></p>
+            </div>
+            <div class="section-loop-beat-box">
+              <span class="section-loop-beat-label">Beat</span>
+              <span class="section-loop-beat" data-loop-beat>Beat 1 of 4</span>
+              <span class="section-loop-beat-dots" data-loop-beat-dots aria-hidden="true">
+                ${Array.from({ length: BEATS_PER_BAR }, (_, index) => `<span class="section-loop-beat-dot" data-loop-beat-dot="${index}"></span>`).join('')}
+              </span>
+            </div>
+          </div>
+          <div class="section-loop-diagrams" data-loop-diagrams></div>
+        </div>
+        <div class="section-loop-next">
+          <div class="section-loop-next-copy">
+            <p class="eyebrow">Next chord</p>
+            <strong data-loop-next-name></strong>
+            <span class="section-loop-next-meta" data-loop-next-meta></span>
+          </div>
+          <span class="section-loop-next-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+        </div>
+        <div class="section-loop-strip-wrap">
+          <div class="section-loop-strip-head">
+            <p class="eyebrow">Chords in this section</p>
+            <span class="section-loop-strip-count" data-loop-strip-count></span>
+          </div>
+          <ol class="section-loop-strip" data-loop-strip></ol>
+        </div>
+        <div class="section-loop-actions">
+          <button type="button" class="btn btn-primary section-loop-pause" data-loop-pause data-section-loop-pause>Pause</button>
+        </div>
+        <label class="section-loop-speed" for="section-loop-speed">
+          <span class="section-loop-speed-head">
+            <span class="eyebrow">Speed</span>
+            <strong class="section-loop-speed-value" data-loop-speed-label>100% · ${Math.round(songBpm)} BPM</strong>
+          </span>
+          <input id="section-loop-speed" class="range section-loop-speed-range" type="range" min="${MIN_SPEED}" max="${MAX_SPEED}" step="1" value="100"
+            data-loop-speed data-section-loop-speed aria-label="Loop speed, 50 to 100 percent of song tempo">
+          <span class="section-loop-speed-ends"><span>50% · Slow</span><span>100% · Song tempo</span></span>
         </label>
-        <label class="loop-click-toggle">
-          <input type="checkbox" data-loop-click>
-          <span class="loop-click-copy"><strong>Click with the beat</strong><small>Optional. Hear a metronome click at this section's tempo.</small></span>
-        </label>
+        <p class="section-loop-status fineprint" data-loop-status role="status" aria-live="polite"></p>
       </div>
-      <div class="loop-display">
-        <div class="loop-top">
-          <span class="loop-section-name" data-loop-name>${esc(section.name)}</span>
-          <span class="loop-tempo" data-loop-tempo>${section.bpm} BPM</span>
-        </div>
-        <p class="loop-status" data-loop-status role="status" aria-live="polite">Ready. Pick a section and tap Start loop.</p>
-        <div class="loop-count" data-loop-count aria-hidden="true" hidden>3</div>
-        <div class="loop-bars" data-loop-bars>${barsMarkup(section)}</div>
-        <div class="loop-meta">
-          <span class="loop-bar-count" data-loop-bar>Bar 1 of ${section.bars.length}</span>
-          <span class="loop-round" data-loop-round>Loop 0</span>
-        </div>
-      </div>
-      <div class="loop-actions">
-        <button type="button" class="btn btn-primary btn-block" data-loop-start>Start loop</button>
-        <button type="button" class="btn btn-stop btn-block" data-loop-stop hidden>Stop loop</button>
-      </div>
-      <div class="loop-mark-row">
-        <button type="button" class="btn btn-ghost loop-mark-btn" data-loop-mark aria-pressed="false">${icon('check')} <span data-loop-mark-label>Mark section as practiced</span></button>
-        <button type="button" class="btn btn-ghost loop-reset-btn" data-loop-reset disabled>Reset this section</button>
-      </div>
-      <p class="loop-mark-status" data-loop-mark-status role="status" aria-live="polite"></p>
-      <p class="fineprint loop-fineprint">No words. Just the chords for the section. Stop anytime.</p>
-    </section>`;
-}
+    </section>
+  `;
 
-export function bindSectionLoop(view, song, options = {}) {
-  const root = view.querySelector('[data-song-loop]');
-  if (!root) return () => {};
-  const undo = options.undo || null;
-  const sections = cleanSections(song);
-  if (!sections.length) return () => {};
-  const select = root.querySelector('[data-loop-section]');
-  const clickInput = root.querySelector('[data-loop-click]');
-  const tagEl = root.querySelector('[data-loop-tag]');
-  const display = root.querySelector('.loop-display');
-  const nameEl = root.querySelector('[data-loop-name]');
-  const tempoEl = root.querySelector('[data-loop-tempo]');
-  const statusEl = root.querySelector('[data-loop-status]');
-  const countEl = root.querySelector('[data-loop-count]');
-  const barsWrap = root.querySelector('[data-loop-bars]');
-  const barEl = root.querySelector('[data-loop-bar]');
-  const roundEl = root.querySelector('[data-loop-round]');
-  const startBtn = root.querySelector('[data-loop-start]');
-  const stopBtn = root.querySelector('[data-loop-stop]');
-  const markBtn = root.querySelector('[data-loop-mark]');
-  const markLabel = root.querySelector('[data-loop-mark-label]');
-  const resetSectionBtn = root.querySelector('[data-loop-reset]');
-  const markStatus = root.querySelector('[data-loop-mark-status]');
-  if (!select || !barsWrap || !startBtn || !stopBtn) return () => {};
+  const stage = container.querySelector('[data-section-loop-stage]');
+  const picker = container.querySelector('[data-loop-picker]');
+  const player = container.querySelector('[data-loop-player]');
+  const pickBtns = [...container.querySelectorAll('[data-loop-pick]')];
+  const doneBtn = container.querySelector('[data-loop-done]');
+  const pauseBtn = container.querySelector('[data-loop-pause]');
+  const speedInput = container.querySelector('[data-loop-speed]');
+  const speedLabel = container.querySelector('[data-loop-speed-label]');
+  const passesEl = container.querySelector('[data-loop-passes]');
+  const countInBox = container.querySelector('[data-loop-countin]');
+  const countInNum = container.querySelector('[data-loop-countin-num]');
+  const countInText = container.querySelector('[data-loop-countin-text]');
+  const nameEl = container.querySelector('[data-loop-name]');
+  const subEl = container.querySelector('[data-loop-sub]');
+  const currentNameEl = container.querySelector('[data-loop-current-name]');
+  const currentFullEl = container.querySelector('[data-loop-current-full]');
+  const currentWhereEl = container.querySelector('[data-loop-current-where]');
+  const beatEl = container.querySelector('[data-loop-beat]');
+  const beatDots = [...container.querySelectorAll('[data-loop-beat-dot]')];
+  const diagramsEl = container.querySelector('[data-loop-diagrams]');
+  const nextNameEl = container.querySelector('[data-loop-next-name]');
+  const nextMetaEl = container.querySelector('[data-loop-next-meta]');
+  const stripEl = container.querySelector('[data-loop-strip]');
+  const stripCountEl = container.querySelector('[data-loop-strip-count]');
+  const statusEl = container.querySelector('[data-loop-status]');
 
-  const reduceMotion = typeof window.matchMedia === 'function'
-    && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const timers = new Set();
-  let running = false;
-  let selected = Math.max(0, Math.min(sections.length - 1, Number(select.value) || 0));
-  let barEls = [...barsWrap.querySelectorAll('[data-loop-bar-index]')];
-  let mapChord = (name) => name;
-
-  function later(fn, ms) {
-    const id = window.setTimeout(() => {
-      timers.delete(id);
-      fn();
-    }, ms);
-    timers.add(id);
+  function effectiveBpm() {
+    return songBpm * (speedPercent / 100);
   }
 
-  function clearTimers() {
-    timers.forEach((id) => window.clearTimeout(id));
-    timers.clear();
+  function beatDuration() {
+    return (60 / effectiveBpm()) * 1000;
   }
 
-  function playClick(accent) {
-    try {
-      const audio = primeAudio();
-      if (!audio) return;
-      const time = audio.currentTime + 0.001;
-      const osc = audio.createOscillator();
-      const gain = audio.createGain();
-      osc.type = 'square';
-      osc.frequency.setValueAtTime(accent ? 1560 : 1040, time);
-      gain.gain.setValueAtTime(0.0001, time);
-      gain.gain.exponentialRampToValueAtTime(accent ? 0.22 : 0.14, time + 0.002);
-      gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.045);
-      osc.connect(gain);
-      gain.connect(audio.destination);
-      osc.start(time);
-      osc.stop(time + 0.055);
-      osc.addEventListener('ended', () => {
-        try { gain.disconnect(); } catch { /* already gone */ }
-      });
-    } catch {
-      // The visual loop still works if sound is not available.
-    }
+  function mappedName(raw) {
+    const mapped = mapChord(raw);
+    return String(mapped || raw || '').trim() || 'C';
   }
 
-  function highlightBar(index, scroll = true) {
-    barEls.forEach((el, i) => el.classList.toggle('is-current', i === index));
-    const active = barEls[index];
-    if (!active) return;
-    if (scroll && barsWrap.scrollHeight > barsWrap.clientHeight + 4) {
-      const top = Math.max(0, active.offsetTop - barsWrap.offsetTop - 6);
-      if (typeof barsWrap.scrollTo === 'function') {
-        barsWrap.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
+  function shapeForMapped(name) {
+    if (!shapeCache.has(name)) shapeCache.set(name, chordShapeFor(song, name));
+    return shapeCache.get(name);
+  }
+
+  function setPhase(nextPhase) {
+    phase = nextPhase;
+    stage.dataset.phase = phase;
+    stage.dataset.pausedFrom = pausedFrom || '';
+    stage.dataset.activeIndex = String(Math.max(0, activeBar));
+    player.hidden = phase === 'pick';
+    picker.hidden = phase !== 'pick';
+    doneBtn.disabled = false;
+    pauseBtn.textContent = phase === 'paused' ? 'Resume' : 'Pause';
+    pauseBtn.setAttribute('aria-label', phase === 'paused' ? 'Resume section loop' : 'Pause section loop');
+    pauseBtn.disabled = phase === 'pick';
+    if (statusEl) {
+      if (phase === 'pick') {
+        statusEl.textContent = 'Pick a section to loop.';
+      } else if (phase === 'countin') {
+        statusEl.textContent = passes === 0
+          ? 'Count in. The section starts after 2 beats.'
+          : `Count in. Pass ${passes + 1} starts after 2 beats.`;
+      } else if (phase === 'playing') {
+        statusEl.textContent = `Looping ${section.name}. Follow the chord blocks.`;
       } else {
-        barsWrap.scrollTop = top;
+        statusEl.textContent = pausedFrom === 'countin'
+          ? 'Paused. Press Resume to finish the count in.'
+          : 'Paused. Press Resume to pick up in the same place.';
       }
     }
   }
 
-  function clearHighlight() {
-    barEls.forEach((el) => el.classList.remove('is-current'));
-    if (barsWrap) barsWrap.scrollTop = 0;
+  function renderBars() {
+    stripEl.innerHTML = bars.map((bar, index) => {
+      const chordText = bar.chords.map(mappedName).join(' · ');
+      return `
+        <li class="section-loop-block" data-loop-block="${index}" data-section-loop-block="${index}"
+          data-chords="${esc(chordText)}"
+          aria-label="Bar ${index + 1} of ${bars.length}, ${esc(section.name)}, ${esc(chordText)}">
+          <span class="section-loop-block-section">${esc(section.name)}</span>
+          <strong class="section-loop-block-chord">${esc(chordText)}</strong>
+          <span class="section-loop-block-bar">Bar ${index + 1}</span>
+        </li>
+      `;
+    }).join('');
+    blockEls = [...stripEl.querySelectorAll('[data-loop-block]')];
+    stripCountEl.textContent = `${bars.length} ${bars.length === 1 ? 'bar' : 'bars'} · ${section.chordCount} ${section.chordCount === 1 ? 'chord' : 'chords'}`;
   }
 
-  function paintMeta(index, round) {
-    const section = sections[selected];
-    if (barEl) barEl.textContent = index >= 0 ? `Bar ${index + 1} of ${section.bars.length}` : `Bar 1 of ${section.bars.length}`;
-    if (roundEl) roundEl.textContent = `Loop ${round}`;
+  function paintPasses() {
+    passesEl.textContent = String(passes);
+    passesEl.setAttribute('aria-label', `Full passes: ${passes}`);
+    stage.dataset.passes = String(passes);
   }
 
-  function paintMark() {
-    const marked = store.isSectionPractised(song.id, selected);
-    if (markBtn) {
-      markBtn.classList.toggle('is-on', marked);
-      markBtn.setAttribute('aria-pressed', marked ? 'true' : 'false');
+  function paintSpeed() {
+    const bpm = effectiveBpm();
+    const rounded = Math.round(bpm * 10) / 10;
+    if (speedInput) {
+      speedInput.value = String(speedPercent);
+      speedInput.setAttribute('aria-valuetext', `${speedPercent} percent, ${Math.round(bpm)} beats per minute`);
+      const fill = ((speedPercent - MIN_SPEED) / (MAX_SPEED - MIN_SPEED)) * 100;
+      speedInput.style.setProperty('--range-fill', `${fill}%`);
     }
-    if (markLabel) markLabel.textContent = marked ? 'Marked as practiced' : 'Mark section as practiced';
-    if (resetSectionBtn) resetSectionBtn.disabled = !marked;
-    if (markStatus) markStatus.textContent = marked ? `${sections[selected].name} is marked as practiced.` : '';
+    if (speedLabel) speedLabel.textContent = `${speedPercent}% · ${Math.round(bpm)} BPM`;
+    stage.dataset.speed = String(speedPercent);
+    stage.dataset.bpm = String(rounded);
   }
 
-  function setSectionMark(on, index = selected, { fromUndo = false } = {}) {
-    const previous = store.isSectionPractised(song.id, index);
-    if (previous === on) return;
-    store.setSectionPractised(song.id, index, on);
-    paintMark();
-    const name = sections[index].name;
-    if (fromUndo) {
-      if (statusEl) statusEl.textContent = on ? `Undid reset. ${name} is marked as practiced again.` : `Undid mark. ${name} is not marked now.`;
+  function paintBeat() {
+    const inCountIn = phase === 'countin' || (phase === 'paused' && pausedFrom === 'countin');
+    const showCountIn = inCountIn;
+    countInBox.hidden = !showCountIn;
+    if (showCountIn) {
+      const beat = clamp(countInBeat || 1, 1, COUNT_IN_BEATS);
+      countInNum.textContent = String(beat);
+      countInText.textContent = `2 beats before each pass · Beat ${beat} of 2`;
+      stage.dataset.countin = String(beat);
+      stage.dataset.beat = String(beat);
+      beatEl.textContent = `Beat ${beat} of 2`;
+      beatDots.forEach((dot, index) => {
+        dot.classList.toggle('is-current', index + 1 === beat);
+        dot.classList.toggle('is-past', index + 1 < beat);
+      });
+    } else {
+      const beat = clamp(currentBeat + 1, 1, BEATS_PER_BAR);
+      stage.dataset.countin = '0';
+      stage.dataset.beat = String(beat);
+      beatEl.textContent = `Beat ${beat} of ${BEATS_PER_BAR}`;
+      beatDots.forEach((dot, index) => {
+        dot.classList.toggle('is-current', index + 1 === beat);
+        dot.classList.toggle('is-past', index + 1 < beat);
+      });
+    }
+  }
+
+  function paintActive() {
+    if (!section) return;
+    const inCountIn = phase === 'countin' || (phase === 'paused' && pausedFrom === 'countin');
+    const hasActive = !inCountIn && activeBar >= 0;
+    const displayIndex = hasActive ? activeBar : 0;
+    const bar = bars[displayIndex];
+    if (!bar) return;
+    const chordText = bar.chords.map(mappedName).join(' · ');
+    const shapes = bar.chords.map((chord) => shapeForMapped(mappedName(chord)));
+    stage.dataset.activeIndex = String(displayIndex);
+    stage.dataset.activeChords = chordText;
+    stage.dataset.sectionName = section.name;
+    currentNameEl.textContent = chordText;
+    currentFullEl.textContent = shapes.map((shape) => shape.full || shape.name).filter(Boolean).join(' · ');
+    currentWhereEl.textContent = `Bar ${displayIndex + 1} of ${bars.length} · ${section.name}`;
+    diagramsEl.innerHTML = shapes.map(diagramMarkup).join('');
+    let nextIndex = displayIndex + 1;
+    let nextMeta = '';
+    if (hasActive && nextIndex >= bars.length) {
+      nextIndex = 0;
+      nextMeta = `Next pass · Bar 1 of ${bars.length} · ${section.name}`;
+    } else if (!hasActive) {
+      nextMeta = `After count in · Bar ${displayIndex + 1} of ${bars.length} · ${section.name}`;
+    } else {
+      nextMeta = `Bar ${nextIndex + 1} of ${bars.length} · ${section.name}`;
+    }
+    const nextBar = bars[nextIndex] || bars[0];
+    nextNameEl.textContent = nextBar.chords.map(mappedName).join(' · ');
+    nextMetaEl.textContent = nextMeta;
+    blockEls.forEach((el, index) => {
+      const isActive = hasActive && index === activeBar;
+      const isDone = hasActive && index < activeBar;
+      const isNext = hasActive && activeBar + 1 < bars.length && index === activeBar + 1;
+      el.classList.toggle('is-active', isActive);
+      el.classList.toggle('is-done', isDone);
+      el.classList.toggle('is-next', isNext);
+      if (isActive) el.setAttribute('aria-current', 'true');
+      else el.removeAttribute('aria-current');
+    });
+    if (hasActive) {
+      const activeEl = blockEls[activeBar];
+      if (activeEl && typeof activeEl.scrollIntoView === 'function') {
+        activeEl.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'auto' });
+      }
+    }
+  }
+
+  function paintAll() {
+    setPhase(phase);
+    paintPasses();
+    paintSpeed();
+    paintBeat();
+    paintActive();
+  }
+
+  function clearBeatTimer() {
+    if (beatTimer) {
+      clearTimeout(beatTimer);
+      beatTimer = 0;
+    }
+  }
+
+  function closeAudio() {
+    if (audio) {
+      try {
+        const ctx = audio;
+        audio = null;
+        if (typeof ctx.close === 'function') ctx.close().catch(() => {});
+      } catch {
+        audio = null;
+      }
+    }
+  }
+
+  async function ensureAudio() {
+    if (audio && audio.state !== 'closed') {
+      if (audio.state === 'suspended' && typeof audio.resume === 'function') {
+        try { await audio.resume(); } catch { /* audio can stay suspended */ }
+      }
+      return audio;
+    }
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    audio = new Ctx();
+    if (audio.state === 'suspended') {
+      try { await audio.resume(); } catch { /* audio can stay suspended */ }
+    }
+    return audio;
+  }
+
+  function clickBeat(accent, medium = false) {
+    if (!store.getSoundOn() || !audio || audio.state === 'closed') return;
+    try {
+      playClick(audio, audio.currentTime + 0.01, accent, medium);
+    } catch {
+      // The click is a bonus; the loop must keep running without audio.
+    }
+  }
+
+  function scheduleNextBeat() {
+    clearBeatTimer();
+    if (disposed) return;
+    const token = runToken;
+    const delay = Math.max(0, nextBeatAt - performance.now());
+    beatTimer = setTimeout(() => {
+      beatTimer = 0;
+      if (disposed || token !== runToken) return;
+      onBeatTick();
+    }, delay);
+  }
+
+  function startCountIn() {
+    runToken += 1;
+    const token = runToken;
+    clearBeatTimer();
+    closeAudio();
+    phase = 'countin';
+    pausedFrom = '';
+    countInBeat = 1;
+    currentBeat = 0;
+    activeBar = -1;
+    setPhase(phase);
+    paintActive();
+    paintBeat();
+    stage.dataset.countin = '1';
+    ensureAudio().then(() => {
+      if (disposed || token !== runToken || phase !== 'countin') return;
+      clickBeat(true, false);
+      nextBeatAt = performance.now() + beatDuration();
+      scheduleNextBeat();
+    });
+  }
+
+  function beginPass() {
+    phase = 'playing';
+    pausedFrom = '';
+    activeBar = 0;
+    currentBeat = 0;
+    countInBeat = 0;
+    setPhase(phase);
+    paintActive();
+    paintBeat();
+  }
+
+  function onBeatTick() {
+    if (disposed) return;
+    if (phase === 'countin') {
+      if (countInBeat < COUNT_IN_BEATS) {
+        countInBeat += 1;
+        paintBeat();
+        if (statusEl && passes > 0) statusEl.textContent = `Count in. Pass ${passes + 1} starts after 2 beats.`;
+        clickBeat(false, false);
+      } else {
+        beginPass();
+        clickBeat(true, false);
+      }
+    } else if (phase === 'playing') {
+      if (currentBeat < BEATS_PER_BAR - 1) {
+        currentBeat += 1;
+        paintBeat();
+        clickBeat(false, currentBeat === 2);
+      } else if (activeBar + 1 < bars.length) {
+        activeBar += 1;
+        currentBeat = 0;
+        paintActive();
+        paintBeat();
+        clickBeat(true, false);
+      } else {
+        passes += 1;
+        paintPasses();
+        phase = 'countin';
+        pausedFrom = '';
+        countInBeat = 1;
+        activeBar = -1;
+        currentBeat = 0;
+        setPhase(phase);
+        paintActive();
+        paintBeat();
+        clickBeat(true, false);
+      }
+    } else {
       return;
     }
-    if (undo) undo.push(on ? 'section mark' : 'section reset', () => setSectionMark(!on, index, { fromUndo: true }));
+    nextBeatAt = Math.max(nextBeatAt + beatDuration(), performance.now() + 4);
+    scheduleNextBeat();
   }
 
-  function paintSection() {
-    const section = sections[selected] || sections[0];
-    select.value = String(selected);
-    if (tagEl) tagEl.textContent = `${section.bars.length} ${section.bars.length === 1 ? 'bar' : 'bars'}`;
-    if (nameEl) nameEl.textContent = section.name;
-    if (tempoEl) tempoEl.textContent = `${section.bpm} BPM`;
-    barsWrap.innerHTML = barsMarkup(section, mapChord);
-    barEls = [...barsWrap.querySelectorAll('[data-loop-bar-index]')];
-    clearHighlight();
-    paintMeta(-1, 0);
-    paintMark();
+  function pausePlayback() {
+    if (phase !== 'countin' && phase !== 'playing') return;
+    pausedFrom = phase;
+    phase = 'paused';
+    runToken += 1;
+    clearBeatTimer();
+    closeAudio();
+    setPhase(phase);
+    paintBeat();
+    paintActive();
   }
 
-  function startBar(index, round) {
-    if (!running) return;
-    const section = sections[selected] || sections[0];
-    const bars = section.bars;
-    const beatMs = 60000 / section.bpm;
-    const barMs = beatMs * 4;
-    highlightBar(index);
-    paintMeta(index, round);
-    if (display) display.dataset.bar = String(index);
-    if (clickInput && clickInput.checked) {
-      for (let beat = 0; beat < 4; beat += 1) {
-        later(() => {
-          if (running && clickInput.checked) playClick(beat === 0);
-        }, beat * beatMs);
-      }
-    }
-    later(() => {
-      if (!running) return;
-      if (index + 1 < bars.length) startBar(index + 1, round);
-      else startBar(0, round + 1);
-    }, barMs);
-  }
-
-  function startLoop() {
-    if (running) return;
-    running = true;
-    clearTimers();
-    root.dataset.state = 'countdown';
-    select.disabled = true;
-    startBtn.hidden = true;
-    stopBtn.hidden = false;
-    clearHighlight();
-    paintMeta(-1, 0);
-    if (statusEl) statusEl.textContent = 'Get ready...';
-    let count = 3;
-    if (countEl) {
-      countEl.hidden = false;
-      countEl.textContent = String(count);
-    }
-    if (clickInput && clickInput.checked) playClick(true);
-    [2, 1].forEach((next, index) => {
-      later(() => {
-        if (!running) return;
-        count = next;
-        if (countEl) countEl.textContent = String(count);
-        if (clickInput && clickInput.checked) playClick(false);
-      }, (index + 1) * 700);
+  function resumePlayback() {
+    if (phase !== 'paused') return;
+    runToken += 1;
+    const token = runToken;
+    phase = pausedFrom === 'countin' ? 'countin' : 'playing';
+    pausedFrom = '';
+    setPhase(phase);
+    paintBeat();
+    paintActive();
+    ensureAudio().then(() => {
+      if (disposed || token !== runToken || phase === 'paused' || phase === 'pick') return;
+      if (phase === 'countin') clickBeat(countInBeat === 1, false);
+      else clickBeat(currentBeat === 0, currentBeat === 2);
+      nextBeatAt = performance.now() + beatDuration();
+      scheduleNextBeat();
     });
-    const section = sections[selected] || sections[0];
-    const leadMs = 3 * 700;
-    later(() => {
-      if (!running) return;
-      if (countEl) countEl.hidden = true;
-      root.dataset.state = 'running';
-      if (statusEl) statusEl.textContent = `Loop is on: ${section.name}. Play along.`;
-      startBar(0, 1);
-    }, leadMs);
   }
 
-  function stopLoop(message) {
-    const wasRunning = running;
-    running = false;
-    clearTimers();
-    if (countEl) countEl.hidden = true;
-    root.dataset.state = 'idle';
-    select.disabled = false;
-    startBtn.hidden = false;
-    stopBtn.hidden = true;
-    clearHighlight();
-    paintMeta(-1, 0);
-    if (display) delete display.dataset.bar;
-    if (wasRunning || message) {
-      if (statusEl) statusEl.textContent = message || 'Stopped. Pick a section and tap Start loop when you are ready.';
+  function togglePause() {
+    if (phase === 'paused') resumePlayback();
+    else if (phase === 'countin' || phase === 'playing') pausePlayback();
+  }
+
+  function setSpeed(rawValue) {
+    const next = clamp(Math.round(Number(rawValue) || MAX_SPEED), MIN_SPEED, MAX_SPEED);
+    if (next === speedPercent) return;
+    speedPercent = next;
+    paintSpeed();
+    if (!disposed && beatTimer && (phase === 'countin' || phase === 'playing')) {
+      clearBeatTimer();
+      nextBeatAt = performance.now() + beatDuration();
+      scheduleNextBeat();
     }
   }
 
-  function onSectionChange() {
-    if (running) return;
-    selected = Math.max(0, Math.min(sections.length - 1, Number(select.value) || 0));
-    paintSection();
-    if (statusEl) statusEl.textContent = 'Ready. Tap Start loop when you are ready.';
+  function startSection(index) {
+    const picked = sections[index];
+    if (!picked) return;
+    runToken += 1;
+    clearBeatTimer();
+    closeAudio();
+    selectedIndex = picked.index;
+    section = picked;
+    bars = picked.bars;
+    passes = 0;
+    activeBar = -1;
+    currentBeat = 0;
+    countInBeat = 0;
+    pausedFrom = '';
+    speedPercent = MAX_SPEED;
+    shapeCache.clear();
+    picker.hidden = true;
+    player.hidden = false;
+    nameEl.textContent = section.name;
+    subEl.textContent = `${section.chordCount} ${section.chordCount === 1 ? 'chord' : 'chords'} · ${section.barCount} ${section.barCount === 1 ? 'bar' : 'bars'} · ${Math.round(songBpm)} BPM song tempo`;
+    stage.dataset.sectionIndex = String(section.index);
+    stage.dataset.sectionName = section.name;
+    stage.dataset.activeIndex = '0';
+    stage.dataset.activeChords = bars[0].chords.map(mappedName).join(' · ');
+    renderBars();
+    paintPasses();
+    paintSpeed();
+    startCountIn();
+    if (typeof stage.scrollIntoView === 'function') {
+      try { stage.scrollIntoView({ block: 'start', behavior: 'auto' }); } catch { /* ignore scroll */ }
+    }
   }
 
-  function onMark() {
-    if (!markBtn) return;
-    const next = !store.isSectionPractised(song.id, selected);
-    setSectionMark(next, selected);
-    if (statusEl) statusEl.textContent = next
-      ? `${sections[selected].name} marked as practiced.`
-      : `${sections[selected].name} is not marked now.`;
+  function onPickClick(event) {
+    const btn = event.currentTarget;
+    const index = Number(btn.dataset.loopPick);
+    if (!Number.isFinite(index)) return;
+    startSection(index);
   }
 
-  function onResetSection() {
-    if (!resetSectionBtn || resetSectionBtn.disabled) return;
-    if (!store.isSectionPractised(song.id, selected)) return;
-    setSectionMark(false, selected);
-    if (statusEl) statusEl.textContent = `Practice mark cleared for ${sections[selected].name}.`;
+  function onDoneClick() {
+    if (disposed) return;
+    onClose();
   }
 
-  function onStart() {
-    startLoop();
+  function onPauseClick() {
+    togglePause();
   }
 
-  function onStop() {
-    stopLoop();
+  function onSpeedInput() {
+    setSpeed(speedInput.value);
   }
 
-  function onVisibility() {
-    if (document.hidden && running) stopLoop('Stopped.');
+  function onLeftHandedChange() {
+    if (disposed) return;
+    shapeCache.clear();
+    if (!section) return;
+    renderBars();
+    paintActive();
   }
 
-  select.addEventListener('change', onSectionChange);
-  startBtn.addEventListener('click', onStart);
-  stopBtn.addEventListener('click', onStop);
-  if (markBtn) markBtn.addEventListener('click', onMark);
-  if (resetSectionBtn) resetSectionBtn.addEventListener('click', onResetSection);
-  document.addEventListener('visibilitychange', onVisibility);
-  paintSection();
+  pickBtns.forEach((btn) => btn.addEventListener('click', onPickClick));
+  doneBtn.addEventListener('click', onDoneClick);
+  pauseBtn.addEventListener('click', onPauseClick);
+  speedInput.addEventListener('input', onSpeedInput);
+  speedInput.addEventListener('change', onSpeedInput);
+  window.addEventListener('loud:left-handed', onLeftHandedChange);
 
-  function setChords(map) {
+  paintAll();
+
+  function cleanup() {
+    if (disposed) return;
+    disposed = true;
+    runToken += 1;
+    clearBeatTimer();
+    closeAudio();
+    pickBtns.forEach((btn) => btn.removeEventListener('click', onPickClick));
+    doneBtn.removeEventListener('click', onDoneClick);
+    pauseBtn.removeEventListener('click', onPauseClick);
+    speedInput.removeEventListener('input', onSpeedInput);
+    speedInput.removeEventListener('change', onSpeedInput);
+    window.removeEventListener('loud:left-handed', onLeftHandedChange);
+    if (container.contains(stage)) container.innerHTML = '';
+  }
+
+  cleanup.setChords = (map) => {
     mapChord = typeof map === 'function' ? map : (name) => name;
-    if (running) stopLoop('Key changed. Loop stopped.');
-    paintSection();
-  }
-
-  const cleanup = function cleanupSectionLoop() {
-    running = false;
-    clearTimers();
-    select.removeEventListener('change', onSectionChange);
-    startBtn.removeEventListener('click', onStart);
-    stopBtn.removeEventListener('click', onStop);
-    if (markBtn) markBtn.removeEventListener('click', onMark);
-    if (resetSectionBtn) resetSectionBtn.removeEventListener('click', onResetSection);
-    document.removeEventListener('visibilitychange', onVisibility);
+    shapeCache.clear();
+    if (disposed || !section) return;
+    renderBars();
+    paintActive();
   };
-  cleanup.setChords = setChords;
   return cleanup;
 }

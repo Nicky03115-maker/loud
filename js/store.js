@@ -841,7 +841,11 @@ export const store = {
 
   setLeftHanded(on) {
     leftHanded = Boolean(on);
-    return write(LEFT_HANDED_KEY, { leftHanded });
+    const result = write(LEFT_HANDED_KEY, { leftHanded });
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+      try { window.dispatchEvent(new CustomEvent('loud:left-handed', { detail: { leftHanded } })); } catch { /* optional paint refresh */ }
+    }
+    return result;
   },
 
   getSoundOn() {
