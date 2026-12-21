@@ -93,6 +93,17 @@ export function readKnownChordList() {
   return STARTER_KNOWN_CHORDS.slice();
 }
 
+// Chords page known list: use the saved list when the key exists (even when
+// the list is empty), and the starter open chords when no list is saved yet.
+export function readActiveKnownChordList() {
+  try {
+    if (window.localStorage.getItem(KNOWN_CHORDS_KEY) === null) return STARTER_KNOWN_CHORDS.slice();
+  } catch {
+    return STARTER_KNOWN_CHORDS.slice();
+  }
+  return readSavedKnownChordList();
+}
+
 export function knownChordSet(names) {
   const set = new Set();
   const list = Array.isArray(names) ? names : STARTER_KNOWN_CHORDS;

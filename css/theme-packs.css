@@ -2766,6 +2766,14 @@ color: #0a0a0a;
 html[data-theme="light"] .lib-chord-full {
 color: #333333;
 }
+html[data-theme="light"] .lib-chord-unlocks,
+html[data-theme="contrast"] .lib-chord-unlocks {
+color: #333333;
+}
+html[data-theme="light"] .lib-learn-next,
+html[data-theme="contrast"] .lib-learn-next {
+color: #9a2d08;
+}
 html[data-theme="light"] .lib-way-count {
 background: #f2f2f2;
   border-color: rgba(0, 0, 0, 0.35);

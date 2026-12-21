@@ -1933,6 +1933,29 @@ html[data-theme="contrast"] .lib-random-note {
   line-height: 1.25;
 }
 
+.lib-chord-unlocks {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.lib-learn-next {
+  margin: 3px 0 0;
+  color: var(--orange-hot);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.lib-chord-unlocks[hidden],
+.lib-learn-next[hidden] {
+  display: none !important;
+}
+
 .lib-way-count {
   flex: 0 0 auto;
   padding: 5px 8px 4px;
