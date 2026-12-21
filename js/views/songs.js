@@ -3462,6 +3462,7 @@ export function renderSong(view, song, options = {}) {
         <p class="song-listen"><span class="listen-label">Listen for</span>${esc(song.listen)}</p>
         <div class="song-practice-cta" data-song-practice-cta>
           <a class="btn btn-primary btn-block" href="#/songs/${encodeURIComponent(song.id)}/practice" data-song-practice-link>${icon('play')} Practice this song</a>
+          <button type="button" class="btn btn-secondary btn-block song-play-along-open" data-song-play-along-open aria-expanded="false" aria-controls="song-play-along-panel">${icon('play')} Play along</button>
           <p class="song-practice-note" data-song-practice-note>${practiceDone > 0 ? `${icon('check')} ${practiceDone} of ${practiceSections.length} sections practiced.` : 'Pick a section. Use the click at any speed.'}</p>
         </div>
         <div class="song-facts">
@@ -3502,6 +3503,8 @@ export function renderSong(view, song, options = {}) {
         </div>
         ${songMarksMarkup(song)}
       </header>
+
+      <div id="song-play-along-panel" class="song-play-along-panel" data-song-play-along-panel hidden></div>
 
       ${learnStepsMarkup(song, practiceSections)}
 
@@ -3669,6 +3672,40 @@ export function renderSong(view, song, options = {}) {
     if (slot) slot.innerHTML = setlistStripMarkup(song);
   });
   const cleanupBigChords = bindBigChords(view);
+  const playAlongBtn = view.querySelector('[data-song-play-along-open]');
+  const playAlongPanel = view.querySelector('[data-song-play-along-panel]');
+  let playAlongCleanup = null;
+  let playAlongLoading = false;
+  let songDisposed = false;
+  const onPlayAlongClick = async () => {
+    if (!playAlongBtn || !playAlongPanel || songDisposed) return;
+    if (playAlongCleanup) {
+      const motion = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      playAlongPanel.scrollIntoView({ block: 'start', behavior: motion });
+      return;
+    }
+    if (playAlongLoading) return;
+    playAlongLoading = true;
+    playAlongBtn.setAttribute('aria-busy', 'true');
+    try {
+      const { mountSongPlayAlong } = await import('../song-play-along.js');
+      if (songDisposed || !view.isConnected || !view.contains(playAlongPanel)) return;
+      playAlongPanel.hidden = false;
+      playAlongCleanup = mountSongPlayAlong(playAlongPanel, song);
+      playAlongBtn.setAttribute('aria-expanded', 'true');
+      playAlongBtn.setAttribute('aria-busy', 'false');
+      const motion = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      playAlongPanel.scrollIntoView({ block: 'start', behavior: motion });
+    } catch {
+      playAlongLoading = false;
+      playAlongBtn.setAttribute('aria-busy', 'false');
+      if (!songDisposed && playAlongPanel) {
+        playAlongPanel.hidden = false;
+        playAlongPanel.innerHTML = '<section class="sheet song-section song-play-along"><p class="fineprint">Play along could not load. Refresh the page and try again.</p></section>';
+      }
+    }
+  };
+  if (playAlongBtn) playAlongBtn.addEventListener('click', onPlayAlongClick);
   const refreshSongKnown = () => {
     const section = view.querySelector('[data-song-know]');
     if (section) section.outerHTML = songKnownChordsMarkup(song);
@@ -3679,10 +3716,16 @@ export function renderSong(view, song, options = {}) {
   window.addEventListener('loud:known-chords', refreshSongKnown);
   window.addEventListener('storage', onKnownStorage);
   return () => {
+    songDisposed = true;
     window.removeEventListener('loud:known-chords', refreshSongKnown);
     window.removeEventListener('storage', onKnownStorage);
     if (metroBtn) metroBtn.removeEventListener('click', onMetroClick);
     if (strumBtn) strumBtn.removeEventListener('click', onStrumClick);
+    if (playAlongBtn) playAlongBtn.removeEventListener('click', onPlayAlongClick);
+    if (playAlongCleanup) {
+      playAlongCleanup();
+      playAlongCleanup = null;
+    }
     cleanupVideo();
     cleanupSongSections();
     cleanupChordsInOrder();
