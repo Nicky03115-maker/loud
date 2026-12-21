@@ -41,7 +41,8 @@
 // v379 improves the Today practice summary card with day names, week totals, best day, streak, month total and one suggestion.
 // v380 adds 100 new songs in song batch 148 (song expansion 150) from Cameroon, DR Congo, Ivory Coast, Rwanda and Kenya.
 // v381 adds a play-along chord timeline on song pages. The play-along code loads only when Play along is pressed.
-const CACHE_VERSION = 'loud-shell-v383';
+// v384 adds 100 new songs in song batch 150 (song expansion 152) from Portuguese, Spanish, Italian, French and German acts.
+const CACHE_VERSION = 'loud-shell-v384';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -440,6 +441,8 @@ const APP_SHELL = [
   './js/song-expansion144-charts.js',
   './js/song-expansion145-defs.js',
   './js/song-expansion145-charts.js',
+  './js/song-expansion152-defs.js',
+  './js/song-expansion152-charts.js',
   './js/song-expansion151-defs.js',
   './js/song-expansion151-charts.js',
   './js/song-expansion150-defs.js',
