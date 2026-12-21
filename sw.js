@@ -35,7 +35,8 @@
 // v373 adds a Chord review card on the Chords page with known chords by last played date.
 // v374 adds 100 new rock songs in song batch 145 (song expansion 147).
 // v375 loads pages and song data on demand, chunks chord cards and band rows, and preloads the shell.
-const CACHE_VERSION = 'loud-shell-v375';
+// v376 adds 100 new rock songs in song batch 146 (song expansion 148).
+const CACHE_VERSION = 'loud-shell-v376';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -433,6 +434,8 @@ const APP_SHELL = [
   './js/song-expansion144-charts.js',
   './js/song-expansion145-defs.js',
   './js/song-expansion145-charts.js',
+  './js/song-expansion148-defs.js',
+  './js/song-expansion148-charts.js',
   './js/song-expansion147-defs.js',
   './js/song-expansion147-charts.js',
   './js/song-expansion146-defs.js',
