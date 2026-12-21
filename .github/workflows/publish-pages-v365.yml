@@ -34,15 +34,15 @@ jobs:
           test ! -e .github
           test -f sw.js
           test -f js/tap-tempo.js
-          grep -qF "GAP_RESET_MS = 3000" js/tap-tempo.js
-          grep -qF "SETTLE_TAPS = 4" js/tap-tempo.js
-          grep -qF "Set to ${bpm} BPM" js/tap-tempo.js
-          grep -qF "data-tap-pad" js/views/tools.js
-          grep -qF "controller.start({ keepBpm: true })" js/views/tools.js
-          ! grep -qF "tap-tempo-card" js/views/tools.js
-          grep -qF ".metro-controls-row" css/tools-songs.css
-          grep -qF "loud-shell-v365" sw.js
-          ! grep -qF "loud-shell-v364" sw.js
+          grep -qF 'GAP_RESET_MS = 3000' js/tap-tempo.js
+          grep -qF 'SETTLE_TAPS = 4' js/tap-tempo.js
+          grep -qF 'Set to ${bpm} BPM' js/tap-tempo.js
+          grep -qF 'data-tap-pad' js/views/tools.js
+          grep -qF 'controller.start({ keepBpm: true })' js/views/tools.js
+          ! grep -qF 'tap-tempo-card' js/views/tools.js
+          grep -qF '.metro-controls-row' css/tools-songs.css
+          grep -qF 'loud-shell-v365' sw.js
+          ! grep -qF 'loud-shell-v364' sw.js
           test "$(grep -c "^  '\./" sw.js)" -eq 443
           test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 445
 
