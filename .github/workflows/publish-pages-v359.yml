@@ -1,0 +1,55 @@
+name: Publish LOUD pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v359 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/wYAhh2uVVLyV/loud-v359.tar.gz" -o /tmp/page.html
+          grep -q "loud-v359.tar.gz" /tmp/page.html
+          DIRECT=$(grep -oE 'https://tmpfiles\.org/dl/[^"]*loud-v359\.tar\.gz' /tmp/page.html | head -n 1)
+          test -n "$DIRECT"
+          curl -L --fail -s "$DIRECT" -o /tmp/loud-v359.tar.gz
+          echo "a8604518b569a39d259a9ac53e23859b  /tmp/loud-v359.tar.gz" | md5sum -c -
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v359.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f js/views/songs.js
+          test -f css/tools-songs.css
+          test -f js/song-expansion139-charts.js
+          grep -qF "loud-shell-v359" sw.js
+          ! grep -qF "loud-shell-v358" sw.js
+          test "$(grep -c "^  '\./" sw.js)" -eq 437
+          grep -qF "Close matches" js/views/songs.js
+          grep -qF "closeSongMatches" js/views/songs.js
+          grep -qF "fuzzyMatchScore" js/views/songs.js
+          grep -qF ".song-close-head" css/tools-songs.css
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 439
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v359"
+          git push origin HEAD:main
