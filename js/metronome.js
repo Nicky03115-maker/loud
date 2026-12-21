@@ -305,7 +305,8 @@ export function createMetronome(root, options = {}) {
     schedulerId = window.setTimeout(schedule, 25);
   }
 
-  async function start() {
+  async function start(startOptions = {}) {
+    const keepBpm = startOptions.keepBpm === true;
     const audio = ensureContext();
     if (!audio) {
       el.hint.textContent = 'This browser cannot play sound. Open the app in Safari and try again.';
@@ -319,7 +320,7 @@ export function createMetronome(root, options = {}) {
     if (ctx !== audio) return;
     playing = true;
     speedBarsDone = 0;
-    if (speedRoot && speed.enabled) {
+    if (speedRoot && speed.enabled && !keepBpm) {
       bpm = clampBpm(speed.startBpm);
       paintBpm();
       paintSpeed();
@@ -456,6 +457,12 @@ export function createMetronome(root, options = {}) {
     },
     setSignature(value) {
       setSignature(value);
+    },
+    start(startOptions) {
+      return start(startOptions);
+    },
+    isPlaying() {
+      return playing;
     },
     destroy() {
       stop();

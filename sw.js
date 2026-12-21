@@ -24,7 +24,8 @@
 // v362 adds 100 new rock songs in song batch 139 (song expansion 141).
 // v363 adds a practice days-in-a-row line on Today from the practice log.
 // v364 adds 100 new rock songs in song batch 140 (song expansion 142).
-const CACHE_VERSION = 'loud-shell-v364';
+// v365 moves the Tap tempo button beside the BPM control and settles after 4 taps.
+const CACHE_VERSION = 'loud-shell-v365';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

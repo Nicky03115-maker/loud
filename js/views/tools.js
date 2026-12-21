@@ -272,8 +272,20 @@ function metronomeMarkup(bpm, signature = '4/4') {
           </div>
           <button type="button" class="round-btn" data-metro-plus aria-label="One beat faster">+</button>
         </div>
-        <input class="range" type="range" min="40" max="220" step="1" value="${bpm}" data-metro-range aria-label="Tempo, 40 to 220 beats per minute">
-        <div class="range-ends" aria-hidden="true"><span>40</span><span>220</span></div>
+        <div class="metro-controls-row">
+          <div class="metro-range-col">
+            <input class="range" type="range" min="40" max="220" step="1" value="${bpm}" data-metro-range aria-label="Tempo, 40 to 220 beats per minute">
+            <div class="range-ends" aria-hidden="true"><span>40</span><span>220</span></div>
+          </div>
+          <div class="metro-tap" data-tap-tempo>
+            <button type="button" class="tap-pad" data-tap-pad aria-label="Tap tempo: tap in time to set the metronome tempo">
+              <span class="tap-pad-icon" aria-hidden="true">${icon('metro')}</span>
+              <strong>Tap</strong>
+            </button>
+            <p class="tap-status" data-tap-status role="status" aria-live="polite">Tap in time with the song.</p>
+            <button type="button" class="tap-reset" data-tap-reset>Reset taps</button>
+          </div>
+        </div>
         <div class="metro-sig-row">
           <span class="eyebrow" id="metro-sig-label">Time signature</span>
           <div class="metro-sig-group" role="group" aria-labelledby="metro-sig-label" data-metro-sig-group>
@@ -333,31 +345,6 @@ function metronomeMarkup(bpm, signature = '4/4') {
       </p>
 
       ${toolTimerMarkup()}
-
-      <section class="sheet tap-tempo-card" data-tap-tempo aria-labelledby="tap-title">
-        <div class="section-head">
-          <div>
-            <p class="eyebrow">Tap tempo</p>
-            <h2 id="tap-title">Tap to set the tempo</h2>
-          </div>
-        </div>
-        <p class="section-copy">Tap the button in time with the song. Tap 3 or 4 times. LOUD sets the metronome tempo to the tapped beats per minute (BPM) right away.</p>
-        <div class="tap-live">
-          <button type="button" class="tap-pad" data-tap-pad aria-label="Tap in time to set the metronome tempo">
-            <span class="tap-pad-icon" aria-hidden="true">${icon('metro')}</span>
-            <strong>Tap</strong>
-            <span>Tap on every beat</span>
-          </button>
-          <div class="tap-readout" aria-live="polite">
-            <strong data-tap-num>--</strong><span>BPM</span>
-            <small data-tap-count>No taps yet</small>
-          </div>
-        </div>
-        <p class="tap-status" data-tap-status role="status" aria-live="polite">Tap in time with the song. Tap 3 or 4 times.</p>
-        <div class="tap-actions">
-          <button type="button" class="btn btn-ghost btn-block" data-tap-reset>Reset taps</button>
-        </div>
-      </section>
     </section>`;
 }
 
@@ -1803,7 +1790,10 @@ export function renderTools(view, tool) {
     if (lastLoadBtn) lastLoadBtn.addEventListener('click', onLastLoad);
     paintLastTempo();
     const cleanupTap = setupTapTempo(view, {
-      onBpm: (bpm) => controller.setBpm(bpm)
+      onBpm: (bpm) => controller.setBpm(bpm),
+      onSettled: () => {
+        if (!controller.isPlaying()) controller.start({ keepBpm: true });
+      }
     });
     const cleanupTimer = setupToolTimer(view);
     return () => {

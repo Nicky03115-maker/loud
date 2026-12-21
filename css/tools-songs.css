@@ -1254,6 +1254,101 @@
   right: 3px;
 }
 
+/* Tap tempo beside the BPM slider, inside the metronome panel. */
+
+.metro-controls-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 106px;
+  align-items: start;
+  gap: 10px;
+  margin: 4px 0 12px;
+}
+
+.metro-range-col {
+  min-width: 0;
+}
+
+.metro-range-col .range {
+  margin: 4px 0 0;
+}
+
+.metro-range-col .range-ends {
+  margin: -2px 2px 0;
+}
+
+.metro-tap {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  min-width: 0;
+}
+
+.metro-tap .tap-pad {
+  height: auto;
+  min-height: 84px;
+  padding: 8px 4px;
+  gap: 2px;
+  border-style: solid;
+  border-radius: 16px;
+}
+
+.metro-tap .tap-pad-icon .icon {
+  width: 24px;
+  height: 24px;
+}
+
+.metro-tap .tap-pad strong {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.metro-tap .tap-status {
+  min-height: 34px;
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.metro-tap .tap-reset {
+  align-self: center;
+  min-height: 28px;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 11.5px;
+  line-height: 1.2;
+  text-decoration: underline;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.metro-tap .tap-reset:focus-visible {
+  outline: 2px solid var(--orange-hot);
+  outline-offset: 2px;
+}
+
+@media (max-width: 360px) {
+  .metro-controls-row {
+    grid-template-columns: minmax(0, 1fr) 94px;
+    gap: 8px;
+  }
+  .metro-tap .tap-pad {
+    min-height: 80px;
+    padding: 7px 3px;
+  }
+  .metro-tap .tap-pad strong {
+    font-size: 26px;
+  }
+  .metro-tap .tap-status {
+    font-size: 12px;
+  }
+}
+
 /* Speed builder, inside the metronome panel. */
 
 .speed-builder-card {
