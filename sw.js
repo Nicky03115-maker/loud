@@ -23,7 +23,8 @@
 // v361 adds a Show more paged Songs list (50 rows at a time).
 // v362 adds 100 new rock songs in song batch 139 (song expansion 141).
 // v363 adds a practice days-in-a-row line on Today from the practice log.
-const CACHE_VERSION = 'loud-shell-v363';
+// v364 adds 100 new rock songs in song batch 140 (song expansion 142).
+const CACHE_VERSION = 'loud-shell-v364';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -406,6 +407,8 @@ const APP_SHELL = [
   './js/song-expansion140-charts.js',
   './js/song-expansion141-defs.js',
   './js/song-expansion141-charts.js',
+  './js/song-expansion142-defs.js',
+  './js/song-expansion142-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
