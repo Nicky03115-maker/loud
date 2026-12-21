@@ -37,7 +37,8 @@
 // v375 loads pages and song data on demand, chunks chord cards and band rows, and preloads the shell.
 // v376 adds 100 new rock songs in song batch 146 (song expansion 148).
 // v377 improves the Strumming Patterns card with plain pattern names, filled and open arrows, shared tempo and Start/Stop.
-const CACHE_VERSION = 'loud-shell-v377';
+// v378 adds 100 new rock songs in song batch 147 (song expansion 149).
+const CACHE_VERSION = 'loud-shell-v378';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -435,6 +436,8 @@ const APP_SHELL = [
   './js/song-expansion144-charts.js',
   './js/song-expansion145-defs.js',
   './js/song-expansion145-charts.js',
+  './js/song-expansion149-defs.js',
+  './js/song-expansion149-charts.js',
   './js/song-expansion148-defs.js',
   './js/song-expansion148-charts.js',
   './js/song-expansion147-defs.js',
