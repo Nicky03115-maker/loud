@@ -463,6 +463,176 @@ function matchesQuery(entry, query) {
   return words.every((word) => haystack.includes(word));
 }
 
+// Close matches for fast typing. Exact matches stay first and use the old code above.
+const CLOSE_MATCH_LIMIT = 20;
+const CLOSE_MATCH_MIN_LETTERS = 4;
+const CLOSE_SONG_CACHE = new Map();
+const CLOSE_SONG_PROFILE_CACHE = new WeakMap();
+const CLOSE_BAND_PROFILE_CACHE = new Map();
+
+function fuzzyLetterLimit(length) {
+  if (length >= 8) return 2;
+  if (length >= 5) return 1;
+  return 0;
+}
+
+// Bounded edit distance with one adjacent-letter swap counted as one edit.
+// Returns cutoff + 1 when the distance is too large.
+function editDistance(a, b, cutoff) {
+  if (a === b) return 0;
+  const la = a.length;
+  const lb = b.length;
+  if (Math.abs(la - lb) > cutoff) return cutoff + 1;
+  if (cutoff === 0) return 1;
+  let prev2 = new Array(lb + 1).fill(0);
+  let prev = new Array(lb + 1);
+  let curr = new Array(lb + 1);
+  for (let j = 0; j <= lb; j += 1) prev[j] = j;
+  for (let i = 1; i <= la; i += 1) {
+    curr[0] = i;
+    const ca = a.charCodeAt(i - 1);
+    for (let j = 1; j <= lb; j += 1) {
+      const cb = b.charCodeAt(j - 1);
+      const cost = ca === cb ? 0 : 1;
+      let value = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+      if (i > 1 && j > 1 && ca === b.charCodeAt(j - 2) && a.charCodeAt(i - 2) === cb) {
+        const swap = prev2[j - 2] + 1;
+        if (swap < value) value = swap;
+      }
+      curr[j] = value;
+    }
+    const swap = prev2;
+    prev2 = prev;
+    prev = curr;
+    curr = swap;
+  }
+  return prev[lb] <= cutoff ? prev[lb] : cutoff + 1;
+}
+
+// Fuzzy text keeps apostrophes and hyphens joined, so dont finds Don't.
+function fuzzyNormalize(value) {
+  return String(value || '')
+    .replace(/Æ/g, 'AE')
+    .replace(/æ/g, 'ae')
+    .replace(/Ø/g, 'O')
+    .replace(/ø/g, 'o')
+    .replace(/&/g, ' and ')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/['’`\-‐‑‒–—]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function fuzzyQueryParts(query) {
+  const words = fuzzyNormalize(query).split(' ').filter(Boolean);
+  const compact = words.join('');
+  return { words, compact, enabled: compact.length >= CLOSE_MATCH_MIN_LETTERS };
+}
+
+function fuzzyProfileFor(fields) {
+  const tokens = new Set();
+  const compacts = new Set();
+  fields.forEach((value) => {
+    const norm = fuzzyNormalize(value);
+    if (!norm) return;
+    norm.split(' ').forEach((word) => { if (word) tokens.add(word); });
+    compacts.add(norm.replace(/ /g, ''));
+  });
+  return { tokens: [...tokens], compacts: [...compacts] };
+}
+
+function songFuzzyProfile(entry) {
+  let profile = CLOSE_SONG_PROFILE_CACHE.get(entry);
+  if (!profile) {
+    profile = fuzzyProfileFor([entry.title, entry.artist]);
+    CLOSE_SONG_PROFILE_CACHE.set(entry, profile);
+  }
+  return profile;
+}
+
+function bandFuzzyProfile(name) {
+  const norm = normalizeName(name);
+  let profile = CLOSE_BAND_PROFILE_CACHE.get(norm);
+  if (!profile) {
+    profile = fuzzyProfileFor([name]);
+    CLOSE_BAND_PROFILE_CACHE.set(norm, profile);
+  }
+  return profile;
+}
+
+// One wrong, missing or extra letter for words of 5+ letters; two for 8+.
+// Spaces and punctuation do not count, so AC/DC matches acdc.
+function fuzzyMatchScore(profile, parts) {
+  if (!parts.enabled) return -1;
+  let best = Infinity;
+  const wholeLimit = fuzzyLetterLimit(parts.compact.length);
+  for (const compact of profile.compacts) {
+    if (Math.abs(compact.length - parts.compact.length) > wholeLimit) continue;
+    const dist = editDistance(parts.compact, compact, wholeLimit);
+    if (dist <= wholeLimit && dist < best) best = dist;
+  }
+  let total = 0;
+  let all = true;
+  for (const word of parts.words) {
+    const limit = fuzzyLetterLimit(word.length);
+    let wordBest = Infinity;
+    for (const token of profile.tokens) {
+      if (Math.abs(token.length - word.length) > limit) continue;
+      const dist = editDistance(word, token, limit);
+      if (dist <= limit && dist < wordBest) {
+        wordBest = dist;
+        if (dist === 0) break;
+      }
+    }
+    if (wordBest > 0) {
+      for (const compact of profile.compacts) {
+        if (Math.abs(compact.length - word.length) > limit) continue;
+        const dist = editDistance(word, compact, limit);
+        if (dist <= limit && dist < wordBest) {
+          wordBest = dist;
+          if (dist === 0) break;
+        }
+      }
+    }
+    if (wordBest === Infinity) {
+      all = false;
+      break;
+    }
+    total += wordBest;
+  }
+  if (all && total < best) best = total;
+  return Number.isFinite(best) ? best : -1;
+}
+
+function closeSongMatches(query) {
+  const cacheKey = fuzzyNormalize(query);
+  if (CLOSE_SONG_CACHE.has(cacheKey)) return CLOSE_SONG_CACHE.get(cacheKey);
+  const parts = fuzzyQueryParts(query);
+  if (!parts.enabled) return [];
+  const results = [];
+  for (const entry of songEntries()) {
+    const score = fuzzyMatchScore(songFuzzyProfile(entry), parts);
+    if (score >= 0) results.push({ entry, score });
+  }
+  results.sort((a, b) => a.score - b.score
+    || a.entry.artist.localeCompare(b.entry.artist)
+    || a.entry.title.localeCompare(b.entry.title));
+  if (CLOSE_SONG_CACHE.size >= 12) CLOSE_SONG_CACHE.clear();
+  CLOSE_SONG_CACHE.set(cacheKey, results);
+  return results;
+}
+
+function closeMatchesHeadingHTML(count, kind) {
+  const noun = kind === 'bands' ? (count === 1 ? 'band' : 'bands') : (count === 1 ? 'song' : 'songs');
+  return `
+    <div class="song-close-head" data-close-matches-heading data-close-match-count="${count}">
+      <h2 class="song-close-heading">Close matches</h2>
+      <span class="song-close-note">${count} ${noun} shown</span>
+    </div>`;
+}
+
 function emptyFilters() {
   return { artist: '', difficulty: '', tuning: '', key: '', status: '', learned: false, favourite: false, new: false, known: false, fewChords: false, recent: false, chord: '' };
 }
@@ -834,13 +1004,25 @@ function allSongsHTML() {
   const emptyCopy = BROWSER.filters.recent
     ? 'No recently added songs match these filters. Try a different search or filter, or tap Clear all filters.'
     : undefined;
-  const html = sorted.length ? sorted.map((entry) => entryRowHTML(entry)).join('') : noMatchHTML(emptyCopy);
-  const count = BROWSER.filters.recent
+  const exactIds = new Set(rows.map(markIdForEntry));
+  const closeRows = closeSongMatches(BROWSER.query)
+    .filter(({ entry }) => !exactIds.has(markIdForEntry(entry)) && matchesFilters(entry, BROWSER.filters))
+    .slice(0, CLOSE_MATCH_LIMIT)
+    .map(({ entry }) => entry);
+  let html = sorted.length ? sorted.map((entry) => entryRowHTML(entry)).join('') : '';
+  if (closeRows.length) {
+    html += closeMatchesHeadingHTML(closeRows.length, 'songs') + closeRows.map((entry) => entryRowHTML(entry)).join('');
+  }
+  if (!html) html = noMatchHTML(emptyCopy);
+  const baseCount = BROWSER.filters.recent
     ? `${rows.length} of ${RECENT_ADDED_IDS.length} recently added songs · ${ready} ready`
     : active
       ? `${rows.length} of ${all.length} songs match · ${ready} ready`
       : `${all.length} songs · ${ready} ready`;
-  return { html, count, countLabel: 'All songs', matchCount: rows.length };
+  const count = closeRows.length
+    ? `${baseCount} · ${closeRows.length} close ${closeRows.length === 1 ? 'match' : 'matches'}`
+    : baseCount;
+  return { html, count, countLabel: 'All songs', matchCount: rows.length, closeMatchCount: closeRows.length };
 }
 
 function bandMatchesQuery(name, query = BROWSER.bandQuery) {
@@ -913,6 +1095,25 @@ function bandKnownLineHTML(group, playableIds, noSavedKnown) {
     </p>`;
 }
 
+function bandGroupHTML(group, active, playableIds, noSavedKnown) {
+  const groupReady = group.songs.filter((entry) => entry.chart).length;
+  const groupPct = group.songs.length ? Math.round((groupReady / group.songs.length) * 100) : 0;
+  const letter = bandLetterFor(group.name);
+  return `
+        <details class="band-group" data-band-group="${esc(group.key)}"${letter ? ` data-band-letter="${letter}"` : ''}${active ? ' open' : ''}>
+          <summary>
+            <span class="band-group-name">${esc(group.name)}</span>
+            <span class="band-group-meta">${groupReady} ready · ${group.songs.length} ${group.songs.length === 1 ? 'song' : 'songs'}</span>
+            <span class="band-meter" aria-hidden="true"><span style="width:${groupPct}%"></span></span>
+            <span class="band-group-chevron" aria-hidden="true">${icon('arrowRight')}</span>
+          </summary>
+          <div class="band-group-songs">
+            ${bandKnownLineHTML(group, playableIds, noSavedKnown)}
+            ${group.songs.map((entry) => entryRowHTML(entry)).join('')}
+          </div>
+        </details>`;
+}
+
 function bandsHTML() {
   const all = songEntries();
   const matching = all.filter((entry) => matchesEntry(entry));
@@ -933,12 +1134,28 @@ function bandsHTML() {
   const groups = bandSearchActive
     ? playableGroups.filter((group) => bandMatchesQuery(group.name, bandSearchRaw))
     : playableGroups;
+  const bandParts = fuzzyQueryParts(bandSearchRaw);
+  let closeGroups = [];
+  if (bandSearchActive && bandParts.enabled) {
+    const exactKeys = new Set(groups.map((group) => group.key));
+    const scored = [];
+    playableGroups.forEach((group) => {
+      if (exactKeys.has(group.key)) return;
+      const score = fuzzyMatchScore(bandFuzzyProfile(group.name), bandParts);
+      if (score >= 0) scored.push({ group, score });
+    });
+    scored.sort((a, b) => a.score - b.score
+      || bandSortKey(a.group.name).localeCompare(bandSortKey(b.group.name))
+      || a.group.name.localeCompare(b.group.name));
+    closeGroups = scored.slice(0, CLOSE_MATCH_LIMIT).map((item) => item.group);
+  }
   const ready = groups.reduce((sum, group) => sum + group.songs.filter((entry) => entry.chart).length, 0);
   const visibleSongs = groups.reduce((sum, group) => sum + group.songs.length, 0);
   const playableSongs = groups.reduce((sum, group) => sum + group.songs.filter((entry) => entry.chart && playableIds.has(entry.chart.id)).length, 0);
   const active = filterStateActive();
   const showKnownEmpty = bandPlayOn && noSavedKnown;
-  const lettersWithBands = new Set(groups.map((group) => bandLetterFor(group.name)).filter(Boolean));
+  const visibleGroups = [...groups, ...closeGroups];
+  const lettersWithBands = new Set(visibleGroups.map((group) => bandLetterFor(group.name)).filter(Boolean));
   const index = `
     <nav class="band-index" data-band-index aria-label="Jump to bands by letter">
       ${BAND_LETTERS.map((letter) => {
@@ -946,37 +1163,29 @@ function bandsHTML() {
         return `<button type="button" class="band-index-btn" data-band-jump="${letter}"${has ? '' : ' disabled'} aria-label="${has ? `Jump to bands starting with ${letter}` : `No bands starting with ${letter}`}">${letter}</button>`;
       }).join('')}
     </nav>`;
+  const groupHTML = (list) => list.map((group) => bandGroupHTML(group, active, playableIds, noSavedKnown)).join('');
+  let groupListHTML = '';
+  if (groups.length || closeGroups.length) {
+    groupListHTML = groupHTML(groups);
+    if (closeGroups.length) {
+      groupListHTML += closeMatchesHeadingHTML(closeGroups.length, 'bands') + groupHTML(closeGroups);
+    }
+  }
   const html = showKnownEmpty
     ? bandKnownEmptyHTML()
-    : index + (groups.length
-      ? groups.map((group) => {
-        const groupReady = group.songs.filter((entry) => entry.chart).length;
-        const groupPct = group.songs.length ? Math.round((groupReady / group.songs.length) * 100) : 0;
-        const letter = bandLetterFor(group.name);
-        return `
-        <details class="band-group" data-band-group="${esc(group.key)}"${letter ? ` data-band-letter="${letter}"` : ''}${active ? ' open' : ''}>
-          <summary>
-            <span class="band-group-name">${esc(group.name)}</span>
-            <span class="band-group-meta">${groupReady} ready · ${group.songs.length} ${group.songs.length === 1 ? 'song' : 'songs'}</span>
-            <span class="band-meter" aria-hidden="true"><span style="width:${groupPct}%"></span></span>
-            <span class="band-group-chevron" aria-hidden="true">${icon('arrowRight')}</span>
-          </summary>
-          <div class="band-group-songs">
-            ${bandKnownLineHTML(group, playableIds, noSavedKnown)}
-            ${group.songs.map((entry) => entryRowHTML(entry)).join('')}
-          </div>
-        </details>`;
-      }).join('')
-      : ((bandPlayOn || bandSearchActive) ? bandNoMatchHTML() : noMatchHTML()));
+    : index + (groupListHTML || ((bandPlayOn || bandSearchActive) ? bandNoMatchHTML() : noMatchHTML()));
+  const closeSuffix = closeGroups.length
+    ? ` · ${closeGroups.length} close ${closeGroups.length === 1 ? 'match' : 'matches'}`
+    : '';
   let count;
   if (showKnownEmpty) {
     count = '0 bands you can play · Mark chords on the Chords page';
   } else if (bandPlayOn && bandSearchActive) {
-    count = `${groups.length} of ${totalBands} bands match · ${playableSongs} ${playableSongs === 1 ? 'song' : 'songs'} you can play`;
+    count = `${groups.length} of ${totalBands} bands match · ${playableSongs} ${playableSongs === 1 ? 'song' : 'songs'} you can play${closeSuffix}`;
   } else if (bandPlayOn) {
     count = `${groups.length} of ${totalBands} bands you can play · ${playableSongs} ${playableSongs === 1 ? 'song' : 'songs'} you can play`;
   } else if (bandSearchActive) {
-    count = `${groups.length} of ${totalBands} bands match · ${visibleSongs} ${visibleSongs === 1 ? 'song' : 'songs'} · ${ready} ready`;
+    count = `${groups.length} of ${totalBands} bands match · ${visibleSongs} ${visibleSongs === 1 ? 'song' : 'songs'} · ${ready} ready${closeSuffix}`;
   } else if (active) {
     count = `${visibleSongs} ${visibleSongs === 1 ? 'song matches' : 'songs match'} in ${groups.length} ${groups.length === 1 ? 'band' : 'bands'} · ${ready} ready`;
   } else {
@@ -987,7 +1196,7 @@ function bandsHTML() {
     const bandWord = groups.length === 1 ? 'band' : 'bands';
     bandSearchCountText = bandPlayOn && !bandSearchActive
       ? `${groups.length} ${bandWord} you can play`
-      : `${groups.length} ${bandWord} match`;
+      : `${groups.length} ${bandWord} match${closeSuffix}`;
   }
   return {
     html,
@@ -995,6 +1204,7 @@ function bandsHTML() {
     countLabel: 'Bands',
     matchCount: visibleSongs,
     bandMatchCount: groups.length,
+    closeMatchCount: closeGroups.length,
     bandQueryActive: bandSearchActive,
     bandPlayActive: bandPlayOn,
     bandPlayKnownNone: showKnownEmpty,

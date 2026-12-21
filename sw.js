@@ -18,7 +18,8 @@
 // v356 adds 100 new rock songs in song batch 136 (song expansion 138).
 // v357 adds a Keep the screen on setting for practice pages.
 // v358 adds 100 new rock songs in song batch 137 (song expansion 139).
-const CACHE_VERSION = 'loud-shell-v358';
+// v359 adds close matches for typos in Songs and Bands search.
+const CACHE_VERSION = 'loud-shell-v359';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
