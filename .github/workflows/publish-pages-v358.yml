@@ -1,0 +1,64 @@
+name: Publish LOUD pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v358 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/wSAChM1wKg9H/loud-v358.tar.gz" -o /tmp/page.html
+          grep -q "loud-v358.tar.gz" /tmp/page.html
+          DIRECT=$(grep -oE 'https://tmpfiles\.org/dl/[^"]*loud-v358\.tar\.gz' /tmp/page.html | head -n 1)
+          test -n "$DIRECT"
+          curl -L --fail -s "$DIRECT" -o /tmp/loud-v358.tar.gz
+          echo "1f93f61a66e0992b3790d5e9e07879f9  /tmp/loud-v358.tar.gz" | md5sum -c -
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v358.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f js/song-expansion139-defs.js
+          test -f js/song-expansion139-charts.js
+          test -f js/song-catalog.js
+          test -f js/song-full-charts.js
+          test -f js/views/songs.js
+          grep -qF "loud-shell-v358" sw.js
+          ! grep -qF "loud-shell-v357" sw.js
+          test "$(grep -c "^  '\./" sw.js)" -eq 437
+          grep -qF "./js/song-expansion139-defs.js" sw.js
+          grep -qF "./js/song-expansion139-charts.js" sw.js
+          grep -qF "export const EXPANSION139_PATTERNS" js/song-expansion139-defs.js
+          grep -qF "export const EXPANSION139_DEFS" js/song-expansion139-defs.js
+          grep -qF "export const EXPANSION139_KEYS" js/song-expansion139-defs.js
+          grep -qF "export const EXPANSION139_CHARTS" js/song-expansion139-charts.js
+          grep -qF "EXPANSION139_DEFS" js/song-catalog.js
+          grep -qF "EXPANSION139_KEYS" js/song-catalog.js
+          grep -qF "EXPANSION139_CHARTS" js/song-full-charts.js
+          grep -qF "EXPANSION139_DEFS" js/views/songs.js
+          grep -qF "loud.keepAwake.v1" js/store.js
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 439
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v358"
+          git push origin HEAD:main
