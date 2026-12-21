@@ -21,7 +21,8 @@
 // v359 adds close matches for typos in Songs and Bands search.
 // v360 adds 100 new rock songs in song batch 138 (song expansion 140).
 // v361 adds a Show more paged Songs list (50 rows at a time).
-const CACHE_VERSION = 'loud-shell-v361';
+// v362 adds 100 new rock songs in song batch 139 (song expansion 141).
+const CACHE_VERSION = 'loud-shell-v362';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -402,6 +403,8 @@ const APP_SHELL = [
   './js/song-expansion139-charts.js',
   './js/song-expansion140-defs.js',
   './js/song-expansion140-charts.js',
+  './js/song-expansion141-defs.js',
+  './js/song-expansion141-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
