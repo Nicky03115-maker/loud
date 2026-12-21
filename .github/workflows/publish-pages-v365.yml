@@ -1,0 +1,56 @@
+name: Publish LOUD pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v365 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/wAAjhkIpmMcf/loud-v365.tar.gz" -o /tmp/page.html
+          grep -q "loud-v365.tar.gz" /tmp/page.html
+          DIRECT=$(grep -oE 'https://tmpfiles\.org/dl/[^"]*loud-v365\.tar\.gz' /tmp/page.html | head -n 1)
+          test -n "$DIRECT"
+          curl -L --fail -s "$DIRECT" -o /tmp/loud-v365.tar.gz
+          echo "bbcb4f5f0406846ce2feedbca8cd9c81  /tmp/loud-v365.tar.gz" | md5sum -c -
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v365.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f js/tap-tempo.js
+          grep -qF "GAP_RESET_MS = 3000" js/tap-tempo.js
+          grep -qF "SETTLE_TAPS = 4" js/tap-tempo.js
+          grep -qF "Set to ${bpm} BPM" js/tap-tempo.js
+          grep -qF "data-tap-pad" js/views/tools.js
+          grep -qF "controller.start({ keepBpm: true })" js/views/tools.js
+          ! grep -qF "tap-tempo-card" js/views/tools.js
+          grep -qF ".metro-controls-row" css/tools-songs.css
+          grep -qF "loud-shell-v365" sw.js
+          ! grep -qF "loud-shell-v364" sw.js
+          test "$(grep -c "^  '\./" sw.js)" -eq 443
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 445
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v365"
+          git push origin HEAD:main
