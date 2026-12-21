@@ -27,7 +27,8 @@
 // v365 moves the Tap tempo button beside the BPM control and settles after 4 taps.
 // v366 adds 100 new rock songs in song batch 141 (song expansion 143).
 // v367 adds a chord-limit filter for easy songs on the Songs page.
-const CACHE_VERSION = 'loud-shell-v367';
+// v368 adds 100 new rock songs in song batch 142 (song expansion 144).
+const CACHE_VERSION = 'loud-shell-v368';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -414,6 +415,8 @@ const APP_SHELL = [
   './js/song-expansion142-charts.js',
   './js/song-expansion143-defs.js',
   './js/song-expansion143-charts.js',
+  './js/song-expansion144-defs.js',
+  './js/song-expansion144-charts.js',
   './js/song-sing-extra-defs.js',
   './js/song-sing-extra-charts.js',
   './js/song-full-charts.js',
