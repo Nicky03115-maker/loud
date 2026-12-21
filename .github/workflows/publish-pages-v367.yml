@@ -1,0 +1,62 @@
+name: Publish LOUD pages v367
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v367 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/wbAJhtDxhUpC/loud-v367.tar.gz" -o /tmp/page.html
+          grep -q "loud-v367.tar.gz" /tmp/page.html
+          DIRECT=$(grep -oE 'https://tmpfiles\.org/dl/[^"]*loud-v367\.tar\.gz' /tmp/page.html | head -n 1)
+          test -n "$DIRECT"
+          curl -L --fail -s "$DIRECT" -o /tmp/loud-v367.tar.gz
+          echo "2d32d97953c1f08fd9c61be8b88e2d2e  /tmp/loud-v367.tar.gz" | md5sum -c -
+          test "$(stat -c%s /tmp/loud-v367.tar.gz)" -gt 1000000
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v367.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f js/song-expansion143-defs.js
+          test -f js/song-expansion143-charts.js
+          test -f js/views/songs.js
+          grep -qF "EXPANSION143_DEFS" js/song-catalog.js
+          grep -qF "EXPANSION143_CHARTS" js/song-full-charts.js
+          grep -qF "EXPANSION143_DEFS" js/views/songs.js
+          grep -qF "loud-shell-v367" sw.js
+          ! grep -qF "loud-shell-v366" sw.js
+          grep -qF 'data-song-filter="chordLimit"' js/views/songs.js
+          grep -qF "Any chords" js/views/songs.js
+          grep -qF "4 chords or fewer" js/views/songs.js
+          grep -qF "3 chords or fewer" js/views/songs.js
+          grep -qF "2 chords or fewer" js/views/songs.js
+          grep -qF "chartChordCount" js/views/songs.js
+          ! grep -qF "fewChords" js/views/songs.js
+          test "$(grep -c "^  '\./" sw.js)" -eq 445
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 447
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v367"
+          git push origin HEAD:main
