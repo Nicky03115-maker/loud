@@ -32,7 +32,8 @@
 // v370 adds 100 new rock songs in song batch 143 (song expansion 145).
 // v371 shows how many songs each unknown chord unlocks on the Chords page.
 // v372 adds 100 new rock songs in song batch 144 (song expansion 146).
-const CACHE_VERSION = 'loud-shell-v372';
+// v373 adds a Chord review card on the Chords page with known chords by last played date.
+const CACHE_VERSION = 'loud-shell-v373';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -122,6 +123,7 @@ const APP_SHELL = [
   './js/known-chords-filter.js',
   './js/chord-songs.js',
   './js/chord-unlocks.js',
+  './js/chord-review.js',
   './js/chord-practice-songs.js',
   './js/next-chord.js',
   './js/song-tools.js',

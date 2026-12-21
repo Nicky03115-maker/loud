@@ -43,6 +43,7 @@ const FILTERS = [
 // In-memory only: keeps the toggle on while moving between pages, with no saved key.
 let stillToLearnOn = false;
 let practiceModeOn = false;
+let chordReviewExpanded = false;
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
 
@@ -505,8 +506,65 @@ function topSongChordsMarkup() {
     </section>`;
 }
 
+function chordReviewLoadingMarkup() {
+  return `
+    <section class="sheet chord-review is-loading" data-chord-review data-chord-review-state="loading" aria-labelledby="chord-review-title">
+      <p class="chord-review-kicker">Known chords</p>
+      <h2 id="chord-review-title">Chord review</h2>
+      <p class="chord-review-copy" data-chord-review-copy>Checking when you last played your known chords.</p>
+    </section>`;
+}
+
+function chordReviewRowMarkup(item) {
+  return `
+    <li class="chord-review-row" data-chord-review-row data-chord-review-chord="${esc(item.name)}" data-chord-review-when="${esc(item.when)}" data-chord-review-source="${esc(item.source)}" data-chord-review-target="${esc(item.target)}">
+      <span class="chord-review-main">
+        <strong class="chord-review-name">${esc(item.name)}</strong>
+        <span class="chord-review-when" data-chord-review-when-text>${esc(item.when)}</span>
+      </span>
+      <a class="chord-review-practice" href="${esc(item.href)}" data-chord-review-practice="${esc(item.name)}" aria-label="Practice ${esc(item.name)}">Practice this</a>
+    </li>`;
+}
+
+function chordReviewMarkup(result, expanded = false) {
+  const items = result && Array.isArray(result.items) ? result.items : [];
+  const total = items.length;
+  const limit = Math.max(1, Number(result && result.topLimit) || 4);
+  const shown = expanded ? items : items.slice(0, limit);
+  const expandedNow = expanded && total > limit;
+  const rows = shown.map(chordReviewRowMarkup).join('');
+  const toggle = total > limit
+    ? `<button type="button" class="btn btn-secondary chord-review-toggle" data-chord-review-toggle aria-expanded="${expandedNow ? 'true' : 'false'}" aria-label="${expandedNow ? `Show top ${limit} known chords` : `Show all ${total} known chords`}">${expandedNow ? `Show top ${limit}` : `Show all (${total})`}</button>`
+    : '';
+  const copy = total ? 'Newest practice first. Use Practice this to play that chord again.' : '';
+  return `
+    <section class="sheet chord-review${total ? '' : ' is-empty'}" data-chord-review data-chord-review-state="ready" data-chord-review-total="${total}" data-chord-review-shown="${shown.length}" data-chord-review-expanded="${expandedNow ? 'true' : 'false'}" aria-labelledby="chord-review-title">
+      <p class="chord-review-kicker">Known chords</p>
+      <h2 id="chord-review-title">Chord review</h2>
+      ${copy ? `<p class="chord-review-copy" data-chord-review-copy>${esc(copy)}</p>` : ''}
+      ${total ? `<ul class="chord-review-list" data-chord-review-list>${rows}</ul>` : '<p class="chord-review-empty" data-chord-review-empty>Mark chords you know on a chord card, and they will show here.</p>'}
+      ${toggle}
+    </section>`;
+}
+
 let chordUnlockApi = null;
 let chordUnlockLoadPromise = null;
+let chordReviewApi = null;
+let chordReviewLoadPromise = null;
+
+function loadChordReviewApi() {
+  if (chordReviewApi) return Promise.resolve(chordReviewApi);
+  if (!chordReviewLoadPromise) {
+    chordReviewLoadPromise = import('../chord-review.js').then((mod) => {
+      chordReviewApi = mod;
+      return mod;
+    }).catch((err) => {
+      chordReviewLoadPromise = null;
+      throw err;
+    });
+  }
+  return chordReviewLoadPromise;
+}
 
 function knownUnlockSignature(list) {
   return [...knownChordSet(list)].sort().join('|');
@@ -890,6 +948,7 @@ function chordsMarkup() {
       </a>
       ${chordListenerMarkup()}
       <div data-top-song-chords-slot>${topSongChordsMarkup()}</div>
+      <div data-chord-review-slot>${chordReviewLoadingMarkup()}</div>
       ${chordWarmupsMarkup()}
       <div class="sheet chord-lib-head">
         <p class="eyebrow">Chord library</p>
@@ -1006,6 +1065,7 @@ function setupChordLibrary(view) {
   const handedStrings = panel.querySelector('[data-lib-handed-strings]');
   const nextChordSlot = panel.querySelector('[data-next-chord-slot]');
   const topSongSlot = panel.querySelector('[data-top-song-chords-slot]');
+  const chordReviewSlot = panel.querySelector('[data-chord-review-slot]');
   const quickButtons = Array.from(panel.querySelectorAll('[data-chord-filter]'));
   const stillBtn = panel.querySelector('[data-chord-still]');
   const letterButtons = Array.from(panel.querySelectorAll('[data-chord-letter]'));
@@ -1326,11 +1386,54 @@ function setupChordLibrary(view) {
     if (topSongSlot) topSongSlot.innerHTML = topSongChordsMarkup();
   }
 
+  function renderChordReview() {
+    if (!chordReviewSlot || chordLibraryDisposed || !panel.isConnected) return;
+    if (!chordReviewApi) {
+      chordReviewSlot.innerHTML = chordReviewLoadingMarkup();
+      return;
+    }
+    const result = chordReviewApi.getChordReview(readActiveKnownChordList());
+    chordReviewSlot.innerHTML = chordReviewMarkup(result, chordReviewExpanded);
+  }
+
+  function ensureChordReview() {
+    if (!chordReviewSlot || chordLibraryDisposed || !panel.isConnected) return;
+    if (chordReviewApi) {
+      renderChordReview();
+      return;
+    }
+    if (chordReviewLoadPromise) return;
+    const timer = window.setTimeout(() => {
+      unlockTimers.delete(timer);
+      if (chordLibraryDisposed || !panel.isConnected) return;
+      loadChordReviewApi().then(() => {
+        if (chordLibraryDisposed || !panel.isConnected) return;
+        renderChordReview();
+      }).catch(() => {});
+    }, 0);
+    unlockTimers.add(timer);
+  }
+
+  function onChordReviewClick(event) {
+    const button = event.target && event.target.closest ? event.target.closest('[data-chord-review-toggle]') : null;
+    if (!button || !chordReviewSlot || !chordReviewSlot.contains(button)) return;
+    chordReviewExpanded = !chordReviewExpanded;
+    renderChordReview();
+    const nextButton = chordReviewSlot.querySelector('[data-chord-review-toggle]');
+    if (nextButton) nextButton.focus({ preventScroll: true });
+  }
+
+  function onReviewStorage(event) {
+    if (!panel.isConnected) return;
+    if (event.key === 'loud.songPractice.v1' || event.key === 'loud.chordChanges.v1' || event.key === 'loud.practiceLog.v1') ensureChordReview();
+  }
+
   function onKnownChange() {
     if (!panel.isConnected) return;
     render();
     renderNextChord();
     renderTopSongChords();
+    ensureChordReview();
   }
 
   function onKnownStorage(event) {
@@ -1620,11 +1723,14 @@ function setupChordLibrary(view) {
   letterButtons.forEach((button) => button.addEventListener('click', onLetter));
   randomBtn.addEventListener('click', onRandom);
   holder.addEventListener('click', onGroupsClick);
+  if (chordReviewSlot) chordReviewSlot.addEventListener('click', onChordReviewClick);
   window.addEventListener('storage', onKnownStorage);
   window.addEventListener('storage', onTopSongsStorage);
+  window.addEventListener('storage', onReviewStorage);
   window.addEventListener('loud:known-chords', onKnownChange);
   window.addEventListener('loud:left-handed', onHandedChange);
   render();
+  ensureChordReview();
 
   // A song page chord chip links here with the chord id. Scroll to that card.
   const focusId = chordFocusFromHash();
@@ -1660,8 +1766,10 @@ function setupChordLibrary(view) {
     letterButtons.forEach((button) => button.removeEventListener('click', onLetter));
     randomBtn.removeEventListener('click', onRandom);
     holder.removeEventListener('click', onGroupsClick);
+    if (chordReviewSlot) chordReviewSlot.removeEventListener('click', onChordReviewClick);
     window.removeEventListener('storage', onKnownStorage);
     window.removeEventListener('storage', onTopSongsStorage);
+    window.removeEventListener('storage', onReviewStorage);
     window.removeEventListener('loud:known-chords', onKnownChange);
     window.removeEventListener('loud:left-handed', onHandedChange);
     cleanupChordPrint();

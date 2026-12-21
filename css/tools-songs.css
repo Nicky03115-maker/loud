@@ -10344,6 +10344,132 @@ html[data-theme="contrast"] .tool-timer-pick:not(.is-active) small {
   white-space: normal;
 }
 
+/* Chord review card on the Chords page */
+.chord-review {
+  margin: 0 0 12px;
+  padding: 14px 14px 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--ink);
+}
+
+.chord-review-kicker {
+  margin: 0 0 4px;
+  color: var(--orange-hot);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.chord-review h2 {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(22px, 6.8vw, 28px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.005em;
+  overflow-wrap: anywhere;
+}
+
+.chord-review-copy,
+.chord-review-empty {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.chord-review-list {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chord-review-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.chord-review-main {
+  display: flex;
+  flex: 1 1 112px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  min-width: 0;
+}
+
+.chord-review-name {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.chord-review-when {
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.chord-review-practice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card-2);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chord-review-practice:hover {
+  border-color: var(--orange);
+  color: var(--ink);
+}
+
+.chord-review-practice:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.chord-review-toggle {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 10px;
+}
+
 /* Chords in your most-opened songs card on the Chords page */
 .top-song-chords {
   margin: 0 0 12px;
@@ -10539,6 +10665,7 @@ html[data-theme="contrast"] .tool-timer-pick:not(.is-active) small {
 
 @media print {
   .lib-next-chord,
+  .chord-review,
   .top-song-chords,
   .mp-next-chord,
   .chord-filter-note,
@@ -10566,6 +10693,8 @@ html[data-theme="contrast"] .tool-timer-pick:not(.is-active) small {
 
 html[data-theme="light"] .lib-next-chord,
 html[data-theme="contrast"] .lib-next-chord,
+html[data-theme="light"] .chord-review,
+html[data-theme="contrast"] .chord-review,
 html[data-theme="light"] .top-song-chords,
 html[data-theme="contrast"] .top-song-chords {
   background: #ffffff;
@@ -10573,9 +10702,40 @@ html[data-theme="contrast"] .top-song-chords {
   color: #111827;
 }
 
+html[data-theme="light"] .chord-review-kicker,
+html[data-theme="contrast"] .chord-review-kicker,
 html[data-theme="light"] .top-song-chords-kicker,
 html[data-theme="contrast"] .top-song-chords-kicker {
   color: #9a2d08;
+}
+
+html[data-theme="light"] .chord-review h2,
+html[data-theme="contrast"] .chord-review h2,
+html[data-theme="light"] .chord-review-name,
+html[data-theme="contrast"] .chord-review-name {
+  color: #0a0a0a;
+}
+
+html[data-theme="light"] .chord-review-copy,
+html[data-theme="light"] .chord-review-empty,
+html[data-theme="light"] .chord-review-when,
+html[data-theme="contrast"] .chord-review-copy,
+html[data-theme="contrast"] .chord-review-empty,
+html[data-theme="contrast"] .chord-review-when {
+  color: #333333;
+}
+
+html[data-theme="light"] .chord-review-row,
+html[data-theme="contrast"] .chord-review-row {
+  border-color: rgba(0, 0, 0, 0.25);
+  background: #f7f7f7;
+}
+
+html[data-theme="light"] .chord-review-practice,
+html[data-theme="contrast"] .chord-review-practice {
+  border-color: rgba(0, 0, 0, 0.25);
+  background: #ffffff;
+  color: #7c2d12;
 }
 
 html[data-theme="light"] .top-song-chords h2,
@@ -10653,6 +10813,18 @@ html[data-theme="contrast"] .lib-suggest-title span {
 @media (max-width: 360px) {
   .lib-next-chord {
     padding: 10px 9px 9px;
+  }
+
+  .chord-review {
+    padding: 11px 10px 10px;
+  }
+
+  .chord-review-row {
+    padding: 8px 9px;
+  }
+
+  .chord-review-practice {
+    padding: 8px 11px;
   }
 
   .top-song-chords {
