@@ -16,6 +16,7 @@ import { getRecentSongs } from '../recent-songs.js';
 import { getComeBackSongs } from '../come-back.js';
 import { getAllSongNotes, SONG_STATUSES } from '../song-notes.js';
 import { SONGS } from '../data.js';
+import { CHORD_LIBRARY } from '../chord-library.js';
 import { chordTip, getChordOfDay, shapeLabel } from '../chord-of-day.js';
 import { chordKnownInList, createKnownChordsMatcher, readKnownChordList, readSavedKnownChordList } from '../known-chords-filter.js';
 import { chordDiagram } from '../diagrams.js';
@@ -559,6 +560,116 @@ function practiceTimerCardHTML(now = new Date()) {
     </div>`;
 }
 
+const RIFF_LIB_BY_NAME = new Map(CHORD_LIBRARY.map((chord) => [chord.name, chord]));
+const RIFF_PICK_STEP = 37;
+
+function riffSectionFor(song) {
+  const wants = ['Chorus 1', 'Chorus', 'Verse 1', 'Verse'];
+  const all = Array.isArray(song.sections) ? song.sections : [];
+  const candidates = [];
+  for (const name of wants) {
+    const sec = all.find((item) => item.name === name);
+    if (sec) candidates.push(sec);
+  }
+  if (!candidates.length) {
+    for (const sec of all) if (/^(verse|chorus)\b/i.test(sec.name)) candidates.push(sec);
+  }
+  let best = null;
+  for (const sec of candidates) {
+    const bars = Array.isArray(sec.bars) ? sec.bars : [];
+    if (!bars.length || bars.length > 8) continue;
+    const seq = [];
+    let ok = true;
+    for (const bar of bars) {
+      for (const raw of (bar || [])) {
+        const name = String(raw || '').trim();
+        const lib = RIFF_LIB_BY_NAME.get(name);
+        if (!lib || !Array.isArray(lib.shapes) || !lib.shapes.length) { ok = false; break; }
+        if (seq[seq.length - 1] !== name) seq.push(name);
+      }
+      if (!ok) break;
+    }
+    if (!ok || seq.length < 2 || seq.length > 8) continue;
+    if (!best || bars.length < best.bars || (bars.length === best.bars && seq.length < best.chips.length)) {
+      best = { sectionName: sec.name, bars: bars.length, chips: seq };
+    }
+  }
+  return best;
+}
+
+function buildRiffPool() {
+  const pool = [];
+  for (const song of SONGS) {
+    const level = Number(song && song.difficulty && song.difficulty.level) || 0;
+    if (level < 1 || level > 2) continue;
+    const easy = song && song.easyVersion && Array.isArray(song.easyVersion.chords) ? song.easyVersion.chords : [];
+    if (!easy.length) continue;
+    if (!(song.tuning && song.tuning.name === 'Standard')) continue;
+    const riff = riffSectionFor(song);
+    if (!riff) continue;
+    pool.push({ song, sectionName: riff.sectionName, chips: riff.chips });
+  }
+  pool.sort((a, b) => a.song.id.localeCompare(b.song.id));
+  return pool;
+}
+
+const RIFF_POOL = buildRiffPool();
+
+function riffDateKey(date = new Date()) {
+  const d = date instanceof Date ? date : new Date(date);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function riffDayNumber(date = new Date()) {
+  const d = date instanceof Date ? date : new Date(date);
+  return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+}
+
+function riffPositiveMod(value, base) {
+  return ((value % base) + base) % base;
+}
+
+// The daily pick depends only on the date, so it needs no storage.
+function pickRiffOfDay(now = new Date(), offset = 0) {
+  if (!RIFF_POOL.length) return null;
+  const day = riffDayNumber(now);
+  const base = riffPositiveMod(day * RIFF_PICK_STEP + 11, RIFF_POOL.length);
+  const index = riffPositiveMod(base + Math.round(Number(offset) || 0), RIFF_POOL.length);
+  const entry = RIFF_POOL[index];
+  return { day: riffDateKey(now), song: entry.song, sectionName: entry.sectionName, chips: entry.chips };
+}
+
+function riffOfDayCardHTML(riff) {
+  if (!riff || !riff.song) return '';
+  const savedShapes = store.getChordShapes();
+  const chips = riff.chips.map((name) => {
+    const lib = RIFF_LIB_BY_NAME.get(name);
+    if (!lib) return '';
+    const href = `#/tools/chords/${encodeURIComponent(lib.id)}`;
+    const saved = Boolean(savedShapes && (savedShapes[name] || savedShapes[lib.name]));
+    const aria = `Open ${name} chord${saved ? ', your shape saved' : ''}`;
+    const dot = saved
+      ? `<span class="song-know-shape-dot riff-shape-dot" data-riff-shape="${esc(name)}" role="img" aria-label="Your shape saved" title="Your shape saved"></span>`
+      : '';
+    return `<a class="song-know-chip riff-chip" href="${href}" data-riff-chord="${esc(name)}" data-chord-page="${esc(lib.id)}" aria-label="${esc(aria)}"><span>${esc(name)}</span>${dot}</a>`;
+  }).join('');
+  return `
+    <div class="riff-head">
+      <p class="eyebrow">Riff of the day</p>
+      <h2 class="riff-song-title" id="today-riff-title" data-riff-song-title>${esc(riff.song.title)}</h2>
+      <p class="riff-artist" data-riff-artist>${esc(riff.song.artist)}</p>
+    </div>
+    <p class="riff-section-label" data-riff-section-label>${esc(riff.sectionName)}</p>
+    <div class="riff-chips" data-riff-chips>${chips}</div>
+    <div class="riff-actions">
+      <a class="btn btn-primary riff-open" href="#/songs/${encodeURIComponent(riff.song.id)}" data-riff-open>Open the song ${icon('arrowRight')}</a>
+      <button type="button" class="btn btn-secondary riff-another" data-riff-another>${icon('reset')} <span>Another one</span></button>
+    </div>`;
+}
+
 function chordOfDayCardHTML(cotd) {
   if (!cotd || !cotd.chord || !cotd.shape) return '';
   const { chord, shape, song } = cotd;
@@ -712,6 +823,8 @@ export function renderToday(view) {
   const yesterday = state.yesterday;
   const sotd = getSongOfDay(now);
   const cotd = getChordOfDay(now);
+  let riffOffset = 0;
+  let riff = pickRiffOfDay(now);
   const recentSongs = recentSongsForToday();
   const comeBackSongs = getComeBackSongs(3);
   const todayWeek = getTodayWeekSummary(now);
@@ -799,6 +912,10 @@ export function renderToday(view) {
     <section class="sheet today-sotd-card" aria-labelledby="today-sotd-title" data-sotd-card>
       ${songOfDayCardHTML(sotd.song, sotd.pool.length)}
     </section>
+
+    ${riff ? `<section class="sheet today-riff-card" aria-labelledby="today-riff-title" data-riff-card data-riff-day="${esc(riff.day)}" data-riff-song="${esc(riff.song.id)}" data-riff-section="${esc(riff.sectionName)}">
+      ${riffOfDayCardHTML(riff)}
+    </section>` : ''}
 
     ${recentSongsCardHTML(recentSongs)}
 
@@ -1112,6 +1229,23 @@ export function renderToday(view) {
       sotdCard.innerHTML = songOfDayCardHTML(next.song, next.pool.length);
       const nextShuffle = sotdCard.querySelector('[data-sotd-shuffle]');
       if (nextShuffle) nextShuffle.focus();
+    });
+  }
+
+  const riffCard = view.querySelector('[data-riff-card]');
+  if (riffCard) {
+    riffCard.addEventListener('click', (event) => {
+      const anotherBtn = event.target.closest('[data-riff-another]');
+      if (!anotherBtn) return;
+      riffOffset += 1;
+      riff = pickRiffOfDay(new Date(), riffOffset);
+      if (!riff) return;
+      riffCard.dataset.riffDay = riff.day;
+      riffCard.dataset.riffSong = riff.song.id;
+      riffCard.dataset.riffSection = riff.sectionName;
+      riffCard.innerHTML = riffOfDayCardHTML(riff);
+      const nextAnother = riffCard.querySelector('[data-riff-another]');
+      if (nextAnother) nextAnother.focus();
     });
   }
 
