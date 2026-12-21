@@ -3,7 +3,7 @@
 // possible, and stays fixed for the day. Shuffle picks another song from the
 // same pool. Everything saves on this phone in loud.songOfDay.v1.
 
-import { SONGS } from './data.js';
+import { SONGS } from './song-data.js';
 import { store } from './store.js';
 import { chartCapoFor, difficultyInfo, easyChordNames, keyInfo } from './song-tools.js';
 

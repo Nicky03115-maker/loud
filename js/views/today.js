@@ -15,7 +15,7 @@ import { getSongOfDay, shuffleSongOfDay, songOfDayMeta } from '../song-of-the-da
 import { getRecentSongs } from '../recent-songs.js';
 import { getComeBackSongs } from '../come-back.js';
 import { getAllSongNotes, SONG_STATUSES } from '../song-notes.js';
-import { SONGS } from '../data.js';
+import { SONGS } from '../song-data.js';
 import { CHORD_LIBRARY } from '../chord-library.js';
 import { chordTip, getChordOfDay, shapeLabel } from '../chord-of-day.js';
 import { chartChordNames, chordKnownInList, createKnownChordsMatcher, readKnownChordList, readSavedKnownChordList } from '../known-chords-filter.js';
@@ -23,6 +23,7 @@ import { chordDiagram } from '../diagrams.js';
 import { playChordShape, playChordSlowly, stopSlowChord } from '../chord-preview.js';
 import {
   getToday,
+  setTodaySongCatalog,
   todayDoneCount,
   todayStepHref,
   toggleTodayStep,
@@ -41,6 +42,7 @@ import {
   toggleDailyPlanStep
 } from '../daily-plan.js';
 
+setTodaySongCatalog(SONGS);
 const SONG_BY_ID = new Map(SONGS.map((song) => [String(song.id), song]));
 const STATUS_LABEL = new Map(SONG_STATUSES.map((status) => [status.id, status.label]));
 const LOG_PRACTICE_MINUTES = [5, 10, 15, 20, 30];

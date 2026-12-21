@@ -6,7 +6,8 @@
 // chord from the last saved day.
 
 import { CHORD_LIBRARY } from './chord-library.js';
-import { SONGS } from './data.js';
+import { SONGS } from './song-data.js';
+import { isSmallHandChord } from './small-hand.js';
 
 const COTD_KEY = 'loud.chordOfDay.v1';
 const SMALL_EVERY = 3;
@@ -15,9 +16,7 @@ const SMALL_HAND_CHORDS = CHORD_LIBRARY.filter((chord) => chord.shapes.some((sha
 const SMALL_HAND_IDS = new Set(SMALL_HAND_CHORDS.map((chord) => chord.id));
 const REGULAR_CHORDS = CHORD_LIBRARY.filter((chord) => !SMALL_HAND_IDS.has(chord.id));
 
-export function isSmallHandChord(chord) {
-  return Boolean(chord && SMALL_HAND_IDS.has(chord.id));
-}
+export { isSmallHandChord } from './small-hand.js';
 
 let songsByChord = null;
 

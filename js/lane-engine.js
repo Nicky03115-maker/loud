@@ -1,7 +1,9 @@
 // Charts for the scrolling lane. Every chart is built from the lesson drills
 // and the original practice excerpts already in the song library.
 
-import { getLesson, getSong, SONGS } from './data.js';
+import { getLesson } from './data.js';
+import { getSong, SONGS } from './song-data.js';
+import { hasLaneForLesson } from './lane-lessons.js';
 import { noteAt, chordToneNames } from './listen-engine.js';
 
 export const LANE_SPEEDS = [0.5, 0.75, 1];
@@ -644,9 +646,7 @@ export function getLaneSongs() {
   return SONGS.map((song) => getLaneChart('song', song.id)).filter(Boolean);
 }
 
-export function hasLaneForLesson(lessonId) {
-  return Boolean(DRILL_DEFS[lessonId] && getLesson(lessonId));
-}
+export { hasLaneForLesson };
 
 export function hasLaneForSong(songId) {
   return Boolean(getSong(songId));

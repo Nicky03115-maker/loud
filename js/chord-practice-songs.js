@@ -5,7 +5,7 @@
 // closest basic major or minor chord. Power-chord fallbacks are skipped.
 // No saved state and no storage keys.
 
-import { SONGS } from './data.js';
+import { SONGS } from './song-data.js';
 import { CHORD_LIBRARY, LIBRARY_ROOTS } from './chord-library.js';
 import { icon } from './icons.js';
 import { songChordSequence } from './song-chord-tips.js';

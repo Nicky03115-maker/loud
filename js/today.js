@@ -1,7 +1,7 @@
 // Today's practice plan: four small steps that reset each day.
 // The plan and ticks save in loud.today.v1 on this phone. No account, no server.
 
-import { LESSONS, SONGS } from './data.js';
+import { LESSONS } from './data.js';
 import { RIFF_COURSE } from './riff-course.js';
 import { PLAYLIST, songKey } from './playlist.js';
 import { CHORD_LIBRARY } from './chord-library.js';
@@ -19,8 +19,17 @@ export const TODAY_STEP_LABELS = {
   play: 'Play'
 };
 
-const CHART_BY_KEY = new Map();
-SONGS.forEach((song) => { CHART_BY_KEY.set(songKey(song.artist, song.title), song); });
+// The song catalog is set by the Today page, which loads song data itself.
+// The Learn home only needs the step count and next step, so it never waits
+// for the full song library.
+let todaySongs = [];
+let chartByKey = new Map();
+
+export function setTodaySongCatalog(songs) {
+  todaySongs = Array.isArray(songs) ? songs : [];
+  chartByKey = new Map();
+  todaySongs.forEach((song) => { chartByKey.set(songKey(song.artist, song.title), song); });
+}
 
 function dateKey(date = new Date()) {
   const d = date instanceof Date ? date : new Date(date);
@@ -223,29 +232,29 @@ function chooseLearn() {
 
 function chooseSong() {
   for (const item of PLAYLIST) {
-    const chart = CHART_BY_KEY.get(item.key);
+    const chart = chartByKey.get(item.key);
     if (!chart) continue;
     if (!store.isSongMarked(chart.id, 'learned')) {
       return { id: chart.id, title: chart.title, artist: chart.artist, reason: 'next in your song list' };
     }
   }
 
-  const favourite = SONGS.find((song) => store.isSongMarked(song.id, 'favourite') && !store.isSongMarked(song.id, 'learned'));
+  const favourite = todaySongs.find((song) => store.isSongMarked(song.id, 'favourite') && !store.isSongMarked(song.id, 'learned'));
   if (favourite) {
     return { id: favourite.id, title: favourite.title, artist: favourite.artist, reason: 'a favorite you have not learned' };
   }
 
-  const newSong = SONGS.find((song) => song.isNew && !store.isSongOpened(song.id) && !store.isSongMarked(song.id, 'learned'));
+  const newSong = todaySongs.find((song) => song.isNew && !store.isSongOpened(song.id) && !store.isSongMarked(song.id, 'learned'));
   if (newSong) {
     return { id: newSong.id, title: newSong.title, artist: newSong.artist, reason: 'a new song to try' };
   }
 
-  const markedNew = SONGS.find((song) => song.isNew && !store.isSongMarked(song.id, 'learned'));
+  const markedNew = todaySongs.find((song) => song.isNew && !store.isSongMarked(song.id, 'learned'));
   if (markedNew) {
     return { id: markedNew.id, title: markedNew.title, artist: markedNew.artist, reason: 'a new song to try' };
   }
 
-  const fallback = SONGS.find((song) => !store.isSongMarked(song.id, 'learned')) || SONGS[0];
+  const fallback = todaySongs.find((song) => !store.isSongMarked(song.id, 'learned')) || todaySongs[0];
   if (fallback) {
     return { id: fallback.id, title: fallback.title, artist: fallback.artist, reason: 'a ready song to try' };
   }

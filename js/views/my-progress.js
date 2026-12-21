@@ -1,7 +1,8 @@
 // My progress: one clear view of numbers the app already saves.
 // This page only reads saved progress. The only new save is recent songs.
 
-import { LESSONS, SONGS } from '../data.js';
+import { LESSONS } from '../data.js';
+import { SONGS } from '../song-data.js';
 import { CHORD_LIBRARY } from '../chord-library.js';
 import { readKnownChordList } from '../known-chords-filter.js';
 import { nextChordToLearn, nextChordToTry, chordSongCountLine } from '../next-chord.js';

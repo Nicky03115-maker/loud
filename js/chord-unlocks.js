@@ -3,7 +3,7 @@
 // The chart index is built once per visit, after first paint, in small slices.
 // Results stay in memory for the visit. This module stores nothing.
 
-import { SONGS } from './data.js';
+import { SONGS } from './song-data.js';
 import { CHORD_LIBRARY } from './chord-library.js';
 import { chartChordNames, knownChordSet, looseChordName } from './known-chords-filter.js';
 

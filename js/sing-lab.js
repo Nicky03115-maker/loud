@@ -13,7 +13,7 @@ import { detectPitch, frequencyToNote } from './tuner-engine.js';
 import { esc } from './ui.js';
 import { icon } from './icons.js';
 import { playStep, playSuccess } from './sound.js';
-import { SONGS, getSong } from './data.js';
+import { SONGS, getSong } from './song-data.js';
 import {
   BREATH_DRILLS,
   PITCH_GAMES,

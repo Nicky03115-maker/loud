@@ -2,7 +2,7 @@
 // Reads only saved practice history and the known-chords set. Stores nothing.
 // Results stay in memory for the visit. Loaded lazily by the Chords page.
 
-import { SONGS } from './data.js';
+import { SONGS } from './song-data.js';
 import { CHORD_LIBRARY } from './chord-library.js';
 import { chartChordNames, chordNameForKnown, looseChordName, readActiveKnownChordList } from './known-chords-filter.js';
 import { songsForChord } from './chord-songs.js';

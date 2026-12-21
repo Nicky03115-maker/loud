@@ -1,7 +1,8 @@
 // Songs tab: a searchable browser with All songs, Favorites and Bands views,
 // plus one song page with chords, easy acoustic version, practice chart and lane.
 
-import { easyChordFor, resolveChord, RIFF_NOTE, SONGS } from '../data.js';
+import { easyChordFor, resolveChord } from '../core-data.js';
+import { RIFF_NOTE, SONGS } from '../song-data.js';
 import { artistKey, normalizeName, songKey } from '../playlist.js';
 import { store } from '../store.js';
 import { chordGrid, detailTopbar, difficultyPips, esc, topbar } from '../ui.js';
@@ -473,6 +474,18 @@ function bandGroups(entries) {
     group.entries.push(entry);
   }
   return [...map.values()].sort((a, b) => bandSortKey(a.name).localeCompare(bandSortKey(b.name)) || a.name.localeCompare(b.name));
+}
+
+let TOTAL_BAND_COUNT = null;
+function totalBandCount() {
+  if (TOTAL_BAND_COUNT == null) {
+    const seen = new Set();
+    for (const entry of songEntries()) {
+      seen.add(artistKey(entry.chart ? entry.chart.artist : entry.artist));
+    }
+    TOTAL_BAND_COUNT = seen.size;
+  }
+  return TOTAL_BAND_COUNT;
 }
 
 function searchText(entry) {
@@ -1145,10 +1158,14 @@ function bandKnownLineHTML(group, playableIds, noSavedKnown) {
     </p>`;
 }
 
-function bandGroupHTML(group, active, playableIds, noSavedKnown) {
+function bandGroupHTML(group, active, playableIds, noSavedKnown, lazy = false) {
   const groupReady = group.songs.filter((entry) => entry.chart).length;
   const groupPct = group.songs.length ? Math.round((groupReady / group.songs.length) * 100) : 0;
   const letter = bandLetterFor(group.name);
+  const songsBody = lazy
+    ? ''
+    : `${bandKnownLineHTML(group, playableIds, noSavedKnown)}
+            ${group.songs.map((entry) => entryRowHTML(entry)).join('')}`;
   return `
         <details class="band-group" data-band-group="${esc(group.key)}"${letter ? ` data-band-letter="${letter}"` : ''}${active ? ' open' : ''}>
           <summary>
@@ -1157,10 +1174,7 @@ function bandGroupHTML(group, active, playableIds, noSavedKnown) {
             <span class="band-meter" aria-hidden="true"><span style="width:${groupPct}%"></span></span>
             <span class="band-group-chevron" aria-hidden="true">${icon('arrowRight')}</span>
           </summary>
-          <div class="band-group-songs">
-            ${bandKnownLineHTML(group, playableIds, noSavedKnown)}
-            ${group.songs.map((entry) => entryRowHTML(entry)).join('')}
-          </div>
+          <div class="band-group-songs"${lazy ? ' data-band-songs-pending="1"' : ''}>${songsBody}</div>
         </details>`;
 }
 
@@ -1171,7 +1185,7 @@ function bandsHTML() {
     const ordered = BROWSER.filters.recent ? newestFirst(group.entries) : group.entries;
     return { ...group, entries: ordered, songs: ordered };
   });
-  const totalBands = bandGroups(all).length;
+  const totalBands = totalBandCount();
   const bandSearchRaw = String(BROWSER.bandQuery || '').trim();
   const bandSearchActive = bandSearchRaw !== '';
   const bandPlayOn = Boolean(BROWSER.bandPlay);
@@ -1213,17 +1227,13 @@ function bandsHTML() {
         return `<button type="button" class="band-index-btn" data-band-jump="${letter}"${has ? '' : ' disabled'} aria-label="${has ? `Jump to bands starting with ${letter}` : `No bands starting with ${letter}`}">${letter}</button>`;
       }).join('')}
     </nav>`;
-  const groupHTML = (list) => list.map((group) => bandGroupHTML(group, active, playableIds, noSavedKnown)).join('');
-  let groupListHTML = '';
-  if (groups.length || closeGroups.length) {
-    groupListHTML = groupHTML(groups);
-    if (closeGroups.length) {
-      groupListHTML += closeMatchesHeadingHTML(closeGroups.length, 'bands') + groupHTML(closeGroups);
-    }
-  }
+  const hasBandGroups = Boolean(groups.length || closeGroups.length);
   const html = showKnownEmpty
     ? bandKnownEmptyHTML()
-    : index + (groupListHTML || ((bandPlayOn || bandSearchActive) ? bandNoMatchHTML() : noMatchHTML()));
+    : index + (hasBandGroups ? '' : ((bandPlayOn || bandSearchActive) ? bandNoMatchHTML() : noMatchHTML()));
+  const bandPlan = hasBandGroups && !showKnownEmpty
+    ? { groups, closeGroups, active, playableIds, noSavedKnown, lazy: !active }
+    : null;
   const closeSuffix = closeGroups.length
     ? ` · ${closeGroups.length} close ${closeGroups.length === 1 ? 'match' : 'matches'}`
     : '';
@@ -1250,6 +1260,7 @@ function bandsHTML() {
   }
   return {
     html,
+    bandPlan,
     count,
     countLabel: 'Bands',
     matchCount: visibleSongs,
@@ -2344,7 +2355,6 @@ export function renderSongs(view, options = {}) {
   if (options.initialView) BROWSER.view = options.initialView;
   const entries = songEntries();
   refreshNoteStatusCache();
-  const groups = bandGroups(entries);
   const artists = artistValues();
   const keys = keyValues();
   const filter = BROWSER.filters;
@@ -2429,7 +2439,7 @@ export function renderSongs(view, options = {}) {
           Favorites <span class="song-view-count" data-fav-count>${favCount}</span>
         </button>
         <button type="button" class="song-view-btn${BROWSER.view === 'bands' ? ' is-active' : ''}" role="tab" aria-selected="${BROWSER.view === 'bands' ? 'true' : 'false'}" data-song-view="bands">
-          Bands <span class="song-view-count">${groups.length}</span>
+          Bands <span class="song-view-count">${totalBandCount()}</span>
         </button>
       </div>
       ${bandSearchPanelHTML()}
@@ -2530,6 +2540,10 @@ export function renderSongs(view, options = {}) {
     <p class="page-note">Ready songs have a full practice chart: chords in playing order, easy and full shapes where needed, an easy acoustic version, chord changes in order, and a scrolling lane with fret numbers. Charts use main chords and original patterns. No lyrics. No copied tabs. Every song in the library has a full chart.</p>`;
 
   const listEl = view.querySelector('[data-song-list]');
+  let bandChunkTimer = null;
+  let pendingBandJump = '';
+  let activeBandPlan = null;
+  let activeBandGroupMap = null;
   const topLinkRow = view.querySelector('[data-songs-top-link-row]');
   const topLink = view.querySelector('[data-songs-top-link]');
   const countEl = view.querySelector('[data-song-count]');
@@ -2572,6 +2586,91 @@ export function renderSongs(view, options = {}) {
       window.scrollTo(0, 0);
     });
   }
+
+  function cancelBandChunks() {
+    if (bandChunkTimer != null) {
+      window.clearTimeout(bandChunkTimer);
+      bandChunkTimer = null;
+    }
+  }
+
+  // Bands build after the header and first band group are on screen. Each
+  // chunk adds a small set of band groups so the page stays responsive.
+  function startBandChunks(plan) {
+    cancelBandChunks();
+    pendingBandJump = '';
+    activeBandPlan = plan;
+    activeBandGroupMap = plan && plan.lazy
+      ? new Map([...plan.groups, ...plan.closeGroups].map((group) => [group.key, group]))
+      : null;
+    if (!plan) return;
+    listEl.dataset.bandRenderState = 'building';
+    let mainIndex = 0;
+    let closeIndex = 0;
+    let headingAdded = plan.closeGroups.length === 0;
+    const appendBatch = (limit) => {
+      let left = limit;
+      const parts = [];
+      while (left > 0 && mainIndex < plan.groups.length) {
+        parts.push(bandGroupHTML(plan.groups[mainIndex], plan.active, plan.playableIds, plan.noSavedKnown, plan.lazy));
+        mainIndex += 1;
+        left -= 1;
+      }
+      if (left > 0 && mainIndex >= plan.groups.length && !headingAdded) {
+        parts.push(closeMatchesHeadingHTML(plan.closeGroups.length, 'bands'));
+        headingAdded = true;
+      }
+      while (left > 0 && closeIndex < plan.closeGroups.length) {
+        parts.push(bandGroupHTML(plan.closeGroups[closeIndex], plan.active, plan.playableIds, plan.noSavedKnown, plan.lazy));
+        closeIndex += 1;
+        left -= 1;
+      }
+      if (parts.length) listEl.insertAdjacentHTML('beforeend', parts.join(''));
+      return mainIndex >= plan.groups.length && closeIndex >= plan.closeGroups.length;
+    };
+    const finishBandChunks = () => {
+      listEl.dataset.bandRenderState = 'ready';
+      if (pendingBandJump) {
+        const letter = pendingBandJump;
+        pendingBandJump = '';
+        const target = letter ? listEl.querySelector(`.band-group[data-band-letter="${letter}"]`) : null;
+        if (target) target.scrollIntoView({ block: 'start', inline: 'nearest', behavior: 'auto' });
+      }
+    };
+    if (appendBatch(24)) {
+      finishBandChunks();
+      return;
+    }
+    const runBandChunk = () => {
+      bandChunkTimer = null;
+      if (!view.isConnected) return;
+      if (appendBatch(100)) finishBandChunks();
+      else bandChunkTimer = window.setTimeout(runBandChunk, 0);
+    };
+    bandChunkTimer = window.setTimeout(runBandChunk, 16);
+  }
+
+  function fillBandGroup(details) {
+    if (!details || !details.open || !details.classList.contains('band-group')) return;
+    const songsEl = details.querySelector('[data-band-songs-pending]');
+    if (!songsEl || !activeBandPlan || !activeBandGroupMap) return;
+    const group = activeBandGroupMap.get(details.dataset.bandGroup);
+    if (!group) return;
+    songsEl.removeAttribute('data-band-songs-pending');
+    songsEl.innerHTML = `${bandKnownLineHTML(group, activeBandPlan.playableIds, activeBandPlan.noSavedKnown)}${group.songs.map((entry) => entryRowHTML(entry)).join('')}`;
+  }
+  const onBandToggle = (event) => {
+    const details = event.target;
+    if (details && details.classList && details.classList.contains('band-group')) fillBandGroup(details);
+  };
+  const onBandSummaryClick = (event) => {
+    const summary = event.target.closest ? event.target.closest('.band-group > summary') : null;
+    if (!summary) return;
+    const details = summary.parentElement;
+    window.setTimeout(() => fillBandGroup(details), 0);
+  };
+  listEl.addEventListener('toggle', onBandToggle, true);
+  listEl.addEventListener('click', onBandSummaryClick);
 
   const syncBandSearch = (next = {}) => {
     if (!bandSearchPanel) return;
@@ -2716,7 +2815,9 @@ export function renderSongs(view, options = {}) {
     prepareKnownFilter();
     const next = browserParts(visibleCount);
     const progress = browserProgress();
+    cancelBandChunks();
     listEl.innerHTML = next.html;
+    startBandChunks(next.bandPlan);
     countEl.textContent = next.count;
     syncKnownPlayLine();
     syncKnownNote(next.matchCount);
@@ -2897,6 +2998,7 @@ export function renderSongs(view, options = {}) {
       const letter = jump.dataset.bandJump;
       const target = letter ? listEl.querySelector(`.band-group[data-band-letter="${letter}"]`) : null;
       if (target) target.scrollIntoView({ block: 'start', inline: 'nearest', behavior: 'auto' });
+      else if (letter && listEl.dataset.bandRenderState === 'building') pendingBandJump = letter;
       return;
     }
     const btn = event.target.closest('[data-song-fav]');
@@ -2928,9 +3030,13 @@ export function renderSongs(view, options = {}) {
   syncChordNote(initial.matchCount);
   syncBandSearch(initial);
   renderRecentSearches();
+  startBandChunks(initial.bandPlan);
 
   return () => {
     ALL_SONGS_PAGE_STATE = null;
+    cancelBandChunks();
+    listEl.removeEventListener('toggle', onBandToggle, true);
+    listEl.removeEventListener('click', onBandSummaryClick);
     window.removeEventListener('storage', onKnownStorage);
     window.removeEventListener('loud:known-chords', onKnownChange);
     bandRandomBtns.forEach((button) => button.removeEventListener('click', pickRandomBand));

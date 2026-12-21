@@ -1,6 +1,6 @@
 // Shared pieces of HTML used by more than one screen.
 
-import { easyChordFor, resolveChord } from './data.js';
+import { easyChordFor, resolveChord } from './core-data.js';
 import { chordDiagram } from './diagrams.js';
 import { icon } from './icons.js';
 

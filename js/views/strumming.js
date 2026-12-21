@@ -1,7 +1,7 @@
 // Strumming Patterns: pick a pattern, watch the arrows, and play along.
 // Uses the shared metronome click. No guitar and no microphone are needed.
 
-import { getSong } from '../data.js';
+import { getSong } from '../song-data.js';
 import { store } from '../store.js';
 import { detailTopbar, esc } from '../ui.js';
 import { icon } from '../icons.js';

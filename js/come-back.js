@@ -1,7 +1,7 @@
 // Old songs to revisit. Reads only loud.songOpened.v1 and loud.songPractice.v1.
 // This file never writes to storage.
 
-import { SONGS } from './data.js';
+import { SONGS } from './song-data.js';
 
 const OPENED_KEY = 'loud.songOpened.v1';
 const PRACTICE_KEY = 'loud.songPractice.v1';

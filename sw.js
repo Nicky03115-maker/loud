@@ -34,7 +34,8 @@
 // v372 adds 100 new rock songs in song batch 144 (song expansion 146).
 // v373 adds a Chord review card on the Chords page with known chords by last played date.
 // v374 adds 100 new rock songs in song batch 145 (song expansion 147).
-const CACHE_VERSION = 'loud-shell-v374';
+// v375 loads pages and song data on demand, chunks chord cards and band rows, and preloads the shell.
+const CACHE_VERSION = 'loud-shell-v375';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -77,6 +78,7 @@ const APP_SHELL = [
   './js/back-to-top.js',
   './js/chord-library.js',
   './js/chord-of-day.js',
+  './js/small-hand.js',
   './js/chord-warmups.js',
   './js/chord-listener.js',
   './js/chord-preview.js',
@@ -88,7 +90,9 @@ const APP_SHELL = [
   './js/capo-helper.js',
   './js/progression-builder.js',
   './js/daily-plan.js',
+  './js/core-data.js',
   './js/data.js',
+  './js/date-key.js',
   './js/diagrams.js',
   './js/drum-beat.js',
   './js/drill.js',
@@ -99,6 +103,7 @@ const APP_SHELL = [
   './js/goals.js',
   './js/icons.js',
   './js/lane-engine.js',
+  './js/lane-lessons.js',
   './js/lesson-beginner.js',
   './js/lesson-grade5.js',
   './js/lesson-grade6.js',
@@ -115,6 +120,7 @@ const APP_SHELL = [
   './js/sing-lab.js',
   './js/shop.js',
   './js/sound.js',
+  './js/song-data.js',
   './js/song-catalog.js',
   './js/song-loop.js',
   './js/section-timer.js',

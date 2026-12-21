@@ -1,7 +1,7 @@
 // App shell: bottom tabs, hash router, and page cleanup.
+// Each page module loads only when its route opens, so the first screen
+// does not parse lesson, song, chart or tool code it does not use.
 
-import { getLesson, getSong } from './data.js';
-import { getRiff } from './riff-course.js';
 import { icon } from './icons.js';
 import { topbar } from './ui.js';
 import { showToast } from './toast.js';
@@ -9,39 +9,6 @@ import { initUpdateNotice } from './update-notice.js';
 import { initBackToTop } from './back-to-top.js';
 import { installTapSounds } from './sound.js';
 import { store } from './store.js';
-import { renderLearn, renderLesson } from './views/learn.js';
-import { renderRiffLesson } from './views/riffs.js';
-import { renderTools } from './views/tools.js';
-import { renderSongs, renderSong, renderBand, getBand } from './views/songs.js';
-import { renderSongPractice } from './views/song-practice.js';
-import { renderSongFinder } from './views/song-finder.js';
-import { renderSing } from './views/sing.js';
-import { renderMe } from './views/me.js';
-import { renderMyProgress } from './views/my-progress.js';
-import { renderShop } from './views/shop.js';
-import { renderGoals } from './views/goals.js';
-import { renderSetlist } from './views/setlist.js';
-import { renderCalibrationHub, renderTunerCalibration, renderChordCalibration } from './views/calibration.js';
-import { renderGear } from './views/gear.js';
-import { renderBadges } from './views/badges.js';
-import { renderChordTrainer } from './views/trainer.js';
-import { renderChordChanges } from './views/chord-changes.js';
-import { renderCommonChordChanges } from './views/common-chord-changes.js';
-import { renderChordQuiz } from './views/chord-quiz.js';
-import { renderFretboard } from './views/fretboard.js';
-import { renderScales } from './views/scales.js';
-import { renderStrumming } from './views/strumming.js';
-import { renderRhythmTap } from './views/rhythm-tap.js';
-import { renderEarTraining } from './views/ear-training.js';
-import { renderChordsByEar } from './views/chords-by-ear.js';
-import { renderProgressionBuilder } from './views/progression-builder.js';
-import { renderPracticeTimer } from './views/practice-timer.js';
-import { renderWarmups } from './views/warmups.js';
-import { renderCapo } from './views/capo.js';
-import { renderToday } from './views/today.js';
-import { renderGame } from './views/game.js';
-import { renderLaneHub, renderLane } from './views/lane.js';
-import { getLaneChart } from './lane-engine.js';
 import { initWakeLock, setWakeRoute } from './wake-lock.js';
 
 const TABS = [
@@ -191,20 +158,32 @@ function renderMissing() {
   return { title: 'Not found', tab: 'learn' };
 }
 
-function renderRoute() {
+let routeToken = 0;
+
+async function loadRoute(...paths) {
+  return Promise.all(paths.map((path) => import(path)));
+}
+
+async function renderRoute() {
   if (cleanup) {
     try { cleanup(); } catch { /* cleanup should never block the next page */ }
     cleanup = null;
   }
 
+  const token = ++routeToken;
+  const stale = () => token !== routeToken;
   const route = parseRoute();
   let title = 'LOUD';
   let assignedCleanup = null;
 
   if (route.name === 'today') {
+    const [, { renderToday }] = await loadRoute('./song-data.js', './views/today.js');
+    if (stale()) return;
     assignedCleanup = renderToday(view);
     title = "Today's practice";
   } else if (route.name === 'lesson') {
+    const [{ getLesson }, { renderLesson }] = await loadRoute('./data.js', './views/learn.js');
+    if (stale()) return;
     const lesson = getLesson(route.id);
     if (lesson) {
       assignedCleanup = renderLesson(view, lesson);
@@ -213,6 +192,8 @@ function renderRoute() {
       ({ title } = renderMissing());
     }
   } else if (route.name === 'riff') {
+    const [{ getRiff }, { renderRiffLesson }] = await loadRoute('./riff-course.js', './views/riffs.js');
+    if (stale()) return;
     const riff = getRiff(route.id);
     if (riff) {
       assignedCleanup = renderRiffLesson(view, riff);
@@ -221,45 +202,73 @@ function renderRoute() {
       ({ title } = renderMissing());
     }
   } else if (route.name === 'chordChanges') {
+    const [{ renderChordChanges }] = await loadRoute('./views/chord-changes.js');
+    if (stale()) return;
     assignedCleanup = renderChordChanges(view, { pairId: route.pairId || '' });
     title = 'Chord Change Challenge';
   } else if (route.name === 'commonChordChanges') {
+    const [{ renderCommonChordChanges }] = await loadRoute('./views/common-chord-changes.js');
+    if (stale()) return;
     renderCommonChordChanges(view);
     title = 'Most common chord changes';
   } else if (route.name === 'chordTrainer') {
+    const [{ renderChordTrainer }] = await loadRoute('./views/trainer.js');
+    if (stale()) return;
     assignedCleanup = renderChordTrainer(view, { pairA: route.pairA, pairB: route.pairB });
     title = 'Chord Change Trainer';
   } else if (route.name === 'chordQuiz') {
+    const [{ renderChordQuiz }] = await loadRoute('./views/chord-quiz.js');
+    if (stale()) return;
     assignedCleanup = renderChordQuiz(view);
     title = 'Chord Quiz';
   } else if (route.name === 'strumming') {
+    const [{ renderStrumming }] = await loadRoute('./views/strumming.js');
+    if (stale()) return;
     assignedCleanup = renderStrumming(view);
     title = 'Strumming Patterns';
   } else if (route.name === 'rhythmTap') {
+    const [{ renderRhythmTap }] = await loadRoute('./views/rhythm-tap.js');
+    if (stale()) return;
     assignedCleanup = renderRhythmTap(view);
     title = 'Rhythm Tap';
   } else if (route.name === 'earTraining') {
+    const [{ renderEarTraining }] = await loadRoute('./views/ear-training.js');
+    if (stale()) return;
     assignedCleanup = renderEarTraining(view);
     title = 'Ear Training';
   } else if (route.name === 'chordsByEar') {
+    const [{ renderChordsByEar }] = await loadRoute('./views/chords-by-ear.js');
+    if (stale()) return;
     assignedCleanup = renderChordsByEar(view);
     title = 'Chords by Ear';
   } else if (route.name === 'progressions') {
+    const [{ renderProgressionBuilder }] = await loadRoute('./views/progression-builder.js');
+    if (stale()) return;
     assignedCleanup = renderProgressionBuilder(view);
     title = 'Chord Progression Builder';
   } else if (route.name === 'practiceTimer') {
+    const [{ renderPracticeTimer }] = await loadRoute('./views/practice-timer.js');
+    if (stale()) return;
     assignedCleanup = renderPracticeTimer(view);
     title = 'Practice Timer';
   } else if (route.name === 'warmups') {
+    const [{ renderWarmups }] = await loadRoute('./views/warmups.js');
+    if (stale()) return;
     assignedCleanup = renderWarmups(view);
     title = 'Finger Warm-Ups';
   } else if (route.name === 'capo') {
+    const [{ renderCapo }] = await loadRoute('./views/capo.js');
+    if (stale()) return;
     renderCapo(view);
     title = 'Capo Helper';
   } else if (route.name === 'laneHub') {
+    const [{ renderLaneHub }] = await loadRoute('./views/lane.js');
+    if (stale()) return;
     renderLaneHub(view);
     title = 'Scrolling lane';
   } else if (route.name === 'lane') {
+    const [{ getLaneChart }, { renderLane }] = await loadRoute('./lane-engine.js', './views/lane.js');
+    if (stale()) return;
     const chart = getLaneChart(route.laneKind, route.laneId);
     if (chart) {
       assignedCleanup = renderLane(view, chart);
@@ -268,24 +277,38 @@ function renderRoute() {
       ({ title } = renderMissing());
     }
   } else if (route.name === 'fretboard') {
+    const [{ renderFretboard }] = await loadRoute('./views/fretboard.js');
+    if (stale()) return;
     assignedCleanup = renderFretboard(view);
     title = 'Fretboard map';
   } else if (route.name === 'scales') {
+    const [{ renderScales }] = await loadRoute('./views/scales.js');
+    if (stale()) return;
     assignedCleanup = renderScales(view);
     title = 'Scale Explorer';
   } else if (route.name === 'tools') {
+    const [{ renderTools }] = await loadRoute('./views/tools.js');
+    if (stale()) return;
     assignedCleanup = renderTools(view, route.tool);
     title = 'Tools';
   } else if (route.name === 'songFinder') {
+    const [{ renderSongFinder }] = await loadRoute('./views/song-finder.js');
+    if (stale()) return;
     renderSongFinder(view);
     title = 'Songs I can play now';
   } else if (route.name === 'songs') {
+    const [, { renderSongs }] = await loadRoute('./song-data.js', './views/songs.js');
+    if (stale()) return;
     assignedCleanup = renderSongs(view, { chordFilter: route.chord || null });
     title = 'Songs';
   } else if (route.name === 'bands') {
+    const [, { renderSongs }] = await loadRoute('./song-data.js', './views/songs.js');
+    if (stale()) return;
     assignedCleanup = renderSongs(view, { initialView: 'bands' });
     title = 'Bands';
   } else if (route.name === 'band') {
+    const [, { getBand, renderBand }] = await loadRoute('./song-data.js', './views/songs.js');
+    if (stale()) return;
     const band = getBand(route.id);
     if (band) {
       assignedCleanup = renderBand(view, band);
@@ -294,9 +317,13 @@ function renderRoute() {
       ({ title } = renderMissing());
     }
   } else if (route.name === 'setlist') {
+    const [{ renderSetlist }] = await loadRoute('./views/setlist.js');
+    if (stale()) return;
     assignedCleanup = renderSetlist(view);
     title = 'My setlist';
   } else if (route.name === 'song') {
+    const [{ getSong }, { renderSong }] = await loadRoute('./song-data.js', './views/songs.js');
+    if (stale()) return;
     const song = getSong(route.id);
     if (song) {
       assignedCleanup = renderSong(view, song, { setMode: Boolean(route.setMode) });
@@ -305,6 +332,8 @@ function renderRoute() {
       ({ title } = renderMissing());
     }
   } else if (route.name === 'songPractice') {
+    const [{ getSong }, { renderSongPractice }] = await loadRoute('./song-data.js', './views/song-practice.js');
+    if (stale()) return;
     const song = getSong(route.id);
     if (song) {
       assignedCleanup = renderSongPractice(view, song);
@@ -313,47 +342,73 @@ function renderRoute() {
       ({ title } = renderMissing());
     }
   } else if (route.name === 'sing') {
+    const [{ renderSing }] = await loadRoute('./views/sing.js');
+    if (stale()) return;
     assignedCleanup = renderSing(view);
     title = 'Sing';
   } else if (route.name === 'myProgress') {
+    const [{ renderMyProgress }] = await loadRoute('./views/my-progress.js');
+    if (stale()) return;
     renderMyProgress(view);
     title = 'My progress';
   } else if (route.name === 'goals') {
+    const [{ renderGoals }] = await loadRoute('./views/goals.js');
+    if (stale()) return;
     assignedCleanup = renderGoals(view);
     title = 'My goals';
   } else if (route.name === 'shop') {
+    const [{ renderShop }] = await loadRoute('./views/shop.js');
+    if (stale()) return;
     renderShop(view);
     title = 'Shop';
   } else if (route.name === 'me') {
+    const [{ renderMe }] = await loadRoute('./views/me.js');
+    if (stale()) return;
     renderMe(view);
     title = 'Me';
   } else if (route.name === 'calibration') {
+    const [{ renderCalibrationHub }] = await loadRoute('./views/calibration.js');
+    if (stale()) return;
     renderCalibrationHub(view);
     title = 'Calibration';
   } else if (route.name === 'calTuner') {
+    const [{ renderTunerCalibration }] = await loadRoute('./views/calibration.js');
+    if (stale()) return;
     assignedCleanup = renderTunerCalibration(view);
     title = 'Tuner calibration';
   } else if (route.name === 'calChords') {
+    const [{ renderChordCalibration }] = await loadRoute('./views/calibration.js');
+    if (stale()) return;
     assignedCleanup = renderChordCalibration(view);
     title = 'Chord calibration';
   } else if (route.name === 'gear') {
+    const [{ renderGear }] = await loadRoute('./views/gear.js');
+    if (stale()) return;
     renderGear(view);
     title = 'My gear';
   } else if (route.name === 'badges') {
+    const [{ renderBadges }] = await loadRoute('./views/badges.js');
+    if (stale()) return;
     assignedCleanup = renderBadges(view);
     title = 'Badges';
   } else if (route.name === 'game') {
+    const [{ renderGame }] = await loadRoute('./views/game.js');
+    if (stale()) return;
     assignedCleanup = renderGame(view);
     title = 'Riff Rush';
   } else if (route.name === 'learn') {
+    const [{ renderLearn }] = await loadRoute('./views/learn.js');
+    if (stale()) return;
     renderLearn(view);
     title = 'Learn guitar';
   } else {
     ({ title } = renderMissing());
   }
 
+  if (stale()) return;
   cleanup = typeof assignedCleanup === 'function' ? assignedCleanup : null;
   view.dataset.route = route.name;
+  view.dataset.routeHash = window.location.hash || '#/learn';
   setWakeRoute(route);
   const showBackToTop = route.name === 'songs'
     || route.name === 'bands'

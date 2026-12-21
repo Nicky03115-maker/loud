@@ -9,7 +9,7 @@ import { createDrill, drillMarkup, formatDrillTime } from '../drill.js';
 import { showToast } from '../toast.js';
 import { playSuccess } from '../sound.js';
 import { stepListenMarkup, listenCoachMarkup, setupLessonListening } from '../lesson-listen.js';
-import { hasLaneForLesson } from '../lane-engine.js';
+import { hasLaneForLesson } from '../lane-lessons.js';
 import { getDailyChallenge, getExtras, recordDailyChallenge, recordLessonDone, recordTodayComplete, RIFF_COINS } from '../extras.js';
 import { getToday, todayDoneCount, todayNextStep, TODAY_STEP_LABELS, TODAY_TOTAL } from '../today.js';
 import { bindLessonPrint, lessonPrintButtonMarkup } from '../lesson-print.js';

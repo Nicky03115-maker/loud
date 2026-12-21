@@ -2,7 +2,8 @@
 // Data lives in loud.goals.v1 as active goals with start values and done goals with a date.
 // Old or broken data is ignored, so the page still works.
 
-import { LESSONS, getSong } from './data.js';
+import { LESSONS } from './data.js';
+import { getSong } from './song-data.js';
 import { buildPracticeSections } from './song-practice.js';
 import { recordGoalDone } from './extras.js';
 

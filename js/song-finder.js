@@ -3,7 +3,7 @@
 // Chord roots use the same spelling rules as the rest of the app.
 // Slash chords count as their base chord (C/E counts as C). N.C. is ignored.
 
-import { SONGS } from './data.js';
+import { SONGS } from './song-data.js';
 import { CHORD_LIBRARY } from './chord-library.js';
 import { baseChordName, normalizeChordName, songChordNames } from './song-tools.js';
 

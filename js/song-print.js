@@ -2,7 +2,7 @@
 // Builds a clean print-only view and a plain .txt file. Chords only.
 // No lyrics, no rewards, no microphone, no coins.
 
-import { easyChordFor } from './data.js';
+import { easyChordFor } from './core-data.js';
 import { chordDiagram } from './diagrams.js';
 import { esc } from './ui.js';
 import { icon } from './icons.js';

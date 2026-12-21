@@ -3,7 +3,7 @@
 // the song list and every song page use the same simple rules.
 
 import { CHORD_LIBRARY } from './chord-library.js';
-import { CHORDS, EASY_SHAPES, resolveChord } from './data.js';
+import { CHORDS, EASY_SHAPES, resolveChord } from './core-data.js';
 
 const LIB_BY_NAME = new Map(CHORD_LIBRARY.map((chord) => [chord.name, chord]));
 const ROOT_PC = {

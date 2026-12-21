@@ -1,7 +1,7 @@
 // Songs that use a chord. Uses the same loose chord names as the
 // "Chords I know" filter and builds the lookup once for the session.
 
-import { SONGS } from './data.js';
+import { SONGS } from './song-data.js';
 import { chartChordDetails, looseChordName } from './known-chords-filter.js';
 
 export const CHORD_SONG_LIMIT = 10;

@@ -6,7 +6,7 @@
 import { CHORD_LIBRARY } from './chord-library.js';
 import { chordDiagram } from './diagrams.js';
 import { chordKnownInList, readSavedKnownChordList } from './known-chords-filter.js';
-import { dayKey } from './extras.js';
+import { dayKey } from './date-key.js';
 import { esc } from './ui.js';
 import { icon } from './icons.js';
 

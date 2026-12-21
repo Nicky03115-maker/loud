@@ -1,6 +1,6 @@
 // My setlist: one saved list of songs, with search, order and set mode links.
 
-import { SONGS } from '../data.js';
+import { SONGS } from '../song-data.js';
 import { store } from '../store.js';
 import { detailTopbar, esc } from '../ui.js';
 import { icon } from '../icons.js';

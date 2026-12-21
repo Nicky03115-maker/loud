@@ -1,7 +1,7 @@
 // Chord Change Trainer data and small helpers.
 // Two chords, one steady click, and 60 seconds to practise the change.
 
-import { CHORDS, EASY_SHAPES } from './data.js';
+import { CHORDS, EASY_SHAPES } from './core-data.js';
 import { CHORD_LIBRARY } from './chord-library.js';
 
 export const TRAINER_ROUND_MS = 60000;

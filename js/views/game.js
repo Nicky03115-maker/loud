@@ -1,7 +1,7 @@
 // Riff Rush: a 45-second tap arcade game drawn in code.
 // Free to play. Every hit is worth 1 point and 1 coin, with no daily cap. All stats save on this phone.
 
-import { SONGS } from '../data.js';
+import { SONGS } from '../song-data.js';
 import { detailTopbar, esc } from '../ui.js';
 import { icon } from '../icons.js';
 import { GAME_HIT_COINS, GAME_HIT_POINTS, GAME_SECONDS, RIFF_LEVELS, getExtras, recordGameRun, riffLevel } from '../extras.js';

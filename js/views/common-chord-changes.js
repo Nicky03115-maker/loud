@@ -2,7 +2,7 @@
 // appear most across the library, each with shapes and a trainer preset link.
 // No saved state, coins or badges. The counts use the same rule as song tips.
 
-import { SONGS } from '../data.js';
+import { SONGS } from '../song-data.js';
 import { trainerChordByName } from '../chord-trainer.js';
 import { chordDiagram } from '../diagrams.js';
 import { icon } from '../icons.js';

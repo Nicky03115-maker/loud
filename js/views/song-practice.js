@@ -1,6 +1,6 @@
 // Practice mode for one song: pick a section, hear the click, play along.
 
-import { resolveChord } from '../data.js';
+import { resolveChord } from '../core-data.js';
 import { store } from '../store.js';
 import { detailTopbar, esc } from '../ui.js';
 import { icon } from '../icons.js';

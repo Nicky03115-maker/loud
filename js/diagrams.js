@@ -2,7 +2,7 @@
 // The same drawing is used in lessons, the chord library and song pages.
 // In left-handed mode the whole diagram is mirrored so the thick string is on the right.
 
-import { STANDARD_TUNING } from './data.js';
+import { STANDARD_TUNING } from './core-data.js';
 import { store } from './store.js';
 
 const STRINGS = 6;
