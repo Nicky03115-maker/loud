@@ -1,0 +1,58 @@
+name: Publish LOUD pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v362 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/wrAxhsz4EH36/loud-v362.tar.gz" -o /tmp/page.html
+          grep -q "loud-v362.tar.gz" /tmp/page.html
+          DIRECT=$(grep -oE 'https://tmpfiles\.org/dl/[^"]*loud-v362\.tar\.gz' /tmp/page.html | head -n 1)
+          test -n "$DIRECT"
+          curl -L --fail -s "$DIRECT" -o /tmp/loud-v362.tar.gz
+          echo "fa7438bf0c9e0482f5b990597aaa62f5  /tmp/loud-v362.tar.gz" | md5sum -c -
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v362.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f js/views/songs.js
+          test -f css/tools-songs.css
+          test -f js/song-expansion141-defs.js
+          test -f js/song-expansion141-charts.js
+          grep -qF "EXPANSION141_DEFS" js/song-catalog.js
+          grep -qF "EXPANSION141_CHARTS" js/song-full-charts.js
+          grep -qF "EXPANSION141_DEFS" js/views/songs.js
+          grep -qF "loud-shell-v362" sw.js
+          ! grep -qF "loud-shell-v361" sw.js
+          test "$(grep -c "^  '\\./" sw.js)" -eq 441
+          grep -qF "const SONG_PAGE_SIZE = 50;" js/views/songs.js
+          grep -qF "data-song-show-more" js/views/songs.js
+          grep -qF "data-song-showing" js/views/songs.js
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 443
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v362"
+          git push origin HEAD:main
