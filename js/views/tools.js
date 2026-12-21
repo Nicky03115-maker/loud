@@ -18,8 +18,7 @@ import { showToast } from '../toast.js';
 import { playTimerChime } from '../sound.js';
 import { addPracticeSession, formatClock } from '../practice-timer.js';
 import { recordManualPracticeDay } from '../extras.js';
-import { chartChordNames, chordIdForKnown, chordKnownInList, looseChordName, readActiveKnownChordList } from '../known-chords-filter.js';
-import { chordUnlockInfo, chordUnlockLine, getChordUnlocks, knownChordSignature, prepareChordUnlockCounts } from '../chord-unlocks.js';
+import { chartChordNames, chordIdForKnown, chordKnownInList, knownChordSet, looseChordName, readActiveKnownChordList } from '../known-chords-filter.js';
 import { bindChordPrint, chordPrintButtonMarkup } from '../chord-print.js';
 import { isSmallHandChord } from '../chord-of-day.js';
 import { CHORD_WARMUPS } from '../chord-warmups.js';
@@ -506,6 +505,26 @@ function topSongChordsMarkup() {
     </section>`;
 }
 
+let chordUnlockApi = null;
+let chordUnlockLoadPromise = null;
+
+function knownUnlockSignature(list) {
+  return [...knownChordSet(list)].sort().join('|');
+}
+
+// Load the unlock counter only when the Chords page needs it. It is not part
+// of the first-paint module graph and does not load on other pages.
+function loadChordUnlockApi() {
+  if (chordUnlockApi) return Promise.resolve(chordUnlockApi);
+  if (!chordUnlockLoadPromise) {
+    chordUnlockLoadPromise = import('../chord-unlocks.js').then((mod) => {
+      chordUnlockApi = mod;
+      return mod;
+    });
+  }
+  return chordUnlockLoadPromise;
+}
+
 function nextChordCardMarkup(unlockResult = null) {
   if (!unlockResult) {
     return `
@@ -526,7 +545,7 @@ function nextChordCardMarkup(unlockResult = null) {
   }
   const chord = top.chord;
   const shape = chordShapes(chord)[0];
-  const countLine = chordUnlockLine(top.count);
+  const countLine = chordUnlockApi.chordUnlockLine(top.count);
   const state = unlockResult.known.size === 0 ? 'first' : 'next';
   return `
     <section class="lib-next-chord" data-next-chord data-next-chord-state="${esc(state)}" data-next-chord-chord="${esc(chord.name)}" data-next-chord-id="${esc(chord.id)}" aria-labelledby="next-chord-title">
@@ -606,7 +625,7 @@ function barreNote(shape) {
 
 function chordCardHTML(chord, marks, known = false, practiceChordId = '', savedShapes = store.getChordShapes(), unlockResult = null) {
   const shapes = chordShapes(chord);
-  const unlockInfo = chordUnlockInfo(chord, unlockResult);
+  const unlockInfo = chordUnlockApi && unlockResult ? chordUnlockApi.chordUnlockInfo(chord, unlockResult) : null;
   const ways = shapes.length === 1 ? '1 way' : `${shapes.length} ways`;
   const starred = Boolean(marks.starred[chord.id]);
   const learned = Boolean(marks.learned[chord.id]);
@@ -622,7 +641,7 @@ function chordCardHTML(chord, marks, known = false, practiceChordId = '', savedS
         <div class="lib-chord-title">
           <h3>${esc(chord.name)}</h3>
           <p class="lib-chord-full">${esc(chord.full)}</p>
-          <p class="lib-chord-unlocks" data-chord-unlocks="${esc(chord.id)}"${unlockInfo ? '' : ' hidden'}>${unlockInfo ? esc(chordUnlockLine(unlockInfo.count)) : ''}</p>
+          <p class="lib-chord-unlocks" data-chord-unlocks="${esc(chord.id)}"${unlockInfo ? '' : ' hidden'}>${unlockInfo && chordUnlockApi ? esc(chordUnlockApi.chordUnlockLine(unlockInfo.count)) : ''}</p>
           <p class="lib-learn-next" data-learn-next="${esc(chord.id)}"${unlockInfo && unlockInfo.isTop ? '' : ' hidden'}>Learn this next</p>
         </div>
         <button type="button" class="lib-practice-reveal" data-chord-reveal="${esc(chord.id)}" aria-label="Show chord name">Tap to show name</button>
@@ -720,7 +739,7 @@ function chordGroupsHTML(chords, marks, knownEmpty = false, practiceChordId = ''
       </div>`;
   }
   const knownList = readActiveKnownChordList();
-  const unlockResult = getChordUnlocks(knownList);
+  const unlockResult = chordUnlockApi ? chordUnlockApi.getChordUnlocks(knownList) : null;
   return CHORD_CATEGORIES.map((category) => {
     const group = chords.filter((chord) => chordCategory(chord) === category.id);
     if (!group.length) return '';
@@ -876,7 +895,7 @@ function chordsMarkup() {
         <p class="eyebrow">Chord library</p>
         <h2>${CHORD_LIBRARY_STATS.names} chords · ${CHORD_LIBRARY_STATS.shapes} shapes</h2>
         <p class="lib-easy-line" data-chord-easy-line><strong>Every chord has an easy way to play it</strong> · <span data-chord-easy-count>${CHORD_LIBRARY_STATS.easyChords} of ${CHORD_LIBRARY_STATS.names} chords have an Easy way</span></p>
-        <div data-next-chord-slot>${nextChordCardMarkup(getChordUnlocks(readActiveKnownChordList()))}</div>
+        <div data-next-chord-slot>${nextChordCardMarkup(chordUnlockApi ? chordUnlockApi.getChordUnlocks(readActiveKnownChordList()) : null)}</div>
         <p class="section-copy">Every root note in ${CHORD_LIBRARY_STATS.types} chord types. Groups: open, barre, power and the rest. Each card gives real ways to play it. Easy way marks the easiest shape for beginners and always comes first. Use the fingering buttons to switch, or tap a shape to hear it and see its notes. Barre shapes show which finger to lay flat and where. Strings run from <span data-lib-handed-strings>${lefty ? 'thin e on the left to thick E on the right' : 'thick E on the left to thin e on the right'}</span>.</p>
         <div class="finger-legend" role="group" aria-label="Finger labels and diagram key">
           <span><b>T</b> thumb</span>
@@ -1019,7 +1038,7 @@ function setupChordLibrary(view) {
     if (info) {
       if (line) {
         line.hidden = false;
-        line.textContent = chordUnlockLine(info.count);
+        line.textContent = chordUnlockApi ? chordUnlockApi.chordUnlockLine(info.count) : '';
       }
       if (hint) hint.hidden = !info.isTop;
       card.classList.toggle('is-learn-next', Boolean(info.isTop));
@@ -1035,13 +1054,13 @@ function setupChordLibrary(view) {
 
   function applyUnlockCounts(result) {
     if (!result || chordLibraryDisposed || !panel.isConnected) return;
-    if (result.signature !== knownChordSignature(readActiveKnownChordList())) return;
+    if (!chordUnlockApi || result.signature !== knownUnlockSignature(readActiveKnownChordList())) return;
     unlockFillToken += 1;
     const token = unlockFillToken;
     const cards = Array.from(holder.querySelectorAll('[data-chord-card]'));
     const items = cards.map((card) => {
       const chord = libraryChord(card.dataset.chordCard);
-      return { card, info: chord ? chordUnlockInfo(chord, result) : null };
+      return { card, info: chord ? chordUnlockApi.chordUnlockInfo(chord, result) : null };
     });
     const ordered = items.slice().sort((a, b) => {
       if (a.info && b.info) return b.info.count - a.info.count;
@@ -1073,27 +1092,41 @@ function setupChordLibrary(view) {
   function ensureUnlockCounts() {
     if (chordLibraryDisposed || !panel.isConnected) return;
     const knownList = readActiveKnownChordList();
-    const signature = knownChordSignature(knownList);
+    const signature = knownUnlockSignature(knownList);
     holder.dataset.unlockState = 'pending';
     if (pendingUnlockSignature === signature) return;
     pendingUnlockSignature = signature;
     const seq = ++unlockRequestSeq;
-    prepareChordUnlockCounts(knownList).then((result) => {
+    loadChordUnlockApi().then((api) => {
       if (chordLibraryDisposed || !panel.isConnected || seq !== unlockRequestSeq) return;
-      pendingUnlockSignature = null;
-      if (result.signature !== knownChordSignature(readActiveKnownChordList())) {
-        ensureUnlockCounts();
+      const cached = api.getChordUnlocks(knownList);
+      if (cached) {
+        pendingUnlockSignature = null;
+        if (cached.signature !== knownUnlockSignature(readActiveKnownChordList())) {
+          ensureUnlockCounts();
+          return;
+        }
+        renderNextChord(cached);
+        applyUnlockCounts(cached);
         return;
       }
-      renderNextChord(result);
-      applyUnlockCounts(result);
+      return api.prepareChordUnlockCounts(knownList).then((result) => {
+        if (chordLibraryDisposed || !panel.isConnected || seq !== unlockRequestSeq) return;
+        pendingUnlockSignature = null;
+        if (result.signature !== knownUnlockSignature(readActiveKnownChordList())) {
+          ensureUnlockCounts();
+          return;
+        }
+        renderNextChord(result);
+        applyUnlockCounts(result);
+      });
     }).catch(() => {
       if (seq === unlockRequestSeq) pendingUnlockSignature = null;
     });
   }
 
   function syncUnlocksAfterRender() {
-    const cached = getChordUnlocks(readActiveKnownChordList());
+    const cached = chordUnlockApi ? chordUnlockApi.getChordUnlocks(readActiveKnownChordList()) : null;
     if (cached) {
       pendingUnlockSignature = null;
       unlockRequestSeq += 1;
@@ -1285,7 +1318,7 @@ function setupChordLibrary(view) {
     render();
   }
 
-  function renderNextChord(result = getChordUnlocks(readActiveKnownChordList())) {
+  function renderNextChord(result = chordUnlockApi ? chordUnlockApi.getChordUnlocks(readActiveKnownChordList()) : null) {
     if (nextChordSlot) nextChordSlot.innerHTML = nextChordCardMarkup(result);
   }
 
