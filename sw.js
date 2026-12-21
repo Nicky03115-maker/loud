@@ -26,7 +26,8 @@
 // v364 adds 100 new rock songs in song batch 140 (song expansion 142).
 // v365 moves the Tap tempo button beside the BPM control and settles after 4 taps.
 // v366 adds 100 new rock songs in song batch 141 (song expansion 143).
-const CACHE_VERSION = 'loud-shell-v366';
+// v367 adds a chord-limit filter for easy songs on the Songs page.
+const CACHE_VERSION = 'loud-shell-v367';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

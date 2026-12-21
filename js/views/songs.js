@@ -131,7 +131,7 @@ const BROWSER = {
   bandQuery: '',
   bandPlay: false,
   sort: '',
-  filters: { artist: '', difficulty: '', tuning: '', key: '', status: '', learned: false, favourite: false, new: false, known: false, fewChords: false, recent: false, chord: '' }
+  filters: { artist: '', difficulty: '', tuning: '', key: '', chordLimit: '', status: '', learned: false, favourite: false, new: false, known: false, recent: false, chord: '' }
 };
 
 // Recently added: the newest songs from the latest song-expansion files, newest first.
@@ -412,6 +412,18 @@ function chartChords(song) {
   return [...new Set(song.chords.map((chord) => chord.name))];
 }
 
+// Count the distinct chords in the chart itself. The shared loose chord name
+// ignores repeats, section labels, capo spellings, slash basses, extensions
+// and enharmonic variants such as Db and C#.
+const CHART_CHORD_COUNT_CACHE = new WeakMap();
+function chartChordCount(song) {
+  if (!song) return Number.MAX_SAFE_INTEGER;
+  if (!CHART_CHORD_COUNT_CACHE.has(song)) {
+    CHART_CHORD_COUNT_CACHE.set(song, chartChordNames(song).length);
+  }
+  return CHART_CHORD_COUNT_CACHE.get(song);
+}
+
 function formatDuration(seconds) {
   const total = Math.max(0, Math.round(Number(seconds) || 0));
   const mins = Math.floor(total / 60);
@@ -642,7 +654,7 @@ function closeMatchesHeadingHTML(count, kind) {
 }
 
 function emptyFilters() {
-  return { artist: '', difficulty: '', tuning: '', key: '', status: '', learned: false, favourite: false, new: false, known: false, fewChords: false, recent: false, chord: '' };
+  return { artist: '', difficulty: '', tuning: '', key: '', chordLimit: '', status: '', learned: false, favourite: false, new: false, known: false, recent: false, chord: '' };
 }
 
 const STATUS_FILTERS = new Set(['learning', 'almost', 'got-it']);
@@ -697,7 +709,7 @@ function isStatusEntry(entry, status) {
 
 function hasActiveFilters() {
   const filter = BROWSER.filters;
-  return Boolean(filter.artist || filter.difficulty || filter.tuning || filter.key || filter.status || filter.learned || filter.favourite || filter.new || filter.known || filter.fewChords || filter.recent || filter.chord);
+  return Boolean(filter.artist || filter.difficulty || filter.tuning || filter.key || filter.chordLimit || filter.status || filter.learned || filter.favourite || filter.new || filter.known || filter.recent || filter.chord);
 }
 
 function filterStateActive() {
@@ -709,7 +721,8 @@ function activeFilterCount() {
   let count = BROWSER.query.trim() ? 1 : 0;
   ['artist', 'difficulty', 'tuning', 'key'].forEach((key) => { if (filter[key]) count += 1; });
   if (filter.status) count += 1;
-  ['learned', 'favourite', 'new', 'known', 'fewChords', 'recent'].forEach((key) => { if (filter[key]) count += 1; });
+  ['learned', 'favourite', 'new', 'known', 'recent'].forEach((key) => { if (filter[key]) count += 1; });
+  if (filter.chordLimit) count += 1;
   if (filter.chord) count += 1;
   return count;
 }
@@ -733,8 +746,9 @@ function matchesFilters(entry, filter) {
   if (filter.difficulty) {
     if (!chart || bucketFor(chart) !== filter.difficulty) return false;
   }
-  if (filter.fewChords) {
-    if (!chart || chartChords(chart).length > 3) return false;
+  if (filter.chordLimit) {
+    const limit = Number(filter.chordLimit);
+    if (!chart || !(limit > 0) || chartChordCount(chart) > limit) return false;
   }
   if (filter.tuning) {
     if (!chart) return false;
@@ -780,7 +794,7 @@ function newestFirst(rows) {
 }
 
 function chordCountForSort(entry) {
-  return entry.chart ? chartChords(entry.chart).length : Number.MAX_SAFE_INTEGER;
+  return entry.chart ? chartChordCount(entry.chart) : Number.MAX_SAFE_INTEGER;
 }
 
 // Sort modes from the Songs page control. Empty sort keeps the existing order.
@@ -2447,6 +2461,15 @@ export function renderSongs(view, options = {}) {
               <option value="__none__"${filter.key === '__none__' ? ' selected' : ''}>No key noted</option>
             </select>
           </label>
+          <label class="song-filter-field" for="song-filter-chord-limit">
+            <span class="song-filter-label">Chords in song</span>
+            <select id="song-filter-chord-limit" data-song-filter="chordLimit">
+              <option value=""${filter.chordLimit === '' ? ' selected' : ''}>Any chords</option>
+              <option value="4"${filter.chordLimit === '4' ? ' selected' : ''}>4 chords or fewer</option>
+              <option value="3"${filter.chordLimit === '3' ? ' selected' : ''}>3 chords or fewer</option>
+              <option value="2"${filter.chordLimit === '2' ? ' selected' : ''}>2 chords or fewer</option>
+            </select>
+          </label>
         </div>
         <label class="song-filter-field song-sort-field" for="song-sort" data-song-sort-field>
           <span class="song-filter-label">Sort</span>
@@ -2467,7 +2490,6 @@ export function renderSongs(view, options = {}) {
           <button type="button" class="song-filter-chip${filter.new ? ' is-on' : ''}" data-song-filter-toggle="new" aria-pressed="${filter.new ? 'true' : 'false'}">${icon('bolt')} New</button>
           <button type="button" class="song-filter-chip${filter.recent ? ' is-on' : ''}" data-song-filter-toggle="recent" aria-pressed="${filter.recent ? 'true' : 'false'}">${icon('clock')} Recently added <span class="song-filter-count" data-recent-filter-count>${recentCount}</span></button>
           <button type="button" class="song-filter-chip${filter.known ? ' is-on' : ''}" data-song-filter-toggle="known" aria-pressed="${filter.known ? 'true' : 'false'}">${icon('grid')} Chords I know</button>
-          <button type="button" class="song-filter-chip${filter.fewChords ? ' is-on' : ''}" data-song-filter-toggle="fewChords" aria-pressed="${filter.fewChords ? 'true' : 'false'}">${icon('grid')} Up to 3 chords</button>
         </div>
         <div class="song-filter-foot">
           <span class="song-filter-active" data-filter-active>${activeCount ? `${activeCount} filter${activeCount === 1 ? '' : 's'} on` : 'No filters on'}</span>

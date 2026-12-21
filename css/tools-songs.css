@@ -10535,7 +10535,6 @@ html[data-theme="contrast"] .tool-timer-pick:not(.is-active) small {
   .known-play-line,
   .known-filter-note,
   .song-filter-chip[data-song-filter-toggle='known'],
-  .song-filter-chip[data-song-filter-toggle='fewChords'],
   .song-filter-chip[data-song-filter-toggle='recent'],
   .song-sort-field {
     display: none !important;
