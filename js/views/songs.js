@@ -339,10 +339,13 @@ function songKnownChordsMarkup(song, chartNames = null) {
   const names = chartNames && chartNames.length ? chartNames : songChartChordNames(song);
   if (!names.length) return '';
   const knownList = readSavedKnownChordList();
+  const savedShapes = store.getChordShapes();
   const entries = names.map((name) => {
     const pageId = chordPageIdForName(name);
     const known = pageId ? chordKnownInList(pageId, knownList) : chordKnownInList(name, knownList);
-    return { name, pageId, known };
+    const lib = pageId ? LIB_BY_ID.get(pageId) : null;
+    const hasShape = Boolean(savedShapes[name] || (lib && savedShapes[lib.name]));
+    return { name, pageId, known, hasShape };
   });
   const total = entries.length;
   const knownCount = entries.filter((entry) => entry.known).length;
@@ -357,8 +360,11 @@ function songKnownChordsMarkup(song, chartNames = null) {
     const href = entry.pageId
       ? `#/tools/chords/${encodeURIComponent(entry.pageId)}`
       : '#/tools/chords';
-    const aria = `${entry.name}${entry.known ? ', known' : ''}. Open ${entry.name} chord`;
-    return `<a class="song-know-chip${entry.known ? ' is-known' : ''}" href="${href}" data-song-know-chord="${esc(entry.name)}" data-chord-page="${esc(entry.pageId)}"${entry.known ? ' data-known="true"' : ''} aria-label="${esc(aria)}">${entry.known ? `<span class="song-know-tick" aria-hidden="true">${icon('check')}</span>` : ''}<span>${esc(entry.name)}</span></a>`;
+    const aria = `${entry.name}${entry.known ? ', known' : ''}${entry.hasShape ? ', your shape saved' : ''}. Open ${entry.name} chord`;
+    const shapeMark = entry.hasShape
+      ? `<span class="song-know-shape-dot" data-song-know-shape="${esc(entry.name)}" role="img" aria-label="Your shape saved" title="Your shape saved"></span>`
+      : '';
+    return `<a class="song-know-chip${entry.known ? ' is-known' : ''}" href="${href}" data-song-know-chord="${esc(entry.name)}" data-chord-page="${esc(entry.pageId)}"${entry.known ? ' data-known="true"' : ''} aria-label="${esc(aria)}">${entry.known ? `<span class="song-know-tick" aria-hidden="true">${icon('check')}</span>` : ''}<span>${esc(entry.name)}</span>${shapeMark}</a>`;
   }).join('');
   const unlearned = entries.filter((entry) => !entry.known);
   const unlearnedLine = unlearned.length
@@ -1892,10 +1898,11 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
           addFallback(fallbackMap, shape);
           return shape.name ? capoChordObject(shape.name) : null;
         }).filter(Boolean);
-        usedGrid.innerHTML = chordGrid(refs, { showTuning: false });
+        usedGrid.innerHTML = chordGrid(refs, { showTuning: false, savedShapes: store.getChordShapes() });
       } else {
         usedGrid.innerHTML = chordGrid(transposedChordsForSong(song, offset), {
-          showTuning: Boolean(song.chords.some((chord) => chord.tuning))
+          showTuning: Boolean(song.chords.some((chord) => chord.tuning)),
+          savedShapes: store.getChordShapes()
         });
       }
     }
@@ -3004,6 +3011,7 @@ export function renderSong(view, song, options = {}) {
   const topTag = wasNew ? 'New song' : song.firstWeek ? 'First week' : 'Ready song';
   const leftHanded = store.getLeftHanded();
   const bigChords = Boolean(store.getBigChords());
+  const savedShapes = store.getChordShapes();
   const tabText = leftHanded ? mirrorTab(song.riff.tab) : song.riff.tab;
   const legendText = leftHanded ? mirrorLegend(song.riff.legend) : song.riff.legend;
   const diff = difficultyInfo(song);
@@ -3141,7 +3149,7 @@ export function renderSong(view, song, options = {}) {
           </div>
         </div>
         ${bigChordsMarkup(bigChords)}
-        <div data-chord-grid="used">${chordGrid(chords, { showTuning: Boolean(song.chords.some((chord) => chord.tuning)) })}</div>
+        <div data-chord-grid="used">${chordGrid(chords, { showTuning: Boolean(song.chords.some((chord) => chord.tuning)), savedShapes })}</div>
         ${hardestChordMarkup(song)}
         ${songFingeringsMarkup(song, chords)}
       </section>

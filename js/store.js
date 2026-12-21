@@ -15,6 +15,7 @@ const CHORD_CALIBRATION_KEY = 'loud.chordCalibration.v1';
 const CHORDS_KEY = 'loud.songChords.v1';
 const TUNER_TUNING_KEY = 'loud.tunerTuning.v1';
 const CHORD_MARKS_KEY = 'loud.chordLibraryMarks.v1';
+const CHORD_SHAPE_KEY = 'loud.chordShape.v1';
 const SONG_MARKS_KEY = 'loud.songMarks.v1';
 const SETLIST_KEY = 'loud.setlist.v1';
 export const DEFAULT_SETLIST_NAME = 'My set';
@@ -163,6 +164,25 @@ function readChordMarks() {
     learned: cleanMarkMap(saved && saved.learned),
     starred: cleanMarkMap(saved && saved.starred)
   };
+}
+
+function cleanChordShapeMap(value) {
+  const out = {};
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return out;
+  for (const [name, shapeId] of Object.entries(value)) {
+    if (typeof name !== 'string') continue;
+    const chordName = name.trim();
+    if (!chordName || chordName.length > 24) continue;
+    if (typeof shapeId !== 'string') continue;
+    const fingeringId = shapeId.trim();
+    if (!fingeringId || fingeringId.length > 40) continue;
+    out[chordName] = fingeringId;
+  }
+  return out;
+}
+
+function readChordShapes() {
+  return cleanChordShapeMap(read(CHORD_SHAPE_KEY));
 }
 
 function readSongMarks() {
@@ -633,6 +653,7 @@ let tunerTuning = readTunerTuning();
 let chordCalibration = readChordCalibration();
 let chordSettings = readChordSettings();
 let chordMarks = readChordMarks();
+let chordShapes = readChordShapes();
 let songMarks = readSongMarks();
 let setlist = readSetlist();
 let opened = readOpened();
@@ -918,6 +939,39 @@ export const store = {
     if (on) chordMarks[mapName][name] = true;
     else delete chordMarks[mapName][name];
     return write(CHORD_MARKS_KEY, chordMarks);
+  },
+
+  getChordShapes() {
+    return cleanChordShapeMap(chordShapes);
+  },
+
+  getChordShape(name) {
+    return chordShapes[String(name || '').trim()] || '';
+  },
+
+  setChordShape(name, shapeId) {
+    const chordName = String(name || '').trim();
+    const fingeringId = String(shapeId || '').trim();
+    if (!chordName || chordName.length > 24 || !fingeringId || fingeringId.length > 40) return false;
+    chordShapes = { ...chordShapes, [chordName]: fingeringId };
+    return write(CHORD_SHAPE_KEY, chordShapes);
+  },
+
+  clearChordShape(name) {
+    const chordName = String(name || '').trim();
+    if (!chordName) return false;
+    const next = { ...chordShapes };
+    delete next[chordName];
+    chordShapes = next;
+    if (!Object.keys(chordShapes).length) {
+      try {
+        window.localStorage.removeItem(CHORD_SHAPE_KEY);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+    return write(CHORD_SHAPE_KEY, chordShapes);
   },
 
   getSongMarks() {

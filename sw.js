@@ -12,7 +12,8 @@
 // v350 adds 100 new rock songs in song batch 133 (song expansion 135).
 // v351 aligns warm-up copy in Today and Learn with the guided five-step warm-up.
 // v352 adds 100 new rock songs in song batch 134 (song expansion 136).
-const CACHE_VERSION = 'loud-shell-v352';
+// v353 adds a saved Your shape choice on chord pages and quiet markers on song pages.
+const CACHE_VERSION = 'loud-shell-v353';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

@@ -2030,6 +2030,114 @@ html[data-theme="contrast"] .lib-random-note {
   text-align: center;
 }
 
+.lib-shape-use {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 30px;
+  margin: 6px 0 0;
+  padding: 5px 6px 4px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lib-shape-use.is-on {
+  border-color: var(--orange-hot);
+  background: rgba(255, 90, 31, 0.14);
+  color: var(--ink);
+}
+
+.lib-shape-use:focus-visible,
+.lib-shape-clear:focus-visible {
+  outline: 2px solid var(--orange-hot);
+  outline-offset: 2px;
+}
+
+.lib-shape.is-saved {
+  border-color: var(--orange-hot);
+  background: rgba(255, 90, 31, 0.07);
+}
+
+.lib-shape-your {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  color: var(--orange-hot);
+  font-family: var(--font-display);
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.lib-shape-your-dot {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.lib-shape-saved {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 8px 3px 0;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.lib-shape-saved-line {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.lib-shape-saved-line span {
+  color: var(--ink);
+}
+
+.lib-shape-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 5px 12px 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
 .lib-empty {
   margin-top: 16px;
 }
@@ -2484,6 +2592,16 @@ html[data-theme="contrast"] .lib-random-note {
   width: 12px;
   height: 12px;
   stroke-width: 2.6;
+}
+
+.song-know-shape-dot {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.65;
 }
 
 .song-know-hint {
@@ -3243,6 +3361,10 @@ html[data-theme="contrast"] .song-know-unlearned-link {
   }
   .lib-shape-barre-note {
     font-size: 9.5px;
+  }
+  .lib-shape-use {
+    padding: 5px 3px 4px;
+    font-size: 9px;
   }
   .song-controls {
     grid-template-columns: minmax(0, 1fr);

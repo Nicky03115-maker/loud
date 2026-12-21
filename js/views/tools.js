@@ -416,6 +416,12 @@ function chordShapes(chord) {
   }));
 }
 
+// A stable id for a fingering. Frets run low E to high e; the same shape keeps
+// its id across reloads, keys and left-handed view.
+function shapeFingeringId(shape) {
+  return shape.frets.join(',');
+}
+
 function nextChordHref(chord) {
   return `#/tools/chords/${encodeURIComponent(chord.id)}`;
 }
@@ -602,15 +608,19 @@ function barreNote(shape) {
   return `Barre: finger ${barre.finger} across ${count} ${count === 1 ? 'string' : 'strings'}, ${range}, at fret ${barre.fret}.`;
 }
 
-function chordCardHTML(chord, marks, known = false, practiceChordId = '') {
+function chordCardHTML(chord, marks, known = false, practiceChordId = '', savedShapes = store.getChordShapes()) {
   const shapes = chordShapes(chord);
   const ways = shapes.length === 1 ? '1 way' : `${shapes.length} ways`;
   const starred = Boolean(marks.starred[chord.id]);
   const learned = Boolean(marks.learned[chord.id]);
   const smallHand = isSmallHandChord(chord);
   const practiceCard = chord.id === practiceChordId ? chordPracticeSongsMarkup(chord) : '';
+  const savedShapeId = savedShapes && typeof savedShapes[chord.name] === 'string' ? savedShapes[chord.name] : '';
+  const savedShapeIndex = savedShapeId ? shapes.findIndex((shape) => shapeFingeringId(shape) === savedShapeId) : -1;
+  const hasSavedShape = savedShapeIndex >= 0;
+  const activeIndex = hasSavedShape ? savedShapeIndex : 0;
   return `
-    <article class="lib-chord${starred ? ' is-starred' : ''}${learned ? ' is-learned' : ''}${known ? ' is-known' : ''}${smallHand ? ' is-small-hand' : ''}" data-chord-card="${esc(chord.id)}"${known ? ' data-chord-known="true"' : ''}${shapes.some((shape) => shape.isEasy) ? ' data-chord-easy="true"' : ''}>
+    <article class="lib-chord${starred ? ' is-starred' : ''}${learned ? ' is-learned' : ''}${known ? ' is-known' : ''}${smallHand ? ' is-small-hand' : ''}${hasSavedShape ? ' is-shape-saved' : ''}" data-chord-card="${esc(chord.id)}" data-chord-name="${esc(chord.name)}"${known ? ' data-chord-known="true"' : ''}${shapes.some((shape) => shape.isEasy) ? ' data-chord-easy="true"' : ''}${hasSavedShape ? ` data-chord-shape-saved="${esc(savedShapeId)}"` : ''}>
       <header class="lib-chord-head">
         <div class="lib-chord-title">
           <h3>${esc(chord.name)}</h3>
@@ -630,29 +640,37 @@ function chordCardHTML(chord, marks, known = false, practiceChordId = '') {
       </div>
       <div class="lib-shape-switch" role="group" aria-label="Choose a ${esc(chord.name)} fingering">
         ${shapes.map((shape, shapeIndex) => {
-          const active = shapeIndex === 0;
+          const active = shapeIndex === activeIndex;
           const switchLabel = shapeSwitchLabel(shape, shapeIndex);
           return `<button type="button" class="lib-shape-switch-btn${active ? ' is-active' : ''}${shape.isDefault ? ' is-default' : ''}" data-chord-shape-select="${esc(chord.id)}" data-shape-index="${shapeIndex}" aria-pressed="${active ? 'true' : 'false'}" aria-label="Fingering ${shapeIndex + 1} of ${shapes.length}: ${esc(switchLabel)}">${esc(switchLabel)}</button>`;
         }).join('')}
       </div>
       <div class="lib-shapes">
         ${shapes.map((shape, shapeIndex) => {
-          const active = shapeIndex === 0;
+          const active = shapeIndex === activeIndex;
           const variant = shape.isEasy ? 'Easy' : shape.isFull ? 'Full' : '';
           const positionText = shape.isEasy ? 'Easy way' : shape.position;
+          const shapeId = shapeFingeringId(shape);
+          const isSavedShape = shapeIndex === savedShapeIndex;
           return `
-          <figure class="lib-shape${shape.isEasy ? ' is-easy is-easy-way' : ''}${shape.isFull ? ' is-full' : ''}${shape.isDefault ? ' is-default' : ''}${shape.smallHand ? ' is-small-hand' : ''}${active ? ' is-active' : ''}" data-shape-index="${shapeIndex}"${shape.isEasy ? ' data-easy-shape="true"' : ''}>
+          <figure class="lib-shape${shape.isEasy ? ' is-easy is-easy-way' : ''}${shape.isFull ? ' is-full' : ''}${shape.isDefault ? ' is-default' : ''}${shape.smallHand ? ' is-small-hand' : ''}${isSavedShape ? ' is-saved' : ''}${active ? ' is-active' : ''}" data-shape-index="${shapeIndex}" data-shape-id="${esc(shapeId)}"${shape.isEasy ? ' data-easy-shape="true"' : ''}>
             <figcaption class="lib-shape-pos${variant ? ' has-variant' : ''}">
               ${variant ? `<span class="chord-variant-label${shape.isEasy ? ' is-easy lib-easy-tag' : ' is-default'}"${shape.isEasy ? ' data-easy-tag' : ''}>${variant}</span>` : ''}
               <span class="lib-shape-pos-text">${esc(positionText)}</span>
+              ${isSavedShape ? '<span class="lib-shape-your" data-your-shape-badge><span class="lib-shape-your-dot" aria-hidden="true"></span>Your shape</span>' : ''}
             </figcaption>
             <button type="button" class="lib-shape-play" data-chord-play="${esc(chord.id)}" data-shape-index="${shapeIndex}" aria-label="Play ${esc(chord.name)}, ${esc(shapeSwitchLabel(shape, shapeIndex))}, hear it and see the notes">
               <span class="lib-shape-diagram">${chordDiagram(shape.diagram)}</span>
               <span class="lib-play-hint">${icon('play')} Tap to hear</span>
             </button>
             ${shape.barre ? `<p class="lib-shape-barre-note">${esc(barreNote(shape))}</p>` : ''}
+            <button type="button" class="lib-shape-use${isSavedShape ? ' is-on' : ''}" data-chord-shape-use="${esc(chord.id)}" data-shape-index="${shapeIndex}" data-shape-id="${esc(shapeId)}" aria-pressed="${isSavedShape ? 'true' : 'false'}" aria-label="Use this one for ${esc(chord.name)}: ${esc(shapeSwitchLabel(shape, shapeIndex))}">Use this one</button>
           </figure>`;
         }).join('')}
+      </div>
+      <div class="lib-shape-saved" data-chord-shape-saved-wrap="${esc(chord.id)}"${hasSavedShape ? '' : ' hidden'}>
+        <p class="lib-shape-saved-line"><span data-chord-shape-line="${esc(chord.id)}">${hasSavedShape ? `Your shape for ${esc(chord.name)}.` : ''}</span></p>
+        <button type="button" class="lib-shape-clear" data-chord-shape-clear="${esc(chord.id)}" aria-label="Clear your shape for ${esc(chord.name)}">Clear</button>
       </div>
       <div class="lib-slow-row">
         <button type="button" class="lib-slow-play" data-chord-slow-play="${esc(chord.id)}" aria-pressed="false" aria-label="Play ${esc(chord.name)} slowly, one note at a time from the lowest string to the highest">
@@ -685,7 +703,7 @@ function chordSongsPanelHTML(chord) {
   return `${note}<ul class="lib-songs-list">${rows}</ul>${more}`;
 }
 
-function chordGroupsHTML(chords, marks, knownEmpty = false, practiceChordId = '') {
+function chordGroupsHTML(chords, marks, knownEmpty = false, practiceChordId = '', savedShapes = store.getChordShapes()) {
   if (!chords.length) {
     if (knownEmpty) {
       return `
@@ -713,7 +731,7 @@ function chordGroupsHTML(chords, marks, knownEmpty = false, practiceChordId = ''
           <span class="group-count">${group.length}</span>
         </div>
         <p class="group-note">${esc(category.note)}</p>
-        <div class="lib-chord-list">${group.map((chord) => chordCardHTML(chord, marks, chordKnownInList(chord, knownList), practiceChordId)).join('')}</div>
+        <div class="lib-chord-list">${group.map((chord) => chordCardHTML(chord, marks, chordKnownInList(chord, knownList), practiceChordId, savedShapes)).join('')}</div>
       </section>`;
   }).join('');
 }
@@ -1059,7 +1077,8 @@ function setupChordLibrary(view) {
     const { chords, marks, knownEmpty } = currentMatches();
     const shapes = chordShapeCount(chords);
     const focusId = chordFocusFromHash();
-    holder.innerHTML = chordGroupsHTML(chords, marks, knownEmpty, focusId);
+    const savedShapes = store.getChordShapes();
+    holder.innerHTML = chordGroupsHTML(chords, marks, knownEmpty, focusId, savedShapes);
     if (focusId) {
       const focusedCard = findChordCard(focusId);
       if (focusedCard) {
@@ -1302,6 +1321,43 @@ function setupChordLibrary(view) {
     notesEl.textContent = `${chord.full} · ${shapeWord} notes: ${words.join(', ')}.${barreText}${soundNote}`;
   }
 
+  function applySavedShapeToCard(card, chord, shapes, savedShapeId) {
+    if (!card || !chord) return;
+    const savedIndex = savedShapeId ? shapes.findIndex((shape) => shapeFingeringId(shape) === savedShapeId) : -1;
+    const hasSavedShape = savedIndex >= 0;
+    card.classList.toggle('is-shape-saved', hasSavedShape);
+    if (hasSavedShape) card.dataset.chordShapeSaved = savedShapeId;
+    else delete card.dataset.chordShapeSaved;
+    Array.from(card.querySelectorAll('.lib-shape')).forEach((figure, figureIndex) => {
+      const on = figureIndex === savedIndex;
+      figure.classList.toggle('is-saved', on);
+      const caption = figure.querySelector('.lib-shape-pos');
+      let marker = figure.querySelector('[data-your-shape-badge]');
+      if (on && caption && !marker) {
+        marker = document.createElement('span');
+        marker.className = 'lib-shape-your';
+        marker.setAttribute('data-your-shape-badge', '');
+        const dot = document.createElement('span');
+        dot.className = 'lib-shape-your-dot';
+        dot.setAttribute('aria-hidden', 'true');
+        marker.appendChild(dot);
+        marker.appendChild(document.createTextNode('Your shape'));
+        caption.appendChild(marker);
+      }
+      if (!on && marker) marker.remove();
+    });
+    card.querySelectorAll('[data-chord-shape-use]').forEach((button) => {
+      const on = Number(button.dataset.shapeIndex) === savedIndex;
+      button.classList.toggle('is-on', on);
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const wrap = card.querySelector('[data-chord-shape-saved-wrap]');
+    if (wrap) wrap.hidden = !hasSavedShape;
+    const line = card.querySelector('[data-chord-shape-line]');
+    if (line) line.textContent = hasSavedShape ? `Your shape for ${chord.name}.` : '';
+    selectShape(card, hasSavedShape ? savedIndex : 0);
+  }
+
   function onGroupsClick(event) {
     if (event.target.closest('[data-chord-clear]')) {
       resetFilters();
@@ -1360,6 +1416,34 @@ function setupChordLibrary(view) {
           songsBtn.classList.add('is-open');
           panel.hidden = false;
         }
+      }
+      return;
+    }
+
+    const useShapeBtn = event.target.closest('[data-chord-shape-use]');
+    if (useShapeBtn) {
+      const card = useShapeBtn.closest('[data-chord-card]');
+      const chord = libraryChord(useShapeBtn.dataset.chordShapeUse);
+      if (card && chord) {
+        const shapes = chordShapes(chord);
+        const shapeIndex = Number(useShapeBtn.dataset.shapeIndex) || 0;
+        const shape = shapes[shapeIndex] || shapes[0];
+        if (shape) {
+          const shapeId = shapeFingeringId(shape);
+          store.setChordShape(chord.name, shapeId);
+          applySavedShapeToCard(card, chord, shapes, shapeId);
+        }
+      }
+      return;
+    }
+
+    const clearShapeBtn = event.target.closest('[data-chord-shape-clear]');
+    if (clearShapeBtn) {
+      const card = clearShapeBtn.closest('[data-chord-card]');
+      const chord = libraryChord(clearShapeBtn.dataset.chordShapeClear);
+      if (card && chord) {
+        store.clearChordShape(chord.name);
+        applySavedShapeToCard(card, chord, chordShapes(chord), '');
       }
       return;
     }

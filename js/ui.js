@@ -49,12 +49,17 @@ export function chordTile(ref, options = {}) {
   const chord = resolveChord(ref);
   const easy = easyChordFor(chord);
   const compact = options.compact ? ' is-compact' : '';
+  const savedShapes = options.savedShapes && typeof options.savedShapes === 'object' ? options.savedShapes : null;
+  const savedShape = savedShapes ? (savedShapes[chord.name] || (ref && ref.name ? savedShapes[ref.name] : '')) : '';
+  const shapeMark = savedShape
+    ? `<span class="chord-shape-mark" data-chord-shape-mark="${esc(chord.name)}" role="img" aria-label="Your shape saved" title="Your shape saved"><span class="chord-shape-dot" aria-hidden="true"></span></span>`
+    : '';
   const tuningChip = options.showTuning && chord.tuning
     ? `<span class="chord-tuning">${esc(chord.tuningLabel || 'Special tuning')}</span>`
     : '';
   const head = `
       <div class="chord-head">
-        <h3>${esc(chord.name)}</h3>
+        <h3>${esc(chord.name)}${shapeMark}</h3>
         <span class="chord-full">${esc(chord.full)}</span>
         ${tuningChip}
       </div>`;
