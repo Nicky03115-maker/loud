@@ -38,7 +38,8 @@
 // v376 adds 100 new rock songs in song batch 146 (song expansion 148).
 // v377 improves the Strumming Patterns card with plain pattern names, filled and open arrows, shared tempo and Start/Stop.
 // v378 adds 100 new rock songs in song batch 147 (song expansion 149).
-const CACHE_VERSION = 'loud-shell-v378';
+// v379 improves the Today practice summary card with day names, week totals, best day, streak, month total and one suggestion.
+const CACHE_VERSION = 'loud-shell-v379';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

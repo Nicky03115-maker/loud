@@ -18,7 +18,7 @@ import { getAllSongNotes, SONG_STATUSES } from '../song-notes.js';
 import { SONGS } from '../song-data.js';
 import { CHORD_LIBRARY } from '../chord-library.js';
 import { chordTip, getChordOfDay, shapeLabel } from '../chord-of-day.js';
-import { chartChordNames, chordKnownInList, createKnownChordsMatcher, readKnownChordList, readSavedKnownChordList } from '../known-chords-filter.js';
+import { chartChordNames, chordKnownInList, chordNameForKnown, createKnownChordsMatcher, looseChordName, readActiveKnownChordList, readKnownChordList, readSavedKnownChordList } from '../known-chords-filter.js';
 import { chordDiagram } from '../diagrams.js';
 import { playChordShape, playChordSlowly, stopSlowChord } from '../chord-preview.js';
 import {
@@ -402,73 +402,169 @@ function getTodayWeekSummary(now = new Date()) {
   return { minutes, days: activeDays.size, hasEntries: entries.length > 0 };
 }
 
-function daysPracticedThisMonth(now = new Date()) {
+function getMonthPracticeSummary(now = new Date()) {
   const todayKey = practiceDateKey(now);
   const monthPrefix = todayKey.slice(0, 7);
   const days = new Set();
+  let minutes = 0;
   readPracticeLog().forEach((entry) => {
-    if (entry.date.startsWith(monthPrefix) && entry.date <= todayKey) days.add(entry.date);
+    if (!entry.date.startsWith(monthPrefix) || entry.date > todayKey) return;
+    minutes += entry.minutes;
+    days.add(entry.date);
   });
-  return days.size;
+  return { minutes, days: days.size };
 }
 
 function practiceMonthText(days) {
   return `${days} ${days === 1 ? 'day' : 'days'} practiced this month`;
 }
 
-function todayWeekLine(summary) {
-  if (summary.minutes <= 0) {
-    return summary.hasEntries
-      ? 'No sessions this week yet. Start the timer when you are ready.'
-      : 'No sessions yet. Start the timer when you are ready.';
-  }
-  if (summary.days >= 5) return 'Strong week. Keep the guitar in your hands.';
-  if (summary.minutes >= 60) return 'Over an hour this week. Keep it going.';
-  if (summary.days >= 2) return `${summary.days} days this week. Keep it going.`;
-  return 'Good start this week. Keep it going.';
+function bestDayOfWeek(days) {
+  let best = null;
+  days.forEach((day) => {
+    if (day.minutes > 0 && (!best || day.minutes >= best.minutes)) best = day;
+  });
+  return best;
 }
 
-function practiceStreakView(streak) {
-  if (!streak.hasHistory) return { visible: false, run: '', best: '' };
-  const dayWord = streak.current === 1 ? 'day' : 'days';
-  const bestWord = streak.best === 1 ? 'day' : 'days';
-  const tail = streak.aliveFromYesterday ? '. Practice today to keep it going.' : '';
+function dayNumberFromKey(key) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key || ''));
+  if (!match) return 0;
+  return Math.floor(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])) / 86400000);
+}
+
+// One chord the player knows but has not played for a few days, from saved song practice.
+function chordGapSuggestion(now = new Date()) {
+  const known = readActiveKnownChordList();
+  if (!known.length) return null;
+  const todayKey = practiceDateKey(now);
+  const todayNumber = dayNumberFromKey(todayKey);
+  const lastKeyByChord = new Map();
+  const practice = store.getSongPractice();
+  const practiceSongs = practice && practice.songs && typeof practice.songs === 'object' ? practice.songs : {};
+  const chordsBySong = new Map();
+  for (const [songId, sections] of Object.entries(practiceSongs)) {
+    if (!sections || typeof sections !== 'object') continue;
+    const song = SONG_BY_ID.get(String(songId));
+    if (!song) continue;
+    if (!chordsBySong.has(song.id)) {
+      chordsBySong.set(song.id, new Set((chartChordNames(song) || []).map(looseChordName).filter(Boolean)));
+    }
+    const chords = chordsBySong.get(song.id);
+    if (!chords.size) continue;
+    for (const stamp of Object.values(sections)) {
+      const ms = Number(stamp);
+      if (!Number.isFinite(ms) || ms < 946684800000) continue;
+      const key = practiceDateKey(new Date(ms));
+      if (key > todayKey) continue;
+      chords.forEach((loose) => {
+        if (!lastKeyByChord.has(loose) || lastKeyByChord.get(loose) < key) lastKeyByChord.set(loose, key);
+      });
+    }
+  }
+  let fallbackKey = '';
+  readPracticeLog().forEach((entry) => {
+    if (entry.date <= todayKey && entry.date > fallbackKey) fallbackKey = entry.date;
+  });
+  const seen = new Set();
+  let best = null;
+  for (const raw of known) {
+    const name = chordNameForKnown(raw) || String(raw || '').trim();
+    const loose = looseChordName(name);
+    if (!name || !loose || seen.has(loose)) continue;
+    seen.add(loose);
+    const key = lastKeyByChord.get(loose) || fallbackKey;
+    const days = key ? Math.max(0, todayNumber - dayNumberFromKey(key)) : null;
+    const rank = days === null ? 9999 : days;
+    if (!best || rank > best.rank) best = { name, days, rank };
+  }
+  if (!best || (best.days !== null && best.days < 2)) return null;
+  const text = best.days === null
+    ? `You have not played ${best.name} yet.`
+    : `You have not played ${best.name} in ${best.days} ${best.days === 1 ? 'day' : 'days'}.`;
   return {
-    visible: true,
-    run: `${streak.current} ${dayWord} in a row${tail}`,
-    best: `Best: ${streak.best} ${bestWord}`
+    text,
+    linkText: `Try the ${best.name} songs.`,
+    href: `#/songs?chord=${encodeURIComponent(best.name)}`,
+    target: 'chord'
   };
 }
 
-function todayWeekCardHTML(summary, now = new Date()) {
-  const minWord = summary.minutes === 1 ? 'minute' : 'minutes';
-  const dayWord = summary.days === 1 ? 'day' : 'days';
-  const monthDays = daysPracticedThisMonth(now);
+function getPracticeWeekSuggestion(now, summary, streak) {
+  if (!summary.hasEntries) {
+    return { text: 'No practice recorded yet.', linkText: 'Start a practice session.', href: '#/practice-timer', target: 'practice' };
+  }
+  if (streak.current >= 3) {
+    const dayWord = streak.current === 1 ? 'day' : 'days';
+    return { text: `You practiced ${streak.current} ${dayWord} in a row. Keep the streak.`, linkText: 'Try a warm-up.', href: '#/warmups', target: 'warmup' };
+  }
+  const chord = chordGapSuggestion(now);
+  if (chord) return chord;
+  const todayKey = practiceDateKey(now);
+  const practicedToday = readPracticeLog().some((entry) => entry.date === todayKey && entry.minutes > 0);
+  if (!practicedToday) {
+    const weekWord = summary.minutes === 1 ? 'minute' : 'minutes';
+    return {
+      text: summary.minutes > 0 ? `You practiced ${summary.minutes} ${weekWord} this week.` : 'No minutes logged yet this week.',
+      linkText: 'Start a practice session.',
+      href: '#/practice-timer',
+      target: 'practice'
+    };
+  }
+  const best = bestDayOfWeek(lastSevenDaysData(now));
+  if (best) {
+    const minuteWord = best.minutes === 1 ? 'minute' : 'minutes';
+    return {
+      text: `Your best day this week is ${best.weekdayLong} with ${best.minutes} ${minuteWord}.`,
+      linkText: 'Try a warm-up.',
+      href: '#/warmups',
+      target: 'warmup'
+    };
+  }
+  return { text: 'Add a session today to build your week.', linkText: 'Start a practice session.', href: '#/practice-timer', target: 'practice' };
+}
+
+function weekLinesHTML(summary, now = new Date()) {
   const streak = getPracticeStreak(now);
-  const streakView = practiceStreakView(streak);
+  const month = getMonthPracticeSummary(now);
+  const best = bestDayOfWeek(lastSevenDaysData(now));
+  const minWord = summary.minutes === 1 ? 'minute' : 'minutes';
+  const streakWord = streak.current === 1 ? 'day' : 'days';
+  const monthWord = month.minutes === 1 ? 'minute' : 'minutes';
+  const bestText = best
+    ? `${best.weekdayLong}, ${best.minutes} ${best.minutes === 1 ? 'minute' : 'minutes'}`
+    : 'None yet';
+  return `
+    <p class="today-week-line" data-practice-week-total-line><span class="today-week-line-label">This week's total:</span> <strong data-practice-week-total>${summary.minutes} ${minWord}</strong></p>
+    <p class="today-week-line" data-practice-week-best-line><span class="today-week-line-label">Best day this week:</span> <strong data-practice-week-best>${esc(bestText)}</strong></p>
+    <p class="today-week-line" data-practice-week-streak-line><span class="today-week-line-label">Days in a row:</span> <strong data-practice-week-streak>${streak.current} ${streakWord}</strong></p>
+    <p class="today-week-line today-month-line" data-practice-week-month-line><span class="today-week-line-label">Month to date:</span> <strong data-practice-week-month>${month.minutes} ${monthWord}</strong><span class="today-month-days"> · <span data-today-month-line data-today-month-days="${month.days}">${esc(practiceMonthText(month.days))}</span></span></p>`;
+}
+
+function todayWeekCardHTML(summary, now = new Date()) {
+  const streak = getPracticeStreak(now);
+  const suggestion = getPracticeWeekSuggestion(now, summary, streak);
+  const empty = !summary.hasEntries;
   return `
     <div class="today-week-head">
       <div>
-        <p class="eyebrow">Practice log</p>
+        <p class="eyebrow">Practice summary</p>
         <h2 id="today-week-title">This week</h2>
       </div>
       <span class="today-week-tag">Last 7 days</span>
     </div>
-    <div class="today-week-stats">
-      <div class="today-week-stat" data-today-week-minutes-stat aria-label="${summary.minutes} ${minWord} practiced in the last 7 days">
-        <strong data-today-week-minutes>${summary.minutes}</strong>
-        <span data-today-week-minutes-label>${minWord} practiced</span>
-      </div>
-      <div class="today-week-stat" data-today-week-days-stat aria-label="${summary.days} ${dayWord} practiced in the last 7 days">
-        <strong data-today-week-days>${summary.days}</strong>
-        <span data-today-week-days-label>${dayWord} practiced</span>
-      </div>
+    <div class="today-week-bars" data-practice-week-chart role="group" aria-label="Practice minutes for the last 7 days">
+      ${todayWeekBarsHTML(now)}
     </div>
-    <p class="today-week-line" data-today-week-line role="status" aria-live="polite">${esc(todayWeekLine(summary))}</p>
-    <p class="today-month-line" data-today-month-line data-today-month-days="${monthDays}" role="status" aria-live="polite">${esc(practiceMonthText(monthDays))}</p>
-    <div class="today-streak" data-today-streak data-today-streak-current="${streak.current}" data-today-streak-best-days="${streak.best}"${streakView.visible ? '' : ' hidden'}>
-      <p class="today-streak-run" data-today-streak-run role="status" aria-live="polite">${esc(streakView.run)}</p>
-      <p class="today-streak-best" data-today-streak-best>${esc(streakView.best)}</p>
+    <div class="today-week-empty" data-practice-week-empty${empty ? '' : ' hidden'}>
+      <p class="today-week-empty-line" data-practice-week-empty-line>No practice recorded yet. <a class="today-week-action" href="#/practice-timer" data-practice-week-start>Start a practice session</a></p>
+    </div>
+    <div class="today-week-summary" data-practice-week-summary${empty ? ' hidden' : ''}>
+      ${weekLinesHTML(summary, now)}
+      <p class="today-week-suggestion" data-practice-week-suggestion>
+        <span class="today-week-suggestion-text" data-practice-week-suggestion-text>${esc(suggestion.text)}</span>
+        <a class="today-week-action today-week-suggestion-link" href="${esc(suggestion.href)}" data-practice-week-suggestion-link data-practice-week-suggestion-target="${esc(suggestion.target || '')}">${esc(suggestion.linkText)}</a>
+      </p>
     </div>`;
 }
 
@@ -525,23 +621,23 @@ function lastSevenDaysData(now = new Date()) {
     const [year, month, day] = key.split('-').map(Number);
     const date = new Date(year, (month || 1) - 1, day || 1, 12, 0, 0, 0);
     let weekday = '';
+    let weekdayLong = '';
     try {
       weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short' }).format(date);
+      weekdayLong = new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(date);
     } catch {
-      weekday = '';
+      weekday = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][date.getDay()] || '';
+      weekdayLong = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][date.getDay()] || '';
     }
     return {
       key,
       day: day || 0,
       minutes: totals.get(key) || 0,
       isToday: key === todayKey,
-      weekday
+      weekday: weekday || key,
+      weekdayLong: weekdayLong || weekday || key
     };
   });
-}
-
-function weekMinutesLine(minutes) {
-  return `This week: ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
 }
 
 function todayWeekBarsHTML(now = new Date()) {
@@ -549,19 +645,18 @@ function todayWeekBarsHTML(now = new Date()) {
   const maxMinutes = Math.max(1, ...days.map((day) => day.minutes));
   return days.map((day) => {
     const height = day.minutes > 0 ? Math.max(6, Math.round((day.minutes / maxMinutes) * 44)) : 2;
-    const dayWord = `${day.minutes === 1 ? 'minute' : 'minutes'}`;
-    const label = `${day.isToday ? 'Today' : day.weekday || day.key}, ${day.key}: ${day.minutes} ${dayWord}`;
+    const minuteWord = day.minutes === 1 ? 'minute' : 'minutes';
+    const label = `${day.isToday ? 'Today, ' : ''}${day.weekday}, ${day.key}: ${day.minutes} ${minuteWord}`;
     return `
-      <div class="today-week-bar${day.isToday ? ' is-today' : ''}${day.minutes === 0 ? ' is-zero' : ''}" data-today-week-bar="${day.key}" data-today-week-minutes="${day.minutes}" data-today-week-today="${day.isToday ? 'true' : 'false'}" role="img" aria-label="${esc(label)}">
-        <span class="today-week-bar-value" data-today-week-bar-value>${day.minutes}</span>
+      <div class="today-week-bar${day.isToday ? ' is-today' : ''}${day.minutes === 0 ? ' is-zero' : ''}" data-practice-week-bar="${day.key}" data-practice-week-minutes="${day.minutes}" data-practice-week-today="${day.isToday ? 'true' : 'false'}" data-practice-week-day-name="${esc(day.weekday)}" role="img" aria-label="${esc(label)}">
+        <span class="today-week-bar-value" data-practice-week-value>${day.minutes}</span>
         <span class="today-week-bar-track" aria-hidden="true"><span class="today-week-bar-fill" style="height:${height}px"></span></span>
-        <span class="today-week-bar-day" data-today-week-bar-day>${day.day}</span>
+        <span class="today-week-bar-day" data-practice-week-day>${esc(day.weekday)}</span>
       </div>`;
   }).join('');
 }
 
-function practiceTimerCardHTML(now = new Date()) {
-  const total = lastSevenDaysData(now).reduce((sum, day) => sum + day.minutes, 0);
+function practiceTimerCardHTML() {
   return `
     <div class="today-timer-head">
       <div>
@@ -582,14 +677,7 @@ function practiceTimerCardHTML(now = new Date()) {
       <button type="button" class="btn btn-secondary today-timer-btn today-timer-pause" data-today-timer-pause hidden disabled aria-disabled="true">Pause</button>
       <button type="button" class="today-timer-discard" data-today-timer-discard hidden>Discard</button>
     </div>
-    <p class="today-timer-status" data-today-timer-status role="status" aria-live="polite">Ready when you are.</p>
-    <div class="today-timer-week" data-today-timer-week data-today-timer-week-sum="${total}">
-      <p class="today-timer-week-title">Last 7 days</p>
-      <div class="today-week-bars" data-today-week-bars role="group" aria-label="Practice minutes for the last 7 days">
-        ${todayWeekBarsHTML(now)}
-      </div>
-      <p class="today-timer-week-total" data-today-timer-week-total>${esc(weekMinutesLine(total))}</p>
-    </div>`;
+    <p class="today-timer-status" data-today-timer-status role="status" aria-live="polite">Ready when you are.</p>`;
 }
 
 const RIFF_LIB_BY_NAME = new Map(CHORD_LIBRARY.map((chord) => [chord.name, chord]));
@@ -937,7 +1025,7 @@ export function renderToday(view) {
       ${dailyPlanCardHTML(dailyPlan, now)}
     </section>
 
-    <section class="sheet today-week-card" aria-labelledby="today-week-title" data-today-week data-today-week-total-minutes="${todayWeek.minutes}" data-today-week-total-days="${todayWeek.days}" data-today-week-empty="${todayWeek.minutes > 0 ? 'false' : 'true'}">
+    <section class="sheet today-week-card" aria-labelledby="today-week-title" data-today-week data-today-week-total-minutes="${todayWeek.minutes}" data-today-week-total-days="${todayWeek.days}" data-today-week-empty="${todayWeek.hasEntries ? 'false' : 'true'}">
       ${todayWeekCardHTML(todayWeek, now)}
     </section>
 
@@ -1628,56 +1716,51 @@ export function renderToday(view) {
     if (!todayWeekCardEl) return;
     const now = new Date();
     const summary = getTodayWeekSummary(now);
-    const minutesEl = todayWeekCardEl.querySelector('[data-today-week-minutes]');
-    const daysEl = todayWeekCardEl.querySelector('[data-today-week-days]');
-    const minutesLabelEl = todayWeekCardEl.querySelector('[data-today-week-minutes-label]');
-    const daysLabelEl = todayWeekCardEl.querySelector('[data-today-week-days-label]');
-    const minutesStatEl = todayWeekCardEl.querySelector('[data-today-week-minutes-stat]');
-    const daysStatEl = todayWeekCardEl.querySelector('[data-today-week-days-stat]');
-    const lineEl = todayWeekCardEl.querySelector('[data-today-week-line]');
-    const monthLineEl = todayWeekCardEl.querySelector('[data-today-month-line]');
-    const monthDays = daysPracticedThisMonth(now);
+    const streak = getPracticeStreak(now);
+    const month = getMonthPracticeSummary(now);
+    const best = bestDayOfWeek(lastSevenDaysData(now));
+    const suggestion = getPracticeWeekSuggestion(now, summary, streak);
+    const empty = !summary.hasEntries;
     const minWord = summary.minutes === 1 ? 'minute' : 'minutes';
-    const dayWord = summary.days === 1 ? 'day' : 'days';
+    const streakWord = streak.current === 1 ? 'day' : 'days';
+    const monthWord = month.minutes === 1 ? 'minute' : 'minutes';
+    const bestText = best
+      ? `${best.weekdayLong}, ${best.minutes} ${best.minutes === 1 ? 'minute' : 'minutes'}`
+      : 'None yet';
     todayWeekCardEl.dataset.todayWeekTotalMinutes = String(summary.minutes);
     todayWeekCardEl.dataset.todayWeekTotalDays = String(summary.days);
-    todayWeekCardEl.dataset.todayWeekEmpty = summary.minutes > 0 ? 'false' : 'true';
-    if (minutesEl) minutesEl.textContent = String(summary.minutes);
-    if (daysEl) daysEl.textContent = String(summary.days);
-    if (minutesLabelEl) minutesLabelEl.textContent = `${minWord} practiced`;
-    if (daysLabelEl) daysLabelEl.textContent = `${dayWord} practiced`;
-    if (minutesStatEl) minutesStatEl.setAttribute('aria-label', `${summary.minutes} ${minWord} practiced in the last 7 days`);
-    if (daysStatEl) daysStatEl.setAttribute('aria-label', `${summary.days} ${dayWord} practiced in the last 7 days`);
-    if (lineEl) lineEl.textContent = todayWeekLine(summary);
+    todayWeekCardEl.dataset.todayWeekEmpty = empty ? 'true' : 'false';
+    const chartEl = todayWeekCardEl.querySelector('[data-practice-week-chart]');
+    if (chartEl) chartEl.innerHTML = todayWeekBarsHTML(now);
+    const emptyEl = todayWeekCardEl.querySelector('[data-practice-week-empty]');
+    if (emptyEl) emptyEl.hidden = !empty;
+    const summaryEl = todayWeekCardEl.querySelector('[data-practice-week-summary]');
+    if (summaryEl) summaryEl.hidden = empty;
+    const totalEl = todayWeekCardEl.querySelector('[data-practice-week-total]');
+    if (totalEl) totalEl.textContent = `${summary.minutes} ${minWord}`;
+    const bestEl = todayWeekCardEl.querySelector('[data-practice-week-best]');
+    if (bestEl) bestEl.textContent = bestText;
+    const streakEl = todayWeekCardEl.querySelector('[data-practice-week-streak]');
+    if (streakEl) streakEl.textContent = `${streak.current} ${streakWord}`;
+    const monthEl = todayWeekCardEl.querySelector('[data-practice-week-month]');
+    if (monthEl) monthEl.textContent = `${month.minutes} ${monthWord}`;
+    const monthLineEl = todayWeekCardEl.querySelector('[data-today-month-line]');
     if (monthLineEl) {
-      monthLineEl.textContent = practiceMonthText(monthDays);
-      monthLineEl.dataset.todayMonthDays = String(monthDays);
+      monthLineEl.textContent = practiceMonthText(month.days);
+      monthLineEl.dataset.todayMonthDays = String(month.days);
     }
-    const streakEl = todayWeekCardEl.querySelector('[data-today-streak]');
-    if (streakEl) {
-      const streak = getPracticeStreak(now);
-      const streakView = practiceStreakView(streak);
-      streakEl.hidden = !streakView.visible;
-      streakEl.dataset.todayStreakCurrent = String(streak.current);
-      streakEl.dataset.todayStreakBestDays = String(streak.best);
-      const streakRunEl = streakEl.querySelector('[data-today-streak-run]');
-      const streakBestEl = streakEl.querySelector('[data-today-streak-best]');
-      if (streakRunEl) streakRunEl.textContent = streakView.run;
-      if (streakBestEl) streakBestEl.textContent = streakView.best;
+    const suggestionTextEl = todayWeekCardEl.querySelector('[data-practice-week-suggestion-text]');
+    if (suggestionTextEl) suggestionTextEl.textContent = suggestion.text;
+    const suggestionLinkEl = todayWeekCardEl.querySelector('[data-practice-week-suggestion-link]');
+    if (suggestionLinkEl) {
+      suggestionLinkEl.textContent = suggestion.linkText;
+      suggestionLinkEl.setAttribute('href', suggestion.href);
+      suggestionLinkEl.dataset.practiceWeekSuggestionTarget = suggestion.target || '';
     }
   }
 
   function paintPracticeWeek(now = new Date()) {
-    const days = lastSevenDaysData(now);
-    const total = days.reduce((sum, day) => sum + day.minutes, 0);
     if (planWeekEl) planWeekEl.textContent = practiceWeekText(weeklyPracticeMinutes(now));
-    if (!timerCardEl) return;
-    const barsEl = timerCardEl.querySelector('[data-today-week-bars]');
-    if (barsEl) barsEl.innerHTML = todayWeekBarsHTML(now);
-    const totalEl = timerCardEl.querySelector('[data-today-timer-week-total]');
-    if (totalEl) totalEl.textContent = weekMinutesLine(total);
-    const weekEl = timerCardEl.querySelector('[data-today-timer-week]');
-    if (weekEl) weekEl.dataset.todayTimerWeekSum = String(total);
   }
 
   const onTodayWeekStorage = (event) => {
