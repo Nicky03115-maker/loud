@@ -49,7 +49,8 @@
 // v389 improves the Songs sort picker (A to Z, newest, fewest chords, slowest tempo) and adds a 4-chords-or-fewer chip.
 // v390 adds 100 new rock and metal songs in song batch 153 (song expansion 155) from English, Macedonian, Kosovar/Albanian, Paraguayan and Nicaraguan acts.
 // v391 improves each band page with one easiest-song start card, chord count and tempo in rows, a lowest chord count line and a next band link.
-const CACHE_VERSION = 'loud-shell-v391';
+// v392 adds 100 new rock and metal songs in song batch 154 (song expansion 156) from Honduran, Panamanian, Zambian, Botswanan and Bhutanese acts, with English and Honduran fill acts for the small scenes.
+const CACHE_VERSION = 'loud-shell-v392';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -448,6 +449,8 @@ const APP_SHELL = [
   './js/song-expansion144-charts.js',
   './js/song-expansion145-defs.js',
   './js/song-expansion145-charts.js',
+  './js/song-expansion156-defs.js',
+  './js/song-expansion156-charts.js',
   './js/song-expansion155-defs.js',
   './js/song-expansion155-charts.js',
   './js/song-expansion154-defs.js',
