@@ -17,6 +17,7 @@ import { bindSongToolkit, songToolkitMarkup } from '../song-toolkit.js';
 import { bindSongPrint, songExportMarkup } from '../song-print.js';
 import { bindSongNotes, getAllSongNotes, getSongStatusCounts, songNotesMarkup } from '../song-notes.js';
 import { chordChangeTipsMarkup } from '../song-chord-tips.js';
+import { chordHearControlsMarkup, bindChordHearControls, stopHearChord } from '../chord-preview.js';
 import { buildPracticeSections } from '../song-practice.js';
 import { showToast } from '../toast.js';
 import { recordRecentSong } from '../recent-songs.js';
@@ -3365,8 +3366,16 @@ function practiceSectionWithMostChanges(sections) {
   return best;
 }
 
+function capoFretForSong(song) {
+  const text = String((song && song.capo) || '');
+  const match = text.match(/capo\s+(?:on\s+)?fret\s*(\d+)|capo\s*(\d+)/i);
+  const fret = match ? Number(match[1] || match[2]) : 0;
+  return Number.isFinite(fret) && fret > 0 ? Math.min(12, Math.round(fret)) : 0;
+}
+
 function practiceChordCardData(song, name, knownList) {
   const pageId = chordPageIdForName(name);
+  const capo = capoFretForSong(song);
   const known = pageId ? chordKnownInList(pageId, knownList) : chordKnownInList(name, knownList);
   const lib = LIB_BY_NAME.get(name) || (pageId ? LIB_BY_ID.get(pageId) : null);
   const rawList = Array.isArray(song && song.chords) ? song.chords : [];
@@ -3384,7 +3393,8 @@ function practiceChordCardData(song, name, knownList) {
         frets: source.frets,
         fingers: source.fingers,
         barre: source.barre || shape.barre || null,
-        startFret: source.startFret || shape.startFret
+        startFret: source.startFret || shape.startFret,
+        ...(capo ? { capo } : {})
       };
     }
     label = shape.isEasy ? 'Easy way' : (shape.position || 'Shape');
@@ -3394,7 +3404,7 @@ function practiceChordCardData(song, name, knownList) {
     const shape = easy || raw;
     const source = shape && shape.frets ? shape : (shape && shape.diagram ? shape.diagram : null);
     if (source && Array.isArray(source.frets)) {
-      diagram = { ...source, name, variant: easy ? 'Easy' : (source.variant || '') };
+      diagram = { ...source, name, variant: easy ? 'Easy' : (source.variant || ''), ...(capo ? { capo } : {}) };
       label = easy ? 'Easy way' : 'Shape';
     }
   }
@@ -3422,7 +3432,8 @@ function learnStepsMarkup(song, sections) {
   const chordCards = chordNames.map((name) => {
     const data = practiceChordCardData(song, name, knownList);
     const diagram = data.diagram
-      ? `<div class="chord-diagram" data-song-practice-diagram="${esc(name)}">${chordDiagram(data.diagram)}</div>`
+      ? `<div class="chord-diagram" data-song-practice-diagram="${esc(name)}">${chordDiagram(data.diagram)}</div>
+        ${chordHearControlsMarkup({ name, chordId: data.pageId || '', surface: 'practice' })}`
       : '';
     const status = data.known
       ? '<p class="song-learn-known">Known chord</p>'
@@ -3537,6 +3548,7 @@ function bindSongPracticeOrder(view, song, actions = {}) {
     if (typeof panel.scrollIntoView === 'function') panel.scrollIntoView({ block: 'start', behavior: motion });
   };
   const closePanel = (focusOpen = true) => {
+    stopHearChord();
     panel.hidden = true;
     openBtn.setAttribute('aria-expanded', 'false');
     if (focusOpen && typeof openBtn.focus === 'function') openBtn.focus({ preventScroll: true });
@@ -3554,6 +3566,7 @@ function bindSongPracticeOrder(view, song, actions = {}) {
     if (stepBtn) {
       const step = Number(stepBtn.dataset.songStepToggle);
       if ([1, 2, 3].includes(step)) {
+        stopHearChord();
         openStep = step;
         paintOpen();
       }
@@ -3601,6 +3614,15 @@ function bindSongPracticeOrder(view, song, actions = {}) {
       if (wrap && data.diagram) wrap.innerHTML = chordDiagram(data.diagram);
     });
   };
+  const cleanupChordHear = bindChordHearControls(panel, {
+    getDiagram: (group) => {
+      const card = closest(group, '.song-learn-chord');
+      const name = card ? card.dataset.learnChord : '';
+      if (!name) return null;
+      const data = practiceChordCardData(song, name, readSavedKnownChordList());
+      return data.diagram || null;
+    }
+  });
   openBtn.addEventListener('click', onOpenClick);
   panel.addEventListener('click', onPanelClick);
   panel.addEventListener('change', onChange);
@@ -3609,6 +3631,8 @@ function bindSongPracticeOrder(view, song, actions = {}) {
   paintOpen();
   paintDone();
   return () => {
+    cleanupChordHear();
+    stopHearChord();
     openBtn.removeEventListener('click', onOpenClick);
     panel.removeEventListener('click', onPanelClick);
     panel.removeEventListener('change', onChange);

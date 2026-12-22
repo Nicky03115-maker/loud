@@ -216,7 +216,7 @@ export function renderEarTraining(view) {
       soundTimer = 0;
       if (!store.getSoundOn()) return;
       setStatus(answered ? 'Tap Hear it again to listen once more.' : 'Tap an answer, or tap Play again.');
-    }, 1250);
+    }, 2100);
     return true;
   }
 

@@ -10,7 +10,7 @@ import { createMetronome, readSpeedBuilderSettings } from '../metronome.js';
 import { store } from '../store.js';
 import { setupTapTempo } from '../tap-tempo.js';
 import { setupChordListener } from '../chord-listener.js';
-import { chordTypeNoteNames, playChordShape, playChordSlowly, stopSlowChord } from '../chord-preview.js';
+import { chordTypeNoteNames, chordHearControlsMarkup, bindChordHearControls, playChordShape, playChordSlowly, stopSlowChord, stopHearChord } from '../chord-preview.js';
 import { showToast } from '../toast.js';
 import { playTimerChime } from '../sound.js';
 import { addPracticeSession, formatClock } from '../practice-timer.js';
@@ -593,12 +593,23 @@ function chordReviewLoadingMarkup() {
 }
 
 function chordReviewRowMarkup(item) {
+  const chord = libraryChord(item.id) || CHORD_LIBRARY.find((entry) => entry.name === item.name) || null;
+  const shape = chord ? chordShapes(chord)[0] : null;
+  const diagram = shape && shape.diagram
+    ? `<span class="chord-review-diagram chord-diagram" data-chord-review-diagram="${esc(item.name)}">${chordDiagram(shape.diagram)}</span>`
+    : '';
+  const hear = shape && shape.diagram
+    ? chordHearControlsMarkup({ name: item.name, chordId: item.id, surface: 'review' })
+    : '';
   return `
     <li class="chord-review-row" data-chord-review-row data-chord-review-chord="${esc(item.name)}" data-chord-review-when="${esc(item.when)}" data-chord-review-source="${esc(item.source)}" data-chord-review-target="${esc(item.target)}">
-      <span class="chord-review-main">
-        <strong class="chord-review-name">${esc(item.name)}</strong>
-        <span class="chord-review-when" data-chord-review-when-text>${esc(item.when)}</span>
-      </span>
+      <div class="chord-review-main">
+        ${diagram || hear ? `<div class="chord-review-figure">${diagram}${hear}</div>` : ''}
+        <div class="chord-review-copy">
+          <strong class="chord-review-name">${esc(item.name)}</strong>
+          <span class="chord-review-when" data-chord-review-when-text>${esc(item.when)}</span>
+        </div>
+      </div>
       <a class="chord-review-practice" href="${esc(item.href)}" data-chord-review-practice="${esc(item.name)}" aria-label="Practice ${esc(item.name)}">Practice this</a>
     </li>`;
 }
@@ -699,6 +710,7 @@ function nextChordCardMarkup(unlockResult = null) {
         </div>
         ${shape ? `<figure class="lib-next-figure">
           <span class="lib-next-diagram">${chordDiagram(shape.diagram)}</span>
+          ${chordHearControlsMarkup({ name: chord.name, chordId: chord.id, surface: 'next' })}
           <figcaption>Easy way</figcaption>
         </figure>` : ''}
       </div>
@@ -815,6 +827,7 @@ function chordCardHTML(chord, marks, known = false, practiceChordId = '', savedS
               <span class="lib-shape-diagram">${chordDiagram(shape.diagram)}</span>
               <span class="lib-play-hint">${icon('play')} Tap to hear</span>
             </button>
+            ${chordHearControlsMarkup({ name: chord.name, chordId: chord.id, shapeIndex, surface: 'library' })}
             ${shape.barre ? `<p class="lib-shape-barre-note">${esc(barreNote(shape))}</p>` : ''}
             <button type="button" class="lib-shape-use${isSavedShape ? ' is-on' : ''}" data-chord-shape-use="${esc(chord.id)}" data-shape-index="${shapeIndex}" data-shape-id="${esc(shapeId)}" aria-pressed="${isSavedShape ? 'true' : 'false'}" aria-label="Use this one for ${esc(chord.name)}: ${esc(shapeSwitchLabel(shape, shapeIndex))}">Use this one</button>
           </figure>`;
@@ -1405,6 +1418,7 @@ function setupChordLibrary(view) {
 
   function render() {
     stopSlowChord();
+    if (holder && holder.querySelector('[data-hear-state]:not([data-hear-state="idle"])')) stopHearChord();
     syncControls();
     if (randomNote) {
       randomNote.hidden = true;
@@ -1578,6 +1592,7 @@ function setupChordLibrary(view) {
   }
 
   function renderNextChord(result = chordUnlockApi ? chordUnlockApi.getChordUnlocks(readActiveKnownChordList()) : null) {
+    if (nextChordSlot && nextChordSlot.querySelector('[data-hear-state]:not([data-hear-state="idle"])')) stopHearChord();
     if (nextChordSlot) nextChordSlot.innerHTML = nextChordCardMarkup(result);
   }
 
@@ -1592,6 +1607,7 @@ function setupChordLibrary(view) {
       return;
     }
     const result = chordReviewApi.getChordReview(readActiveKnownChordList());
+    if (chordReviewSlot.querySelector('[data-hear-state]:not([data-hear-state="idle"])')) stopHearChord();
     chordReviewSlot.innerHTML = chordReviewMarkup(result, chordReviewExpanded);
   }
 
@@ -1647,6 +1663,9 @@ function setupChordLibrary(view) {
   function onHandedChange() {
     if (!panel.isConnected) return;
     renderNextChord();
+    if (chordReviewSlot && chordReviewApi && chordReviewSlot.querySelector('[data-chord-review-state="ready"]')) {
+      renderChordReview();
+    }
   }
 
   function onRandom() {
@@ -1920,6 +1939,33 @@ function setupChordLibrary(view) {
     }
   }
 
+  function resolveHearDiagram(group) {
+    if (!group) return null;
+    const shapeFigure = group.closest('.lib-shape');
+    if (shapeFigure) {
+      const card = shapeFigure.closest('[data-chord-card]');
+      const chord = card ? libraryChord(card.dataset.chordCard) : null;
+      const shapes = chord ? chordShapes(chord) : [];
+      const shape = shapes[Number(shapeFigure.dataset.shapeIndex) || 0] || shapes[0];
+      return shape && shape.diagram ? shape.diagram : null;
+    }
+    const reviewRow = group.closest('[data-chord-review-row]');
+    if (reviewRow) {
+      const chord = libraryChord(group.dataset.hearChordId || '')
+        || CHORD_LIBRARY.find((item) => item.name === (group.dataset.hearChord || reviewRow.dataset.chordReviewChord))
+        || null;
+      const shape = chord ? chordShapes(chord)[0] : null;
+      return shape && shape.diagram ? shape.diagram : null;
+    }
+    const nextSection = group.closest('[data-next-chord]');
+    if (nextSection) {
+      const chord = libraryChord(group.dataset.hearChordId || nextSection.dataset.nextChordId || '');
+      const shape = chord ? chordShapes(chord)[0] : null;
+      return shape && shape.diagram ? shape.diagram : null;
+    }
+    return null;
+  }
+
   search.addEventListener('input', onSearch);
   typeSelect.addEventListener('change', onType);
   rootSelect.addEventListener('change', onRoot);
@@ -1932,6 +1978,7 @@ function setupChordLibrary(view) {
   randomBtn.addEventListener('click', onRandom);
   holder.addEventListener('click', onGroupsClick);
   if (chordReviewSlot) chordReviewSlot.addEventListener('click', onChordReviewClick);
+  const cleanupChordHear = bindChordHearControls(panel, { getDiagram: resolveHearDiagram });
   window.addEventListener('storage', onKnownStorage);
   window.addEventListener('storage', onTopSongsStorage);
   window.addEventListener('storage', onReviewStorage);
@@ -1946,6 +1993,8 @@ function setupChordLibrary(view) {
     clearChunkTimer();
     for (const timer of unlockTimers) window.clearTimeout(timer);
     unlockTimers.clear();
+    cleanupChordHear();
+    stopHearChord();
     stopSlowChord();
     search.removeEventListener('input', onSearch);
     typeSelect.removeEventListener('change', onType);

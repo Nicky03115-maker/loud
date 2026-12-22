@@ -14,6 +14,7 @@ import {
 import { detailTopbar, esc } from '../ui.js';
 import { icon } from '../icons.js';
 import { showToast } from '../toast.js';
+import { chordHearControlsMarkup, bindChordHearControls, stopHearChord } from '../chord-preview.js';
 
 const STEP_DEFS = [
   {
@@ -207,6 +208,7 @@ function shapesMarkup(chord, shapes) {
           <span class="bp-shape-pos">${esc(shapeTitle(shape))}</span>
         </figcaption>
         <div class="bp-shape-diagram chord-diagram" data-bp-diagram-chord="${esc(chord.name)}" data-bp-diagram-index="${index}">${chordDiagram(shape.diagram)}</div>
+        ${chordHearControlsMarkup({ name: chord.name, shapeIndex: index, surface: 'beginner-shape' })}
         <p class="bp-shape-fingers" data-bp-fingers="${esc(shape.fingers ? shape.fingers.filter(Boolean).join('') : '')}">${esc(shapeNumberText(shape))}</p>
         ${shape.tip ? `<p class="bp-shape-tip">${esc(shape.tip)}</p>` : ''}
       </figure>`;
@@ -277,6 +279,7 @@ function stepMarkup(def, index, chord, shapeList, pick) {
             <span class="bp-big-label">${esc(bigShape.position || bigShape.label || 'Easy shape')}</span>
           </div>
           <div class="bp-big-diagram chord-diagram" data-bp-big-diagram data-bp-diagram-chord="${esc(def.chord)}" data-bp-diagram-index="${shapeList.indexOf(bigShape)}">${chordDiagram(bigShape.diagram)}</div>
+          ${chordHearControlsMarkup({ name: def.chord, shapeIndex: shapeList.indexOf(bigShape), surface: 'beginner-big' })}
           <figcaption class="bp-big-caption">Big diagram: ${esc(def.chord)} easy version. Finger numbers T, 1, 2, 3 and 4 are shown on the dots.</figcaption>
         </figure>
 
@@ -526,12 +529,24 @@ export function renderBeginnerPath(view) {
     }
   }
 
+  const resolveBeginnerDiagram = (group) => {
+    const figure = group ? group.closest('.bp-shape, .bp-big-figure') : null;
+    const diagram = figure ? figure.querySelector('[data-bp-diagram-chord]') : null;
+    if (!diagram || !diagram.dataset.bpDiagramChord) return null;
+    const chord = chordByName(diagram.dataset.bpDiagramChord);
+    const index = Number(diagram.dataset.bpDiagramIndex);
+    const shape = chord && Array.isArray(chord.shapes) ? chord.shapes[index] : null;
+    return shape && shape.diagram ? shape.diagram : null;
+  };
+  const cleanupChordHear = bindChordHearControls(root, { getDiagram: resolveBeginnerDiagram });
   root.addEventListener('change', onTickChange);
   root.addEventListener('click', onRootClick);
   window.addEventListener('loud:left-handed', refreshDiagrams);
   paint();
 
   return function cleanupBeginnerPath() {
+    cleanupChordHear();
+    stopHearChord();
     root.removeEventListener('change', onTickChange);
     root.removeEventListener('click', onRootClick);
     window.removeEventListener('loud:left-handed', refreshDiagrams);

@@ -1152,3 +1152,192 @@ h1, h2, h3, p {
     scroll-behavior: auto !important;
   }
 }
+
+/* Hear it and Strum controls beside chord diagrams. */
+.chord-hear {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 6px auto 0;
+}
+
+.chord-hear-buttons {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.chord-hear-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: none;
+}
+
+.chord-hear-btn--strum {
+  padding: 6px 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.chord-hear-btn.is-playing {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.chord-hear-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.chord-hear-btn:active {
+  transform: translateY(1px);
+}
+
+.chord-hear-status {
+  flex: 1 0 100%;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 11px;
+  line-height: 1.3;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.chord-hear-status:empty {
+  display: none;
+}
+
+.chord-review-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.chord-review-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.chord-review-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 0 auto;
+  width: 116px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.chord-review-figure .chord-hear {
+  margin-top: 2px;
+}
+
+.chord-review-diagram {
+  width: 76px;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0;
+}
+
+.chord-review-diagram .chord-svg {
+  width: 100%;
+  height: auto;
+}
+
+.chord-review-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 64px;
+  min-width: 0;
+}
+
+.chord-review-copy .chord-review-name {
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.chord-review-copy .chord-review-when {
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.chord-review-practice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: end;
+  min-height: 44px;
+  padding: 6px 4px;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+@media (max-width: 360px) {
+  .chord-hear-buttons {
+    gap: 4px;
+  }
+
+  .chord-hear-btn {
+    padding: 6px 7px;
+    font-size: 12px;
+  }
+
+  .chord-hear-btn--strum {
+    padding: 6px 6px;
+    font-size: 11px;
+  }
+
+  .chord-review-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .chord-review-practice {
+    justify-self: start;
+  }
+}
