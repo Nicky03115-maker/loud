@@ -1341,3 +1341,68 @@ h1, h2, h3, p {
     justify-self: start;
   }
 }
+
+/* v417 small-hand finger filters on the Chords page. */
+.lib-finger-filter {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 12px 0 14px;
+  padding: 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: var(--card-2);
+}
+
+.chord-finger-filters {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px 2px 8px;
+  scrollbar-width: thin;
+}
+
+.chord-finger-filters .chord-finger-btn {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card-3);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: none;
+}
+
+.chord-finger-filters .chord-finger-btn.is-active,
+.chord-finger-filters .chord-finger-btn[aria-pressed="true"] {
+  background: #ff5a1f;
+  border-color: #ff8a4d;
+  color: #170b05;
+  font-weight: 700;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.chord-finger-filters .chord-finger-btn:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+.lib-finger-count {
+  margin: 2px 2px 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+}

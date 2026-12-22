@@ -25,6 +25,13 @@ const TOOL_TABS = [
   { id: 'chords', label: 'Chords', icon: 'grid' }
 ];
 
+const FINGER_FILTERS = [
+  { id: 'all', label: 'All chords' },
+  { id: 'three', label: '3 fingers or fewer' },
+  { id: 'two', label: '2 fingers or fewer' },
+  { id: 'easy', label: 'Easy shapes only' }
+];
+
 const FILTERS = [
   { id: 'all', label: 'All' },
   { id: 'easy', label: 'Easy way' },
@@ -394,6 +401,7 @@ function chordCategory(chord) {
 function chordMatches(chord, state, tokens, marks) {
   if (state.type !== 'all' && chord.type !== state.type) return false;
   if (state.root !== 'all' && chord.root !== state.root) return false;
+  if (!chordFingerMatches(chord, state.finger)) return false;
   if (state.letter !== 'all' && !chord.root.startsWith(state.letter)) return false;
   if (state.easy && !chord.easyOpen) return false;
   if (state.quick === 'open' && !(chord.hasOpen || chord.easyOpen)) return false;
@@ -434,6 +442,38 @@ function chordShapes(chord) {
 // its id across reloads, keys and left-handed view.
 function shapeFingeringId(shape) {
   return shape.frets.join(',');
+}
+
+function chordFingerShape(chord) {
+  return chordShapes(chord)[0] || null;
+}
+
+function shapeFingerCount(shape) {
+  const seen = new Set();
+  for (const finger of shape && shape.fingers ? shape.fingers : []) {
+    const label = String(finger == null ? '' : finger).trim();
+    if (!label || label === '0') continue;
+    seen.add(label);
+  }
+  return seen.size;
+}
+
+function shapeIsOpenPositionNoBarre(shape) {
+  if (!shape || shape.barre) return false;
+  const frets = Array.isArray(shape.frets) ? shape.frets : [];
+  const pressed = frets.filter((fret) => Number.isInteger(fret) && fret > 0);
+  if (!pressed.length || !frets.includes(0)) return false;
+  return Math.max(...pressed) <= 3;
+}
+
+function chordFingerMatches(chord, filter) {
+  if (filter === 'all') return true;
+  const shape = chordFingerShape(chord);
+  if (!shape) return false;
+  if (filter === 'three') return shapeFingerCount(shape) <= 3;
+  if (filter === 'two') return shapeFingerCount(shape) <= 2;
+  if (filter === 'easy') return shapeIsOpenPositionNoBarre(shape);
+  return true;
 }
 
 function nextChordHref(chord) {
@@ -961,8 +1001,22 @@ function chordWarmupsMarkup() {
     </section>`;
 }
 
+function chordFingerFilterMarkup(active) {
+  const activeId = FINGER_FILTERS.some((filter) => filter.id === active) ? active : 'all';
+  return `
+    <div class="lib-finger-filter" data-chord-finger-block>
+      <div class="chord-finger-filters" role="group" aria-label="Filter chords for small hands" data-chord-finger-filters>
+        ${FINGER_FILTERS.map((filter) => (
+          `<button type="button" class="filter-btn chord-finger-btn${filter.id === activeId ? ' is-active' : ''}" data-chord-finger-filter="${filter.id}" aria-pressed="${filter.id === activeId ? 'true' : 'false'}">${filter.label}</button>`
+        )).join('')}
+      </div>
+      <p class="lib-finger-count" data-chord-finger-count aria-live="polite">${CHORD_LIBRARY_STATS.names} chords</p>
+    </div>`;
+}
+
 function chordsMarkup() {
   const lefty = store.getLeftHanded();
+  const fingerFilter = store.getChordShapeFilter();
   return `
     <section class="tool-panel" aria-label="Chords" data-chord-library>
       <a class="trainer-tools-link" href="#/capo" data-chords-capo-link>
@@ -1033,6 +1087,7 @@ function chordsMarkup() {
           <span><b class="is-mark">X</b> muted</span>
         </div>
         ${chordPrintButtonMarkup()}
+        ${chordFingerFilterMarkup(fingerFilter)}
         <div class="lib-controls">
           <div class="lib-search-row">
             <label class="song-field lib-search-field">
@@ -1133,6 +1188,8 @@ function setupChordLibrary(view) {
   const nextChordSlot = panel.querySelector('[data-next-chord-slot]');
   const topSongSlot = panel.querySelector('[data-top-song-chords-slot]');
   const chordReviewSlot = panel.querySelector('[data-chord-review-slot]');
+  const fingerButtons = Array.from(panel.querySelectorAll('[data-chord-finger-filter]'));
+  const fingerCountEl = panel.querySelector('[data-chord-finger-count]');
   const quickButtons = Array.from(panel.querySelectorAll('[data-chord-filter]'));
   const stillBtn = panel.querySelector('[data-chord-still]');
   const letterButtons = Array.from(panel.querySelectorAll('[data-chord-letter]'));
@@ -1141,7 +1198,7 @@ function setupChordLibrary(view) {
   if (!holder || !summary || !search || !typeSelect || !rootSelect || !easyInput || !leftyInput || !practiceInput || !randomBtn) return () => {};
   const cleanupChordPrint = bindChordPrint(panel);
 
-  const state = { query: '', type: 'all', root: 'all', letter: 'all', easy: false, quick: 'all', still: stillToLearnOn, practice: practiceModeOn };
+  const state = { query: '', type: 'all', root: 'all', letter: 'all', easy: false, quick: 'all', finger: store.getChordShapeFilter(), still: stillToLearnOn, practice: practiceModeOn };
   let lastRandomId = '';
   let unlockFillToken = 0;
   let pendingUnlockSignature = null;
@@ -1291,6 +1348,11 @@ function setupChordLibrary(view) {
         ? 'thin e on the left to thick E on the right'
         : 'thick E on the left to thin e on the right';
     }
+    fingerButtons.forEach((button) => {
+      const on = button.dataset.chordFingerFilter === state.finger;
+      button.classList.toggle('is-active', on);
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
     quickButtons.forEach((button) => {
       const on = button.dataset.chordFilter === state.quick;
       button.classList.toggle('is-active', on);
@@ -1428,6 +1490,7 @@ function setupChordLibrary(view) {
     cardsReady = false;
     const seq = ++renderSeq;
     const { chords, marks, knownEmpty } = currentMatches();
+    if (fingerCountEl) fingerCountEl.textContent = `${chords.length} ${chords.length === 1 ? 'chord' : 'chords'}`;
     const shapes = chordShapeCount(chords);
     const focusId = chordFocusFromHash();
     const savedShapes = store.getChordShapes();
@@ -1449,16 +1512,15 @@ function setupChordLibrary(view) {
         <button type="button" class="btn btn-secondary" data-chord-clear>Clear filters</button>
       </div>`
         : `
-      <div class="song-empty lib-empty lib-empty-quiet">
-        <strong>No chords match</strong>
-        <p>Try another name, or clear the filters.</p>
-        <button type="button" class="btn btn-secondary" data-chord-clear>Clear filters</button>
+      <div class="song-empty lib-empty lib-empty-quiet" data-chord-empty="none">
+        <p class="lib-empty-line" data-chord-empty-line>No chords match these filters.</p>
+        <button type="button" class="btn btn-secondary" data-chord-clear data-chord-finger-reset>Back to All chords</button>
       </div>`
       : '';
     const plan = { groups, emptyHTML };
     holder.innerHTML = chordGroupsSkeletonHTML(plan);
     holder.dataset.chordRenderState = 'building';
-    const filtered = Boolean(state.query.trim()) || state.type !== 'all' || state.root !== 'all' || state.letter !== 'all' || state.easy || state.quick !== 'all' || state.still;
+    const filtered = Boolean(state.query.trim()) || state.type !== 'all' || state.root !== 'all' || state.letter !== 'all' || state.easy || state.quick !== 'all' || state.finger !== 'all' || state.still;
     if (!filtered) {
       summary.textContent = `Showing all ${CHORD_LIBRARY_STATS.names} chords · ${CHORD_LIBRARY_STATS.shapes} shapes`;
     } else if (!chords.length) {
@@ -1519,6 +1581,8 @@ function setupChordLibrary(view) {
     state.letter = 'all';
     state.easy = false;
     state.quick = 'all';
+    state.finger = 'all';
+    store.setChordShapeFilter('all');
     state.still = false;
     stillToLearnOn = false;
     render();
@@ -1569,6 +1633,14 @@ function setupChordLibrary(view) {
     } catch {
       // The diagram still redraws. The listener fallback catches up on its next pick.
     }
+  }
+
+  function onFinger(event) {
+    const id = event.currentTarget.dataset.chordFingerFilter;
+    if (!FINGER_FILTERS.some((filter) => filter.id === id) || state.finger === id) return;
+    state.finger = id;
+    store.setChordShapeFilter(id);
+    render();
   }
 
   function onQuick(event) {
@@ -1820,7 +1892,7 @@ function setupChordLibrary(view) {
   }
 
   async function onGroupsClick(event) {
-    if (event.target.closest('[data-chord-clear]')) {
+    if (event.target.closest('[data-chord-clear], [data-chord-finger-reset]')) {
       resetFilters();
       return;
     }
@@ -1972,6 +2044,7 @@ function setupChordLibrary(view) {
   easyInput.addEventListener('change', onEasy);
   leftyInput.addEventListener('change', onLefty);
   practiceInput.addEventListener('change', onPractice);
+  fingerButtons.forEach((button) => button.addEventListener('click', onFinger));
   quickButtons.forEach((button) => button.addEventListener('click', onQuick));
   if (stillBtn) stillBtn.addEventListener('click', onStill);
   letterButtons.forEach((button) => button.addEventListener('click', onLetter));
@@ -2002,6 +2075,7 @@ function setupChordLibrary(view) {
     easyInput.removeEventListener('change', onEasy);
     leftyInput.removeEventListener('change', onLefty);
     practiceInput.removeEventListener('change', onPractice);
+    fingerButtons.forEach((button) => button.removeEventListener('click', onFinger));
     quickButtons.forEach((button) => button.removeEventListener('click', onQuick));
     if (stillBtn) stillBtn.removeEventListener('click', onStill);
     letterButtons.forEach((button) => button.removeEventListener('click', onLetter));

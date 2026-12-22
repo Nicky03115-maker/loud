@@ -74,7 +74,8 @@
 // v414 adds 100 real songs from 50 acts across Namibia, Malawi, Comoros, Djibouti and Eritrea (song batch 164).
 // v415 extends the Beginner Path to two stages and seven chords: Stage 1 Em, C, Am, G and Stage 2 D, E, A, with the same steps and ticks in loud.goals.v1.
 // v416 adds 100 real songs from 50 acts across Somalia, South Sudan, Gabon, Central African Republic and Sao Tome and Principe (song batch 165).
-const CACHE_VERSION = 'loud-shell-v416';
+// v417 adds small-hand finger filters to the Chords page at #/tools/chords.
+const CACHE_VERSION = 'loud-shell-v417';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

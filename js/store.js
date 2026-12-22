@@ -16,6 +16,7 @@ const CHORDS_KEY = 'loud.songChords.v1';
 const TUNER_TUNING_KEY = 'loud.tunerTuning.v1';
 const CHORD_MARKS_KEY = 'loud.chordLibraryMarks.v1';
 const CHORD_SHAPE_KEY = 'loud.chordShape.v1';
+const CHORD_SHAPE_FILTER_FIELD = '__chordFilter';
 const SONG_MARKS_KEY = 'loud.songMarks.v1';
 const SETLIST_KEY = 'loud.setlist.v1';
 export const DEFAULT_SETLIST_NAME = 'My set';
@@ -246,6 +247,7 @@ function cleanChordShapeMap(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return out;
   for (const [name, shapeId] of Object.entries(value)) {
     if (typeof name !== 'string') continue;
+    if (name === CHORD_SHAPE_FILTER_FIELD) continue;
     const chordName = name.trim();
     if (!chordName || chordName.length > 24) continue;
     if (typeof shapeId !== 'string') continue;
@@ -256,8 +258,40 @@ function cleanChordShapeMap(value) {
   return out;
 }
 
+function cleanChordShapeFilter(value) {
+  return value === 'three' || value === 'two' || value === 'easy' ? value : 'all';
+}
+
+function readChordShapeState() {
+  const saved = read(CHORD_SHAPE_KEY);
+  return {
+    shapes: cleanChordShapeMap(saved),
+    filter: cleanChordShapeFilter(saved && typeof saved === 'object' ? saved[CHORD_SHAPE_FILTER_FIELD] : '')
+  };
+}
+
 function readChordShapes() {
-  return cleanChordShapeMap(read(CHORD_SHAPE_KEY));
+  return readChordShapeState().shapes;
+}
+
+function readChordShapeFilter() {
+  return readChordShapeState().filter;
+}
+
+function writeChordShapeState() {
+  const shapes = cleanChordShapeMap(chordShapes);
+  const hasShapes = Object.keys(shapes).length > 0;
+  if (!hasShapes && chordShapeFilter === 'all') {
+    try {
+      window.localStorage.removeItem(CHORD_SHAPE_KEY);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  const data = { ...shapes };
+  if (chordShapeFilter !== 'all') data[CHORD_SHAPE_FILTER_FIELD] = chordShapeFilter;
+  return write(CHORD_SHAPE_KEY, data);
 }
 
 function readSongMarks() {
@@ -790,6 +824,7 @@ let chordCalibration = readChordCalibration();
 let chordSettings = readChordSettings();
 let chordMarks = readChordMarks();
 let chordShapes = readChordShapes();
+let chordShapeFilter = readChordShapeFilter();
 let songMarks = readSongMarks();
 let setlist = readSetlist();
 let opened = readOpened();
@@ -1131,6 +1166,17 @@ export const store = {
     return cleanChordShapeMap(chordShapes);
   },
 
+  getChordShapeFilter() {
+    return cleanChordShapeFilter(chordShapeFilter);
+  },
+
+  setChordShapeFilter(filter) {
+    const next = cleanChordShapeFilter(filter);
+    if (next === chordShapeFilter) return true;
+    chordShapeFilter = next;
+    return writeChordShapeState();
+  },
+
   getChordShape(name) {
     return chordShapes[String(name || '').trim()] || '';
   },
@@ -1140,7 +1186,7 @@ export const store = {
     const fingeringId = String(shapeId || '').trim();
     if (!chordName || chordName.length > 24 || !fingeringId || fingeringId.length > 40) return false;
     chordShapes = { ...chordShapes, [chordName]: fingeringId };
-    return write(CHORD_SHAPE_KEY, chordShapes);
+    return writeChordShapeState();
   },
 
   clearChordShape(name) {
@@ -1149,15 +1195,7 @@ export const store = {
     const next = { ...chordShapes };
     delete next[chordName];
     chordShapes = next;
-    if (!Object.keys(chordShapes).length) {
-      try {
-        window.localStorage.removeItem(CHORD_SHAPE_KEY);
-        return true;
-      } catch {
-        return false;
-      }
-    }
-    return write(CHORD_SHAPE_KEY, chordShapes);
+    return writeChordShapeState();
   },
 
   getSongMarks() {
