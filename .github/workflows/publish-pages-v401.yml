@@ -53,7 +53,7 @@ jobs:
           grep -qF "from './song-expansion160-charts.js'" js/song-full-charts.js
           grep -qF "Object.assign(FULL_CHARTS, EXPANSION160_CHARTS);" js/song-full-charts.js
           grep -qF "from '../song-expansion160-defs.js'" js/views/songs.js
-          grep -qA1 "const RECENT_ADDED_FILES = \[" js/views/songs.js | grep -qF "EXPANSION160_DEFS,"
+          grep -A1 "const RECENT_ADDED_FILES = \[" js/views/songs.js | grep -qF "EXPANSION160_DEFS,"
           ! grep -q "song-expansion160" js/views/learn.js js/views/tools.js
           ! grep -qiE "\b(colour|colours|favourite|favourites|centre|organise|organised|recognise|recognised|realise|realised|practise|practised|travelled|grey)\b" js/song-expansion160-defs.js js/song-expansion160-charts.js
           test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 493
