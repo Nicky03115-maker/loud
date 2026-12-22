@@ -3,7 +3,7 @@
 
 import { chordDiagram } from '../diagrams.js';
 import { store } from '../store.js';
-import { recordChordEarFinish, CHORD_EAR_COINS } from '../extras.js';
+import { markPracticeDay } from '../extras.js';
 import { detailTopbar, esc } from '../ui.js';
 import { icon } from '../icons.js';
 import { showToast } from '../toast.js';
@@ -177,7 +177,7 @@ export function renderChordsByEar(view) {
         <p class="fineprint cbe-audio-error" data-cbe-audio-error role="alert" hidden>This phone cannot play sound. Open the app in Safari and try again.</p>
 
         <button type="button" class="btn btn-primary btn-block cbe-start-btn" data-cbe-start>${icon('play')} Start round</button>
-        <p class="fineprint">Best scores save on this phone. The first finished round each day gives ${CHORD_EAR_COINS} coins. No microphone needed.</p>
+        <p class="fineprint">Best scores save on this phone. No microphone needed.</p>
       </section>
 
       <section class="sheet cbe-stage-card" data-cbe-stage hidden aria-label="Chords by Ear round">
@@ -212,7 +212,6 @@ export function renderChordsByEar(view) {
         <p class="cbe-result-line" data-cbe-result-line></p>
         <p class="cbe-result-best" data-cbe-result-best></p>
         <div class="cbe-result-box">
-          <p data-cbe-result-coins></p>
           <p class="cbe-result-extra" data-cbe-result-extra hidden></p>
         </div>
         <button type="button" class="btn btn-primary btn-block" data-cbe-again>${icon('play')} Play again</button>
@@ -249,7 +248,6 @@ export function renderChordsByEar(view) {
   const resultTitleEl = view.querySelector('[data-cbe-result-title]');
   const resultLineEl = view.querySelector('[data-cbe-result-line]');
   const resultBestEl = view.querySelector('[data-cbe-result-best]');
-  const resultCoinsEl = view.querySelector('[data-cbe-result-coins]');
   const resultExtraEl = view.querySelector('[data-cbe-result-extra]');
   const againBtn = view.querySelector('[data-cbe-again]');
   const changeBtn = view.querySelector('[data-cbe-change]');
@@ -618,7 +616,7 @@ export function renderChordsByEar(view) {
     setProgress(total, total, total);
 
     const result = store.recordChordEarRound(roundLevel, score);
-    const coinResult = recordChordEarFinish();
+    markPracticeDay();
     const finalScore = result.score;
 
     if (resultScoreEl) resultScoreEl.innerHTML = `${finalScore}<small>/${total}</small>`;
@@ -629,17 +627,9 @@ export function renderChordsByEar(view) {
         ? `New best score for ${chordsByEarLevel(roundLevel).name}: ${result.best} out of ${total}!`
         : `Best score for ${chordsByEarLevel(roundLevel).name}: ${result.best} out of ${total}.`;
     }
-    if (resultCoinsEl) {
-      resultCoinsEl.textContent = coinResult.chordEarCoins > 0
-        ? `+${coinResult.chordEarCoins} coins for your first finished round today.`
-        : 'Your Chords by Ear coins for today are already saved. Come back tomorrow.';
-    }
-    const extras = [];
-    if (coinResult.dayCoins > 0) extras.push(`First practice today: +${coinResult.dayCoins} coins.`);
-    if (!result.saved || !coinResult.saved) extras.push('This browser did not let the app save it.');
     if (resultExtraEl) {
-      resultExtraEl.hidden = extras.length === 0;
-      resultExtraEl.textContent = extras.join(' ');
+      resultExtraEl.hidden = Boolean(result.saved);
+      resultExtraEl.textContent = result.saved ? '' : 'This browser did not let the app save it.';
     }
 
     refreshBest();
@@ -647,9 +637,7 @@ export function renderChordsByEar(view) {
     if (stageEl) stageEl.hidden = true;
     if (resultEl) resultEl.hidden = false;
 
-    const toastBits = [`Round complete! ${finalScore} out of ${total}.`];
-    if (coinResult.chordEarCoins > 0) toastBits.push(`+${coinResult.chordEarCoins} coins.`);
-    showToast(toastBits.join(' '), 'ok');
+    showToast(`Round complete! ${finalScore} out of ${total}.`, 'ok');
   }
 
   function advance() {

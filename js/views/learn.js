@@ -10,7 +10,7 @@ import { showToast } from '../toast.js';
 import { playSuccess } from '../sound.js';
 import { stepListenMarkup, listenCoachMarkup, setupLessonListening } from '../lesson-listen.js';
 import { hasLaneForLesson } from '../lane-lessons.js';
-import { getDailyChallenge, getExtras, recordDailyChallenge, recordLessonDone, recordTodayComplete, RIFF_COINS } from '../extras.js';
+import { getExtras, getPracticeIdea, recordLessonDone, recordManualPracticeDay, recordPracticeIdea } from '../extras.js';
 import { getToday, todayDoneCount, todayNextStep, TODAY_STEP_LABELS, TODAY_TOTAL } from '../today.js';
 import { bindLessonPrint, lessonPrintButtonMarkup } from '../lesson-print.js';
 
@@ -170,13 +170,13 @@ export function renderLearn(view) {
     ? 'You finished every lesson. Choose a ready song from Songs and run it in the lane.'
     : `Today: ${esc(nextLesson.subtitle)}. Do it slowly 3 times, then tick it off.`;
   const extras = getExtras();
-  const daily = getDailyChallenge();
+  const practiceIdea = getPracticeIdea();
   const todayPlan = getToday();
   const todayPlanDone = todayDoneCount(todayPlan);
   const todayPlanAllDone = todayPlanDone === TODAY_TOTAL;
   const todayPlanNext = todayNextStep(todayPlan);
   const todayPlanPercent = Math.round((todayPlanDone / TODAY_TOTAL) * 100);
-  if (todayPlanAllDone) recordTodayComplete();
+  if (todayPlanAllDone) recordManualPracticeDay();
   const riffDone = RIFF_COURSE.filter((riff) => store.isRiffPassed(riff.id)).length;
   const riffPercent = Math.round((riffDone / RIFF_COURSE.length) * 100);
   const nextRiff = RIFF_COURSE.find((riff) => !store.isRiffPassed(riff.id)) || null;
@@ -361,21 +361,21 @@ export function renderLearn(view) {
       <a class="btn btn-primary btn-block" href="#/today" data-learn-today-open>Open Today ${icon('arrowRight')}</a>
     </section>
 
-    <section class="sheet daily-card${daily.done ? ' is-done' : ''}" data-daily-challenge aria-labelledby="daily-title">
+    <section class="sheet daily-card${practiceIdea.done ? ' is-done' : ''}" data-practice-idea aria-labelledby="practice-idea-title">
       <div class="section-head">
         <div>
-          <p class="eyebrow">Daily challenge · ${daily.done ? 'Done today' : 'One small win'}</p>
-          <h2 id="daily-title">${esc(daily.title)}</h2>
+          <p class="eyebrow">Extra practice idea · ${practiceIdea.done ? 'Done today' : 'One small idea'}</p>
+          <h2 id="practice-idea-title">${esc(practiceIdea.title)}</h2>
         </div>
-        <span class="tag tag-yellow">${icon('bolt')} +${daily.coins} coins</span>
+        <span class="tag tag-yellow">${icon('bolt')} Optional</span>
       </div>
-      <p class="daily-how">${esc(daily.how)}</p>
+      <p class="daily-how">${esc(practiceIdea.how)}</p>
       <div class="daily-meta">
-        <span class="daily-tag">${icon('wave')} ${esc(daily.tag)}</span>
-        <span class="daily-status" data-daily-status role="status" aria-live="polite">${daily.done ? 'Done today. Come back tomorrow for a new one.' : 'Optional. Do it in a few minutes.'}</span>
+        <span class="daily-tag">${icon('wave')} ${esc(practiceIdea.tag)}</span>
+        <span class="daily-status" data-practice-idea-status role="status" aria-live="polite">${practiceIdea.done ? 'Done today. Come back tomorrow for a new one.' : 'Optional. Do it in a few minutes.'}</span>
       </div>
-      <button type="button" class="btn ${daily.done ? 'btn-done' : 'btn-primary'} btn-block" data-daily-done${daily.done ? ' disabled' : ''}>${daily.done ? `${icon('check')} Done today` : `I did it · +${daily.coins} coins`}</button>
-      <p class="fineprint">A new challenge comes each day. It never blocks a lesson. No microphone needed.</p>
+      <button type="button" class="btn ${practiceIdea.done ? 'btn-done' : 'btn-primary'} btn-block" data-practice-idea-done${practiceIdea.done ? ' disabled' : ''}>${practiceIdea.done ? `${icon('check')} Done today` : 'I did it'}</button>
+      <p class="fineprint">A new practice idea comes each day. It never blocks a lesson. No microphone needed.</p>
     </section>
 
     <section class="learn-lane-card learn-trainer-card learn-warmups-card" aria-labelledby="learn-warmups-title" data-learn-warmups-card>
@@ -566,7 +566,7 @@ export function renderLearn(view) {
         </div>
         <span class="section-meta">${riffDone}/${RIFF_COURSE.length} passed</span>
       </div>
-      <p class="riff-course-lede">Famous riffs from easy to hard. Start on one string, then try two-note power chords. Pass a riff to earn ${RIFF_COINS} coins.</p>
+      <p class="riff-course-lede">Famous riffs from easy to hard. Start on one string, then try two-note power chords. Pass a riff to mark it done.</p>
       <div class="riff-course-progress-row">
         <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${RIFF_COURSE.length}" aria-valuenow="${riffDone}" aria-label="Riff Course progress"><span style="width:${riffPercent}%"></span></div>
         <span class="riff-course-count">${riffDone}/${RIFF_COURSE.length}</span>
@@ -574,7 +574,7 @@ export function renderLearn(view) {
       <ol class="lesson-list riff-list">
         ${RIFF_COURSE.map((riff) => riffRow(riff, nextRiff)).join('')}
       </ol>
-      <p class="page-note">Pass 5 riffs for the Riff Player badge. Pass all 10 for Riff Master. Progress saves on this phone.</p>
+      <p class="page-note">Passed riffs save on this phone. Go at your own speed.</p>
     </section>
 
     <details class="songs-help learn-help" data-learn-help>
@@ -587,15 +587,15 @@ export function renderLearn(view) {
           <div><dt>Lessons</dt><dd>Each lesson has short steps and one practice drill. Do the drill, then tap Mark lesson done when it feels ready.</dd></div>
           <div><dt>Grade filter</dt><dd>Use the grade buttons above the course list to show one grade at a time. Tap All to see every lesson from Grade 1 to Grade 7.</dd></div>
           <div><dt>Mic checks</dt><dd>These are optional. Use the mic to tick a step, or tap "I played it, tick it" instead. No microphone is needed.</dd></div>
-          <div><dt>Today plan</dt><dd>Four small steps: tune up, warm up, learn and play. Tap Done on each one. Finishing all four gives 5 coins once a day.</dd></div>
-          <div><dt>Daily challenge</dt><dd>One small task each day. It takes a few minutes and gives 3 coins. It is optional.</dd></div>
-          <div><dt>Riff Course</dt><dd>10 short riffs from easy to hard. Each riff has big string and fret numbers, a slow and faster speed, an optional mic check and a pass check. Passing a riff gives 3 coins. Pass 5 for Riff Player and all 10 for Riff Master.</dd></div>
-          <div><dt>Chord Change Trainer</dt><dd>Pick two chords and change between them on the click for 60 seconds. Choose Slow, Medium or Fast and 1, 2 or 4 beats for each chord. It saves your best score for each pair, gives 3 coins on your first finished round each day, and unlocks the Chord Switcher badge at 5 rounds. No microphone is needed.</dd></div>
-          <div><dt>Chord Quiz</dt><dd>Tap the chord name or chord shape for 10 quick questions. Start with easy chords, or turn on All chords. A finished quiz gives 3 coins once a day, and the Chord Sharp badge unlocks with 10 out of 10 once or 5 finished quizzes. No microphone is needed.</dd></div>
+          <div><dt>Today plan</dt><dd>Four small steps: tune up, warm up, learn and play. Tap Done on each one. Finishing all four marks today as a practice day.</dd></div>
+          <div><dt>Extra practice idea</dt><dd>One small practice idea each day. It takes a few minutes. It is optional.</dd></div>
+          <div><dt>Riff Course</dt><dd>10 short riffs from easy to hard. Each riff has big string and fret numbers, a slow and faster speed, an optional mic check and a pass check. Passed riffs save on this phone.</dd></div>
+          <div><dt>Chord Change Trainer</dt><dd>Pick two chords and change between them on the click for 60 seconds. Choose Slow, Medium or Fast and 1, 2 or 4 beats for each chord. It saves your best score for each pair. No microphone is needed.</dd></div>
+          <div><dt>Chord Quiz</dt><dd>Tap the chord name or chord shape for 10 quick questions. Start with easy chords, or turn on All chords. Your best score saves on this phone. No microphone is needed.</dd></div>
           <div><dt>Strumming Patterns</dt><dd>Pick one of 5 patterns and watch the arrows on beats 1 to 4. Filled arrows are down. Open arrows are up. Tap Start to play and Stop to stop. The tempo is the same as the metronome, and Tap tempo sets it by tapping. No guitar or microphone is needed.</dd></div>
-          <div><dt>Rhythm Tap</dt><dd>Pick a strumming pattern and a speed from 50 to 120 BPM. Tap the big pad on each D or U for 8 bars. A drum bar counts you in. The app scores each tap as on time, close, early or late and saves your best score for each pattern and speed. The first finished run each day gives 3 coins. No guitar or microphone is needed.</dd></div>
+          <div><dt>Rhythm Tap</dt><dd>Pick a strumming pattern and a speed from 50 to 120 BPM. Tap the big pad on each D or U for 8 bars. A drum bar counts you in. The app scores each tap as on time, close, early or late and saves your best score for each pattern and speed. No guitar or microphone is needed.</dd></div>
           <div><dt>Ear Training</dt><dd>Hear one chord, then tap its name. Pick 3, 4 or 6 choices, and pick all known chords, only chords you marked as known, or all chords in the app. Tap Play again to hear the chord. After each answer you see right or wrong, the chord name, its easy diagram and the finger labels T, 1, 2, 3 and 4. Tap Hear it again to listen once more. A session tally shows right out of tried and the last 10 answers as green or red dots. Settings save on this phone. No guitar or microphone is needed.</dd></div>
-          <div><dt>Chords by Ear</dt><dd>Five short listening levels to help you spot chords in songs. Start with Em or Am, then try major or minor, open chords, power chords and up or down. Each round has 10 questions. Tap Replay to hear the chord again. After a wrong answer, tap Play both to compare the chords. Best scores save for every level on this phone. The first finished round each day gives 3 coins. No guitar or microphone is needed.</dd></div>
+          <div><dt>Chords by Ear</dt><dd>Five short listening levels to help you spot chords in songs. Start with Em or Am, then try major or minor, open chords, power chords and up or down. Each round has 10 questions. Tap Replay to hear the chord again. After a wrong answer, tap Play both to compare the chords. Best scores save for every level on this phone. No guitar or microphone is needed.</dd></div>
           <div><dt>Chord Progression Builder</dt><dd>Pick a key and a style: Punk, Rock, Metal, Ballad or Blues. See four chord cards with diagrams and roman numerals. Tap Hear it to play the loop, or Shuffle for another progression in the same key and style. Left-handed diagrams follow your setting in Me. Chords only. No lyrics and no microphone.</dd></div>
           <div><dt>Practice Timer</dt><dd>Pick 5, 10, 15 or 20 minutes, or pick Open to count up. Tap Start, Pause, Resume or Finish. The timer keeps counting if your phone locks or the tab is hidden. Finish saves the session on this phone, rounded to the nearest minute. A session under 1 minute is not saved. No microphone is needed.</dd></div>
           <div><dt>Finger Warm-Ups</dt><dd>One guided warm-up for small hands: 5 steps, 30 seconds each, with a countdown and no sound. You strum with your left hand and fret with your right hand. No guitar or microphone is needed.</dd></div>
@@ -740,19 +740,19 @@ export function renderLearn(view) {
   if (searchClearEmpty) searchClearEmpty.addEventListener('click', clearLessonSearch);
   paintLessonSearch();
 
-  const dailyBtn = view.querySelector('[data-daily-done]');
-  const dailyCard = view.querySelector('[data-daily-challenge]');
-  const dailyStatus = view.querySelector('[data-daily-status]');
-  if (dailyBtn) {
-    dailyBtn.addEventListener('click', () => {
-      const result = recordDailyChallenge();
+  const ideaBtn = view.querySelector('[data-practice-idea-done]');
+  const ideaCard = view.querySelector('[data-practice-idea]');
+  const ideaStatus = view.querySelector('[data-practice-idea-status]');
+  if (ideaBtn) {
+    ideaBtn.addEventListener('click', () => {
+      const result = recordPracticeIdea();
       if (result.already) return;
-      dailyBtn.disabled = true;
-      dailyBtn.className = 'btn btn-done btn-block';
-      dailyBtn.innerHTML = `${icon('check')} Done today`;
-      if (dailyCard) dailyCard.classList.add('is-done');
-      if (dailyStatus) dailyStatus.textContent = `Done! +${result.challengeCoins} coins saved. Come back tomorrow for a new one.`;
-      showToast(`Daily challenge done! +${result.challengeCoins} coins.`, 'ok');
+      ideaBtn.disabled = true;
+      ideaBtn.className = 'btn btn-done btn-block';
+      ideaBtn.innerHTML = `${icon('check')} Done today`;
+      if (ideaCard) ideaCard.classList.add('is-done');
+      if (ideaStatus) ideaStatus.textContent = 'Done today. Come back tomorrow for a new one.';
+      showToast(result.saved ? 'Practice idea done! Saved on this phone.' : 'Practice idea done! This phone did not save it.', 'ok');
     });
   }
 }

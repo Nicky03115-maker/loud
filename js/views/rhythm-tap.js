@@ -9,7 +9,7 @@ import { showToast } from '../toast.js';
 import { playClick } from '../metronome.js';
 import { scheduleDrumBar } from '../drum-beat.js';
 import { playSuccess } from '../sound.js';
-import { recordRhythmTapFinish, RHYTHM_COINS } from '../extras.js';
+import { markPracticeDay } from '../extras.js';
 import {
   STRUM_PATTERNS,
   beatInfo,
@@ -140,7 +140,7 @@ export function renderRhythmTap(view) {
         </div>
 
         <p class="fineprint rhythm-hint" data-rhythm-hint></p>
-        <p class="fineprint">Best scores save on this phone for each pattern and speed. The first finished run each day gives ${RHYTHM_COINS} coins. No microphone needed.</p>
+        <p class="fineprint">Best scores save on this phone for each pattern and speed. No microphone needed.</p>
       </section>
 
       <section class="sheet rhythm-stage-card" data-rhythm-stage data-phase="idle" aria-labelledby="rhythm-stage-title">
@@ -208,7 +208,6 @@ export function renderRhythmTap(view) {
         <div class="rhythm-result-box">
           <p data-rhythm-result-breakdown></p>
           <p data-rhythm-result-best></p>
-          <p data-rhythm-result-coins></p>
           <p class="rhythm-result-extra" data-rhythm-result-extra hidden></p>
         </div>
         <button type="button" class="btn btn-primary btn-block" data-rhythm-again>${icon('play')} Play again</button>
@@ -255,7 +254,6 @@ export function renderRhythmTap(view) {
   const resultTimingEl = view.querySelector('[data-rhythm-result-timing]');
   const resultBreakdownEl = view.querySelector('[data-rhythm-result-breakdown]');
   const resultBestEl = view.querySelector('[data-rhythm-result-best]');
-  const resultCoinsEl = view.querySelector('[data-rhythm-result-coins]');
   const resultExtraEl = view.querySelector('[data-rhythm-result-extra]');
   const againBtn = view.querySelector('[data-rhythm-again]');
   const changeBtn = view.querySelector('[data-rhythm-change]');
@@ -743,7 +741,7 @@ export function renderRhythmTap(view) {
       total,
       accuracy
     });
-    const coinResult = recordRhythmTapFinish();
+    markPracticeDay();
 
     resultScoreEl.innerHTML = `${accuracy}<small>%</small>`;
     resultTitleEl.textContent = `You got ${stats.onTime} on time out of ${total}.`;
@@ -753,14 +751,8 @@ export function renderRhythmTap(view) {
     resultBestEl.textContent = saveResult.newBest
       ? `New best score for ${pattern.name} at ${bpm} BPM: ${saveResult.best}%.`
       : `Best score for ${pattern.name} at ${bpm} BPM: ${saveResult.best}%.`;
-    resultCoinsEl.textContent = coinResult.rhythmCoins > 0
-      ? `+${coinResult.rhythmCoins} coins for your first finished run today.`
-      : "Today's Rhythm Tap coins are already saved. Come back tomorrow.";
-    const extras = [];
-    if (coinResult.dayCoins > 0) extras.push(`First practice today: +${coinResult.dayCoins} coins.`);
-    if (!saveResult.saved || !coinResult.saved) extras.push('This browser did not let the app save it.');
-    resultExtraEl.hidden = extras.length === 0;
-    resultExtraEl.textContent = extras.join(' ');
+    resultExtraEl.hidden = Boolean(saveResult.saved);
+    resultExtraEl.textContent = saveResult.saved ? '' : 'This browser did not let the app save it.';
 
     stageEl.hidden = true;
     resultEl.hidden = false;
@@ -774,9 +766,7 @@ export function renderRhythmTap(view) {
     setControlsDisabled(false);
     refreshBest();
 
-    const toastBits = [`Run complete! ${stats.onTime} on time.`, `${accuracy}% accuracy.`];
-    if (coinResult.rhythmCoins > 0) toastBits.push(`+${coinResult.rhythmCoins} coins.`);
-    showToast(toastBits.join(' '), 'ok');
+    showToast(`Run complete! ${stats.onTime} on time. ${accuracy}% accuracy.`, 'ok');
     playSuccess();
   }
 

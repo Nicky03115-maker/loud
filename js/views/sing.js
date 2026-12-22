@@ -31,7 +31,7 @@ import { getSavedRange, saveRange, mountSingLab } from '../sing-lab.js';
 import { esc, topbar } from '../ui.js';
 import { icon } from '../icons.js';
 import { playStep, playSuccess } from '../sound.js';
-import { getExtras, recordCleanNote, recordScreamTry, recordSingPractice } from '../extras.js';
+import { getExtras, recordCleanNote, recordScreamTry } from '../extras.js';
 
 const IN_TUNE_CENTS = 45;
 const CLOSE_CENTS = 85;
@@ -1352,11 +1352,10 @@ export function renderSing(view) {
       setText(rangeEls.status, 'Pick a lowest note and a highest note, then try again.');
       return;
     }
-    const reward = recordSingPractice('range-save', 1);
     pendingRange = null;
     if (rangeEls.saveBtn) rangeEls.saveBtn.hidden = true;
     paintSavedRange();
-    setText(rangeEls.status, `${message}${reward.coins ? ' +1 coin' : ''}`);
+    setText(rangeEls.status, message);
     playSuccess();
   }
 
@@ -1751,7 +1750,6 @@ export function renderSing(view) {
     warmup.activeId = null;
     const els = warmupDom.get(id);
     if (!els) return;
-    const reward = recordSingPractice(`warmup-${id}`, 1);
     els.card.dataset.state = 'done';
     els.time.textContent = '0:00';
     els.bar.style.width = '100%';
@@ -1759,7 +1757,7 @@ export function renderSing(view) {
     els.cues.forEach((cue) => cue.classList.remove('is-active'));
     els.heard.textContent = 'Mic off';
     els.level.style.width = '0%';
-    els.status.textContent = `Done! Shake out your shoulders and drink some water.${reward.coins ? ' +1 coin' : ''}`;
+    els.status.textContent = 'Done! Shake out your shoulders and drink some water.';
     els.toggle.textContent = 'Start again';
     els.toggle.disabled = false;
     paintWarmupGuide(els, els.def.seconds);

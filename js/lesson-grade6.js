@@ -768,7 +768,7 @@ export const GRADE6_LESSONS = [
       },
       {
         title: 'Try this: graduation run',
-        text: 'Play your full song for a family member or a friend. Take a bow at the end. Then tick off this lesson. Look for your Grade 6 Guitarist badge. You finished Grade 6. Now go and find a song you love.',
+        text: 'Play your full song for a family member or a friend. Take a bow at the end. Then tick off this lesson. You finished Grade 6. Now go and find a song you love.',
         pattern: { label: 'Try this', items: ['Pick a song', 'Map the sections', 'Learn one part', 'Join the parts', 'Play it start to finish'] },
         smallHands: 'Relax and have fun. You worked hard for this.',
         lefty: 'Show your friend your left-handed setup. Be proud of it.',

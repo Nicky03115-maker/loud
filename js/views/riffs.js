@@ -8,7 +8,7 @@ import { icon } from '../icons.js';
 import { showToast } from '../toast.js';
 import { playStep, playSuccess } from '../sound.js';
 import { createMetronome } from '../metronome.js';
-import { recordRiffPass, RIFF_COINS } from '../extras.js';
+import { markPracticeDay } from '../extras.js';
 import {
   ensureMicIntro, startMic, micErrorMessage,
   bufferRms, micLevelPercent, createNoiseFloorEstimator
@@ -123,10 +123,9 @@ function pitchClassesForRiff(riff) {
   return set;
 }
 
-function badgeNote(count) {
-  if (count >= RIFF_COURSE.length) return 'All 10 riffs passed. Riff Master badge unlocked!';
-  if (count >= 5) return `${count}/10 riffs passed. Riff Player unlocked. Next: Riff Master at 10.`;
-  return `${count}/10 riffs passed. Riff Player badge at 5. Riff Master badge at 10.`;
+function progressNote(count) {
+  if (count >= RIFF_COURSE.length) return 'All 10 riffs passed. Great work!';
+  return `${count}/10 riffs passed. Progress saves on this phone.`;
 }
 
 function setupRiffMic(view, riff, onDone) {
@@ -455,10 +454,10 @@ export function renderRiffLesson(view, riff) {
           <p data-riff-pass-text>${passed ? 'This riff is saved on this phone.' : `${esc(riff.passGoal)} Then mark it passed.`}</p>
         </div>
         <button type="button" class="btn ${passed ? 'btn-done' : 'btn-primary'} btn-block" data-riff-pass-btn${passed ? ' disabled' : ''}>
-          ${passed ? `${icon('check')} Riff passed` : `Mark riff passed · +${RIFF_COINS} coins`}
+          ${passed ? `${icon('check')} Riff passed` : 'Mark riff passed'}
         </button>
         <button type="button" class="btn-text finish-undo" data-riff-undo-btn${passed ? '' : ' hidden'}>Undo</button>
-        <p class="riff-badge-note" data-riff-badge-note>${esc(badgeNote(passedCount))}</p>
+        <p class="riff-progress-note" data-riff-progress-note>${esc(progressNote(passedCount))}</p>
       </section>
 
       <nav class="lesson-nav" aria-label="Riff navigation">
@@ -498,7 +497,7 @@ export function renderRiffLesson(view, riff) {
   const passTitle = view.querySelector('[data-riff-pass-title]');
   const passText = view.querySelector('[data-riff-pass-text]');
   const topCount = view.querySelector('[data-riff-top]');
-  const badgeNoteEl = view.querySelector('[data-riff-badge-note]');
+  const progressNoteEl = view.querySelector('[data-riff-progress-note]');
 
   function passedCountNow() {
     return RIFF_COURSE.filter((item) => store.isRiffPassed(item.id)).length;
@@ -514,29 +513,23 @@ export function renderRiffLesson(view, riff) {
     passBtn.className = `btn ${isPassed ? 'btn-done' : 'btn-primary'} btn-block`;
     passBtn.innerHTML = isPassed
       ? `${icon('check')} Riff passed`
-      : `Mark riff passed · +${RIFF_COINS} coins`;
+      : 'Mark riff passed';
     passBtn.disabled = isPassed;
     undoBtn.hidden = !isPassed;
     const count = passedCountNow();
     topCount.textContent = `${count}/${total} riffs`;
-    badgeNoteEl.textContent = badgeNote(count);
+    progressNoteEl.textContent = progressNote(count);
   }
 
   function onPass() {
     if (store.isRiffPassed(riff.id)) return;
-    const before = passedCountNow();
     const saved = store.markRiffPassed(riff.id);
-    const result = recordRiffPass(riff.id);
-    const after = passedCountNow();
+    markPracticeDay();
     paintPass(true);
     playSuccess();
-    let extra = '';
-    if (before < 5 && after >= 5) extra = ' Riff Player badge unlocked!';
-    if (before < 10 && after >= 10) extra = ' Riff Master badge unlocked!';
-    const coinLine = result.riffCoins > 0 ? ` +${result.riffCoins} coins.` : '';
     showToast(saved
-      ? `Riff passed!${coinLine}${extra} Saved on this phone.`
-      : `Riff passed!${coinLine}${extra} This browser did not let the app save it.`, 'ok');
+      ? 'Riff passed! Saved on this phone.'
+      : 'Riff passed! This browser did not let the app save it.', 'ok');
   }
 
   function onUndo() {

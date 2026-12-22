@@ -59,8 +59,8 @@
 // v397 adds 100 real songs from 50 acts across Mali, Cape Verde, Mauritius, Seychelles and Burundi (song batch 156).
 // v400 adds a 10-minute guided practice session at #/practice-session: warm up, chord change drill, one song and a quiet finish.
 // v401 adds 100 real songs from 50 acts across Aruba, Curacao, Martinique, Guadeloupe and Saint Lucia (song batch 158).
-// v402 removes leftover coin and badge wording from the Practice Timer page and its Learn help entry.
-const CACHE_VERSION = 'loud-shell-v402';
+// v403 removes the rest of the coin, badge, shop and reward layer while keeping every real practice feature and result.
+const CACHE_VERSION = 'loud-shell-v403';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

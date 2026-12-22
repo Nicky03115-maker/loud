@@ -60,38 +60,38 @@ export const LOOK_THEMES = [
   { id: 'blue', name: 'Blue', note: 'Cool blue and black. Calm and clear.' },
   { id: 'contrast', name: 'High contrast', note: 'Bright white with black text. Easy to read.' }
 ];
-// Color packs unlock in the Shop with coins or a practice task.
-export const SHOP_THEMES = [
-  { id: 'toxic', name: 'Toxic green', note: 'Neon green and black. Bright and loud.', price: 50, task: null },
-  { id: 'sunset', name: 'Sunset purple', note: 'Purple and pink stage glow.', price: 60, task: 'days3' },
-  { id: 'ocean', name: 'Ocean teal', note: 'Deep sea teal and bright aqua.', price: 60, task: 'game1' },
-  { id: 'gold', name: 'Royal gold', note: 'Black and gold stage lights.', price: 70, task: 'rhythm90' },
-  { id: 'red', name: 'Red', note: 'Classic red on deep black.', price: 35, task: null },
-  { id: 'crimson', name: 'Crimson', note: 'Deep crimson and midnight.', price: 50, task: 'game1' },
-  { id: 'pink', name: 'Pink', note: 'Bright pink and plum.', price: 40, task: null },
-  { id: 'magenta', name: 'Magenta', note: 'Loud magenta and dark violet.', price: 55, task: 'lessons5' },
-  { id: 'purple', name: 'Purple', note: 'Royal purple and night.', price: 45, task: null },
-  { id: 'violet', name: 'Violet', note: 'Soft violet and deep indigo.', price: 55, task: 'rhythm90' },
-  { id: 'indigo', name: 'Indigo', note: 'Indigo blue and midnight.', price: 65, task: 'days3' },
-  { id: 'sky', name: 'Sky blue', note: 'Light sky blue and deep blue.', price: 45, task: null },
-  { id: 'cyan', name: 'Cyan', note: 'Bright cyan and deep teal.', price: 55, task: 'game1' },
-  { id: 'teal', name: 'Teal', note: 'Sea teal and dark water.', price: 65, task: 'rhythm90' },
-  { id: 'mint', name: 'Mint', note: 'Fresh mint and forest shade.', price: 45, task: 'lessons5' },
-  { id: 'green', name: 'Green', note: 'Strong green and dark moss.', price: 50, task: null },
-  { id: 'lime', name: 'Lime', note: 'Electric lime and deep green.', price: 60, task: 'game1' },
-  { id: 'yellow', name: 'Yellow', note: 'Sunny yellow and warm black.', price: 45, task: null },
-  { id: 'amber', name: 'Warm amber', note: 'Warm amber and dark brown.', price: 60, task: 'lessons5' },
-  { id: 'orange', name: 'Orange', note: 'Bright orange and burnt black.', price: 40, task: null },
-  { id: 'redorange', name: 'Red-orange', note: 'Hot red-orange and dark ember.', price: 55, task: 'days3' },
-  { id: 'charcoal', name: 'Charcoal', note: 'Charcoal grey with bright white accents.', price: 35, task: null },
-  { id: 'purplegold', name: 'Purple + gold', note: 'Two-tone purple with warm gold.', price: 90, task: 'rhythm90', duo: true },
-  { id: 'blueorange', name: 'Blue + orange', note: 'Two-tone blue with sunset orange.', price: 85, task: 'days3', duo: true },
-  { id: 'greenblack', name: 'Green + black', note: 'Neon green on pure black.', price: 70, task: 'lessons5', duo: true },
-  { id: 'redblack', name: 'Red + black', note: 'Hot red on pure black.', price: 70, task: 'game1', duo: true },
-  { id: 'pinkcyan', name: 'Pink + cyan', note: 'Two-tone pink with bright cyan.', price: 85, task: 'lessons5', duo: true },
-  { id: 'light', name: 'Light gray', note: 'Soft white and light gray with strong dark text.', price: 80, task: 'rhythm90' },
+// Color packs are all free and ready to use in Me.
+export const PACK_THEMES = [
+  { id: 'toxic', name: 'Toxic green', note: 'Neon green and black. Bright and loud.' },
+  { id: 'sunset', name: 'Sunset purple', note: 'Purple and pink stage glow.' },
+  { id: 'ocean', name: 'Ocean teal', note: 'Deep sea teal and bright aqua.' },
+  { id: 'gold', name: 'Royal gold', note: 'Black and gold stage lights.' },
+  { id: 'red', name: 'Red', note: 'Classic red on deep black.' },
+  { id: 'crimson', name: 'Crimson', note: 'Deep crimson and midnight.' },
+  { id: 'pink', name: 'Pink', note: 'Bright pink and plum.' },
+  { id: 'magenta', name: 'Magenta', note: 'Loud magenta and dark violet.' },
+  { id: 'purple', name: 'Purple', note: 'Royal purple and night.' },
+  { id: 'violet', name: 'Violet', note: 'Soft violet and deep indigo.' },
+  { id: 'indigo', name: 'Indigo', note: 'Indigo blue and midnight.' },
+  { id: 'sky', name: 'Sky blue', note: 'Light sky blue and deep blue.' },
+  { id: 'cyan', name: 'Cyan', note: 'Bright cyan and deep teal.' },
+  { id: 'teal', name: 'Teal', note: 'Sea teal and dark water.' },
+  { id: 'mint', name: 'Mint', note: 'Fresh mint and forest shade.' },
+  { id: 'green', name: 'Green', note: 'Strong green and dark moss.' },
+  { id: 'lime', name: 'Lime', note: 'Electric lime and deep green.' },
+  { id: 'yellow', name: 'Yellow', note: 'Sunny yellow and warm black.' },
+  { id: 'amber', name: 'Warm amber', note: 'Warm amber and dark brown.' },
+  { id: 'orange', name: 'Orange', note: 'Bright orange and burnt black.' },
+  { id: 'redorange', name: 'Red-orange', note: 'Hot red-orange and dark ember.' },
+  { id: 'charcoal', name: 'Charcoal', note: 'Charcoal grey with bright white accents.' },
+  { id: 'purplegold', name: 'Purple + gold', note: 'Two-tone purple with warm gold.', duo: true },
+  { id: 'blueorange', name: 'Blue + orange', note: 'Two-tone blue with sunset orange.', duo: true },
+  { id: 'greenblack', name: 'Green + black', note: 'Neon green on pure black.', duo: true },
+  { id: 'redblack', name: 'Red + black', note: 'Hot red on pure black.', duo: true },
+  { id: 'pinkcyan', name: 'Pink + cyan', note: 'Two-tone pink with bright cyan.', duo: true },
+  { id: 'light', name: 'Light gray', note: 'Soft white and light gray with strong dark text.' },
 ];
-const ALL_LOOK_THEMES = [...LOOK_THEMES, ...SHOP_THEMES];
+const ALL_LOOK_THEMES = [...LOOK_THEMES, ...PACK_THEMES];
 const CORE_THEME_IDS = new Set(LOOK_THEMES.map((item) => item.id));
 const LEGACY_PACK_IDS = new Set(['toxic', 'sunset', 'ocean', 'gold']);
 export const BIG_TEXT_SCALE = 1.12;
@@ -438,7 +438,7 @@ function cleanEarTraining(value) {
     choices: EAR_TRAINING_CHOICES.includes(choices) ? choices : EAR_TRAINING_DEFAULTS.choices,
     pool: EAR_TRAINING_POOLS.includes(pool) ? pool : EAR_TRAINING_DEFAULTS.pool
   };
-  // Keep older saved best scores so existing goals and badges still read them.
+  // Keep older saved best scores so existing goals still read them.
   if (raw.higher && typeof raw.higher === 'object') out.higher = cleanEarEntry(raw.higher, 12);
   if (raw.chord && typeof raw.chord === 'object') out.chord = cleanEarEntry(raw.chord, 10);
   return out;

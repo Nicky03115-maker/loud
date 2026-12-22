@@ -28,7 +28,6 @@ import {
   midiFor,
   starsForPercent
 } from './sing-engine.js';
-import { recordSingPractice } from './extras.js';
 
 const LAB_KEY = 'loud.singLab.v1';
 const IN_TUNE_CENTS = 45;
@@ -290,7 +289,6 @@ function gamesMarkup() {
         <p class="sing-scroller-stars" data-game-stars aria-label="0 stars">☆☆☆</p>
         <p class="sing-result-title" data-game-result-title></p>
         <p class="sing-result-detail" data-game-result-detail></p>
-        <p class="sing-coin-line" data-game-coin></p>
         <button type="button" class="btn btn-secondary btn-block" data-game-again>Play again</button>
       </div>
     </section>`;
@@ -364,7 +362,6 @@ function hitMarkup() {
         <p class="sing-scroller-stars" data-hit-stars aria-label="0 stars">☆☆☆</p>
         <p class="sing-result-title" data-hit-result-title></p>
         <p class="sing-result-detail" data-hit-result-detail></p>
-        <p class="sing-coin-line" data-hit-coin></p>
         <button type="button" class="btn btn-secondary btn-block" data-hit-again>Try again</button>
       </div>
 
@@ -701,14 +698,13 @@ export function mountSingLab(view, hooks = {}) {
     breathState.activeId = null;
     const entry = breathDom.get(id);
     if (!entry) return;
-    const reward = recordSingPractice(`breath-${id}`, 1);
     entry.card.dataset.state = 'done';
     entry.time.textContent = '0:00';
     entry.bar.style.width = '100%';
     entry.progress.setAttribute('aria-valuenow', String(entry.def.seconds));
     entry.dot.style.left = '100%';
     entry.cues.forEach((cue) => cue.classList.remove('is-active'));
-    entry.status.textContent = `Done! Breathe easy and rest.${reward.coins ? ' +1 coin' : ''}`;
+    entry.status.textContent = 'Done! Breathe easy and rest.';
     entry.toggle.textContent = 'Start again';
     entry.toggle.disabled = false;
     playSuccess();
@@ -797,7 +793,6 @@ export function mountSingLab(view, hooks = {}) {
     stars: roots.games.querySelector('[data-game-stars]'),
     resultTitle: roots.games.querySelector('[data-game-result-title]'),
     resultDetail: roots.games.querySelector('[data-game-result-detail]'),
-    coin: roots.games.querySelector('[data-game-coin]'),
     again: roots.games.querySelector('[data-game-again]')
   } : null;
 
@@ -1165,7 +1160,6 @@ export function mountSingLab(view, hooks = {}) {
         }
       }
     }
-    const reward = recordSingPractice(`game-${def.id}`, 1);
     if (!fallback && stars > 0) {
       const previous = Number(labState.gameBest[def.id]) || 0;
       if (stars > previous) {
@@ -1179,7 +1173,6 @@ export function mountSingLab(view, hooks = {}) {
     gameEls.stars.setAttribute('aria-label', fallback ? '0 stars' : `${stars} of 3 stars`);
     gameEls.resultTitle.textContent = title;
     gameEls.resultDetail.textContent = detail;
-    gameEls.coin.textContent = reward.coins ? '+1 coin' : '';
     gameEls.result.hidden = false;
     setText(gameEls.heard, 'Mic off');
     setText(gameEls.cue, fallback ? 'No mic' : 'Done');
@@ -1330,7 +1323,6 @@ export function mountSingLab(view, hooks = {}) {
     stars: roots.hit.querySelector('[data-hit-stars]'),
     resultTitle: roots.hit.querySelector('[data-hit-result-title]'),
     resultDetail: roots.hit.querySelector('[data-hit-result-detail]'),
-    coin: roots.hit.querySelector('[data-hit-coin]'),
     again: roots.hit.querySelector('[data-hit-again]'),
     best: roots.hit.querySelector('[data-hit-best]')
   } : null;
@@ -1531,8 +1523,6 @@ export function mountSingLab(view, hooks = {}) {
       detail = `${closenessWords(hit.bestCents)} Target was ${targetNote}.`;
       scoreText = `${Math.round(abs)} cents away`;
     }
-    const rewardId = fallback ? 'hit-fallback' : `hit-${song.id}`;
-    const reward = recordSingPractice(rewardId, 1);
     if (!fallback && stars > 0 && Number.isFinite(hit.bestAbs)) {
       const cents = Math.round(hit.bestAbs);
       const previous = labState.hitBest[song.id];
@@ -1547,7 +1537,6 @@ export function mountSingLab(view, hooks = {}) {
     hitEls.stars.setAttribute('aria-label', `${stars} of 3 stars`);
     hitEls.resultTitle.textContent = title;
     hitEls.resultDetail.textContent = detail;
-    hitEls.coin.textContent = reward.coins ? '+1 coin' : '';
     hitEls.result.hidden = false;
     hitEls.fallbackBox.hidden = true;
     setText(hitEls.heardNote, '—');
@@ -1664,14 +1653,14 @@ export function mountSingLab(view, hooks = {}) {
     });
   }
 
-  function showThroatAdvice(when, feel, coin = 0) {
+  function showThroatAdvice(when, feel) {
     if (!throatEls) return;
     const option = THROAT_OPTIONS.find((item) => item.id === feel);
     if (!option) return;
     throatEls.advice.hidden = false;
     throatEls.advice.dataset.feel = feel;
     setText(throatEls.adviceTitle, `${when === 'before' ? 'Before singing' : 'After singing'}: ${option.label}`);
-    setText(throatEls.adviceText, `${option.advice}${coin ? ' +1 coin' : ''}`);
+    setText(throatEls.adviceText, option.advice);
     setText(throatEls.adviceNote, THROAT_NOTE);
   }
 
@@ -1681,7 +1670,7 @@ export function mountSingLab(view, hooks = {}) {
     const entries = Object.entries(labState.throat || {}).filter(([, value]) => value && value.feel);
     if (entries.length) {
       entries.sort((a, b) => (Number(b[1].at) || 0) - (Number(a[1].at) || 0));
-      showThroatAdvice(entries[0][0], entries[0][1].feel, 0);
+      showThroatAdvice(entries[0][0], entries[0][1].feel);
     }
     throatEls.buttons.forEach((button) => {
       button.addEventListener('click', () => {
@@ -1692,8 +1681,7 @@ export function mountSingLab(view, hooks = {}) {
         persistLabState();
         paintThroatSelection();
         paintThroatLast();
-        const reward = recordSingPractice('throat-check', 1);
-        showThroatAdvice(when, feel, reward.coins);
+        showThroatAdvice(when, feel);
         if (feel === 'ok' || feel === 'rough') playStep();
         else playStep();
       });
@@ -1711,7 +1699,7 @@ export function mountSingLab(view, hooks = {}) {
     gotoThroat: roots.path.querySelector('[data-path-goto-throat]')
   } : null;
 
-  function paintPath(coin = 0) {
+  function paintPath() {
     if (!pathEls) return;
     let done = 0;
     pathEls.cards.forEach((card) => {
@@ -1726,11 +1714,11 @@ export function mountSingLab(view, hooks = {}) {
       }
     });
     const all = done === SAFE_SCREAM_PATH.length;
-    setText(pathEls.progress, `${done} of ${SAFE_SCREAM_PATH.length} steps done${all ? ` · All done!${coin ? ' +1 coin' : ''}` : ''}`);
+    setText(pathEls.progress, `${done} of ${SAFE_SCREAM_PATH.length} steps done${all ? ' · All done!' : ''}`);
   }
 
   if (pathEls) {
-    paintPath(0);
+    paintPath();
     pathEls.toggles.forEach((button) => {
       button.addEventListener('click', () => {
         const id = button.dataset.pathToggle;
@@ -1739,9 +1727,7 @@ export function mountSingLab(view, hooks = {}) {
         labState.scream[id] = !labState.scream[id];
         persistLabState();
         const nowAll = SAFE_SCREAM_PATH.every((step) => labState.scream[step.id]);
-        let coin = 0;
-        if (nowAll && !wasAll) coin = recordSingPractice('scream-path', 1).coins;
-        paintPath(coin);
+        paintPath();
         if (nowAll && !wasAll) playSuccess();
         else playStep();
       });

@@ -1,12 +1,11 @@
-// Today page: four small practice steps, daily ticks and a 5-coin high five.
+// Today page: four small practice steps, daily ticks and a daily practice plan.
 
 import { detailTopbar, esc } from '../ui.js';
 import { icon } from '../icons.js';
 import { showToast } from '../toast.js';
 import { playSuccess } from '../sound.js';
-import { getBadges, getDailyChallenge, getExtras, getNextBadge, getThisWeek, recordManualPracticeDay, recordTodayComplete, TODAY_COINS } from '../extras.js';
+import { getThisWeek, recordManualPracticeDay } from '../extras.js';
 import { addPracticeSession, formatClock, getPracticeStreak, practiceDateKey, readPracticeLog } from '../practice-timer.js';
-import { avatarBadgeMarkup } from '../shop.js';
 import { prepareSongsSearch } from './songs.js';
 import { getGoalsSummary } from '../goals.js';
 import { GUITAR_TIPS, getTipOfDay } from '../tip-of-day.js';
@@ -128,24 +127,6 @@ function playableTodayHTML(info) {
           <button type="button" class="btn btn-secondary today-playable-btn today-playable-shuffle" data-today-playable-shuffle aria-label="Show me 3 other songs you can play"${info.canShuffle ? '' : ' disabled aria-disabled="true" title="Need at least 6 matching songs for three others"'}>${icon('reset')} <span>Show me 3 others</span></button>
         </div>
       </section>`;
-}
-
-function fmtBadgeCount(value) {
-  const number = Math.max(0, Math.round(Number(value) || 0));
-  return String(number).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-}
-
-function nextBadgeHTML(badges) {
-  const next = getNextBadge(badges);
-  if (!next) return '';
-  const progress = `${fmtBadgeCount(next.current)} / ${fmtBadgeCount(next.target)}`;
-  return `
-    <a class="today-next-badge" href="#/me/badges" data-today-next-badge aria-label="Next badge: ${esc(next.name)}. ${esc(progress)} done. Open Badges.">
-      <span class="today-next-badge-icon" aria-hidden="true">${icon('trophy')}</span>
-      <span class="today-next-badge-line"><span class="today-next-badge-label">Next badge:</span> <strong data-today-next-badge-name>${esc(next.name)}</strong></span>
-      <span class="today-next-badge-progress" data-today-next-badge-progress>${esc(progress)}</span>
-      <span class="today-next-badge-arrow" aria-hidden="true">${icon('arrowRight')}</span>
-    </a>`;
 }
 
 function tipOfDayCardHTML(text) {
@@ -862,20 +843,10 @@ function summaryCopy(count) {
   };
 }
 
-function celebrateCopy(reward) {
-  if (!reward) {
-    return { title: `All ${TODAY_TOTAL} done!`, line: '' };
-  }
-  if (reward.todayCoins > 0) {
-    const extra = reward.dayCoins > 0 ? ` First practice today adds +${reward.dayCoins} coins.` : '';
-    return {
-      title: `All ${TODAY_TOTAL} done! +${reward.todayCoins} coins.`,
-      line: `You finished all four steps.${extra}`
-    };
-  }
+function celebrateCopy() {
   return {
     title: `All ${TODAY_TOTAL} done!`,
-    line: `You finished all four steps. Today's ${TODAY_COINS} coins are already saved.`
+    line: 'You finished all four steps. Great job.'
   };
 }
 
@@ -931,10 +902,8 @@ export function renderToday(view) {
   let tipOffset = 0;
   let state = getToday(now);
   let doneCount = todayDoneCount(state);
-  let coinInfo = doneCount === TODAY_TOTAL ? recordTodayComplete(now) : null;
+  if (doneCount === TODAY_TOTAL) recordManualPracticeDay(now);
   let dailyPlan = getDailyPlan(now);
-  const daily = getDailyChallenge(now);
-  const extras = getExtras(now);
   const setlist = store.getSetlist();
   const setlistCount = setlist.songs.length;
   const setlistNextItems = setlist.songs.map((id) => SONG_BY_ID.get(String(id))).filter(Boolean);
@@ -976,7 +945,6 @@ export function renderToday(view) {
       <p class="eyebrow">Today · ${esc(date)}</p>
       <h1 class="page-title">Today's practice</h1>
       <p class="page-lede">Four small steps. Tap Done when you finish each one. No microphone needed.</p>
-      <div class="shop-badge-row">${avatarBadgeMarkup()}</div>
     </header>
 
     <section class="sheet today-practice-timer" aria-labelledby="today-timer-title" data-today-timer data-today-timer-state="idle">
@@ -986,8 +954,6 @@ export function renderToday(view) {
     <nav class="today-shortcut-row" aria-label="Quick shortcuts" data-today-shortcuts>
       <a class="today-shortcut-chip" href="#/tools/metronome" data-today-metronome-link aria-label="Open the metronome on the Tools page">${icon('metro')}<span>Metronome</span></a>
     </nav>
-
-    ${nextBadgeHTML(getBadges())}
 
     <section class="sheet today-search-card" aria-label="Search songs" data-today-search-card>
       <form class="today-search-form" role="search" aria-label="Search songs" data-today-search-form>
@@ -1133,16 +1099,7 @@ export function renderToday(view) {
       <span class="today-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
     </a>
 
-    <a class="sheet today-finder-card today-shop-card" href="#/shop" data-today-shop-link>
-      <span class="today-finder-icon today-shop-icon" aria-hidden="true">${icon('coin')}</span>
-      <span class="today-finder-copy">
-        <strong>Shop</strong>
-        <small>${extras.coins} ${extras.coins === 1 ? 'coin' : 'coins'} · Customize your avatar and app colors. Unlock items with coins or tasks.</small>
-      </span>
-      <span class="today-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
-    </a>
-
-    <p class="today-daily-line" data-today-daily>${icon('bolt')} <span>Optional daily challenge: <a href="#/learn">${esc(daily.title)}</a>${daily.done ? ' · done today' : ''}</span></p>`;
+`;
 
   const searchForm = view.querySelector('[data-today-search-form]');
   const searchInput = view.querySelector('[data-today-search]');
@@ -1394,7 +1351,7 @@ export function renderToday(view) {
     if (celebrate) {
       celebrate.hidden = !allDone;
       if (allDone) {
-        const hello = celebrateCopy(coinInfo);
+        const hello = celebrateCopy();
         if (celebrateTitle) celebrateTitle.textContent = hello.title;
         if (celebrateLine) celebrateLine.textContent = hello.line;
       }
@@ -1807,18 +1764,15 @@ export function renderToday(view) {
 
   tickButtons.forEach((button) => {
     button.addEventListener('click', () => {
+      const wasAll = todayDoneCount(state) === TODAY_TOTAL;
       state = toggleTodayStep(button.dataset.todayTick, new Date());
       const count = todayDoneCount(state);
       if (count === TODAY_TOTAL) {
-        coinInfo = recordTodayComplete(new Date());
-        if (coinInfo.todayCoins > 0) {
-          showToast(`All ${TODAY_TOTAL} done! +${coinInfo.todayCoins} coins.`, 'ok');
+        recordManualPracticeDay(new Date());
+        if (!wasAll) {
+          showToast(`All ${TODAY_TOTAL} done! Great job.`, 'ok');
           playSuccess();
-        } else {
-          showToast(`All ${TODAY_TOTAL} done! Today's coins are already saved.`, 'ok');
         }
-      } else {
-        coinInfo = null;
       }
       paint();
     });
@@ -1828,11 +1782,6 @@ export function renderToday(view) {
   paintDailyPlan();
   paintTodayWeek();
   paintPracticeWeek();
-
-  if (coinInfo && coinInfo.todayCoins > 0) {
-    showToast(`All ${TODAY_TOTAL} done! +${coinInfo.todayCoins} coins.`, 'ok');
-    playSuccess();
-  }
 
   return () => {
     stopTimerTicker();

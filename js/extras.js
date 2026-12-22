@@ -1,38 +1,9 @@
-// Extras: practice streak, coins, badges and arcade stats.
+// Extras: practice streak, practice records and arcade stats.
 // Everything saves in localStorage on this phone. No account, no server.
 
-import { LESSONS } from './data.js';
-import { RIFF_COURSE } from './riff-course.js';
-import { store } from './store.js';
-import { getPracticeSummary } from './practice-timer.js';
-
 const EXTRAS_KEY = 'loud.extras.v1';
-const FOCUSED_BADGE_SESSIONS = 5;
 
-export const STEP_COINS = 2;
-export const LESSON_COINS = 10;
-export const DRILL_COINS = 4;
-export const LANE_COINS = 4;
-export const LANE_PAID_PER_DAY = 2;
-export const DAY_COINS = 5;
-export const GAME_COST = 0;
-export const GAME_HIT_COINS = 1;
-export const GAME_HIT_POINTS = 1;
-export const SHRED_COINS = 1;
-export const SHRED_POINTS = 1;
 export const GAME_SECONDS = 45;
-export const DAILY_COINS = 3;
-export const RIFF_COINS = 3;
-export const TRAINER_COINS = 3;
-export const TRAINER_BADGE_ROUNDS = 5;
-export const FRET_COINS = 3;
-export const FRET_BADGE_ROUNDS = 5;
-export const SONG_PRACTICE_COINS = 3;
-export const EAR_COINS = 3;
-export const CHORD_EAR_COINS = 3;
-export const RHYTHM_COINS = 3;
-export const TODAY_COINS = 5;
-export const GOAL_COINS = 5;
 
 export const RIFF_LEVELS = [
   { id: 'warmup', name: 'Warm-up', short: 'Slow and steady', target: 6, travelMs: 1120, gapBase: 850, gapDrop: 200, doubleChance: 0.04, hitWindowMs: 220, note: 'Slow notes. Good for your first run.' },
@@ -40,7 +11,7 @@ export const RIFF_LEVELS = [
   { id: 'main', name: 'Main stage', short: 'Fast and loud', target: 20, travelMs: 760, gapBase: 560, gapDrop: 190, doubleChance: 0.25, hitWindowMs: 175, note: 'Fast notes and lots of two-lane pairs.' }
 ];
 
-export const DAILY_CHALLENGES = [
+export const PRACTICE_IDEAS = [
   { id: 'em-10', title: 'Play the Em chord 10 times', how: 'Strum Em slowly. Count to 10. Let each one ring.', tag: 'No mic needed' },
   { id: 'hold-8', title: 'Hold a steady note for 8 seconds', how: 'Play any open string. Keep the sound steady and count to 8.', tag: 'No mic needed' },
   { id: 'lesson-step', title: 'Finish one lesson step', how: 'Open your next lesson and tick off one step.', tag: 'No mic needed' },
@@ -53,19 +24,8 @@ export const DAILY_CHALLENGES = [
   { id: 'check-string', title: 'Check one string by ear', how: 'Play the low E string and listen. Is it too high or too low?', tag: 'No mic needed' }
 ];
 
-const STREAK_MILESTONES = [
-  [3, 10],
-  [7, 20],
-  [14, 35],
-  [30, 60],
-  [60, 100]
-];
-
 function emptyState() {
   return {
-    coins: 0,
-    coinsEarned: 0,
-    coinsSpent: 0,
     practiceDays: {},
     bestStreak: 0,
     steps: {},
@@ -75,20 +35,14 @@ function emptyState() {
       songs: 0,
       lessonDrills: 0,
       bestScore: 0,
-      perfect: 0,
-      paidByDay: {}
+      perfect: 0
     },
     songsDone: {},
     tunedStrings: {},
     cleanNotes: 0,
     screamTried: false,
     game: { plays: 0, best: 0, totalScore: 0, lastScore: 0, levels: { warmup: false, garage: false, main: false } },
-    daily: { day: '', doneAt: 0 },
-    shredUses: 0,
-    gamePaidByDay: {},
-    shredPaidByDay: {},
-    rewards: {},
-    milestones: {}
+    daily: { day: '', doneAt: 0 }
   };
 }
 
@@ -109,26 +63,12 @@ function flagMap(value) {
   return out;
 }
 
-function countMap(value) {
-  const out = {};
-  if (!value || typeof value !== 'object') return out;
-  for (const [key, count] of Object.entries(value)) {
-    if (typeof key !== 'string' || key.length === 0 || key.length > 20) continue;
-    const number = int(count);
-    if (number > 0) out[key] = number;
-  }
-  return out;
-}
-
 function cleanState(value) {
   const base = emptyState();
   if (!value || typeof value !== 'object') return base;
   const lanes = value.lanes && typeof value.lanes === 'object' ? value.lanes : {};
   const game = value.game && typeof value.game === 'object' ? value.game : {};
   return {
-    coins: int(value.coins),
-    coinsEarned: int(value.coinsEarned),
-    coinsSpent: int(value.coinsSpent),
     practiceDays: flagMap(value.practiceDays),
     bestStreak: int(value.bestStreak),
     steps: flagMap(value.steps),
@@ -138,8 +78,7 @@ function cleanState(value) {
       songs: int(lanes.songs),
       lessonDrills: int(lanes.lessonDrills),
       bestScore: int(lanes.bestScore),
-      perfect: int(lanes.perfect),
-      paidByDay: flagMap(lanes.paidByDay)
+      perfect: int(lanes.perfect)
     },
     songsDone: flagMap(value.songsDone),
     tunedStrings: flagMap(value.tunedStrings),
@@ -159,12 +98,7 @@ function cleanState(value) {
     daily: {
       day: value.daily && typeof value.daily.day === 'string' ? value.daily.day.slice(0, 12) : '',
       doneAt: value.daily && Number.isFinite(Number(value.daily.doneAt)) ? Number(value.daily.doneAt) : 0
-    },
-    shredUses: int(value.shredUses),
-    gamePaidByDay: countMap(value.gamePaidByDay),
-    shredPaidByDay: countMap(value.shredPaidByDay),
-    rewards: flagMap(value.rewards),
-    milestones: flagMap(value.milestones)
+    }
   };
 }
 
@@ -290,40 +224,13 @@ function pruneDays() {
 function touchToday(now = new Date()) {
   const today = dayKey(now);
   if (state.practiceDays[today]) {
-    return { newDay: false, coins: 0, bonusCoins: 0, streak: computeStreak(now) };
+    return { newDay: false, streak: computeStreak(now) };
   }
   state.practiceDays[today] = Date.now();
   pruneDays();
   const streak = computeStreak(now);
   state.bestStreak = Math.max(state.bestStreak, streak.current);
-  let bonusCoins = 0;
-  STREAK_MILESTONES.forEach(([days, coins]) => {
-    const key = String(days);
-    if (streak.current >= days && !state.milestones[key]) {
-      state.milestones[key] = true;
-      bonusCoins += coins;
-    }
-  });
-  const coins = DAY_COINS + bonusCoins;
-  state.coins += coins;
-  state.coinsEarned += coins;
-  return { newDay: true, coins, bonusCoins, streak: { ...streak, best: Math.max(state.bestStreak, streak.current) } };
-}
-
-function addCoins(amount) {
-  const coins = int(amount);
-  if (coins <= 0) return 0;
-  state.coins += coins;
-  state.coinsEarned += coins;
-  return coins;
-}
-
-function awardOnce(type, id, amount) {
-  if (!id) return 0;
-  const key = `${type}:${id}`;
-  if (state.rewards[key]) return 0;
-  state.rewards[key] = true;
-  return addCoins(amount);
+  return { newDay: true, streak: { ...streak, best: Math.max(state.bestStreak, streak.current) } };
 }
 
 // ---------------------------------------------------------------------------
@@ -335,130 +242,32 @@ export function recordLessonStep(lessonId, stepIndex, now = new Date()) {
   const day = touchToday(now);
   const id = `${lessonId}:${stepIndex}`;
   state.steps[id] = true;
-  const stepCoins = awardOnce('step', id, STEP_COINS);
   const saved = save();
   return {
     saved,
-    coins: day.coins + stepCoins,
-    stepCoins,
     newDay: day.newDay,
     streak: computeStreak(now)
   };
 }
 
-// A lesson was marked done. Pays once for each lesson.
+// A lesson was marked done.
 export function recordLessonDone(lessonId, now = new Date()) {
+  void lessonId;
   const day = touchToday(now);
-  const lessonCoins = awardOnce('lesson', lessonId, LESSON_COINS);
   const saved = save();
   return {
     saved,
-    coins: day.coins + lessonCoins,
-    lessonCoins,
     newDay: day.newDay,
     streak: computeStreak(now)
   };
 }
 
-// A Riff Course riff was passed. Pays once for each riff.
-export function recordRiffPass(riffId, now = new Date()) {
+// Mark today as a practice day from a finished real exercise.
+export function markPracticeDay(now = new Date()) {
   const day = touchToday(now);
-  const riffCoins = awardOnce('riff', riffId, RIFF_COINS);
-  const saved = save();
+  const saved = day.newDay ? save() : true;
   return {
     saved,
-    coins: day.coins + riffCoins,
-    riffCoins,
-    newDay: day.newDay,
-    streak: computeStreak(now)
-  };
-}
-
-// A Chord Change Trainer round ran to the end. Pays 3 coins on the first finished round each day.
-export function recordTrainerFinish(now = new Date()) {
-  const day = touchToday(now);
-  const trainerCoins = awardOnce('trainer', dayKey(now), TRAINER_COINS);
-  const saved = save();
-  return {
-    saved,
-    coins: day.coins + trainerCoins,
-    dayCoins: day.coins,
-    trainerCoins,
-    newDay: day.newDay,
-    streak: computeStreak(now)
-  };
-}
-
-// A song section ran to the end in practice mode. Pays 3 coins on the first finished section each day.
-export function recordSongPracticeFinish(now = new Date()) {
-  const day = touchToday(now);
-  const songPracticeCoins = awardOnce('songPractice', dayKey(now), SONG_PRACTICE_COINS);
-  const saved = save();
-  return {
-    saved,
-    coins: day.coins + songPracticeCoins,
-    dayCoins: day.coins,
-    songPracticeCoins,
-    newDay: day.newDay,
-    streak: computeStreak(now)
-  };
-}
-
-// A Fretboard quiz ran to the end. Pays 3 coins on the first finished quiz each day.
-export function recordFretQuizFinish(now = new Date()) {
-  const day = touchToday(now);
-  const fretCoins = awardOnce('fretQuiz', dayKey(now), FRET_COINS);
-  const saved = save();
-  return {
-    saved,
-    coins: day.coins + fretCoins,
-    dayCoins: day.coins,
-    fretCoins,
-    newDay: day.newDay,
-    streak: computeStreak(now)
-  };
-}
-
-// An Ear Training round ran to the end. Pays 3 coins on the first finished round each day.
-export function recordEarTrainingFinish(now = new Date()) {
-  const day = touchToday(now);
-  const earCoins = awardOnce('earTraining', dayKey(now), EAR_COINS);
-  const saved = save();
-  return {
-    saved,
-    coins: day.coins + earCoins,
-    dayCoins: day.coins,
-    earCoins,
-    newDay: day.newDay,
-    streak: computeStreak(now)
-  };
-}
-
-// A Chords by Ear round ran to the end. Pays 3 coins on the first finished round each day.
-export function recordChordEarFinish(now = new Date()) {
-  const day = touchToday(now);
-  const chordEarCoins = awardOnce('chordEar', dayKey(now), CHORD_EAR_COINS);
-  const saved = save();
-  return {
-    saved,
-    coins: day.coins + chordEarCoins,
-    dayCoins: day.coins,
-    chordEarCoins,
-    newDay: day.newDay,
-    streak: computeStreak(now)
-  };
-}
-
-// A Rhythm Tap run ran to the end. Pays 3 coins on the first finished run each day.
-export function recordRhythmTapFinish(now = new Date()) {
-  const day = touchToday(now);
-  const rhythmCoins = awardOnce('rhythmTap', dayKey(now), RHYTHM_COINS);
-  const saved = save();
-  return {
-    saved,
-    coins: day.coins + rhythmCoins,
-    dayCoins: day.coins,
-    rhythmCoins,
     newDay: day.newDay,
     streak: computeStreak(now)
   };
@@ -474,55 +283,26 @@ export function removePracticeDay(dateKey) {
   return { saved, changed: true, streak: computeStreak() };
 }
 
-// A manual practice log entry keeps the day for the streak. No coins or rewards.
+// A manual practice log entry keeps the day for the streak.
 export function recordManualPracticeDay(now = new Date()) {
-  const today = dayKey(now);
-  if (state.practiceDays[today]) {
-    return { saved: true, newDay: false, streak: computeStreak(now) };
-  }
-  state.practiceDays[today] = Date.now();
-  pruneDays();
-  const streak = computeStreak(now);
-  state.bestStreak = Math.max(state.bestStreak, streak.current);
-  const saved = save();
-  return { saved, newDay: true, streak: computeStreak(now) };
+  return markPracticeDay(now);
 }
 
-// All four Today steps are ticked. Pays 5 coins once per day and keeps the practice day.
-export function recordTodayComplete(now = new Date()) {
-  const day = touchToday(now);
-  const todayCoins = awardOnce('today', dayKey(now), TODAY_COINS);
-  const saved = save();
-  return {
-    saved,
-    coins: day.coins + todayCoins,
-    dayCoins: day.coins,
-    todayCoins,
-    newDay: day.newDay,
-    already: todayCoins === 0,
-    streak: computeStreak(now)
-  };
-}
-
-// A timed practice drill hit its goal. Pays once for each lesson drill.
+// A timed practice drill hit its goal.
 export function recordDrillWin(lessonId, now = new Date()) {
   const day = touchToday(now);
   if (lessonId) state.drillsDone[lessonId] = true;
-  const drillCoins = awardOnce('drill', lessonId, DRILL_COINS);
   const saved = save();
   return {
     saved,
-    coins: day.coins + drillCoins,
-    drillCoins,
     newDay: day.newDay,
     streak: computeStreak(now)
   };
 }
 
-// A scrolling lane run finished. Pays for the first two lane runs each day.
+// A scrolling lane run finished. Saves real run counts and best score.
 export function recordLaneRun({ kind, id, score, scoringOn } = {}, now = new Date()) {
   const day = touchToday(now);
-  const today = dayKey(now);
   state.lanes.total += 1;
   if (kind === 'song') {
     state.lanes.songs += 1;
@@ -535,37 +315,12 @@ export function recordLaneRun({ kind, id, score, scoringOn } = {}, now = new Dat
     state.lanes.bestScore = Math.max(state.lanes.bestScore, pct);
     if (pct >= 90) state.lanes.perfect += 1;
   }
-  const paidToday = int(state.lanes.paidByDay[today]);
-  let laneCoins = 0;
-  if (paidToday < LANE_PAID_PER_DAY) {
-    laneCoins = addCoins(LANE_COINS);
-    state.lanes.paidByDay[today] = paidToday + 1;
-  }
-  // Keep only the last 30 days of lane pay counts.
-  const paidKeys = Object.keys(state.lanes.paidByDay).sort();
-  if (paidKeys.length > 30) {
-    const next = {};
-    paidKeys.slice(-30).forEach((key) => { next[key] = state.lanes.paidByDay[key]; });
-    state.lanes.paidByDay = next;
-  }
   const saved = save();
   return {
     saved,
-    coins: day.coins + laneCoins,
-    laneCoins,
     newDay: day.newDay,
-    alreadyPaid: laneCoins === 0,
     streak: computeStreak(now)
   };
-}
-
-// A goal was finished for the first time. Pays 5 coins once for each goal id.
-export function recordGoalDone(goalId) {
-  const id = typeof goalId === 'string' ? goalId.trim().slice(0, 60) : '';
-  if (!id) return { coins: 0, awarded: false, saved: false };
-  const coins = awardOnce('goal', id, GOAL_COINS);
-  const saved = coins > 0 ? save() : true;
-  return { coins, awarded: coins > 0, saved };
 }
 
 // Each string locked in tune at least once.
@@ -591,28 +346,9 @@ export function recordScreamTry() {
   return true;
 }
 
-// Small one-time coin reward for a Sing lab tool (warmup, breath, game, range, check-in).
-// Each tool id pays at most 1 coin, so the reward stays fair and small.
-export function recordSingPractice(id, coins = 1) {
-  const amount = Math.max(0, Math.min(1, int(coins)));
-  const award = awardOnce('sing', id, amount);
-  save();
-  return { coins: award };
-}
-
 // ---------------------------------------------------------------------------
-// Arcade and Shred Button
+// Riff Rush
 // ---------------------------------------------------------------------------
-
-export function spendCoins(amount) {
-  const cost = int(amount);
-  if (cost <= 0) return true;
-  if (state.coins < cost) return false;
-  state.coins -= cost;
-  state.coinsSpent += cost;
-  save();
-  return true;
-}
 
 export function riffLevel(id) {
   return RIFF_LEVELS.find((level) => level.id === id) || RIFF_LEVELS[0];
@@ -624,10 +360,10 @@ export function didPassLevel(levelId, score, stopped = false) {
 }
 
 export function recordGameRun({ score, levelId, stopped = false, now = new Date() } = {}) {
+  void now;
   const value = int(score);
   const previousBest = state.game.best;
   const level = levelId ? riffLevel(levelId) : null;
-  void now;
   state.game.plays += 1;
   state.game.lastScore = value;
   state.game.totalScore += value;
@@ -637,10 +373,9 @@ export function recordGameRun({ score, levelId, stopped = false, now = new Date(
     levelPassedNow = !state.game.levels[level.id];
     state.game.levels[level.id] = true;
   }
-  // Every hit is worth 1 point and 1 coin. There is no daily run cap.
-  const coinsAwarded = addCoins(value);
-  save();
+  const saved = save();
   return {
+    saved,
     newBest: value > previousBest,
     previousBest,
     best: state.game.best,
@@ -648,45 +383,39 @@ export function recordGameRun({ score, levelId, stopped = false, now = new Date(
     levelPassed: level ? Boolean(state.game.levels[level.id]) : false,
     levelPassedNow,
     levelTarget: level ? level.target : 0,
-    coinsAwarded,
-    coins: state.coins,
     hits: value,
-    points: value,
-    dailyLimitReached: false,
     stopped
   };
 }
 
-// One small optional challenge each day. It never needs a microphone.
-export function getDailyChallenge(now = new Date()) {
+// One small optional practice idea each day. It never needs a microphone.
+export function getPracticeIdea(now = new Date()) {
   const key = dayKey(now);
   const [year, month, day] = key.split('-').map(Number);
   const stamp = Math.floor(Date.UTC(year, month - 1, day) / 86400000);
-  const index = ((stamp % DAILY_CHALLENGES.length) + DAILY_CHALLENGES.length) % DAILY_CHALLENGES.length;
-  const challenge = DAILY_CHALLENGES[index];
+  const index = ((stamp % PRACTICE_IDEAS.length) + PRACTICE_IDEAS.length) % PRACTICE_IDEAS.length;
+  const idea = PRACTICE_IDEAS[index];
   const done = state.daily.day === key && Boolean(state.daily.doneAt);
-  return { ...challenge, day: key, done, coins: DAILY_COINS };
+  return { ...idea, day: key, done };
 }
 
-export function recordDailyChallenge(now = new Date()) {
+export function recordPracticeIdea(now = new Date()) {
   const key = dayKey(now);
-  const challenge = getDailyChallenge(now);
+  const idea = getPracticeIdea(now);
   if (state.daily.day === key && state.daily.doneAt) {
     touchToday(now);
     save();
-    return { already: true, done: true, coins: 0, challengeCoins: 0, newDay: false, challenge, streak: computeStreak(now) };
+    return { already: true, saved: true, done: true, newDay: false, idea, streak: computeStreak(now) };
   }
   const day = touchToday(now);
   state.daily = { day: key, doneAt: Date.now() };
-  const coins = addCoins(DAILY_COINS);
-  save();
+  const saved = save();
   return {
     already: false,
+    saved,
     done: true,
-    coins: day.coins + coins,
-    challengeCoins: coins,
     newDay: day.newDay,
-    challenge,
+    idea,
     streak: computeStreak(now)
   };
 }
@@ -700,51 +429,29 @@ export function getPracticeCalendar(now = new Date()) {
   const offset = (first.getDay() + 6) % 7;
   const todayKey = dayKey(now);
   const cells = [];
-  let practised = 0;
+  let practiced = 0;
   for (let blank = 0; blank < offset; blank += 1) cells.push(null);
   for (let day = 1; day <= daysInMonth; day += 1) {
     const date = new Date(year, month, day, 12, 0, 0, 0);
     const key = dayKey(date);
     const done = Boolean(state.practiceDays[key]);
-    if (done) practised += 1;
+    if (done) practiced += 1;
     let label = key;
     try { label = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'long' }).format(date); } catch { /* keep the key */ }
     cells.push({ day, key, done, today: key === todayKey, future: key > todayKey, label });
   }
   let monthLabel = `${month + 1}/${year}`;
   try { monthLabel = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' }).format(first); } catch { /* keep the short label */ }
-  return { year, month, monthLabel, weekdays: ['M', 'T', 'W', 'T', 'F', 'S', 'S'], cells, practised };
-}
-
-export function recordShredPress(now = new Date()) {
-  void now;
-  // Every press is worth 1 coin and 1 point. There is no daily press cap.
-  state.shredUses += 1;
-  const coins = addCoins(SHRED_COINS);
-  save();
-  return {
-    coins,
-    points: SHRED_POINTS,
-    uses: state.shredUses,
-    shredPoints: state.shredUses * SHRED_POINTS,
-    balance: state.coins,
-    dailyLimitReached: false
-  };
-}
-
-export function recordShredUse() {
-  return recordShredPress().uses;
+  return { year, month, monthLabel, weekdays: ['M', 'T', 'W', 'T', 'F', 'S', 'S'], cells, practiced };
 }
 
 // ---------------------------------------------------------------------------
-// Summary for Home and Me
+// Summary for Home, Me and My progress
 // ---------------------------------------------------------------------------
 
 export function getExtras(now = new Date()) {
   const streak = computeStreak(now);
   return {
-    coins: state.coins,
-    coinsEarned: state.coinsEarned,
     currentStreak: streak.current,
     bestStreak: streak.best,
     todayDone: streak.todayDone,
@@ -759,111 +466,6 @@ export function getExtras(now = new Date()) {
       bestScore: state.lanes.bestScore,
       perfect: state.lanes.perfect
     },
-    gameHitCoins: GAME_HIT_COINS,
-    gameHitPoints: GAME_HIT_POINTS,
-    shredUses: state.shredUses,
-    shredPoints: state.shredUses * SHRED_POINTS,
-    shredCoins: SHRED_COINS,
-    shredPointsPerPress: SHRED_POINTS,
-    gameCost: GAME_COST,
     gameSeconds: GAME_SECONDS
   };
-}
-
-// ---------------------------------------------------------------------------
-// Badges
-// ---------------------------------------------------------------------------
-
-function lessonGrade(lesson) {
-  return Number(lesson.grade) || 1;
-}
-
-function gradeList(grade) {
-  return LESSONS.filter((lesson) => lessonGrade(lesson) === grade);
-}
-
-export function getBadges() {
-  const doneIds = new Set(LESSONS.filter((lesson) => store.isDone(lesson.id)).map((lesson) => lesson.id));
-  const lessonsDone = doneIds.size;
-  const totalLessons = LESSONS.length;
-  const grade1 = gradeList(1);
-  const grade2 = gradeList(2);
-  const grade3 = gradeList(3);
-  const grade4 = gradeList(4);
-  const grade5 = gradeList(5);
-  const grade6 = gradeList(6);
-  const grade7 = gradeList(7);
-  const doneIn = (list) => list.filter((lesson) => doneIds.has(lesson.id)).length;
-  const uniqueSteps = Object.keys(state.steps).length;
-  const uniqueDrills = Object.keys(state.drillsDone).length;
-  const uniqueSongs = Object.keys(state.songsDone).length;
-  const riffsPassed = RIFF_COURSE.filter((riff) => store.isRiffPassed(riff.id)).length;
-  const trainerRounds = store.getChordTrainer().rounds;
-  const fretQuizData = store.getFretQuiz();
-  const fretRounds = fretQuizData.rounds;
-  const earData = store.getEarTraining();
-  const earPerfects = earData.higher.perfects + earData.chord.perfects;
-  const tunedStrings = Object.keys(state.tunedStrings).filter((key) => ['1', '2', '3', '4', '5', '6'].includes(key)).length;
-  const streak = computeStreak();
-  const bestStreak = streak.best;
-  const practice = getPracticeSummary();
-
-  const defs = [
-    { id: 'first-lesson', name: 'First Noise', how: 'Finish your first lesson.', icon: 'check', current: lessonsDone, target: 1 },
-    { id: 'lessons-5', name: 'Getting Loud', how: 'Finish 5 lessons.', icon: 'bolt', current: lessonsDone, target: 5 },
-    { id: 'lessons-10', name: 'Ten Times Louder', how: 'Finish 10 lessons.', icon: 'star', current: lessonsDone, target: 10 },
-    { id: 'lessons-all', name: 'Course Crusher', how: `Finish all ${totalLessons} lessons.`, icon: 'trophy', current: lessonsDone, target: totalLessons },
-    { id: 'riff-player', name: 'Riff Player', how: 'Pass 5 riffs in the Riff Course.', icon: 'bolt', current: riffsPassed, target: 5 },
-    { id: 'riff-master', name: 'Riff Master', how: `Pass all ${RIFF_COURSE.length} riffs in the Riff Course.`, icon: 'trophy', current: riffsPassed, target: RIFF_COURSE.length },
-    { id: 'chord-switcher', name: 'Chord Switcher', how: `Finish ${TRAINER_BADGE_ROUNDS} Chord Change Trainer rounds.`, icon: 'metro', current: trainerRounds, target: TRAINER_BADGE_ROUNDS },
-    { id: 'fretboard-map', name: 'Fretboard Map', how: `Finish ${FRET_BADGE_ROUNDS} Fretboard quizzes.`, icon: 'grid', current: fretRounds, target: FRET_BADGE_ROUNDS },
-    { id: 'golden-ears', name: 'Golden Ears', how: 'Get a perfect round in Higher or Lower (12/12) or Hear the Chord (10/10).', icon: 'wave', current: earPerfects, target: 1 },
-    { id: 'focused', name: 'Focused', how: `Save ${FOCUSED_BADGE_SESSIONS} Practice Timer sessions.`, icon: 'clock', current: practice.totalSessions, target: FOCUSED_BADGE_SESSIONS },
-    { id: 'grade-1', name: 'Grade 1 Rocker', how: `Finish all ${grade1.length} lessons in Grade 1.`, icon: 'star', current: doneIn(grade1), target: grade1.length },
-    { id: 'grade-2', name: 'Chord Crusher', how: `Finish all ${grade2.length} lessons in Grade 2.`, icon: 'star', current: doneIn(grade2), target: grade2.length },
-    { id: 'grade-3', name: 'Fretboard Wizard', how: `Finish all ${grade3.length} lessons in Grade 3.`, icon: 'trophy', current: doneIn(grade3), target: grade3.length },
-    { id: 'grade-4', name: 'Grade 4 Guitarist', how: `Finish all ${grade4.length} lessons in Grade 4.`, icon: 'trophy', current: doneIn(grade4), target: grade4.length },
-    { id: 'grade-5', name: 'Grade 5 Guitarist', how: `Finish all ${grade5.length} lessons in Grade 5.`, icon: 'trophy', current: doneIn(grade5), target: grade5.length },
-    { id: 'grade-6', name: 'Grade 6 Guitarist', how: `Finish all ${grade6.length} lessons in Grade 6.`, icon: 'trophy', current: doneIn(grade6), target: grade6.length },
-    { id: 'grade-7', name: 'Grade 7 Guitarist', how: `Finish all ${grade7.length} lessons in Grade 7.`, icon: 'trophy', current: doneIn(grade7), target: grade7.length },
-    { id: 'first-step', name: 'First Step', how: 'Tick off one Mic check step.', icon: 'check', current: uniqueSteps, target: 1 },
-    { id: 'steps-20', name: 'Step Machine', how: 'Tick off 20 different Mic check steps.', icon: 'wave', current: uniqueSteps, target: 20 },
-    { id: 'first-drill', name: 'Drill Starter', how: 'Hit the goal in a timed practice drill.', icon: 'clock', current: uniqueDrills, target: 1 },
-    { id: 'drills-10', name: 'Drill Boss', how: 'Hit the goal in 10 different practice drills.', icon: 'clock', current: uniqueDrills, target: 10 },
-    { id: 'first-lane', name: 'First Lane', how: 'Finish a run in the scrolling lane.', icon: 'play', current: state.lanes.total, target: 1 },
-    { id: 'first-song-lane', name: 'Song Lane', how: 'Finish a song in the scrolling lane.', icon: 'songs', current: state.lanes.songs, target: 1 },
-    { id: 'songs-5', name: 'Five Songs', how: 'Finish 5 different song lanes.', icon: 'songs', current: uniqueSongs, target: 5 },
-    { id: 'first-lesson-lane', name: 'Lesson on Rails', how: 'Finish a lesson drill in the scrolling lane.', icon: 'metro', current: state.lanes.lessonDrills, target: 1 },
-    { id: 'lane-90', name: 'Lane Sharpshooter', how: 'Score 90% or more on a lane with mic scoring on.', icon: 'bolt', current: state.lanes.perfect, target: 1 },
-    { id: 'streak-3', name: 'Flame On', how: 'Practice 3 days in a row.', icon: 'flame', current: bestStreak, target: 3 },
-    { id: 'streak-7', name: 'Week of Loud', how: 'Practice 7 days in a row.', icon: 'flame', current: bestStreak, target: 7 },
-    { id: 'streak-14', name: 'Two Week Thunder', how: 'Practice 14 days in a row.', icon: 'flame', current: bestStreak, target: 14 },
-    { id: 'streak-30', name: 'Thirty Day Storm', how: 'Practice 30 days in a row.', icon: 'flame', current: bestStreak, target: 30 },
-    { id: 'tuner-all', name: 'In Tune', how: 'Tune all six strings in the tuner.', icon: 'wave', current: tunedStrings, target: 6 },
-    { id: 'sing-clean', name: 'Clean Note', how: 'Sing one clean note in a pitch check.', icon: 'sing', current: state.cleanNotes, target: 1 },
-    { id: 'sing-10', name: 'Ten Clean Notes', how: 'Sing 10 clean notes.', icon: 'sing', current: state.cleanNotes, target: 10 },
-    { id: 'sing-scream', name: 'Quiet Riot', how: 'Try a quiet fry squeak and log it in Sing.', icon: 'bolt', current: state.screamTried ? 1 : 0, target: 1 },
-    { id: 'game-first', name: 'Arcade Rookie', how: 'Play one run of Riff Rush.', icon: 'game', current: state.game.plays, target: 1 },
-    { id: 'game-ace', name: 'Riff Rush Ace', how: 'Hit 20 notes in one Riff Rush run.', icon: 'trophy', current: state.game.best, target: 20 },
-    { id: 'coins-50', name: 'Coin Collector', how: 'Earn 50 coins in total.', icon: 'coin', current: state.coinsEarned, target: 50 },
-    { id: 'shred', name: 'Shred Button', how: 'Press the Shred Button in Me.', icon: 'bolt', current: state.shredUses, target: 1 }
-  ];
-
-  return defs.map((def) => {
-    const raw = int(def.current);
-    const unlocked = Boolean(def.forceUnlocked) || raw >= def.target;
-    const current = Math.max(0, Math.min(raw, def.target));
-    return {
-      ...def,
-      current: unlocked ? def.target : current,
-      unlocked,
-      pct: def.target > 0 ? Math.round((unlocked ? 1 : Math.min(1, raw / def.target)) * 100) : 0
-    };
-  });
-}
-
-// The next locked badge, using the same order as the Badges page.
-export function getNextBadge(badges = getBadges()) {
-  const locked = badges.filter((badge) => !badge.unlocked);
-  return locked.slice().sort((a, b) => (b.pct - a.pct) || (b.current - a.current))[0] || null;
 }

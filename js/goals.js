@@ -5,13 +5,11 @@
 import { LESSONS } from './data.js';
 import { getSong } from './song-data.js';
 import { buildPracticeSections } from './song-practice.js';
-import { recordGoalDone } from './extras.js';
 
 export const GOALS_KEY = 'loud.goals.v1';
 export const BEGINNER_PATH_STEPS = ['Em', 'C', 'Am', 'G'];
 export const MAX_ACTIVE_GOALS = 3;
 export const MAX_DONE_GOALS = 20;
-export const GOAL_COINS = 5;
 
 const GRADE1 = LESSONS.filter((lesson) => (Number(lesson.grade) || 1) === 1);
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -435,7 +433,7 @@ export function removeGoal(id, kind = 'active') {
   return { ok: saved, data: loadGoals() };
 }
 
-// Build the page state. Completed goals move to done and pay coins once.
+// Build the page state. Completed goals move to done once.
 export function checkGoals(now = new Date()) {
   const data = loadGoals();
   const completed = [];
@@ -451,7 +449,7 @@ export function checkGoals(now = new Date()) {
         doneAt: now.getTime(),
         date: dateKey(now)
       });
-      completed.push({ id: item.id, title: preset.title, coins: 0 });
+      completed.push({ id: item.id, title: preset.title });
     } else {
       active.push({ ...item, preset, progress });
     }
@@ -460,14 +458,6 @@ export function checkGoals(now = new Date()) {
     data.active = active.map(({ id, start, addedAt }) => ({ id, start, addedAt }));
     data.done = data.done.slice(0, MAX_DONE_GOALS);
     saveGoals(data);
-    for (const item of completed) {
-      try {
-        const award = recordGoalDone(item.id);
-        item.coins = award && award.coins ? award.coins : 0;
-      } catch {
-        item.coins = 0;
-      }
-    }
   } else {
     data.active = active.map(({ id, start, addedAt }) => ({ id, start, addedAt }));
   }

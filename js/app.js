@@ -371,7 +371,7 @@ async function renderRoute() {
     const [{ renderShop }] = await loadRoute('./views/shop.js');
     if (stale()) return;
     renderShop(view);
-    title = 'Shop';
+    title = 'Practice pages';
   } else if (route.name === 'me') {
     const [{ renderMe }] = await loadRoute('./views/me.js');
     if (stale()) return;
@@ -401,7 +401,7 @@ async function renderRoute() {
     const [{ renderBadges }] = await loadRoute('./views/badges.js');
     if (stale()) return;
     assignedCleanup = renderBadges(view);
-    title = 'Badges';
+    title = 'My progress';
   } else if (route.name === 'game') {
     const [{ renderGame }] = await loadRoute('./views/game.js');
     if (stale()) return;

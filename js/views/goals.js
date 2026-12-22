@@ -45,7 +45,7 @@ function doneCard(item) {
           <p class="eyebrow">${esc(item.preset.groupTitle)}</p>
           <h3>${esc(item.preset.title)}</h3>
         </div>
-        <span class="goal-done-badge" data-goal-done-badge>${icon('check')} Done</span>
+        <span class="goal-done-mark" data-goal-done-mark>${icon('check')} Done</span>
       </div>
       <p class="goal-cheer">${icon('trophy')} Great job! You did it.</p>
       <p class="goal-done-date">Done on ${esc(label)}</p>
@@ -116,7 +116,7 @@ export function renderGoals(view) {
           <div>
             <p class="eyebrow">Goal done</p>
             <h2>Great job!</h2>
-            ${lastCompleted.map((item) => `<p class="goals-cheer-line" data-goals-cheer-line="${esc(item.id)}">${esc(item.title)}.${item.coins ? ` +${item.coins} coins.` : ''}</p>`).join('')}
+            ${lastCompleted.map((item) => `<p class="goals-cheer-line" data-goals-cheer-line="${esc(item.id)}">${esc(item.title)}.</p>`).join('')}
           </div>
         </section>`
       : '';
@@ -126,7 +126,7 @@ export function renderGoals(view) {
       <header class="page-head goals-head">
         <p class="eyebrow">My goals</p>
         <h1 class="page-title">My goals.</h1>
-        <p class="page-lede">Pick up to 3 small goals. LOUD counts your progress by itself. Reach a goal to earn coins.</p>
+        <p class="page-lede">Pick up to 3 small goals. LOUD counts your progress by itself. Reach a goal and it moves to Done.</p>
       </header>
       <p class="goals-top-line" data-goals-top-line>${state.active.length} of ${MAX_ACTIVE_GOALS} goals picked · ${state.done.length} done</p>
       ${cheer}

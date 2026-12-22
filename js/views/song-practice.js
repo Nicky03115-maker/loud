@@ -8,7 +8,7 @@ import { chordDiagram } from '../diagrams.js';
 import { playClick } from '../metronome.js';
 import { drumGuideFor, scheduleDrumBeat } from '../drum-beat.js';
 import { scheduleChordBar } from '../chord-backing.js';
-import { recordSongPracticeFinish, SONG_PRACTICE_COINS } from '../extras.js';
+import { markPracticeDay } from '../extras.js';
 import { bindSongToolkit, songToolkitMarkup } from '../song-toolkit.js';
 import {
   AUTO_ADVANCE_COUNT_IN,
@@ -260,7 +260,6 @@ export function renderSongPractice(view, song) {
       <div class="pm-bars" data-pm-bars aria-label="Bars in this section"></div>
 
       <p class="pm-status" data-pm-status role="status" aria-live="polite">Ready. Pick a part and tap Play.</p>
-      <p class="pm-reward" data-pm-reward hidden role="status" aria-live="polite"></p>
 
       <div class="pm-actions">
         <button type="button" class="btn btn-primary btn-block pm-play-btn" data-pm-play aria-pressed="false"><span class="toggle-icon toggle-play" aria-hidden="true"></span><span data-pm-play-label>Play</span></button>
@@ -333,7 +332,7 @@ export function renderSongPractice(view, song) {
 
       <p class="pm-tempo-copy" data-pm-tempo-copy>Count-in: one bar of ${timeSig.label} (${timeSig.beats} beats). Next section count-in: ${AUTO_ADVANCE_COUNT_IN} beats.</p>
       <p class="pm-sound-note" data-pm-sound-note>${soundNoteCopy()}</p>
-      <p class="fineprint">First finished section each day gives ${SONG_PRACTICE_COINS} coins. Ticks save on this phone.</p>
+      <p class="fineprint">Section ticks save on this phone.</p>
     </section>`;
 
   const stageEl = view.querySelector('[data-pm-stage]');
@@ -349,7 +348,6 @@ export function renderSongPractice(view, song) {
   const barsLeftEl = view.querySelector('[data-pm-bars-left]');
   const barsEl = view.querySelector('[data-pm-bars]');
   const statusEl = view.querySelector('[data-pm-status]');
-  const rewardEl = view.querySelector('[data-pm-reward]');
   const playBtn = view.querySelector('[data-pm-play]');
   const prevBtn = view.querySelector('[data-pm-prev]');
   const nextBtn = view.querySelector('[data-pm-next]');
@@ -573,16 +571,6 @@ export function renderSongPractice(view, song) {
     paintWholeTick();
   }
 
-  function paintReward(reward, markSaved) {
-    const bits = [];
-    if (reward.songPracticeCoins > 0) bits.push(`+${reward.songPracticeCoins} coins for your first finished section today.`);
-    else bits.push("Today's practice coins are already saved.");
-    if (reward.newDay && reward.dayCoins > 0) bits.push(`First practice today: +${reward.dayCoins} coins.`);
-    if (!markSaved) bits.push('This phone did not save the tick.');
-    rewardEl.hidden = false;
-    rewardEl.textContent = bits.join(' ');
-  }
-
   function paintIdle(message) {
     const first = previewSection();
     stageEl.dataset.phase = 'idle';
@@ -698,10 +686,9 @@ export function renderSongPractice(view, song) {
     const key = String(section.index);
     if (sessionAwards.has(key)) return;
     sessionAwards.add(key);
-    const savedMark = store.markSectionPracticeDone(song.id, section.name);
+    store.markSectionPracticeDone(song.id, section.name);
     paintPartTick(section, true);
-    const reward = recordSongPracticeFinish();
-    paintReward(reward, savedMark);
+    markPracticeDay();
   }
 
   function handleLoopWrap(endedSection, loopSection) {
@@ -869,8 +856,6 @@ export function renderSongPractice(view, song) {
     countInLeft = timeSig.beats;
     countInTotal = timeSig.beats;
     countInMode = 'initial';
-    rewardEl.hidden = true;
-    rewardEl.textContent = '';
 
     const first = queue[0];
     stageEl.dataset.phase = 'countin';
@@ -938,8 +923,6 @@ export function renderSongPractice(view, song) {
   function selectPart(nextSelected) {
     if (playing) return;
     selected = nextSelected;
-    rewardEl.hidden = true;
-    rewardEl.textContent = '';
     paintIdle();
   }
 
@@ -956,8 +939,6 @@ export function renderSongPractice(view, song) {
     }
     if (wasPlaying) stopPlayback('Stopped.');
     selected = target;
-    rewardEl.hidden = true;
-    rewardEl.textContent = '';
     paintIdle();
     if (wasPlaying) startPlayback();
   }

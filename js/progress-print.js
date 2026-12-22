@@ -1,10 +1,10 @@
 // Printable My Progress report and blank Weekly Practice Log.
-// Builds clean print-only sheets. No coins, no microphone, no new rewards.
+// Builds clean print-only sheets. No microphone, no new data.
 // The weekly log is blank and reads no saved data.
 
 import { LESSONS } from './data.js';
 import { CHORD_CHANGE_PRACTICE_PAIRS } from './chord-changes.js';
-import { dayKey, getBadges, getExtras } from './extras.js';
+import { dayKey, getExtras } from './extras.js';
 import { getAllSongNotes } from './song-notes.js';
 import { chordNameForKnown } from './known-chords-filter.js';
 import { store } from './store.js';
@@ -106,8 +106,6 @@ export function buildProgressPrintData(now = new Date()) {
     .map((pair) => ({ id: pair.id, label: pair.label, score: Number(best[pair.id]) }));
 
   const completedLessons = LESSONS.filter((lesson) => store.isDone(lesson.id));
-  const badges = getBadges();
-  const earnedBadges = badges.filter((badge) => badge.unlocked);
 
   const data = {
     dateKey: dayKey(now),
@@ -129,11 +127,6 @@ export function buildProgressPrintData(now = new Date()) {
       done: completedLessons.length,
       total: LESSONS.length,
       names: completedLessons.map((lesson) => lesson.title)
-    },
-    badges: {
-      earned: earnedBadges.length,
-      total: badges.length,
-      names: earnedBadges.map((badge) => badge.name)
     }
   };
 
@@ -143,9 +136,8 @@ export function buildProgressPrintData(now = new Date()) {
   data.hasChords = data.knownChords.length > 0;
   data.hasChordScores = data.chordScores.length > 0;
   data.hasLessons = data.lessons.done > 0;
-  data.hasBadges = data.badges.earned > 0;
   data.hasAny = data.hasStreak || data.hasSongs || data.hasChords || data.hasChordScores
-    || data.hasLessons || data.hasBadges;
+    || data.hasLessons;
   return data;
 }
 
@@ -205,23 +197,17 @@ function sectionsMarkup(data) {
       </section>`);
   }
 
-  if (data.hasLessons || data.hasBadges) {
-    const lessonNames = data.hasLessons && data.lessons.done <= MAX_LESSON_NAMES
+  if (data.hasLessons) {
+    const lessonNames = data.lessons.done <= MAX_LESSON_NAMES
       ? `<p class="progress-print-names" data-progress-print-lesson-names>${data.lessons.names.map(esc).join(' · ')}</p>`
       : '';
     parts.push(`
-      <section class="progress-print-section" data-progress-print-section="lessons-badges">
-        <h2>Lessons and badges</h2>
-        ${data.hasLessons ? `
-          <div class="progress-print-subblock" data-progress-print-lessons>
-            <p class="progress-print-line"><strong>Lessons completed:</strong> ${data.lessons.done} of ${data.lessons.total}</p>
-            ${lessonNames}
-          </div>` : ''}
-        ${data.hasBadges ? `
-          <div class="progress-print-subblock" data-progress-print-badges>
-            <p class="progress-print-line"><strong>Badges earned:</strong> ${data.badges.earned} of ${data.badges.total}</p>
-            <p class="progress-print-names" data-progress-print-badge-names>${data.badges.names.map(esc).join(' · ')}</p>
-          </div>` : ''}
+      <section class="progress-print-section" data-progress-print-section="lessons">
+        <h2>Lessons</h2>
+        <div class="progress-print-subblock" data-progress-print-lessons>
+          <p class="progress-print-line"><strong>Lessons completed:</strong> ${data.lessons.done} of ${data.lessons.total}</p>
+          ${lessonNames}
+        </div>
       </section>`);
   }
 

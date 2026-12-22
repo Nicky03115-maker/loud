@@ -1,10 +1,10 @@
 // Riff Rush: a 45-second tap arcade game drawn in code.
-// Free to play. Every hit is worth 1 point and 1 coin, with no daily cap. All stats save on this phone.
+// Free to play. Hits, combos, best score and level passes save on this phone.
 
 import { SONGS } from '../song-data.js';
 import { detailTopbar, esc } from '../ui.js';
 import { icon } from '../icons.js';
-import { GAME_HIT_COINS, GAME_HIT_POINTS, GAME_SECONDS, RIFF_LEVELS, getExtras, recordGameRun, riffLevel } from '../extras.js';
+import { GAME_SECONDS, RIFF_LEVELS, getExtras, recordGameRun, riffLevel } from '../extras.js';
 import { playGameEnd, playGameHit, playGameMiss, playGameStart } from '../sound.js';
 
 function cssVar(name, fallback) {
@@ -103,11 +103,11 @@ export function renderGame(view) {
 
   const extras = getExtras();
   view.innerHTML = `
-    ${detailTopbar('#/me', 'Me', `<span class="top-chip"><span class="top-chip-dot" aria-hidden="true"></span><span data-rr-coins>${extras.coins} coins</span></span>`)}
+    ${detailTopbar('#/me', 'Me')}
     <header class="page-head game-head">
       <p class="eyebrow">Arcade · ${GAME_SECONDS} seconds</p>
       <h1 class="page-title">Riff Rush</h1>
-      <p class="page-lede">Pick a level. Tap a lane when its note hits the orange line. Every hit is worth +${GAME_HIT_POINTS} point and +${GAME_HIT_COINS} coin. Free to play, any time.</p>
+      <p class="page-lede">Pick a level. Tap a lane when its note hits the orange line. Free to play, any time.</p>
     </header>
 
     <section class="rr-card" aria-labelledby="rr-stage-title">
@@ -147,7 +147,7 @@ export function renderGame(view) {
           <span class="rr-over-icon" aria-hidden="true">${icon('pick')}</span>
           <p class="eyebrow" data-rr-over-kicker>Ready?</p>
           <h2 data-rr-over-title>${GAME_SECONDS} seconds of noise</h2>
-          <p data-rr-over-copy>Hit ${RIFF_LEVELS[0].target} notes to pass Warm-up. Each hit gives +${GAME_HIT_POINTS} point and +${GAME_HIT_COINS} coin. Tap a lane or use keys 1 2 3 4.</p>
+          <p data-rr-over-copy>Hit ${RIFF_LEVELS[0].target} notes to pass Warm-up. Tap a lane or use keys 1 2 3 4.</p>
         </div>
       </div>
 
@@ -155,7 +155,6 @@ export function renderGame(view) {
         <button type="button" class="btn btn-primary btn-block" data-rr-start>${icon('play')} Play</button>
         <button type="button" class="btn btn-ghost btn-block" data-rr-stop hidden>Stop run</button>
         <p class="rr-note" data-rr-note role="status" aria-live="polite"></p>
-        <p class="rr-earn" data-rr-earn></p>
       </div>
     </section>
 
@@ -179,8 +178,6 @@ export function renderGame(view) {
   const startBtn = root.querySelector('[data-rr-start]');
   const stopBtn = root.querySelector('[data-rr-stop]');
   const noteEl = root.querySelector('[data-rr-note]');
-  const earnEl = root.querySelector('[data-rr-earn]');
-  const coinChip = root.querySelector('[data-rr-coins]');
   const levelBtns = Array.from(root.querySelectorAll('[data-rr-level]'));
   const levelNoteEl = root.querySelector('[data-rr-level-note]');
   const passedCountEl = root.querySelector('[data-rr-passed-count]');
@@ -382,7 +379,7 @@ export function renderGame(view) {
     ctx.restore();
   }
 
-  function addBurst(lane, points) {
+  function addBurst(lane) {
     const cx = laneCenter(lane);
     const cy = strikeY();
     const count = reduceMotion() ? 4 : 10;
@@ -401,7 +398,7 @@ export function renderGame(view) {
       });
     }
     if (particles.length > 160) particles.splice(0, particles.length - 160);
-    popups.push({ x: cx, y: cy - 26, text: `+${points}`, life: 1, color: LANES[lane].c2 });
+    popups.push({ x: cx, y: cy - 26, text: '+1 hit', life: 1, color: LANES[lane].c2 });
     if (popups.length > 8) popups.shift();
   }
 
@@ -522,11 +519,10 @@ export function renderGame(view) {
     }
     bestNote.resolved = true;
     combo += 1;
-    const points = GAME_HIT_POINTS;
-    score += points;
+    score += 1;
     hits += 1;
     laneFlash[lane] = 1;
-    addBurst(lane, points);
+    addBurst(lane);
     paintHud();
     flashPad(lane, 'hit');
     playGameHit(combo);
@@ -597,7 +593,7 @@ export function renderGame(view) {
   function paintIdleOverlay() {
     if (overKicker) overKicker.textContent = 'Ready?';
     if (overTitle) overTitle.textContent = `${GAME_SECONDS} seconds · ${currentLevel.name}`;
-    if (overCopy) overCopy.textContent = `${currentLevel.note} Hit ${currentLevel.target} notes to pass. Each hit gives +${GAME_HIT_POINTS} point and +${GAME_HIT_COINS} coin. Tap a lane or use keys 1 2 3 4.`;
+    if (overCopy) overCopy.textContent = `${currentLevel.note} Hit ${currentLevel.target} notes to pass. Tap a lane or use keys 1 2 3 4.`;
   }
 
   function selectLevel(id) {
@@ -621,26 +617,17 @@ export function renderGame(view) {
   }
 
   function paintWallet() {
-    const wallet = getExtras();
-    if (coinChip) coinChip.textContent = `${wallet.coins} ${wallet.coins === 1 ? 'coin' : 'coins'}`;
     if (state === 'running') return;
     startBtn.disabled = false;
     startBtn.innerHTML = `${icon('play')} ${state === 'finished' ? 'Play again' : 'Play'}`;
-    if (earnEl) {
-      earnEl.textContent = `Every hit gives +${wallet.gameHitPoints} point and +${wallet.gameHitCoins} coin. No daily cap. Shred Button in Me pays +${wallet.shredCoins} coin and +${wallet.shredPointsPerPress} point a press, also with no daily cap.`;
-    }
     if (noteEl) {
       if (state === 'finished' && lastRun) {
-        const earned = lastRun.coinsAwarded;
-        const earnedWord = earned === 1 ? 'coin' : 'coins';
         const hitWord = lastRun.hits === 1 ? 'hit' : 'hits';
-        if (lastRun.stopped) {
-          noteEl.textContent = `Run stopped. You got +${earned} ${earnedWord} from ${lastRun.hits} ${hitWord}. You have ${wallet.coins} ${wallet.coins === 1 ? 'coin' : 'coins'}.`;
-        } else {
-          noteEl.textContent = `You got +${earned} ${earnedWord} from ${lastRun.hits} ${hitWord}! You have ${wallet.coins} ${wallet.coins === 1 ? 'coin' : 'coins'}.`;
-        }
+        noteEl.textContent = lastRun.stopped
+          ? `Run stopped. ${lastRun.hits} ${hitWord}. Best: ${fmt(lastRun.best)} hits.`
+          : `Run complete. ${lastRun.hits} ${hitWord}. Best: ${fmt(lastRun.best)} hits.`;
       } else {
-        noteEl.textContent = `Free to play. Each hit gives +${GAME_HIT_POINTS} point and +${GAME_HIT_COINS} coin. You have ${wallet.coins} ${wallet.coins === 1 ? 'coin' : 'coins'}.`;
+        noteEl.textContent = 'Free to play. Tap a lane when a note hits the orange line.';
       }
     }
   }
@@ -701,20 +688,17 @@ export function renderGame(view) {
     startBtn.hidden = false;
     const result = recordGameRun({ score, levelId: currentLevel.id, stopped });
     lastRun = result;
-    const earned = result.coinsAwarded;
-    const earnedWord = earned === 1 ? 'coin' : 'coins';
     const hitWord = hits === 1 ? 'hit' : 'hits';
-    const coinLine = `You got +${earned} ${earnedWord} from ${hits} ${hitWord}.`;
     let copy;
     if (stopped) {
-      copy = `Run stopped. ${coinLine} Finish the full run to pass ${currentLevel.name}. Best: ${fmt(result.best)} hits.`;
+      copy = `Run stopped. ${hits} ${hitWord}. Finish the full run to pass ${currentLevel.name}. Best: ${fmt(result.best)} hits.`;
     } else if (result.levelPassed) {
-      copy = `${result.levelPassedNow ? 'Level passed!' : 'Level passed again.'}${result.newBest && score > 0 ? ' New best!' : ''} ${coinLine} Best: ${fmt(result.best)} hits.${misses === 0 && hits > 0 ? ' No misses!' : ''}`;
+      copy = `${result.levelPassedNow ? 'Level passed!' : 'Level passed again.'}${result.newBest && score > 0 ? ' New best!' : ''} ${hits} ${hitWord}. Best: ${fmt(result.best)} hits.${misses === 0 && hits > 0 ? ' No misses!' : ''}`;
     } else {
-      copy = `Need ${currentLevel.target} hits to pass ${currentLevel.name}. ${coinLine} Best: ${fmt(result.best)} hits.`;
+      copy = `Need ${currentLevel.target} hits to pass ${currentLevel.name}. You got ${hits} ${hitWord}. Best: ${fmt(result.best)} hits.`;
     }
     if (overKicker) overKicker.textContent = stopped ? 'Run stopped' : result.levelPassed ? (result.levelPassedNow ? 'Level passed!' : 'Level passed again') : 'Run complete';
-    if (overTitle) overTitle.textContent = `${fmt(score)} ${hitWord} · +${earned} ${earnedWord}`;
+    if (overTitle) overTitle.textContent = `${fmt(score)} ${hitWord}`;
     if (overCopy) overCopy.textContent = copy;
     overlay.hidden = false;
     drawIdle();

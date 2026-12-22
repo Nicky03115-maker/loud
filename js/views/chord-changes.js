@@ -1,6 +1,6 @@
 // One-Minute Chord Change Challenge: pick a pair, get a 3-2-1 count in,
 // tap for each clean change in 60 seconds, then save your best score on this phone.
-// Tap only; microphone listening is not used. No coins, no reward game. Just a quiet practice tool.
+// Tap only; microphone listening is not used. Just a quiet practice tool.
 
 import {
   CHORD_CHANGES_COUNTDOWN_MS,
@@ -179,7 +179,7 @@ export function renderChordChanges(view, options = {}) {
         </div>
         <p class="cc-best-top" data-cc-best-top>No scores yet. Finish a round and your best saves here.</p>
         <ul class="cc-best-list" data-cc-best-list></ul>
-        <p class="fineprint">Only your best number of clean changes for each pair and your last 10 drills are saved on this phone. This is a quiet practice tool. No coins and no rewards.</p>
+        <p class="fineprint">Only your best number of clean changes for each pair and your last 10 drills are saved on this phone. This is a quiet practice tool.</p>
       </section>
 
       <section class="sheet cc-history-card" aria-labelledby="cc-history-title" data-cc-history-card>

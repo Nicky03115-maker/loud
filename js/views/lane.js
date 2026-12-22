@@ -202,7 +202,6 @@ export function renderLane(view, chart) {
               <div><span>Score</span><strong data-finish-percent>—</strong></div>
             </div>
             <p class="lane-finish-note" data-finish-note></p>
-            <p class="lane-finish-coins" data-finish-coins hidden></p>
             <div class="lane-finish-actions">
               <button type="button" class="btn btn-primary btn-block" data-lane-again>Go again</button>
               <a class="btn btn-ghost btn-block" href="${backHref}">More lanes</a>
@@ -254,7 +253,6 @@ export function renderLane(view, chart) {
     finishMissed: view.querySelector('[data-finish-missed]'),
     finishPercent: view.querySelector('[data-finish-percent]'),
     finishNote: view.querySelector('[data-finish-note]'),
-    finishCoins: view.querySelector('[data-finish-coins]'),
     again: view.querySelector('[data-lane-again]')
   };
 
@@ -698,19 +696,14 @@ export function renderLane(view, chart) {
         : 'Mic scoring was off. Turn it on to see notes hit, notes missed and your score.';
     }
     if (el.finish) el.finish.hidden = false;
-    const reward = recordLaneRun({
+    const run = recordLaneRun({
       kind: chart.kind,
       id: chart.id,
       score: scoringOn ? percent : null,
       scoringOn
     });
-    if (el.finishCoins) {
-      const bits = [];
-      if (reward.coins > 0) bits.push(`+${reward.coins} coins`);
-      if (reward.newDay) bits.push('streak day counted');
-      if (!bits.length) bits.push('Daily lane coins earned');
-      el.finishCoins.textContent = bits.join(' · ');
-      el.finishCoins.hidden = false;
+    if (run.newDay && el.finishNote) {
+      el.finishNote.textContent += ' Practice day counted.';
     }
     playSuccess();
     setStatus(scoringOn

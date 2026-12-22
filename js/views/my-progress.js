@@ -8,13 +8,12 @@ import { readKnownChordList } from '../known-chords-filter.js';
 import { nextChordToLearn, nextChordToTry, chordSongCountLine } from '../next-chord.js';
 import { RIFF_COURSE } from '../riff-course.js';
 import { store } from '../store.js';
-import { getBadges, getExtras, getThisWeek, removePracticeDay } from '../extras.js';
+import { getExtras, getThisWeek, removePracticeDay } from '../extras.js';
 import { getPracticeSummary, removePracticeEntry } from '../practice-timer.js';
 import { getRecentSongs } from '../recent-songs.js';
 import { getGoalsSummary } from '../goals.js';
 import { detailTopbar, esc } from '../ui.js';
 import { icon } from '../icons.js';
-import { avatarBadgeMarkup } from '../shop.js';
 import { showToast } from '../toast.js';
 import { bindProgressPrint, progressPrintButtonMarkup } from '../progress-print.js';
 import { getNotedSongs, getSongStatusCounts } from '../song-notes.js';
@@ -352,8 +351,6 @@ export function renderMyProgress(view) {
   const now = new Date();
   const extras = getExtras(now);
   const week = getThisWeek(now);
-  const badges = getBadges();
-  const badgesUnlocked = badges.filter((badge) => badge.unlocked).length;
   const readyTotal = READY_SONGS.length;
   const songMarks = store.getSongMarks();
   const songsLearned = READY_SONGS.filter((song) => songMarks.learned[song.id]).length;
@@ -508,7 +505,6 @@ export function renderMyProgress(view) {
       <h1 class="page-title">My progress.</h1>
       <p class="page-lede">Look how far you have come. Every song, lesson and practice day adds up. This page reads what already saves on this phone.</p>
       ${progressPrintButtonMarkup()}
-      <div class="shop-badge-row">${avatarBadgeMarkup()}</div>
     </header>
 
     <a class="sheet songs-finder-card mp-setlist-card" href="#/setlist" data-mp-setlist-link>
@@ -625,16 +621,6 @@ export function renderMyProgress(view) {
           <span class="stat-label">Best streak</span>
           <strong data-mp-value="best-streak">${extras.bestStreak} <small>${dayWord(extras.bestStreak)}</small></strong>
           <span class="mp-tile-sub">your best run</span>
-        </div>
-        <div class="stat-card mp-tile" data-mp-stat="badges">
-          <span class="stat-label">Badges</span>
-          <strong data-mp-value="badges">${badgesUnlocked}<small>/${badges.length}</small></strong>
-          <span class="mp-tile-sub">badges earned</span>
-        </div>
-        <div class="stat-card mp-tile" data-mp-stat="coins">
-          <span class="stat-label">Coins</span>
-          <strong data-mp-value="coins">${fmt(extras.coins)}</strong>
-          <span class="mp-tile-sub">in your coin bank</span>
         </div>
         <div class="stat-card mp-tile" data-mp-stat="practice-minutes">
           <span class="stat-label">Total practice minutes</span>

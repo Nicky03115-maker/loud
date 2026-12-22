@@ -734,7 +734,7 @@ export const GRADE5_LESSONS = [
     number: 63,
     grade: 5,
     title: 'Graduation: perform a full song',
-    subtitle: 'Put Grade 5 together and earn your badge',
+    subtitle: 'Put Grade 5 together and perform a song',
     kicker: 'Grade 5',
     minutes: 12,
     intro: 'This is your Grade 5 graduation. You will play a full song from the library. You can pick any ready song. Try Fistful of Steel by Rage Against The Machine or Blew by Nirvana. Finger labels: T is your thumb, 1 is your index finger, 2 is your middle finger, 3 is your ring finger, and 4 is your pinky. Your right hand frets.',
@@ -783,7 +783,7 @@ export const GRADE5_LESSONS = [
       },
       {
         title: 'Graduation',
-        text: 'Play your song for a family member or a friend. Take a bow at the end. Tick off this lesson and look for your Grade 5 Guitarist badge. You finished Grade 5. Keep playing the songs you love.',
+        text: 'Play your song for a family member or a friend. Take a bow at the end. Tick off this lesson when you are done. You finished Grade 5. Keep playing the songs you love.',
         smallHands: 'Relax and have fun. You worked hard for this.',
         lefty: 'Show your friend your left-handed setup. Be proud of it.',
         ifHard: 'Play for one person. That is a real gig.'

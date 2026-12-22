@@ -1,7 +1,7 @@
 // Fretboard map and Find the note quiz. Standard tuning, frets 0 to 12.
 
 import { store } from '../store.js';
-import { getBadges, recordFretQuizFinish, FRET_COINS, FRET_BADGE_ROUNDS } from '../extras.js';
+import { markPracticeDay } from '../extras.js';
 import { primeAudio } from '../mic.js';
 import { detailTopbar, esc } from '../ui.js';
 import { icon } from '../icons.js';
@@ -197,7 +197,7 @@ export function renderFretboard(view) {
 
       <div class="quiz-best fb-best" data-fb-best>${bestMarkup(store.getFretQuiz())}</div>
       <button type="button" class="btn btn-primary btn-block" data-fb-start>${icon('play')} Start quiz</button>
-      <p class="fineprint">Best score saves on this phone. First finished quiz each day gives ${FRET_COINS} coins. Finish ${FRET_BADGE_ROUNDS} quizzes to unlock the Fretboard Map badge.</p>
+      <p class="fineprint">Best score saves on this phone. Every finished quiz counts as practice.</p>
     </section>
 
     <section class="sheet quiz-stage-card fb-stage-card" data-fb-stage hidden aria-label="Fretboard quiz">
@@ -231,8 +231,6 @@ export function renderFretboard(view) {
       <p class="quiz-result-line" data-fb-result-line></p>
       <p class="quiz-result-best" data-fb-result-best></p>
       <div class="quiz-result-box">
-        <p data-fb-result-coins></p>
-        <p data-fb-result-badge></p>
         <p class="quiz-result-extra" data-fb-result-extra hidden></p>
       </div>
       <button type="button" class="btn btn-primary btn-block" data-fb-again>${icon('play')} Play again</button>
@@ -272,8 +270,6 @@ export function renderFretboard(view) {
   const resultTitleEl = view.querySelector('[data-fb-result-title]');
   const resultLineEl = view.querySelector('[data-fb-result-line]');
   const resultBestEl = view.querySelector('[data-fb-result-best]');
-  const resultCoinsEl = view.querySelector('[data-fb-result-coins]');
-  const resultBadgeEl = view.querySelector('[data-fb-result-badge]');
   const resultExtraEl = view.querySelector('[data-fb-result-extra]');
 
   const noop = () => {};
@@ -419,11 +415,8 @@ export function renderFretboard(view) {
     answered = true;
     setProgress(FRET_QUIZ_TOTAL, FRET_QUIZ_TOTAL);
 
-    const badgeBefore = getBadges().find((badge) => badge.id === 'fretboard-map');
     const result = store.recordFretQuizRound(score);
-    const coinResult = recordFretQuizFinish();
-    const badgeAfter = getBadges().find((badge) => badge.id === 'fretboard-map');
-    const unlockedNow = Boolean(!badgeBefore?.unlocked && badgeAfter?.unlocked);
+    markPracticeDay();
 
     const finalScore = result.score;
     if (resultScoreEl) resultScoreEl.innerHTML = `${finalScore}<small>/${FRET_QUIZ_TOTAL}</small>`;
@@ -434,28 +427,9 @@ export function renderFretboard(view) {
         ? `New best score: ${result.best} out of ${FRET_QUIZ_TOTAL}!`
         : `Best score: ${result.best} out of ${FRET_QUIZ_TOTAL}.`;
     }
-    if (resultCoinsEl) {
-      resultCoinsEl.textContent = coinResult.fretCoins > 0
-        ? `+${coinResult.fretCoins} coins for your first finished quiz today.`
-        : 'You already got your quiz coins today. Come back tomorrow.';
-    }
-    if (resultBadgeEl) {
-      if (badgeAfter?.unlocked) {
-        resultBadgeEl.textContent = unlockedNow
-          ? 'New badge unlocked: Fretboard Map!'
-          : 'Fretboard Map badge is unlocked.';
-      } else {
-        const current = badgeAfter ? badgeAfter.current : result.rounds;
-        const target = badgeAfter ? badgeAfter.target : FRET_BADGE_ROUNDS;
-        resultBadgeEl.textContent = `Fretboard Map badge: ${current}/${target} rounds.`;
-      }
-    }
-    const extraBits = [];
-    if (coinResult.dayCoins > 0) extraBits.push(`First practice today: +${coinResult.dayCoins} coins.`);
-    if (!result.saved || !coinResult.saved) extraBits.push('This browser did not let the app save it.');
     if (resultExtraEl) {
-      resultExtraEl.hidden = extraBits.length === 0;
-      resultExtraEl.textContent = extraBits.join(' ');
+      resultExtraEl.hidden = Boolean(result.saved);
+      resultExtraEl.textContent = result.saved ? '' : 'This browser did not let the app save it.';
     }
 
     refreshBest();

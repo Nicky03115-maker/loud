@@ -1,13 +1,13 @@
 // Me tab: progress, home-screen steps, and a way to start again.
 
 import { LESSONS } from '../data.js';
-import { LOOK_THEMES, store } from '../store.js';
+import { LOOK_THEMES, PACK_THEMES, store } from '../store.js';
 import { esc, topbar } from '../ui.js';
 import { icon } from '../icons.js';
 import { showToast } from '../toast.js';
 import { playShred, playStep } from '../sound.js';
-import { GAME_HIT_COINS, SHRED_COINS, SHRED_POINTS, getBadges, getExtras, getPracticeCalendar, recordShredPress } from '../extras.js';
-import { avatarBadgeMarkup, getUnlockedThemePacks, themePreviewMarkup, themeSwatchMarkup } from '../shop.js';
+import { getExtras, getPracticeCalendar } from '../extras.js';
+import { themePreviewMarkup, themeSwatchMarkup } from '../shop.js';
 import { getWakeLockInfo, refreshWakeLock, subscribeWakeLock } from '../wake-lock.js';
 
 const SHRED_MOVES = [
@@ -34,8 +34,10 @@ const CHORD_TEXT_STATES = {
   large: 'Large. Chord names are bigger on song pages and print sheets.'
 };
 
-function lookMarkup(look, unlockedPacks = []) {
-  const themes = [...LOOK_THEMES, ...unlockedPacks];
+const ALL_THEMES = [...LOOK_THEMES, ...PACK_THEMES];
+
+function lookMarkup(look) {
+  const themes = ALL_THEMES;
   const chordTextSize = look.chordTextSize || 'medium';
   return `
     <section class="sheet look-card" aria-labelledby="look-title" data-look-card>
@@ -45,7 +47,7 @@ function lookMarkup(look, unlockedPacks = []) {
           <h2 id="look-title">Make LOUD yours</h2>
         </div>
       </div>
-      <p class="section-copy">Pick a color theme. It changes every tab and the tuner, and saves on this phone. ${unlockedPacks.length} extra ${unlockedPacks.length === 1 ? 'color pack' : 'color packs'} unlocked. More colors and avatar items are in the Shop.</p>
+      <p class="section-copy">Pick a color theme. It changes every tab and the tuner, and saves on this phone. All ${themes.length} color themes are ready to use.</p>
       ${themePreviewMarkup(themes.find((theme) => theme.id === look.theme) || themes[0])}
       <div class="theme-grid" role="group" aria-label="Color theme">
         ${themes.map((theme) => `
@@ -55,7 +57,6 @@ function lookMarkup(look, unlockedPacks = []) {
             <span class="theme-tick" data-theme-tick aria-hidden="true">${theme.id === look.theme ? icon('check') : ''}</span>
           </button>`).join('')}
       </div>
-      <p class="fineprint look-shop-line"><a class="inline-link" href="#/shop" data-look-shop-link>Open the Shop for more colors and your avatar</a></p>
       <label class="switch-row big-text-row" for="big-text-switch">
         <span class="switch-copy">
           <span class="switch-title">Bigger text</span>
@@ -109,7 +110,7 @@ function calendarMarkup(calendar, extras) {
           <strong data-best-streak>${extras.bestStreak} <small>${extras.bestStreak === 1 ? 'day' : 'days'}</small></strong>
         </div>
       </div>
-      <div class="streak-calendar" role="grid" aria-label="${esc(calendar.monthLabel)} practice calendar. ${calendar.practised} ${calendar.practised === 1 ? 'day' : 'days'} marked.">
+      <div class="streak-calendar" role="grid" aria-label="${esc(calendar.monthLabel)} practice calendar. ${calendar.practiced} ${calendar.practiced === 1 ? 'day' : 'days'} marked.">
         <div class="cal-weekdays" role="row">${calendar.weekdays.map((letter, index) => `<span role="columnheader" aria-label="${dayNames[index]}">${letter}</span>`).join('')}</div>
         <div class="cal-grid" role="rowgroup">${cells}</div>
       </div>
@@ -205,10 +206,7 @@ export function renderMe(view) {
     ? 'This device could not keep the screen on right now.'
     : 'This device cannot keep the screen on.';
   const extras = getExtras();
-  const badges = getBadges();
-  const badgesUnlocked = badges.filter((badge) => badge.unlocked).length;
   const look = store.getLook();
-  const unlockedPacks = getUnlockedThemePacks();
   const calendar = getPracticeCalendar();
 
   view.innerHTML = `
@@ -218,10 +216,6 @@ export function renderMe(view) {
       <h1 class="page-title">Hey, Nicky.</h1>
       <p class="page-lede">This is your guitar corner. It stays on this phone. No account. No cloud.</p>
       <p class="me-today-row"><a class="me-today-link" href="#/today" data-me-today-link>${icon('check')} Today <span>4-step plan</span> ${icon('arrowRight')}</a></p>
-      <div class="me-shop-row">
-        ${avatarBadgeMarkup()}
-        <a class="me-shop-coins" href="#/shop" data-me-shop-link>${icon('coin')} ${extras.coins} ${extras.coins === 1 ? 'coin' : 'coins'} <span>Shop</span> ${icon('arrowRight')}</a>
-      </div>
     </header>
 
     <section class="me-progress-card" aria-label="Your progress">
@@ -279,11 +273,11 @@ export function renderMe(view) {
         </div>
         <span class="tag tag-ghost">Saved</span>
       </div>
-      <p class="gear-mini-lede">Songs learned, lessons done, streaks, badges and coins in one place.</p>
+      <p class="gear-mini-lede">Songs learned, lessons done, streaks, goals and practice minutes in one place.</p>
       <a class="btn btn-primary btn-block" href="#/my-progress" data-my-progress-link>Open my progress ${icon('arrowRight')}</a>
     </section>
 
-    ${lookMarkup(look, unlockedPacks)}
+    ${lookMarkup(look)}
 
     ${calendarMarkup(calendar, extras)}
 
@@ -291,9 +285,8 @@ export function renderMe(view) {
       <div class="section-head">
         <div>
           <p class="eyebrow">Extras</p>
-          <h2 id="me-extras-title">Streaks, badges and coins</h2>
+          <h2 id="me-extras-title">Streaks and practice</h2>
         </div>
-        <a class="inline-link extras-badges-link" href="#/me/badges">${icon('trophy')} Badges</a>
       </div>
       <div class="me-extras-stats">
         <div class="me-extra-stat">
@@ -306,23 +299,12 @@ export function renderMe(view) {
           <span class="me-extra-label">Best streak</span>
           <strong>${extras.bestStreak} <small>${extras.bestStreak === 1 ? 'day' : 'days'}</small></strong>
         </div>
-        <div class="me-extra-stat">
-          <span class="me-extra-icon" aria-hidden="true">${icon('coin')}</span>
-          <span class="me-extra-label">Coins</span>
-          <strong data-me-coins>${extras.coins}</strong>
-        </div>
-        <div class="me-extra-stat">
-          <span class="me-extra-icon" aria-hidden="true">${icon('trophy')}</span>
-          <span class="me-extra-label">Badges</span>
-          <strong>${badgesUnlocked}<small>/${badges.length}</small></strong>
-        </div>
       </div>
       <div class="me-extras-links">
-        <a class="btn btn-secondary" href="#/me/badges">${icon('trophy')} Badges <small>${badgesUnlocked} of ${badges.length}</small></a>
-        <a class="btn btn-primary" href="#/me/game">${icon('game')} Riff Rush <small>3 levels · earn coins</small></a>
-        <a class="btn btn-secondary" href="#/shop" data-me-shop-link>${icon('star')} Shop <small>Avatar & colors</small></a>
+        <a class="btn btn-primary" href="#/me/game">${icon('game')} Riff Rush <small>3 levels · 45 seconds</small></a>
+        <a class="btn btn-secondary" href="#/my-progress">${icon('star')} My progress <small>Real practice stats</small></a>
       </div>
-      <p class="fineprint">Streaks save on this phone. Coins come from steps, lanes, riffs, streaks, the daily challenge, Riff Rush and the Shred Button. Riff Rush pays +${GAME_HIT_COINS} coin for every hit. No daily cap. Shred pays +${SHRED_COINS} coin and +${SHRED_POINTS} point a press. No daily cap.</p>
+      <p class="fineprint">Streaks save on this phone. Each practice day counts once.</p>
     </section>
 
     <section class="sheet next-step-card">
@@ -404,14 +386,13 @@ export function renderMe(view) {
         </div>
         <span class="tag tag-yellow">No mic</span>
       </div>
-      <p class="shred-lede">Press the button for a random air-guitar move. Each press pays +${SHRED_COINS} coin and +${SHRED_POINTS} point. No daily cap. It is just for fun.</p>
+      <p class="shred-lede">Press the button for a random air-guitar move. No mic. No guitar needed. It is just for fun.</p>
       <div class="shred-result" data-shred-result aria-live="polite">
         <span class="shred-riff" data-shred-riff>READY?</span>
         <strong data-shred-move>Hit the button</strong>
         <p data-shred-tip>No guitar needed. No mic. Just noise in your head.</p>
       </div>
       <button type="button" class="btn btn-primary btn-block shred-btn" data-shred-btn>${icon('bolt')} Hit the shred button</button>
-      <p class="shred-coins" data-shred-coins role="status" aria-live="polite">Shred points: ${extras.shredPoints}. Each press earns +${SHRED_COINS} coin and +${SHRED_POINTS} point. No daily cap.</p>
     </section>
 
     <section class="sheet install-card">
@@ -513,7 +494,7 @@ export function renderMe(view) {
         const tick = item.querySelector('[data-theme-tick]');
         if (tick) tick.innerHTML = on ? icon('check') : '';
       });
-      const picked = [...LOOK_THEMES, ...unlockedPacks].find((theme) => theme.id === id);
+      const picked = ALL_THEMES.find((theme) => theme.id === id);
       const preview = view.querySelector('[data-theme-preview]');
       const previewName = view.querySelector('[data-theme-preview-name]');
       if (preview && picked) preview.setAttribute('aria-label', `Live preview of ${picked.name}`);
@@ -556,8 +537,6 @@ export function renderMe(view) {
   const shredRiffEl = view.querySelector('[data-shred-riff]');
   const shredMoveEl = view.querySelector('[data-shred-move]');
   const shredTipEl = view.querySelector('[data-shred-tip]');
-  const shredCoinsEl = view.querySelector('[data-shred-coins]');
-  const meCoinsEl = view.querySelector('[data-me-coins]');
   let lastShred = -1;
   if (shredBtn && shredResult) {
     shredBtn.addEventListener('click', () => {
@@ -574,12 +553,6 @@ export function renderMe(view) {
       shredBtn.classList.remove('is-hit');
       void shredBtn.offsetWidth;
       shredBtn.classList.add('is-hit');
-      const reward = recordShredPress();
-      if (meCoinsEl) meCoinsEl.textContent = String(reward.balance);
-      if (shredCoinsEl) {
-        shredCoinsEl.textContent = `You got +${reward.coins} coin and +${reward.points} point! Shred points: ${reward.shredPoints}. You have ${reward.balance} ${reward.balance === 1 ? 'coin' : 'coins'}.`;
-      }
-      showToast(`Shred! +${reward.coins} coin, +${reward.points} point.`, 'ok');
       playShred();
     });
   }

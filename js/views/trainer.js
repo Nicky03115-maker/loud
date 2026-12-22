@@ -20,12 +20,7 @@ import {
   TRAINER_SPEEDS,
   trainerChordByName
 } from '../chord-trainer.js';
-import {
-  getBadges,
-  recordTrainerFinish,
-  TRAINER_BADGE_ROUNDS,
-  TRAINER_COINS
-} from '../extras.js';
+import { markPracticeDay } from '../extras.js';
 
 const DEFAULT_HINT = 'No microphone needed. Tap Start and change on each click.';
 
@@ -76,8 +71,6 @@ export function renderChordTrainer(view, options = {}) {
   let endAt = 0;
 
   const trainerData = store.getChordTrainer();
-  const badgeDef = getBadges().find((badge) => badge.id === 'chord-switcher');
-  const badgeTarget = badgeDef ? badgeDef.target : TRAINER_BADGE_ROUNDS;
   const initialTip = changeTip(chordA, chordB);
 
   const slotMarkup = (slot, chord) => `
@@ -211,8 +204,6 @@ export function renderChordTrainer(view, options = {}) {
           </div>
         </div>
         <p class="trainer-score-line" data-trainer-score-best></p>
-        <p class="trainer-score-line" data-trainer-score-coins></p>
-        <p class="trainer-score-line" data-trainer-score-badge></p>
         <p class="trainer-score-note" data-trainer-score-extra></p>
       </div>
       <button type="button" class="btn btn-primary btn-block trainer-toggle-btn" data-trainer-toggle aria-pressed="false">${icon('play')} Start</button>
@@ -225,10 +216,9 @@ export function renderChordTrainer(view, options = {}) {
           <p class="eyebrow">Saved on this phone</p>
           <h2 id="trainer-best-title">Best scores</h2>
         </div>
-        <span class="tag tag-ghost" data-trainer-badge-tag>Chord Switcher · 0/${badgeTarget}</span>
       </div>
       <div data-trainer-bests>${bestListHTML(trainerData.best)}</div>
-      <p class="fineprint">Each pair saves its best number of changes. Finish ${badgeTarget} rounds for the Chord Switcher badge. The first finished round each day gives ${TRAINER_COINS} coins. No microphone needed.</p>
+      <p class="fineprint">Each pair saves its best number of changes. Rounds are saved on this phone. No microphone needed.</p>
     </section>`;
 
   const quickButtons = Array.from(view.querySelectorAll('[data-trainer-quick]'));
@@ -273,13 +263,10 @@ export function renderChordTrainer(view, options = {}) {
   const scoreEl = view.querySelector('[data-trainer-score]');
   const scoreTitleEl = view.querySelector('[data-trainer-score-title]');
   const scoreBestEl = view.querySelector('[data-trainer-score-best]');
-  const scoreCoinsEl = view.querySelector('[data-trainer-score-coins]');
-  const scoreBadgeEl = view.querySelector('[data-trainer-score-badge]');
   const scoreExtraEl = view.querySelector('[data-trainer-score-extra]');
   const toggleBtn = view.querySelector('[data-trainer-toggle]');
   const hintEl = view.querySelector('[data-trainer-hint]');
   const bestsEl = view.querySelector('[data-trainer-bests]');
-  const badgeTagEl = view.querySelector('[data-trainer-badge-tag]');
 
   function currentChord() {
     return currentSlot === 'a' ? chordA : chordB;
@@ -352,9 +339,6 @@ export function renderChordTrainer(view, options = {}) {
     estimateEl.textContent = `About ${estimateChanges(speed.bpm, beatsPerChord)} changes in 60 seconds.`;
     roundsEl.textContent = String(data.rounds);
     bestsEl.innerHTML = bestListHTML(data.best);
-    badgeTagEl.textContent = data.rounds >= badgeTarget
-      ? 'Chord Switcher unlocked'
-      : `Chord Switcher · ${data.rounds}/${badgeTarget}`;
   }
 
   function pulseStage() {
@@ -427,7 +411,7 @@ export function renderChordTrainer(view, options = {}) {
     refreshSetup();
   }
 
-  function paintDone(result, score, coinResult, unlockedNow) {
+  function paintDone(result, score) {
     phase = 'done';
     stageEl.dataset.state = 'done';
     stateLabelEl.textContent = 'Round complete';
@@ -444,17 +428,8 @@ export function renderChordTrainer(view, options = {}) {
     scoreBestEl.textContent = result.newBest
       ? `New best for ${chordA.name} → ${chordB.name}: ${result.best} changes!`
       : `Best for ${chordA.name} → ${chordB.name}: ${result.best} changes.`;
-    scoreCoinsEl.textContent = coinResult.trainerCoins > 0
-      ? `+${coinResult.trainerCoins} coins for your first finished round today.`
-      : 'Today\'s trainer coins are already saved.';
-    scoreBadgeEl.textContent = result.rounds >= badgeTarget
-      ? (unlockedNow ? 'Chord Switcher badge unlocked!' : 'Chord Switcher badge already unlocked.')
-      : `Chord Switcher badge: ${result.rounds}/${badgeTarget} rounds.`;
-    const extras = [];
-    if (coinResult.dayCoins > 0) extras.push(`First practice today: +${coinResult.dayCoins} coins.`);
-    if (!result.saved || !coinResult.saved) extras.push('This browser did not let the app save it.');
-    scoreExtraEl.textContent = extras.join(' ');
-    scoreExtraEl.hidden = extras.length === 0;
+    scoreExtraEl.textContent = result.saved ? '' : 'This browser did not let the app save it.';
+    scoreExtraEl.hidden = Boolean(result.saved);
     hintEl.textContent = 'Saved on this phone. Press Go again or pick a new pair.';
     currentEl.classList.remove('is-pulse');
     stageEl.classList.remove('is-beat');
@@ -516,18 +491,12 @@ export function renderChordTrainer(view, options = {}) {
     stopTimers();
     runId += 1;
 
-    const beforeRounds = store.getChordTrainer().rounds;
     const result = store.recordChordTrainerRound(chordA.name, chordB.name, score);
-    const coinResult = recordTrainerFinish();
-    const unlockedNow = beforeRounds < badgeTarget && result.rounds >= badgeTarget;
+    markPracticeDay();
 
-    paintDone(result, score, coinResult, unlockedNow);
+    paintDone(result, score);
     playSuccess();
-
-    const toastBits = [`Round complete! ${score} ${score === 1 ? 'change' : 'changes'}.`];
-    if (coinResult.trainerCoins > 0) toastBits.push(`+${coinResult.trainerCoins} coins.`);
-    if (unlockedNow) toastBits.push('Chord Switcher badge unlocked!');
-    showToast(toastBits.join(' '), 'ok');
+    showToast(`Round complete! ${score} ${score === 1 ? 'change' : 'changes'}.`, 'ok');
   }
 
   function beginRound(token) {
