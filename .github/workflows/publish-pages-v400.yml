@@ -1,0 +1,79 @@
+name: Publish LOUD pages v400
+
+on:
+  push:
+    branches: [main]
+    workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v400 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/w9A8kkQpC7Jr/loud-v400.tar.gz" -o /tmp/page.html
+          grep -q "loud-v400.tar.gz" /tmp/page.html
+          DIRECT=$(grep -oE 'https://tmpfiles\.org/dl/[^"]*loud-v400\.tar\.gz' /tmp/page.html | head -n 1)
+          test -n "$DIRECT"
+          curl -L --fail -s "%DIRECT" -o /tmp/loud-v400.tar.gz
+          echo "f625c23c2e6b4ab4aa32e966edfd3f45  /tmp/loud-v400.tar.gz" | md5sum -c -
+          test "$(stat -c%s /tmp/loud-v400.tar.gz)" -gt 1000000
+          test "$(tar -tzf /tmp/loud-v400.tar.gz | grep -v '/$' | wc -l)" -eq 491
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v400.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f index.html
+          test -f js/views/practice-session.js
+          test -f css/practice-session.css
+          test -f js/practice-timer.js
+          test -f js/views/learn.js
+          test -f js/views/beginner-path.js
+          test -f js/song-expansion159-defs.js
+          test -f js/song-expansion159-charts.js
+          test -f js/song-catalog.js
+          test -f js/song-full-charts.js
+          test -f js/views/songs.js
+          grep -qF "loud-shell-v400" sw.js
+          ! grep -qF "loud-shell-v399" sw.js
+          test "$(grep -c "^  '\./" sw.js)" -eq 489
+          grep -qF "'./js/views/practice-session.js'" sw.js
+          grep -qF "'./css/practice-session.css'" sw.js
+          grep -qF './css/practice-session.css' index.html
+          grep -qF "views/practice-session.js" js/app.js
+          grep -qF "section === 'practice-session'" js/app.js
+          grep -qF "data-learn-practice-session" js/views/learn.js
+          grep -qF "data-bp-practice-session" js/views/beginner-path.js
+          grep -qF "export function buildSessionPlan" js/views/practice-session.js
+          grep -qF "export function pickSessionSong" js/views/practice-session.js
+          grep -qF "addPracticeSession(x)" js/views/practice-session.js || grep -qF "addPracticeSession(minutes, now" js/views/practice-session.js
+          grep -qF "recordManualPracticeDay" js/views/practice-session.js
+          grep -qF "kind: 'guided-session'" js/views/practice-session.js
+          grep -qF "No chords are marked known yet" js/views/practice-session.js
+          ! grep -q "localStorage" js/views/practice-session.js
+          grep -qF "'warmup'" js/views/practice-session.js
+          grep -qF "'drill'" js/views/practice-session.js
+          grep -qF "'song'" js/views/practice-session.js
+          grep -qF "'quiet'" js/views/practice-session.js
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 491
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v400"
+          git push origin HEAD:main
