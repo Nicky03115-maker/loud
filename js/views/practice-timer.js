@@ -96,6 +96,7 @@ export function renderPracticeTimer(view) {
           <p class="pt-empty" data-practice-history-empty>No sessions saved yet. Finish one to see it here.</p>
         </div>
 
+        <a class="btn btn-secondary btn-block pt-history-link" href="#/practice-history" data-practice-history-link>View practice history ${icon('arrowRight')}</a>
         <p class="fineprint">Sessions save on this phone. A session under 1 minute is not saved.</p>
       </section>
     </div>`;

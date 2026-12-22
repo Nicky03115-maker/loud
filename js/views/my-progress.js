@@ -651,6 +651,7 @@ export function renderMyProgress(view) {
           <p class="eyebrow">Practice log</p>
           <h2 id="mp-practice-title">Recent practice</h2>
         </div>
+        <a class="mp-practice-link" href="#/practice-history" data-mp-history-link>All history ${icon('arrowRight')}</a>
       </div>
       ${recentPracticeMarkup}
     </section>

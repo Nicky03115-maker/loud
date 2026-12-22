@@ -109,6 +109,9 @@ function parseRoute() {
   if (section === 'practice-session' || (section === 'learn' && parts[1] === 'practice-session')) {
     return { name: 'practiceSession', tab: 'learn' };
   }
+  if (section === 'practice-history' || (section === 'learn' && parts[1] === 'practice-history')) {
+    return { name: 'practiceHistory', tab: 'me' };
+  }
   if (section === 'warmups' || (section === 'learn' && parts[1] === 'warmups')) {
     return { name: 'warmups', tab: 'learn' };
   }
@@ -262,6 +265,11 @@ async function renderRoute() {
     if (stale()) return;
     assignedCleanup = renderPracticeSession(view);
     title = 'Guided practice session';
+  } else if (route.name === 'practiceHistory') {
+    const [{ renderPracticeHistory }] = await loadRoute('./views/practice-history.js');
+    if (stale()) return;
+    assignedCleanup = renderPracticeHistory(view);
+    title = 'Practice history';
   } else if (route.name === 'warmups') {
     const [{ renderWarmups }] = await loadRoute('./views/warmups.js');
     if (stale()) return;

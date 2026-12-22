@@ -366,6 +366,7 @@ export function renderPracticeSession(view) {
         <p class="ps-summary-saved" data-session-summary-saved></p>
         <div class="ps-summary-actions">
           <button type="button" class="btn btn-primary btn-block" data-session-restart>Start another session</button>
+          <a class="btn btn-secondary btn-block" href="#/practice-history" data-session-history-link>View practice history ${icon('arrowRight')}</a>
           <a class="btn btn-secondary btn-block" href="#/learn" data-session-back>Back to Learn</a>
         </div>
       </section>

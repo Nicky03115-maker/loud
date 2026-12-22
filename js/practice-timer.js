@@ -10,6 +10,14 @@ export const PRACTICE_MIN_SAVED_MS = 60 * 1000;
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+function validPracticeDateKey(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return '';
+  const [year, month, day] = value.split('-').map(Number);
+  const date = new Date(year, month - 1, day, 12, 0, 0, 0);
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return '';
+  return value;
+}
+
 export function practiceDateKey(date = new Date()) {
   const d = date instanceof Date ? date : new Date(date);
   const year = d.getFullYear();
@@ -20,7 +28,7 @@ export function practiceDateKey(date = new Date()) {
 
 function cleanEntry(value) {
   if (!value || typeof value !== 'object') return null;
-  const date = typeof value.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.date) ? value.date : '';
+  const date = validPracticeDateKey(value.date);
   const minutes = Number(value.minutes);
   if (!date || !Number.isFinite(minutes) || minutes < 1) return null;
   const entry = { date, minutes: Math.max(1, Math.round(minutes)) };
@@ -168,5 +176,92 @@ export function getPracticeSummary(now = new Date()) {
     todaySessions,
     todayKey,
     recent: entries.slice(-PRACTICE_RECENT_LIMIT).reverse()
+  };
+}
+
+const PRACTICE_KIND_LABELS = {
+  timer: 'Timer',
+  'practice-timer': 'Timer',
+  'open-timer': 'Timer',
+  'guided-session': 'Guided session',
+  'guided-practice': 'Guided session',
+  'practice-session': 'Guided session',
+  guided: 'Guided session',
+  'song-practice': 'Song practice',
+  song: 'Song practice',
+  'chord-drill': 'Chord drill',
+  'chord-practice': 'Chord drill',
+  drill: 'Chord drill'
+};
+
+// Older entries have no kind and came from a plain timer. Unknown kinds still
+// show a short readable label instead of breaking the list.
+export function practiceKindLabel(entry) {
+  const raw = entry && typeof entry.kind === 'string' ? entry.kind.trim().toLowerCase() : '';
+  if (!raw) return 'Timer';
+  if (PRACTICE_KIND_LABELS[raw]) return PRACTICE_KIND_LABELS[raw];
+  const words = raw.replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!words) return 'Practice';
+  return words.split(' ').map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ').slice(0, 40);
+}
+
+function practiceDayLabel(key) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key);
+  if (!match) return key;
+  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12, 0, 0, 0);
+  const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  return weekdays[date.getDay()] || key;
+}
+
+// One read for the practice history page. Newest entries come first, same-day
+// entries keep the newest save first, and broken entries are already skipped.
+export function getPracticeHistoryData(now = new Date()) {
+  const entries = readPracticeLog();
+  const todayKey = practiceDateKey(now);
+  const jsDay = now.getDay();
+  const mondayOffset = jsDay === 0 ? -6 : 1 - jsDay;
+  const weekStart = shiftPracticeDate(todayKey, mondayOffset);
+  const weekEnd = shiftPracticeDate(weekStart, 6);
+  let totalMinutes = 0;
+  let weekMinutes = 0;
+  let weekSessions = 0;
+  let longestMinutes = 0;
+  entries.forEach((entry) => {
+    totalMinutes += entry.minutes;
+    if (entry.minutes > longestMinutes) longestMinutes = entry.minutes;
+    if (entry.date >= weekStart && entry.date <= weekEnd && entry.date <= todayKey) {
+      weekMinutes += entry.minutes;
+      weekSessions += 1;
+    }
+  });
+  const totalsByDay = new Map();
+  entries.forEach((entry) => {
+    totalsByDay.set(entry.date, (totalsByDay.get(entry.date) || 0) + entry.minutes);
+  });
+  const days = [];
+  for (let offset = 6; offset >= 0; offset -= 1) {
+    const key = shiftPracticeDate(todayKey, -offset);
+    days.push({
+      key,
+      day: Number(key.slice(8, 10)),
+      weekday: practiceDayLabel(key),
+      minutes: totalsByDay.get(key) || 0,
+      isToday: key === todayKey
+    });
+  }
+  const sorted = entries
+    .map((entry, index) => ({ ...entry, index }))
+    .sort((a, b) => (a.date === b.date ? b.index - a.index : (a.date < b.date ? 1 : -1)));
+  return {
+    todayKey,
+    weekStart,
+    weekEnd,
+    entries: sorted,
+    totalSessions: entries.length,
+    totalMinutes,
+    weekSessions,
+    weekMinutes,
+    longestMinutes,
+    days
   };
 }

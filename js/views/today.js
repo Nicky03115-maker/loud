@@ -546,7 +546,8 @@ function todayWeekCardHTML(summary, now = new Date()) {
         <span class="today-week-suggestion-text" data-practice-week-suggestion-text>${esc(suggestion.text)}</span>
         <a class="today-week-action today-week-suggestion-link" href="${esc(suggestion.href)}" data-practice-week-suggestion-link data-practice-week-suggestion-target="${esc(suggestion.target || '')}">${esc(suggestion.linkText)}</a>
       </p>
-    </div>`;
+    </div>
+    <p class="today-week-history-line"><a class="today-week-action" href="#/practice-history" data-today-history-link>Practice history ${icon('arrowRight')}</a></p>`;
 }
 
 function readSavedTimerState() {

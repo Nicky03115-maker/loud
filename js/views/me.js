@@ -275,6 +275,7 @@ export function renderMe(view) {
       </div>
       <p class="gear-mini-lede">Songs learned, lessons done, streaks, goals and practice minutes in one place.</p>
       <a class="btn btn-primary btn-block" href="#/my-progress" data-my-progress-link>Open my progress ${icon('arrowRight')}</a>
+      <a class="btn btn-secondary btn-block me-history-link" href="#/practice-history" data-me-history-link>Practice history ${icon('arrowRight')}</a>
     </section>
 
     ${lookMarkup(look)}
