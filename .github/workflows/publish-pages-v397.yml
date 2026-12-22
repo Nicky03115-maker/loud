@@ -53,7 +53,7 @@ jobs:
           grep -qF "song-expansion158-charts.js" js/song-full-charts.js
           grep -qF "Object.assign(FULL_CHARTS, EXPANSION158_CHARTS)" js/song-full-charts.js
           grep -qF "song-expansion158-defs.js" js/views/songs.js
-          grep -qA 2 "const RECENT_ADDED_FILES = \[" js/views/songs.js | grep -qF "EXPANSION158_DEFS"
+          grep -A 2 "const RECENT_ADDED_FILES = \[" js/views/songs.js | grep -qF "EXPANSION158_DEFS"
           ! grep -qF "song-expansion158" js/views/learn.js
           grep -qF "export const EXPANSION158_DEFS" js/song-expansion158-defs.js
           grep -qF "export const EXPANSION158_CHARTS" js/song-expansion158-charts.js
