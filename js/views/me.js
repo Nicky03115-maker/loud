@@ -121,6 +121,48 @@ function calendarMarkup(calendar, extras) {
 
 const BACKUP_KEY = 'loud.backup.v1';
 const BACKUP_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+// Progress only: no theme, look, sound, backup date or unknown local keys.
+const PROGRESS_BACKUP_KEYS = [
+  'loud.progress.v1',
+  'loud.knownChords.v1',
+  'loud.songNotes.v1',
+  'loud.practiceLog.v1',
+  'loud.setlist.v1',
+  'loud.songPractice.v1',
+  'loud.songOpened.v1',
+  'loud.recentSongs.v1',
+  'loud.gear.v1',
+  'loud.goals.v1',
+  'loud.dailyPlan.v1',
+  'loud.metronome.v1',
+  'loud.drumBeat.v1',
+  'loud.tunerTuning.v1',
+  'loud.tunerCalibration.v1',
+  'loud.tunerCalibrationAuto.v1',
+  'loud.tunerInTuneRange.v1',
+  'loud.chordCalibration.v1',
+  'loud.chordQuiz.v1',
+  'loud.chordChanges.v1',
+  'loud.capo.v1',
+  'loud.practiceTimer.v1',
+  'loud.chordShape.v1',
+  'loud.earTraining.v1',
+  'loud.chordEar.v1',
+  'loud.today.v1',
+  'loud.extras.v1',
+  'loud.songMarks.v1',
+  'loud.sectionMarks.v1',
+  'loud.chordLibraryMarks.v1',
+  'loud.riffCourse.v1',
+  'loud.chordTrainer.v1',
+  'loud.fretQuiz.v1',
+  'loud.rhythmTap.v1',
+  'loud.chordOfDay.v1',
+  'loud.songOfDay.v1',
+  'loud.speedBuilder.v1',
+  'loud.singLab.v1'
+];
+const PROGRESS_BACKUP_SET = new Set(PROGRESS_BACKUP_KEYS);
 
 function backupDateStamp(now = new Date()) {
   const pad = (value) => String(value).padStart(2, '0');
@@ -175,11 +217,96 @@ function backupFileDate(file, backupData) {
 
 function collectLoudBackup() {
   const data = {};
-  for (let index = 0; index < localStorage.length; index += 1) {
-    const key = localStorage.key(index);
-    if (key && key.startsWith('loud.')) data[key] = localStorage.getItem(key);
+  for (const key of PROGRESS_BACKUP_KEYS) {
+    try {
+      const value = localStorage.getItem(key);
+      if (typeof value !== 'string' || !value.trim()) continue;
+      try {
+        JSON.parse(value);
+      } catch {
+        continue;
+      }
+      data[key] = value;
+    } catch {
+      // Skip keys this browser will not let us read.
+    }
   }
   return data;
+}
+
+function parseBackupProgress(text) {
+  const raw = String(text || '').trim();
+  if (!raw) throw new Error('Paste a progress copy or choose a file first.');
+  let data;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    throw new Error('That copy is not valid progress JSON.');
+  }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    throw new Error('That is not a LOUD progress file.');
+  }
+  const entries = {};
+  for (const key of PROGRESS_BACKUP_KEYS) {
+    if (!Object.prototype.hasOwnProperty.call(data, key)) continue;
+    const value = data[key];
+    if (typeof value !== 'string' || !value.trim()) continue;
+    try {
+      JSON.parse(value);
+    } catch {
+      continue;
+    }
+    entries[key] = value;
+  }
+  if (!Object.keys(entries).length) {
+    throw new Error('That copy has no progress LOUD can restore.');
+  }
+  return entries;
+}
+
+function backupProgressCounts(entries) {
+  const readEntry = (key) => {
+    if (!entries || typeof entries[key] !== 'string') return null;
+    try {
+      return JSON.parse(entries[key]);
+    } catch {
+      return null;
+    }
+  };
+  const known = readEntry('loud.knownChords.v1');
+  const knownList = Array.isArray(known) ? known : (known && Array.isArray(known.chords) ? known.chords : []);
+  const knownChords = knownList.filter((name) => typeof name === 'string' && name.trim()).length;
+  const log = readEntry('loud.practiceLog.v1');
+  const practiceSessions = Array.isArray(log) ? log.length : (log && Array.isArray(log.sessions) ? log.sessions.length : 0);
+  const practice = readEntry('loud.songPractice.v1');
+  let songTicks = 0;
+  if (practice && typeof practice === 'object' && !Array.isArray(practice)) {
+    const maps = [];
+    if (practice.steps && typeof practice.steps === 'object' && !Array.isArray(practice.steps)) maps.push(practice.steps);
+    if (practice.songs && typeof practice.songs === 'object' && !Array.isArray(practice.songs)) maps.push(practice.songs);
+    if (!maps.length) {
+      const legacy = {};
+      for (const [key, value] of Object.entries(practice)) {
+        if (key !== 'updatedAt' && value && typeof value === 'object' && !Array.isArray(value)) legacy[key] = value;
+      }
+      if (Object.keys(legacy).length) maps.push(legacy);
+    }
+    for (const map of maps) {
+      for (const marks of Object.values(map)) {
+        if (!marks || typeof marks !== 'object' || Array.isArray(marks)) continue;
+        songTicks += Object.values(marks).filter(Boolean).length;
+      }
+    }
+  }
+  return { knownChords, practiceSessions, songTicks };
+}
+
+function backupSummaryText(entries) {
+  const counts = backupProgressCounts(entries);
+  const chordWord = counts.knownChords === 1 ? 'chord' : 'chords';
+  const sessionWord = counts.practiceSessions === 1 ? 'session' : 'sessions';
+  const tickWord = counts.songTicks === 1 ? 'tick' : 'ticks';
+  return `${counts.knownChords} known ${chordWord}, ${counts.practiceSessions} practice ${sessionWord}, ${counts.songTicks} song ${tickWord}`;
 }
 
 function readBackupText(file) {
@@ -420,16 +547,33 @@ export function renderMe(view) {
       <div class="section-head">
         <div>
           <p class="eyebrow">Backup</p>
-          <h2 id="me-backup-title">Back up my progress</h2>
+          <h2 id="me-backup-title">Save and restore progress</h2>
         </div>
       </div>
       <div class="me-backup-actions">
-        <button type="button" class="btn btn-primary" data-backup-save>${icon('download')} Save a backup</button>
-        <button type="button" class="btn btn-secondary" data-backup-restore>${icon('reset')} Restore a backup</button>
+        <button type="button" class="btn btn-primary" data-backup-save>${icon('download')} Save a copy of my progress</button>
+        <button type="button" class="btn btn-secondary" data-backup-restore>${icon('reset')} Bring back my progress</button>
       </div>
+      <p class="me-backup-help">Your progress file stays on your device. Nothing is uploaded anywhere.</p>
       <input type="file" class="me-backup-file" accept=".json,application/json" data-backup-file hidden>
       <p class="me-backup-last" data-backup-last aria-live="polite">${esc(lastBackupLineText())}</p>
-      <p class="me-backup-help">Progress is saved on this device only. Save a backup before clearing Safari data or switching phones.</p>
+      <div class="me-backup-paste">
+        <label class="me-backup-paste-label" for="me-backup-paste">Or paste the backup text here</label>
+        <textarea id="me-backup-paste" class="me-backup-paste-box" data-backup-paste rows="3" spellcheck="false" autocomplete="off" placeholder="Paste saved progress text"></textarea>
+        <button type="button" class="btn btn-secondary me-backup-paste-btn" data-backup-paste-check>Check pasted text</button>
+      </div>
+      <p class="me-backup-error" data-backup-error role="alert" hidden></p>
+      <div class="me-backup-preview" data-backup-preview hidden>
+        <p class="me-backup-preview-title">Check this copy before you restore it</p>
+        <p class="me-backup-summary" data-backup-summary></p>
+        <p class="me-backup-preview-date" data-backup-preview-date hidden></p>
+        <p class="me-backup-preview-note">This puts the progress in this copy back on this device. Your theme and the app files stay as they are.</p>
+        <div class="me-backup-confirm-actions">
+          <button type="button" class="btn btn-primary" data-backup-confirm>Restore this copy</button>
+          <button type="button" class="btn btn-secondary" data-backup-cancel>Cancel</button>
+        </div>
+      </div>
+      <p class="me-backup-result" data-backup-result role="status" aria-live="polite" hidden></p>
     </section>`;
 
   const leftSwitch = view.querySelector('[data-left-handed-toggle]');
@@ -572,6 +716,60 @@ export function renderMe(view) {
   const backupSave = view.querySelector('[data-backup-save]');
   const backupRestore = view.querySelector('[data-backup-restore]');
   const backupFile = view.querySelector('[data-backup-file]');
+  const backupPaste = view.querySelector('[data-backup-paste]');
+  const backupPasteCheck = view.querySelector('[data-backup-paste-check]');
+  const backupPreview = view.querySelector('[data-backup-preview]');
+  const backupSummary = view.querySelector('[data-backup-summary]');
+  const backupPreviewDate = view.querySelector('[data-backup-preview-date]');
+  const backupConfirm = view.querySelector('[data-backup-confirm]');
+  const backupCancel = view.querySelector('[data-backup-cancel]');
+  const backupError = view.querySelector('[data-backup-error]');
+  const backupResult = view.querySelector('[data-backup-result]');
+  let pendingBackup = null;
+
+  function showBackupError(message) {
+    pendingBackup = null;
+    if (backupPreview) backupPreview.hidden = true;
+    if (backupResult) {
+      backupResult.hidden = true;
+      backupResult.textContent = '';
+    }
+    if (backupError) {
+      backupError.textContent = String(message || 'That progress copy could not be read.');
+      backupError.hidden = false;
+    }
+  }
+
+  function showBackupPreview(entries, dateLabel) {
+    pendingBackup = entries;
+    if (backupError) {
+      backupError.hidden = true;
+      backupError.textContent = '';
+    }
+    if (backupResult) {
+      backupResult.hidden = true;
+      backupResult.textContent = '';
+    }
+    if (backupSummary) backupSummary.textContent = backupSummaryText(entries);
+    if (backupPreviewDate) {
+      backupPreviewDate.textContent = dateLabel ? `Saved on ${dateLabel}` : '';
+      backupPreviewDate.hidden = !dateLabel;
+    }
+    if (backupPreview) backupPreview.hidden = false;
+    if (backupConfirm) backupConfirm.focus({ preventScroll: true });
+  }
+
+  function checkPastedBackup() {
+    let entries;
+    try {
+      entries = parseBackupProgress(backupPaste ? backupPaste.value : '');
+    } catch (error) {
+      showBackupError(error && error.message ? error.message : 'That pasted text could not be read.');
+      return;
+    }
+    showBackupPreview(entries, '');
+  }
+
   if (backupSave) {
     backupSave.addEventListener('click', () => {
       try {
@@ -580,7 +778,11 @@ export function renderMe(view) {
         const backup = collectLoudBackup();
         const lastLine = view.querySelector('[data-backup-last]');
         if (lastLine) lastLine.textContent = lastBackupLineText();
-        const fileName = `loud-backup-${stamp}.json`;
+        if (backupPreview) backupPreview.hidden = true;
+        if (backupError) backupError.hidden = true;
+        if (backupResult) backupResult.hidden = true;
+        pendingBackup = null;
+        const fileName = `loud-progress-${stamp}.json`;
         const blob = new Blob([`${JSON.stringify(backup, null, 2)}\n`], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
@@ -589,16 +791,20 @@ export function renderMe(view) {
         document.body.appendChild(link);
         link.click();
         link.remove();
-        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast('Backup saved.', 'ok');
+        window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+        showToast('Progress copy saved.', 'ok');
       } catch (error) {
-        showToast('Could not save a backup here.', 'info');
+        showBackupError('Could not save a progress copy here.');
       }
     });
   }
 
   if (backupRestore && backupFile) {
     backupRestore.addEventListener('click', () => {
+      if (backupPaste && backupPaste.value.trim()) {
+        checkPastedBackup();
+        return;
+      }
       backupFile.value = '';
       backupFile.click();
     });
@@ -606,43 +812,70 @@ export function renderMe(view) {
       const file = backupFile.files && backupFile.files[0];
       if (!file) return;
       backupFile.value = '';
-      let data;
+      let text;
       try {
-        const text = await readBackupText(file);
-        data = JSON.parse(text);
+        text = await readBackupText(file);
       } catch (error) {
-        showToast('That file is not valid JSON.', 'info');
+        showBackupError('That file could not be read.');
         return;
       }
-      if (!data || typeof data !== 'object' || Array.isArray(data)) {
-        showToast('That file is not a LOUD backup.', 'info');
-        return;
-      }
-      const keys = Object.keys(data);
-      const loudKeys = keys.filter((key) => key.startsWith('loud.'));
-      if (!loudKeys.length) {
-        showToast('That backup has no loud.* keys.', 'info');
-        return;
-      }
-      if (loudKeys.some((key) => typeof data[key] !== 'string')) {
-        showToast('That backup has values that are not text.', 'info');
-        return;
-      }
-      const dateLabel = formatBackupDate(backupFileDate(file, data)) || 'Unknown date';
-      const itemLabel = `${loudKeys.length} ${loudKeys.length === 1 ? 'item' : 'items'}`;
-      const ok = window.confirm(`Restore this backup?\nFile date: ${dateLabel}\nThis backup holds ${itemLabel}.\n\nThis replaces your saved LOUD data on this phone.`);
-      if (!ok) return;
+      let entries;
       try {
-        for (const key of Object.keys(localStorage)) {
-          if (key.startsWith('loud.')) localStorage.removeItem(key);
+        entries = parseBackupProgress(text);
+      } catch (error) {
+        showBackupError(error && error.message ? error.message : 'That file is not a LOUD progress file.');
+        return;
+      }
+      const dateLabel = formatBackupDate(backupFileDate(file, null));
+      showBackupPreview(entries, dateLabel);
+    });
+  }
+
+  if (backupPasteCheck) {
+    backupPasteCheck.addEventListener('click', checkPastedBackup);
+  }
+  if (backupPaste) {
+    backupPaste.addEventListener('input', () => {
+      if (backupError) backupError.hidden = true;
+    });
+  }
+  if (backupConfirm) {
+    backupConfirm.addEventListener('click', () => {
+      if (!pendingBackup) {
+        showBackupError('Choose or paste a progress copy first.');
+        return;
+      }
+      const entries = pendingBackup;
+      let summary = '';
+      try {
+        for (const [key, value] of Object.entries(entries)) {
+          if (!PROGRESS_BACKUP_SET.has(key)) continue;
+          localStorage.setItem(key, value);
         }
-        loudKeys.forEach((key) => localStorage.setItem(key, data[key]));
+        summary = backupSummaryText(entries);
       } catch (error) {
-        showToast('Could not restore this backup.', 'info');
+        showBackupError('Could not restore this progress copy on this device.');
         return;
       }
-      showToast('Backup restored.', 'ok');
-      window.setTimeout(() => window.location.reload(), 1600);
+      pendingBackup = null;
+      if (backupPreview) backupPreview.hidden = true;
+      if (backupError) {
+        backupError.hidden = true;
+        backupError.textContent = '';
+      }
+      if (backupPaste) backupPaste.value = '';
+      if (backupResult) {
+        backupResult.textContent = `Progress restored: ${summary}.`;
+        backupResult.hidden = false;
+      }
+    });
+  }
+  if (backupCancel) {
+    backupCancel.addEventListener('click', () => {
+      pendingBackup = null;
+      if (backupPreview) backupPreview.hidden = true;
+      if (backupError) backupError.hidden = true;
+      if (backupResult) backupResult.hidden = true;
     });
   }
 

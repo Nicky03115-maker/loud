@@ -69,7 +69,8 @@
 // v410 adds 100 real songs from 50 acts across Gambia, Sierra Leone, Liberia, Togo and Benin (song batch 162).
 // v411 improves the chord change drill at #/chordchanges in place.
 // v412 adds 100 real songs from 50 acts across Burkina Faso, Chad, Niger, Lesotho and Eswatini (song batch 163).
-const CACHE_VERSION = 'loud-shell-v412';
+// v413 improves the Me progress backup in place: dated progress copy, paste box, summary, confirm and safe restore.
+const CACHE_VERSION = 'loud-shell-v413';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
