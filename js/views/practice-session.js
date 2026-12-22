@@ -21,14 +21,20 @@ export const SESSION_PATH_SONGS = {
   Em: 'eleanor-rigby',
   C: 'eleanor-rigby',
   Am: 'bellyache',
-  G: 'little-wing'
+  G: 'little-wing',
+  D: 'patience',
+  E: 'aint-talkin-bout-love',
+  A: 'breaking-the-law'
 };
 
 const STEP_PAIRS = {
   Em: ['Em', 'C'],
   C: ['Em', 'C'],
   Am: ['C', 'Am'],
-  G: ['Am', 'G']
+  G: ['Am', 'G'],
+  D: ['G', 'D'],
+  E: ['D', 'E'],
+  A: ['E', 'A']
 };
 
 const BLOCK_SECONDS = {

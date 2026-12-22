@@ -328,11 +328,11 @@ export function renderLearn(view) {
       <div class="section-head">
         <div>
           <p class="eyebrow">Start here · Beginner Path</p>
-          <h2 id="learn-beginner-path-title">Learn four chords in order.</h2>
+          <h2 id="learn-beginner-path-title">Learn seven chords in order.</h2>
         </div>
-        <span class="tag tag-yellow">${icon('learn')} 4 steps</span>
+        <span class="tag tag-yellow">${icon('learn')} 7 steps</span>
       </div>
-      <p>Start with Em, then C, then Am, then G. See every fingering, a short drill and a real song for each step. Chords only. Go at your own speed.</p>
+      <p>Start with Stage 1: Em, C, Am and G. Then Stage 2 adds D, E and A. See every fingering, a short drill and a real song for each step. Chords only. Go at your own speed.</p>
       <a class="btn btn-primary btn-block" href="#/beginner-path" data-learn-beginner-path-open>Open Beginner Path ${icon('arrowRight')}</a>
     </section>
 

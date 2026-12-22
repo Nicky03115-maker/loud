@@ -1,5 +1,6 @@
-// Beginner Path: four open chords in the order Em, C, Am, G.
-// Teaching first. No game, no coins, no badges. Ticks save inside loud.goals.v1.
+// Beginner Path: two stages of open chords in order. Stage 1 is Em, C, Am, G.
+// Stage 2 is D, E, A. Teaching first. No game, no coins, no badges.
+// Ticks save inside loud.goals.v1.
 
 import { CHORD_LIBRARY } from '../chord-library.js';
 import { chordDiagram } from '../diagrams.js';
@@ -44,22 +45,57 @@ const STEP_DEFS = [
   {
     chord: 'G',
     full: 'G major',
-    reason: 'Learn G last because it is a little busier and works with Em, C and Am in songs.',
+    reason: 'Learn G fourth because it is a little busier and works with Em, C and Am in songs.',
     drillPair: ['Am', 'G'],
     drillLabel: 'Drill Am and G',
+    drillNote: ''
+  },
+  {
+    chord: 'D',
+    full: 'D major',
+    reason: 'Learn D next because it is a bright open chord and a natural next step after G.',
+    drillPair: ['G', 'D'],
+    drillLabel: 'Drill G and D',
+    drillNote: ''
+  },
+  {
+    chord: 'E',
+    full: 'E major',
+    reason: 'Learn E next because it is close to D and a strong open chord.',
+    drillPair: ['D', 'E'],
+    drillLabel: 'Drill D and E',
+    drillNote: ''
+  },
+  {
+    chord: 'A',
+    full: 'A major',
+    reason: 'Learn A last because it uses three fingers in a tight row and works with D and E in songs.',
+    drillPair: ['E', 'A'],
+    drillLabel: 'Drill E and A',
     drillNote: ''
   }
 ];
 
-// Real library songs for each step. Stupidmop is a sound-collage drone, so
-// the Em step uses Eleanor Rigby (Em and C) as the closest honest song and
-// labels the one extra chord plainly. C uses the Em+C song, Am uses the
-// Em+C+Am song, and G keeps Little Wing, which uses all four learned chords.
+const STAGE_DEFS = [
+  { title: 'Stage 1: first four chords', chords: ['Em', 'C', 'Am', 'G'] },
+  { title: 'Stage 2: next three chords', chords: ['D', 'E', 'A'] }
+];
+
+const STAGE_1_CHORDS = ['Em', 'C', 'Am', 'G'];
+
+// Real library songs for each step. The Em step uses Eleanor Rigby (Em and C)
+// and labels the one extra chord plainly. C uses the Em+C song, Am uses the
+// Em+C+Am song, and G keeps Little Wing. The Stage 2 steps use Patience (D),
+// Ain't Talkin' 'bout Love (E) and Breaking the Law (A), all with chords from
+// Stage 1 plus that step's chord.
 const PREFERRED_SONGS = {
   Em: 'eleanor-rigby',
   C: 'eleanor-rigby',
   Am: 'bellyache',
-  G: 'little-wing'
+  G: 'little-wing',
+  D: 'patience',
+  E: 'aint-talkin-bout-love',
+  A: 'breaking-the-law'
 };
 
 const STRING_NAMES = ['low E', 'A', 'D', 'G', 'B', 'high E'];
@@ -126,7 +162,9 @@ function pickSongs() {
   const picks = [];
   for (let index = 0; index < STEP_DEFS.length; index += 1) {
     const def = STEP_DEFS[index];
-    const allowed = new Set(BEGINNER_PATH_STEPS.slice(0, index + 1));
+    const allowed = index < STAGE_1_CHORDS.length
+      ? new Set(BEGINNER_PATH_STEPS.slice(0, index + 1))
+      : new Set([...STAGE_1_CHORDS, def.chord]);
     let picked = null;
     const wanted = PREFERRED_SONGS[def.chord];
     const preferred = wanted ? SONGS.find((song) => song && song.id === wanted) : null;
@@ -265,8 +303,8 @@ function stepMarkup(def, index, chord, shapeList, pick) {
       <div class="bp-step-head">
         <span class="bp-step-number" aria-hidden="true">${index + 1}</span>
         <div class="bp-step-heading">
-          <p class="eyebrow">Step ${index + 1} of 4</p>
-          <h2 id="bp-step-title-${index}" class="bp-step-title"><span class="bp-chord-name">${esc(def.chord)}</span> <span class="bp-chord-full">${esc(chord.full || def.full)}</span></h2>
+          <p class="eyebrow">Step ${index + 1} of ${BEGINNER_PATH_STEPS.length}</p>
+          <h3 id="bp-step-title-${index}" class="bp-step-title"><span class="bp-chord-name">${esc(def.chord)}</span> <span class="bp-chord-full">${esc(chord.full || def.full)}</span></h3>
         </div>
         <span class="tag tag-ghost bp-state-tag" data-bp-state-tag>Locked</span>
       </div>
@@ -321,9 +359,18 @@ export function renderBeginnerPath(view) {
     pick: picks[index] || null
   })).filter((step) => step.chord && step.pick);
 
-  const stepCards = steps.map((step, index) => {
+  const cardByChord = new Map();
+  steps.forEach((step, index) => {
     const shapeList = Array.isArray(step.chord.shapes) ? step.chord.shapes : [];
-    return stepMarkup(step.def, index, step.chord, shapeList, step.pick);
+    cardByChord.set(step.def.chord, stepMarkup(step.def, index, step.chord, shapeList, step.pick));
+  });
+  const stageCards = STAGE_DEFS.map((stage, stageIndex) => {
+    const cardsHtml = stage.chords.map((chord) => cardByChord.get(chord) || '').join('');
+    return `
+      <section class="bp-stage" data-bp-stage="${stageIndex + 1}" aria-labelledby="bp-stage-${stageIndex + 1}-title">
+        <h2 class="bp-stage-title" id="bp-stage-${stageIndex + 1}-title">${esc(stage.title)}</h2>
+        <div class="bp-stage-steps">${cardsHtml}</div>
+      </section>`;
   }).join('');
 
   view.innerHTML = `
@@ -331,8 +378,8 @@ export function renderBeginnerPath(view) {
       ${detailTopbar('#/learn', 'Learn', '<span class="tag tag-ghost">Beginner Path</span>')}
       <header class="page-head bp-head">
         <p class="eyebrow">Beginner Path</p>
-        <h1 class="page-title">Four chords <span class="bp-title-hot">in order.</span></h1>
-        <p class="page-lede">Learn one chord at a time: Em, then C, then Am, then G. See each shape, try the drill and play a real song. Go at your own speed.</p>
+        <h1 class="page-title">Seven chords <span class="bp-title-hot">in order.</span></h1>
+        <p class="page-lede">Learn one chord at a time in two stages. Stage 1 is Em, C, Am and G. Stage 2 adds D, E and A. See each shape, try the drill and play a real song. Go at your own speed.</p>
       </header>
 
       <section class="sheet bp-progress-card" aria-labelledby="bp-progress-title" data-bp-progress-card>
@@ -344,9 +391,9 @@ export function renderBeginnerPath(view) {
           </div>
           <button type="button" class="btn btn-ghost bp-reset-btn" data-bp-reset>Reset</button>
         </div>
-        <div class="progress bp-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" aria-label="Beginner Path steps done" data-bp-progress-bar><span data-bp-progress-fill style="width:0%"></span></div>
+        <div class="progress bp-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${BEGINNER_PATH_STEPS.length}" aria-valuenow="0" aria-label="Beginner Path steps done" data-bp-progress-bar><span data-bp-progress-fill style="width:0%"></span></div>
         <div class="bp-reset-confirm" data-bp-reset-confirm hidden>
-          <p>Clear all four Beginner Path ticks? Your goals and other progress stay saved.</p>
+          <p>Clear all seven Beginner Path ticks? Your goals and other progress stay saved.</p>
           <div class="bp-confirm-actions">
             <button type="button" class="btn btn-primary bp-confirm-btn" data-bp-reset-yes>Yes, clear ticks</button>
             <button type="button" class="btn btn-secondary bp-confirm-btn" data-bp-reset-no>Keep my ticks</button>
@@ -374,8 +421,9 @@ export function renderBeginnerPath(view) {
       </a>
 
       <div class="bp-steps" data-bp-steps>
-        ${stepCards}
+        ${stageCards}
       </div>
+      <p class="bp-next-line" data-bp-next hidden>What to learn next: open <a class="bp-next-link" href="#/tools/chords" data-bp-next-link>Chord review</a> to see all seven chords; the next thing to learn is barre chords.</p>
       <p class="bp-page-note">Chords only. Ticks save on this phone inside your goals. Other pages stay open at all times.</p>
     </div>`;
 
@@ -386,6 +434,7 @@ export function renderBeginnerPath(view) {
   const progressBar = root.querySelector('[data-bp-progress-bar]');
   const progressFill = root.querySelector('[data-bp-progress-fill]');
   const resetConfirm = root.querySelector('[data-bp-reset-confirm]');
+  const nextLine = root.querySelector('[data-bp-next]');
   const stepByChord = new Map(steps.map((step, index) => [step.def.chord, { ...step, index }]));
 
   function isDone(chord) {
@@ -443,10 +492,10 @@ export function renderBeginnerPath(view) {
         lockNote.textContent = ownLockText(index, prev);
       }
     });
-    const total = steps.length || 4;
+    const total = steps.length || BEGINNER_PATH_STEPS.length;
     if (progressLineEl) {
       if (count === 0) progressLineEl.textContent = `0 of ${total} steps done. Start with Em.`;
-      else if (count >= total) progressLineEl.textContent = `${count} of ${total} steps done. You can play all four chords!`;
+      else if (count >= total) progressLineEl.textContent = `${count} of ${total} steps done. You can play all seven chords!`;
       else {
         const nextIndex = steps.findIndex((step) => !isDone(step.def.chord));
         const nextName = nextIndex >= 0 ? steps[nextIndex].def.chord : '';
@@ -455,6 +504,7 @@ export function renderBeginnerPath(view) {
     }
     if (progressBar) progressBar.setAttribute('aria-valuenow', String(count));
     if (progressFill) progressFill.style.width = `${Math.round((count / total) * 100)}%`;
+    if (nextLine) nextLine.hidden = !(total > 0 && count >= total);
   }
 
   function ownLockText(index, prev) {

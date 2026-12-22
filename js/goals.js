@@ -7,7 +7,7 @@ import { getSong } from './song-data.js';
 import { buildPracticeSections } from './song-practice.js';
 
 export const GOALS_KEY = 'loud.goals.v1';
-export const BEGINNER_PATH_STEPS = ['Em', 'C', 'Am', 'G'];
+export const BEGINNER_PATH_STEPS = ['Em', 'C', 'Am', 'G', 'D', 'E', 'A'];
 export const MAX_ACTIVE_GOALS = 3;
 export const MAX_DONE_GOALS = 20;
 
