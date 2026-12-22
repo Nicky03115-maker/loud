@@ -1,0 +1,71 @@
+name: Publish LOUD pages v414
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v414 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/wBAa4w6MVNKk/loud-v414.tar.gz" -o /tmp/page.html
+          grep -q "loud-v414.tar.gz" /tmp/page.html
+          DIRECT=$(grep -oE 'https://tmpfiles\.org/dl/[^"]*loud-v414\.tar\.gz' /tmp/page.html | head -n 1)
+          test -n "$DIRECT"
+          curl -L --fail -s "$DIRECT" -o /tmp/loud-v414.tar.gz
+          echo "0d6896225453676e2a12497ada810402  /tmp/loud-v414.tar.gz" | md5sum -c -
+          test "$(stat -c%s /tmp/loud-v414.tar.gz)" -gt 1000000
+          test "$(tar -tzf /tmp/loud-v414.tar.gz | grep -v '/$' | wc -l)" -eq 506
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v414.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f index.html
+          test -f js/views/me.js
+          test -f js/views/practice-history.js
+          test -f js/chord-changes.js
+          test -f js/views/chord-changes.js
+          test -f js/song-expansion166-defs.js
+          test -f js/song-expansion166-charts.js
+          grep -qF "loud-shell-v414" sw.js
+          ! grep -qF "loud-shell-v413" sw.js
+          test "$(grep -c "^  '\./" sw.js)" -eq 504
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 506
+          grep -qF "The Dogg" js/song-expansion166-defs.js
+          grep -qF "EXPANSION166_DEFS" js/song-catalog.js
+          grep -qF "Save a copy of my progress" js/views/me.js
+          grep -qF "Bring back my progress" js/views/me.js
+          grep -qF "Nothing is uploaded anywhere." js/views/me.js
+          grep -qF 'loud-progress-${stamp}.json' js/views/me.js
+          grep -qF "function parseBackupProgress" js/views/me.js
+          grep -qF "data-backup-paste" js/views/me.js
+          grep -qF "data-backup-confirm" js/views/me.js
+          grep -qF "PROGRESS_BACKUP_KEYS" js/views/me.js
+          grep -qF ".me-backup-paste-box" css/extras.css
+          grep -qF "name: 'practiceHistory'" js/app.js
+          grep -qF "data-cc-quick" js/views/chord-changes.js
+          grep -qF "loud.practiceLog.v1" js/practice-timer.js
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v414"
+          git push origin HEAD:main
