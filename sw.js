@@ -57,7 +57,8 @@
 // v399 adds 100 real songs from 50 acts across Trinidad and Tobago, Guyana, Suriname, Belize and Barbados (song batch 157).
 // v398 adds the Songs I can play now filter on the Songs page using the chords saved in loud.knownChords.v1.
 // v397 adds 100 real songs from 50 acts across Mali, Cape Verde, Mauritius, Seychelles and Burundi (song batch 156).
-const CACHE_VERSION = 'loud-shell-v399';
+// v400 adds a 10-minute guided practice session at #/practice-session: warm up, chord change drill, one song and a quiet finish.
+const CACHE_VERSION = 'loud-shell-v400';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -90,6 +91,7 @@ const APP_SHELL = [
   './css/back-to-top.css',
   './css/chord-practice-songs.css',
   './css/beginner-path.css',
+  './css/practice-session.css',
   './css/chord-changes.css',
   './css/common-chord-changes.css',
   './css/capo-helper.css',
@@ -503,6 +505,7 @@ const APP_SHELL = [
   './js/views/lane.js',
   './js/views/learn.js',
   './js/views/beginner-path.js',
+  './js/views/practice-session.js',
   './js/views/riffs.js',
   './js/views/today.js',
   './js/views/tools.js',

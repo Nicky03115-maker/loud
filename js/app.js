@@ -106,6 +106,9 @@ function parseRoute() {
   if (section === 'practice-timer' || (section === 'learn' && parts[1] === 'practice-timer')) {
     return { name: 'practiceTimer', tab: 'learn' };
   }
+  if (section === 'practice-session' || (section === 'learn' && parts[1] === 'practice-session')) {
+    return { name: 'practiceSession', tab: 'learn' };
+  }
   if (section === 'warmups' || (section === 'learn' && parts[1] === 'warmups')) {
     return { name: 'warmups', tab: 'learn' };
   }
@@ -254,6 +257,11 @@ async function renderRoute() {
     if (stale()) return;
     assignedCleanup = renderPracticeTimer(view);
     title = 'Practice Timer';
+  } else if (route.name === 'practiceSession') {
+    const [{ renderPracticeSession }] = await loadRoute('./views/practice-session.js');
+    if (stale()) return;
+    assignedCleanup = renderPracticeSession(view);
+    title = 'Guided practice session';
   } else if (route.name === 'warmups') {
     const [{ renderWarmups }] = await loadRoute('./views/warmups.js');
     if (stale()) return;

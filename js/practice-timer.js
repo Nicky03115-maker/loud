@@ -1,5 +1,6 @@
 // Practice Timer data and helpers: short saved sessions, totals and formatting.
 // The log is a small list of { date, minutes } entries in loud.practiceLog.v1.
+// Guided sessions may add an optional kind and a short summary to an entry.
 
 export const PRACTICE_LOG_KEY = 'loud.practiceLog.v1';
 export const PRACTICE_PRESETS = [5, 10, 15, 20];
@@ -25,7 +26,10 @@ function cleanEntry(value) {
   const date = typeof value.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.date) ? value.date : '';
   const minutes = Number(value.minutes);
   if (!date || !Number.isFinite(minutes) || minutes < 1) return null;
-  return { date, minutes: Math.max(1, Math.round(minutes)) };
+  const entry = { date, minutes: Math.max(1, Math.round(minutes)) };
+  if (typeof value.kind === 'string' && /^[a-z0-9-]{1,32}$/.test(value.kind)) entry.kind = value.kind;
+  if (typeof value.summary === 'string' && value.summary.trim()) entry.summary = value.summary.trim().slice(0, 280);
+  return entry;
 }
 
 export function readPracticeLog() {
@@ -63,12 +67,17 @@ export function removePracticeEntry(index) {
   return { saved, removed, entries: saved ? entries : readPracticeLog() };
 }
 
-export function addPracticeSession(minutes, now = new Date()) {
+export function addPracticeSession(minutes, now = new Date(), extra = null) {
   const value = Math.max(1, Math.round(Number(minutes) || 0));
   if (!Number.isFinite(value) || value < 1) {
     return { saved: false, entry: null, entries: readPracticeLog() };
   }
-  const entry = { date: practiceDateKey(now), minutes: value };
+  const base = { date: practiceDateKey(now), minutes: value };
+  if (extra && typeof extra === 'object') {
+    if (typeof extra.kind === 'string') base.kind = extra.kind;
+    if (typeof extra.summary === 'string') base.summary = extra.summary;
+  }
+  const entry = cleanEntry(base);
   const entries = readPracticeLog();
   entries.push(entry);
   const saved = writePracticeLog(entries);

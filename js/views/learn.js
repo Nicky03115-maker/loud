@@ -336,6 +336,18 @@ export function renderLearn(view) {
       <a class="btn btn-primary btn-block" href="#/beginner-path" data-learn-beginner-path-open>Open Beginner Path ${icon('arrowRight')}</a>
     </section>
 
+    <section class="learn-lane-card ps-learn-card" aria-labelledby="learn-practice-session-title" data-learn-practice-session-card>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">New · Guided practice session</p>
+          <h2 id="learn-practice-session-title">One thing at a time.</h2>
+        </div>
+        <span class="tag tag-yellow">${icon('clock')} 10 min</span>
+      </div>
+      <p>Four short blocks: warm up the hands, a chord change drill, one song and a quiet finish. The screen tells you what to do now and how long is left.</p>
+      <a class="btn btn-primary btn-block" href="#/practice-session" data-learn-practice-session>Start 10-minute session ${icon('arrowRight')}</a>
+    </section>
+
     <section class="learn-lane-card learn-today-card${todayPlanAllDone ? ' is-done' : ''}" aria-labelledby="learn-today-title" data-learn-today-card>
       <div class="section-head">
         <div>

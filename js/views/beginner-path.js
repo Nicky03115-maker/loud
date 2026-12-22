@@ -361,6 +361,15 @@ export function renderBeginnerPath(view) {
         </div>
       </section>
 
+      <a class="sheet bp-session-link" href="#/practice-session" data-bp-practice-session>
+        <span class="bp-session-icon" aria-hidden="true">${icon('clock')}</span>
+        <span class="bp-session-copy">
+          <strong>10-minute guided session</strong>
+          <small>Warm up, your chord change drill, one song and a quiet finish. One block at a time.</small>
+        </span>
+        <span class="bp-session-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+      </a>
+
       <div class="bp-steps" data-bp-steps>
         ${stepCards}
       </div>
