@@ -60,7 +60,8 @@
 // v400 adds a 10-minute guided practice session at #/practice-session: warm up, chord change drill, one song and a quiet finish.
 // v401 adds 100 real songs from 50 acts across Aruba, Curacao, Martinique, Guadeloupe and Saint Lucia (song batch 158).
 // v403 removes the rest of the coin, badge, shop and reward layer while keeping every real practice feature and result.
-const CACHE_VERSION = 'loud-shell-v403';
+// v404 adds 100 real songs from 50 acts across Macau, Congo-Brazzaville, Guinea-Bissau, Mauritania and Mayotte (song batch 159).
+const CACHE_VERSION = 'loud-shell-v404';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -461,6 +462,8 @@ const APP_SHELL = [
   './js/song-expansion144-charts.js',
   './js/song-expansion145-defs.js',
   './js/song-expansion145-charts.js',
+  './js/song-expansion161-defs.js',
+  './js/song-expansion161-charts.js',
   './js/song-expansion160-defs.js',
   './js/song-expansion160-charts.js',
   './js/song-expansion159-defs.js',
