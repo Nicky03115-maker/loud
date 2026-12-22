@@ -1,0 +1,64 @@
+name: Publish LOUD pages v392
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v392 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/wWA2kxyA9f3x/loud-v392.tar.gz" -o /tmp/page.html
+          grep -q "loud-v392.tar.gz" /tmp/page.html
+          DIRECT=$(grep -oE 'https://tmpfiles\.org/dl/[^"]*loud-v392\.tar\.gz' /tmp/page.html | head -n 1)
+          test -n "$DIRECT"
+          curl -L --fail -s "$DIRECT" -o /tmp/loud-v392.tar.gz
+          echo "c098da840ac63267598260e626cbe5e0  /tmp/loud-v392.tar.gz" | md5sum -c -
+          test "$(stat -c%s /tmp/loud-v392.tar.gz)" -gt 1000000
+          test "$(tar -tzf /tmp/loud-v392.tar.gz | grep -v '/'$' | wc -l)" -eq 481
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v392.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f index.html
+          test -f js/song-expansion156-defs.js
+          test -f js/song-expansion156-charts.js
+          test -f js/song-expansion155-defs.js
+          test -f js/song-expansion155-charts.js
+          test -f js/views/songs.js
+          test -f js/song-catalog.js
+          test -f js/song-full-charts.js
+          grep -qF "loud-shell-v392" sw.js
+          ! grep -qF "loud-shell-v391" sw.js
+          grep -qF "'./js/song-expansion156-defs.js'" sw.js
+          grep -qF "'./js/song-expansion156-charts.js'" sw.js
+          grep -qF "EXPANSION156_DEFS" js/song-catalog.js
+          grep -qF "EXPANSION156_KEYS" js/song-catalog.js
+          grep -qF "EXPANSION156_CHARTS" js/song-full-charts.js
+          grep -qF "EXPANSION156_DEFS" js/views/songs.js
+          test "$(grep -c "^  '\\./" sw.js)" -eq 479
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 481
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v392"
+          git push origin HEAD:main
