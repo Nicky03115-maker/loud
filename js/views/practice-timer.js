@@ -7,11 +7,7 @@ import { detailTopbar, esc } from '../ui.js';
 import { icon } from '../icons.js';
 import { showToast } from '../toast.js';
 import { playTimerChime } from '../sound.js';
-import { getBadges, recordPracticeFinish } from '../extras.js';
 import {
-  FOCUSED_BADGE_SESSIONS,
-  PRACTICE_COINS,
-  PRACTICE_COIN_MINUTES,
   PRACTICE_DEFAULT_MINUTES,
   PRACTICE_PRESETS,
   addPracticeSession,
@@ -100,7 +96,7 @@ export function renderPracticeTimer(view) {
           <p class="pt-empty" data-practice-history-empty>No sessions saved yet. Finish one to see it here.</p>
         </div>
 
-        <p class="fineprint">Sessions save on this phone. A session under 1 minute is not saved. The first saved session of ${PRACTICE_COIN_MINUTES} minutes or more each day gives ${PRACTICE_COINS} coins. Save ${FOCUSED_BADGE_SESSIONS} sessions to unlock the Focused badge.</p>
+        <p class="fineprint">Sessions save on this phone. A session under 1 minute is not saved.</p>
       </section>
     </div>`;
 
@@ -328,37 +324,15 @@ export function renderPracticeTimer(view) {
       statusEl.textContent = 'Session was under 1 minute, so it was not saved. Try a full minute next time.';
       showToast('Session under 1 minute. Not saved.', 'info');
     } else {
-      const badgeBefore = getBadges().find((badge) => badge.id === 'focused');
       const savedResult = addPracticeSession(minutes, now);
-      let coinResult = null;
-      if (savedResult.saved && total >= PRACTICE_COIN_MINUTES * 60000) {
-        coinResult = recordPracticeFinish(minutes, now);
-      }
-      const badgeAfter = getBadges().find((badge) => badge.id === 'focused');
-      const unlockedNow = Boolean(!badgeBefore?.unlocked && badgeAfter?.unlocked);
-      const bits = [];
-      const toastBits = [];
-
+      const minuteLabel = `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
       if (!savedResult.saved) {
-        bits.push('This browser did not let the app save the session.');
-        toastBits.push('Could not save this session.');
+        statusEl.textContent = 'This browser did not let the app save the session.';
+        showToast('Could not save this session.', 'info');
       } else {
-        bits.push(`Saved: ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}.`);
-        toastBits.push(`Saved ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}.`);
-        if (coinResult && coinResult.practiceCoins > 0) {
-          bits.push(`+${coinResult.practiceCoins} coins for your first ${PRACTICE_COIN_MINUTES}-minute session today.`);
-          toastBits.push(`+${coinResult.practiceCoins} coins.`);
-        } else if (coinResult && minutes >= PRACTICE_COIN_MINUTES) {
-          bits.push(`Today's ${PRACTICE_COIN_MINUTES}-minute practice coins are already saved.`);
-        }
-        if (unlockedNow) {
-          bits.push('Focused badge unlocked!');
-          toastBits.push('Focused badge unlocked!');
-        }
+        statusEl.textContent = `Saved: ${minuteLabel}.`;
+        showToast(`Saved ${minuteLabel}.`, 'ok');
       }
-
-      statusEl.textContent = bits.join(' ');
-      showToast(toastBits.join(' '), savedResult.saved ? 'ok' : 'info');
       renderSummary();
     }
 

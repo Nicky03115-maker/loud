@@ -4,9 +4,10 @@
 import { LESSONS } from './data.js';
 import { RIFF_COURSE } from './riff-course.js';
 import { store } from './store.js';
-import { FOCUSED_BADGE_SESSIONS, PRACTICE_COIN_MINUTES, PRACTICE_COINS, getPracticeSummary } from './practice-timer.js';
+import { getPracticeSummary } from './practice-timer.js';
 
 const EXTRAS_KEY = 'loud.extras.v1';
+const FOCUSED_BADGE_SESSIONS = 5;
 
 export const STEP_COINS = 2;
 export const LESSON_COINS = 10;
@@ -459,25 +460,6 @@ export function recordRhythmTapFinish(now = new Date()) {
     dayCoins: day.coins,
     rhythmCoins,
     newDay: day.newDay,
-    streak: computeStreak(now)
-  };
-}
-
-// A Practice Timer session was saved. Pays 3 coins on the first saved session of 10 minutes or more each day.
-export function recordPracticeFinish(minutes, now = new Date()) {
-  const amount = Number(minutes) || 0;
-  if (amount < PRACTICE_COIN_MINUTES) {
-    return { saved: true, coins: 0, practiceCoins: 0, dayCoins: 0, newDay: false, already: true, streak: computeStreak(now) };
-  }
-  const practiceCoins = awardOnce('practiceTimer', dayKey(now), PRACTICE_COINS);
-  const saved = practiceCoins > 0 ? save() : true;
-  return {
-    saved,
-    coins: practiceCoins,
-    practiceCoins,
-    dayCoins: 0,
-    newDay: false,
-    already: practiceCoins === 0,
     streak: computeStreak(now)
   };
 }

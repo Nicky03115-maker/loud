@@ -5,9 +5,6 @@
 export const PRACTICE_LOG_KEY = 'loud.practiceLog.v1';
 export const PRACTICE_PRESETS = [5, 10, 15, 20];
 export const PRACTICE_DEFAULT_MINUTES = 10;
-export const PRACTICE_COIN_MINUTES = 10;
-export const PRACTICE_COINS = 3;
-export const FOCUSED_BADGE_SESSIONS = 5;
 export const PRACTICE_RECENT_LIMIT = 5;
 export const PRACTICE_MIN_SAVED_MS = 60 * 1000;
 
