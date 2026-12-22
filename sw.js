@@ -54,9 +54,10 @@
 // v394 adds 100 real songs in song batch 155 (song expansion 157) from Sudanese, Kuwaiti, Omani, Malagasy and Bahamian acts: 50 real acts across five country scenes.
 // v395 adds the Beginner Path at #/beginner-path: Em, C, Am, G in order, with every library fingering, easy diagrams, the chord change trainer, real songs and ticks saved inside loud.goals.v1.
 // v396 adds two real chord-only songs for the Beginner Path early steps: Eleanor Rigby (Em and C) and bellyache (C, Am and Em).
+// v399 adds 100 real songs from 50 acts across Trinidad and Tobago, Guyana, Suriname, Belize and Barbados (song batch 157).
 // v398 adds the Songs I can play now filter on the Songs page using the chords saved in loud.knownChords.v1.
 // v397 adds 100 real songs from 50 acts across Mali, Cape Verde, Mauritius, Seychelles and Burundi (song batch 156).
-const CACHE_VERSION = 'loud-shell-v398';
+const CACHE_VERSION = 'loud-shell-v399';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -456,6 +457,8 @@ const APP_SHELL = [
   './js/song-expansion144-charts.js',
   './js/song-expansion145-defs.js',
   './js/song-expansion145-charts.js',
+  './js/song-expansion159-defs.js',
+  './js/song-expansion159-charts.js',
   './js/song-expansion158-defs.js',
   './js/song-expansion158-charts.js',
   './js/song-expansion157-defs.js',
