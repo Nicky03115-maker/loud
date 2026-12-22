@@ -64,7 +64,8 @@
 // v405 adds a guided three-step Practice this song panel with saved ticks on song pages.
 // v406 adds 100 real songs from 50 acts across Brunei, Fiji, Papua New Guinea, Samoa and Tonga (song batch 160).
 // v407 adds Hear it and Strum buttons beside chord diagrams with the shared two-second acoustic chord sound.
-const CACHE_VERSION = 'loud-shell-v407';
+// v408 adds 100 real songs from 50 acts across Laos, Bahrain, Qatar, Yemen and Libya (song batch 161).
+const CACHE_VERSION = 'loud-shell-v408';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -465,6 +466,8 @@ const APP_SHELL = [
   './js/song-expansion144-charts.js',
   './js/song-expansion145-defs.js',
   './js/song-expansion145-charts.js',
+  './js/song-expansion163-defs.js',
+  './js/song-expansion163-charts.js',
   './js/song-expansion162-defs.js',
   './js/song-expansion162-charts.js',
   './js/song-expansion161-defs.js',
