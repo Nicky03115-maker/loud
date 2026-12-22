@@ -9,7 +9,7 @@ import { store } from '../store.js';
 import { chordGrid, detailTopbar, difficultyPips, esc, topbar } from '../ui.js';
 import { CHORD_LIBRARY } from '../chord-library.js';
 import { chordDiagram } from '../diagrams.js';
-import { chartChordNames, chordIdForKnown, chordKnownInList, chordNameForKnown, createKnownChordsMatcher, looseChordName, readKnownChordList, readSavedKnownChordList } from '../known-chords-filter.js';
+import { chartChordNames, chordIdForKnown, chordKnownInList, chordNameForKnown, createKnownChordsMatcher, looseChordName, readSavedKnownChordList } from '../known-chords-filter.js';
 import { icon } from '../icons.js';
 import { hasLaneForSong } from '../lane-engine.js';
 import { bindSectionPractice } from '../section-timer.js';
@@ -793,14 +793,29 @@ function activeFilterCount() {
   return count;
 }
 
-// Read the known set and rebuild the cached chord index only when it changes.
+// Read only the chords marked as known in loud.knownChords.v1. No saved list
+// means no playable matches, never the starter chords.
 function prepareKnownFilter() {
-  if (!BROWSER.filters.known) {
+  const savedList = readSavedKnownChordList();
+  if (!savedList.length) {
     KNOWN_FILTER_STATE = { list: [], allowed: new Set(), ids: new Set() };
     return KNOWN_FILTER_STATE;
   }
-  KNOWN_FILTER_STATE = KNOWN_MATCHER.prepare(readKnownChordList(), { easy: Boolean(BROWSER.filters.easy) });
+  KNOWN_FILTER_STATE = KNOWN_MATCHER.prepare(savedList, { easy: false });
   return KNOWN_FILTER_STATE;
+}
+
+// Match count for the Songs I can play now chip with the current search and
+// other filters. Sorting does not change the count. Reads no new storage.
+function currentKnownMatchCount() {
+  const savedList = readSavedKnownChordList();
+  if (!savedList.length) return 0;
+  const ids = KNOWN_MATCHER.prepare(savedList, { easy: false }).ids;
+  const withoutKnown = { ...BROWSER.filters, known: false };
+  return songEntries().filter((entry) => entry.chart
+    && ids.has(entry.chart.id)
+    && matchesQuery(entry, BROWSER.query)
+    && matchesFilters(entry, withoutKnown)).length;
 }
 
 function matchesFilters(entry, filter) {
@@ -939,8 +954,11 @@ function keyValues() {
 }
 
 function noMatchHTML(message = 'Try another song title or band, or tap Clear all filters.') {
+  if (BROWSER.filters.known && !KNOWN_FILTER_STATE.list.length) {
+    return `<div class="known-empty-line" data-known-empty data-known-empty-state="no-known-chords" role="status"><p>Mark chords as known in <a class="known-empty-link" href="#/tools/chords" data-known-review-link>Chord review</a> first.</p></div>`;
+  }
   if (BROWSER.filters.known) {
-    return `<div class="song-empty" data-known-empty><strong>No songs match your filters.</strong><p>No songs with these chords yet. Try the Easy difficulty filter, or add more chords to your set. Tap Change my chords above when you want a bigger list.</p></div>`;
+    return `<div class="song-empty" data-known-empty><strong>No songs match your filters.</strong><p>No songs with these chords yet. Add more chords to your set or clear a filter.</p></div>`;
   }
   return `<div class="song-empty"><strong>No songs match your filters.</strong><p>${esc(message)}</p></div>`;
 }
@@ -948,62 +966,10 @@ function noMatchHTML(message = 'Try another song title or band, or tap Clear all
 function knownFilterNoteHTML() {
   return `
     <div class="known-filter-note" data-known-filter-note hidden>
-      <span class="known-filter-set">Songs you can play with: <strong data-known-chords></strong></span>
+      <span class="known-filter-set">Your known chords: <strong data-known-chords></strong></span>
       <span class="known-filter-count" data-known-count></span>
       <a class="known-filter-change" href="#/songs-i-can-play" data-known-change>Change my chords</a>
     </div>`;
-}
-
-// Fallback line for the existing "Chords I know" filter. It uses the same
-// main-chart matcher as that filter so the song numbers agree.
-function knownPlayLineContent() {
-  const savedList = readSavedKnownChordList();
-  const count = savedList.length ? KNOWN_MATCHER.prepare(savedList, { easy: false }).ids.size : 0;
-  const state = !savedList.length ? 'none' : count === 0 ? 'zero' : 'some';
-  if (state === 'none') {
-    return {
-      state,
-      count,
-      html: `
-      <p class="known-play-copy">Mark chords you know on the Chords page to find songs you can play.</p>
-      <a class="known-play-link" href="#/tools/chords" data-known-play-chords>Open Chords</a>`
-    };
-  }
-  if (state === 'zero') {
-    return {
-      state,
-      count,
-      html: `
-      <p class="known-play-copy">Songs you can play with the chords you know: <strong data-known-play-count>0</strong> <span class="known-play-hint">Add more chords on the Chords page.</span></p>
-      <a class="known-play-link" href="#/tools/chords" data-known-play-chords>Open Chords</a>`
-    };
-  }
-  const on = Boolean(BROWSER.filters.known);
-  return {
-    state,
-    count,
-    html: `
-      <p class="known-play-copy">Songs you can play with the chords you know: <strong data-known-play-count>${count}</strong></p>
-      <button type="button" class="known-play-link known-play-show${on ? ' is-on' : ''}" data-known-play-show aria-pressed="${on ? 'true' : 'false'}"${on ? ' disabled' : ''}>${on ? 'Showing in list' : 'Show songs'}</button>
-      <a class="known-play-link" href="#/tools/chords" data-known-play-chords>Change chords</a>`
-  };
-}
-
-function knownPlayLineHTML() {
-  const line = knownPlayLineContent();
-  return `<div class="known-play-line" data-known-play-line data-known-play-state="${line.state}">${line.html}</div>`;
-}
-
-// Library count of songs whose full chart uses only the saved known chords.
-// Reads loud.knownChords.v1 only and stores nothing.
-function knownOnlyLineText() {
-  const savedList = readSavedKnownChordList();
-  const count = savedList.length ? KNOWN_MATCHER.prepare(savedList, { easy: false }).ids.size : 0;
-  return `${count.toLocaleString('en-US')} ${count === 1 ? 'song uses' : 'songs use'} only the chords you know.`;
-}
-
-function knownOnlyLineHTML() {
-  return `<div class="known-play-line known-only-line" data-known-only-line><p class="known-play-copy">${esc(knownOnlyLineText())}</p></div>`;
 }
 
 function favouriteButtonHTML(markId, title, on) {
@@ -1038,6 +1004,8 @@ function entryRowHTML(entry, options = {}) {
   const diff = difficultyInfo(chart);
   const bucket = diff.label;
   const chords = chartChords(chart);
+  const needsChords = chartChordNames(chart);
+  const needsText = needsChords.length ? needsChords.join(' ') : 'No chords';
   const lengthLabel = chart.fullSong
     ? `Full song · ${chart.sectionCount} sections`
     : `Short chart · ${(chart.progression || []).length || 4} bars`;
@@ -1056,6 +1024,7 @@ function entryRowHTML(entry, options = {}) {
             <span class="song-chips">${chords.map((name) => `<span class="song-chip">${esc(name)}</span>`).join('')}</span>
             <span class="song-ready">${icon('check')} Ready</span>
           </div>
+          <p class="song-row-needs" data-song-row-needs="${esc(needsText)}"><strong>Needs:</strong> ${esc(needsText)}</p>
         </div>
         <span class="song-row-go" aria-hidden="true">${icon('arrowRight')}</span>
       </a>
@@ -1071,7 +1040,9 @@ function favouritesHTML() {
   const ready = rows.filter((entry) => entry.chart).length;
   const active = filterStateActive();
   let html;
-  if (!favourites.length) {
+  if (BROWSER.filters.known && !KNOWN_FILTER_STATE.list.length) {
+    html = noMatchHTML();
+  } else if (!favourites.length) {
     html = `<div class="song-empty"><strong>No favorites yet.</strong><p>Tap the heart on any song to save it here. It stays on this phone and works offline.</p></div>`;
   } else if (!rows.length) {
     html = noMatchHTML('No favorite song matches these filters. Tap Clear all filters to see all favorites.');
@@ -2417,6 +2388,7 @@ export function renderSongs(view, options = {}) {
   const initial = browserParts(visibleCount);
   const initialProgress = browserProgress();
   const activeCount = activeFilterCount();
+  const initialKnownCount = currentKnownMatchCount();
 
   view.innerHTML = `
     ${topbar(`${entries.length} songs`)}
@@ -2547,7 +2519,10 @@ export function renderSongs(view, options = {}) {
               ${SONG_SORT_OPTIONS.map((option) => `<button type="button" class="song-sort-option${BROWSER.sort === option.value ? ' is-active' : ''}" data-song-sort-option="${option.value}" aria-pressed="${BROWSER.sort === option.value ? 'true' : 'false'}">${esc(option.label)}</button>`).join('')}
             </div>
           </div>
-          <button type="button" class="song-filter-chip song-beginner-chip${filter.chordLimit === '4' ? ' is-on' : ''}" data-song-beginner-filter data-song-filter-toggle="fewChords" aria-pressed="${filter.chordLimit === '4' ? 'true' : 'false'}">${icon('grid')} 4 chords or fewer</button>
+          <div class="song-sort-chips" role="group" aria-label="Quick filters">
+            <button type="button" class="song-filter-chip song-beginner-chip${filter.chordLimit === '4' ? ' is-on' : ''}" data-song-beginner-filter data-song-filter-toggle="fewChords" aria-pressed="${filter.chordLimit === '4' ? 'true' : 'false'}">${icon('grid')} 4 chords or fewer</button>
+            <button type="button" class="song-filter-chip song-now-chip${filter.known ? ' is-on' : ''}" data-song-filter-toggle="known" aria-pressed="${filter.known ? 'true' : 'false'}">${icon('grid')} Songs I can play now <span class="song-filter-count" data-known-filter-count>${initialKnownCount}</span></button>
+          </div>
         </div>
         <div class="song-filter-chips" role="group" aria-label="Quick filters">
           <button type="button" class="song-filter-chip${filter.status === 'learning' ? ' is-on' : ''}" data-song-filter-toggle="learning" data-song-status-filter="learning" aria-pressed="${filter.status === 'learning' ? 'true' : 'false'}">${icon('learn')} Learning <span class="song-filter-count" data-learning-filter-count>${statusCounts.learning}</span></button>
@@ -2557,7 +2532,6 @@ export function renderSongs(view, options = {}) {
           <button type="button" class="song-filter-chip${filter.favourite ? ' is-on' : ''}" data-song-filter-toggle="favourite" aria-pressed="${filter.favourite ? 'true' : 'false'}">${icon('heart')} Favorite</button>
           <button type="button" class="song-filter-chip${filter.new ? ' is-on' : ''}" data-song-filter-toggle="new" aria-pressed="${filter.new ? 'true' : 'false'}">${icon('bolt')} New</button>
           <button type="button" class="song-filter-chip${filter.recent ? ' is-on' : ''}" data-song-filter-toggle="recent" aria-pressed="${filter.recent ? 'true' : 'false'}">${icon('clock')} Recently added <span class="song-filter-count" data-recent-filter-count>${recentCount}</span></button>
-          <button type="button" class="song-filter-chip${filter.known ? ' is-on' : ''}" data-song-filter-toggle="known" aria-pressed="${filter.known ? 'true' : 'false'}">${icon('grid')} Chords I know</button>
         </div>
         <div class="song-filter-foot">
           <span class="song-filter-active" data-filter-active>${activeCount ? `${activeCount} filter${activeCount === 1 ? '' : 's'} on` : 'No filters on'}</span>
@@ -2566,10 +2540,6 @@ export function renderSongs(view, options = {}) {
       </div>
       <p class="song-count" data-song-count aria-live="polite">${esc(initial.count)}</p>
     </section>
-
-    ${knownPlayLineHTML()}
-
-    ${knownOnlyLineHTML()}
 
     ${knownFilterNoteHTML()}
 
@@ -2619,8 +2589,7 @@ export function renderSongs(view, options = {}) {
   const knownNoteEl = view.querySelector('[data-known-filter-note]');
   const knownChordsEl = view.querySelector('[data-known-chords]');
   const knownCountEl = view.querySelector('[data-known-count]');
-  const knownPlayEl = view.querySelector('[data-known-play-line]');
-  const knownOnlyEl = view.querySelector('[data-known-only-line]');
+  const knownFilterCountEl = view.querySelector('[data-known-filter-count]');
   const chordNoteEl = view.querySelector('[data-chord-filter-note]');
   const chordNoteNameEl = view.querySelector('[data-chord-filter-name]');
   const chordNoteCountEl = view.querySelector('[data-chord-filter-count]');
@@ -2748,34 +2717,13 @@ export function renderSongs(view, options = {}) {
     }
   };
 
-  const syncKnownOnlyLine = () => {
-    if (!knownOnlyEl) return;
-    const copy = knownOnlyEl.querySelector('.known-play-copy');
-    if (copy) copy.textContent = knownOnlyLineText();
-  };
-
-  const syncKnownPlayLine = () => {
-    syncKnownOnlyLine();
-    if (!knownPlayEl) return;
-    const line = knownPlayLineContent();
-    knownPlayEl.dataset.knownPlayState = line.state;
-    knownPlayEl.innerHTML = line.html;
-  };
-
-  if (knownPlayEl) {
-    knownPlayEl.addEventListener('click', (event) => {
-      if (!event.target.closest('[data-known-play-show]')) return;
-      if (BROWSER.filters.known) return;
-      BROWSER.filters.known = true;
-      refresh();
-      listEl.scrollIntoView({ block: 'start', behavior: 'auto' });
-    });
-  }
-
   const onKnownChange = () => {
     if (!view.isConnected) return;
     if (BROWSER.filters.known || BROWSER.view === 'bands') refresh();
-    else syncKnownPlayLine();
+    else {
+      prepareKnownFilter();
+      syncControls();
+    }
   };
   const onKnownStorage = (event) => {
     if (event.key === 'loud.knownChords.v1' || event.key === null) onKnownChange();
@@ -2785,7 +2733,7 @@ export function renderSongs(view, options = {}) {
 
   const syncKnownNote = (matchCount) => {
     if (!knownNoteEl) return;
-    const on = Boolean(BROWSER.filters.known);
+    const on = Boolean(BROWSER.filters.known) && KNOWN_FILTER_STATE.list.length > 0;
     knownNoteEl.hidden = !on;
     if (!on) return;
     if (knownChordsEl) knownChordsEl.textContent = KNOWN_FILTER_STATE.list.join(' ');
@@ -2882,6 +2830,7 @@ export function renderSongs(view, options = {}) {
     if (clearBtn) clearBtn.disabled = count === 0;
     if (activeEl) activeEl.textContent = count ? `${count} filter${count === 1 ? '' : 's'} on` : 'No filters on';
     if (recentCountEl) recentCountEl.textContent = String(recentlyAddedMatchCount());
+    if (knownFilterCountEl) knownFilterCountEl.textContent = String(currentKnownMatchCount());
   };
 
   const refresh = () => {
@@ -2893,7 +2842,6 @@ export function renderSongs(view, options = {}) {
     listEl.innerHTML = next.html;
     startBandChunks(next.bandPlan);
     countEl.textContent = next.count;
-    syncKnownPlayLine();
     syncKnownNote(next.matchCount);
     syncChordNote(next.matchCount);
     syncBandSearch(next);
@@ -3126,7 +3074,6 @@ export function renderSongs(view, options = {}) {
   });
 
   syncControls();
-  syncKnownPlayLine();
   syncKnownNote(initial.matchCount);
   syncChordNote(initial.matchCount);
   syncBandSearch(initial);

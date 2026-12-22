@@ -2102,6 +2102,104 @@
   align-items: center;
 }
 
+.song-row-needs {
+  margin: 5px 0 0;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.song-row-needs strong {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Songs I can play now filter note and empty line. */
+.known-filter-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0 0 10px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.known-filter-note[hidden] {
+  display: none;
+}
+
+.known-filter-note .known-filter-set {
+  flex: 1 1 160px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.known-filter-note .known-filter-set strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.known-filter-note .known-filter-count {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.known-filter-note .known-filter-change {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 2px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.known-filter-note .known-filter-change:focus-visible,
+.known-empty-line .known-empty-link:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.known-empty-line {
+  margin: 0;
+  padding: 10px 13px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.022);
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.known-empty-line p {
+  margin: 0;
+}
+
+.known-empty-line .known-empty-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 3px;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .song-chips {
   display: inline-flex;
   flex-wrap: wrap;
@@ -2167,14 +2265,36 @@
   fill: currentColor;
 }
 
-.song-beginner-chip {
-  flex: 0 1 auto;
-  align-self: flex-end;
+.song-sort-chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  flex: 1 1 100%;
+  gap: 8px;
+  min-width: 0;
+}
+
+.song-sort-chips .song-filter-chip {
+  justify-content: center;
+  align-self: stretch;
+  width: 100%;
   min-height: 48px;
+  padding: 9px 10px;
   color: var(--ink);
-  font-size: 14px;
+  font-size: 13px;
+  line-height: 1.15;
   letter-spacing: 0.015em;
+  text-align: center;
   text-transform: none;
+  overflow-wrap: anywhere;
+}
+
+.song-sort-chips .song-filter-chip .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.song-sort-chips .song-filter-chip .song-filter-count {
+  flex: 0 0 auto;
 }
 
 .song-filter-foot {
@@ -2397,6 +2517,17 @@ html[data-theme="contrast"] .song-sort-option.is-active {
     font-size: 13px;
   }
   .song-beginner-chip .icon {
+    display: none;
+  }
+  .song-sort-chips {
+    gap: 6px;
+  }
+  .song-sort-chips .song-filter-chip {
+    gap: 4px;
+    padding: 8px 6px;
+    font-size: 12px;
+  }
+  .song-sort-chips .song-filter-chip .icon {
     display: none;
   }
 }
