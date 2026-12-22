@@ -38,6 +38,150 @@
 
 /* Pair picker */
 
+.cc-subhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin: 4px 0 8px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.cc-subhead span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cc-more-head {
+  margin-top: 12px;
+}
+
+.cc-quick-wrap {
+  margin: 0 0 12px;
+}
+
+.cc-quick-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.cc-quick {
+  display: grid;
+  grid-template-columns: minmax(62px, 76px) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 112px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--card-2);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cc-quick.is-active {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+
+.cc-quick:disabled {
+  cursor: default;
+  opacity: 0.58;
+}
+
+.cc-quick-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cc-quick-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px;
+  min-width: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.cc-quick-pair strong {
+  font-weight: 800;
+}
+
+.cc-quick-note {
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.cc-quick-diagrams {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 4px;
+  width: 100%;
+  max-width: 176px;
+  min-width: 0;
+  margin-left: auto;
+}
+
+.cc-quick-diagram {
+  min-width: 0;
+}
+
+.cc-quick-diagram .chord-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cc-any {
+  margin: 0 0 12px;
+}
+
+.cc-any-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cc-select-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+}
+
+.cc-select-field select {
+  width: 100%;
+  min-width: 0;
+}
+
+.cc-any-note {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
 .cc-pair-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -694,6 +838,93 @@
   text-align: center;
 }
 
+/* Finger key, hardest pair, and quiet older history rows. */
+
+.cc-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 8px;
+  margin: 0 0 8px;
+}
+
+.cc-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.cc-legend b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  min-height: 20px;
+  padding: 1px 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--card-2);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.cc-hardest {
+  margin: 0 0 10px;
+  padding: 10px;
+  border: 1px solid var(--accent-line);
+  border-radius: 12px;
+  background: var(--accent-soft);
+}
+
+.cc-hardest[hidden] {
+  display: none;
+}
+
+.cc-hardest-line {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.cc-hardest-line strong {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.cc-hardest-btn {
+  width: 100%;
+  min-height: 44px;
+}
+
+.cc-hardest-btn[hidden] {
+  display: none;
+}
+
+.cc-history-missing {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+/* Finger key badges stay dark with white letters in light themes. */
+
+html[data-theme='light'] .cc-legend b,
+html[data-theme='contrast'] .cc-legend b {
+  border-color: #1f2937;
+  background: #1f2937;
+  color: #ffffff;
+}
+
 /* Light and high contrast theme tags stay easy to read. */
 
 html[data-theme='light'] .cc-diff-easy,
@@ -712,6 +943,25 @@ html[data-theme='contrast'] .cc-diff-mixed {
 }
 
 @media (max-width: 360px) {
+  .cc-quick {
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 6px;
+    min-height: 104px;
+    padding: 7px 8px;
+  }
+
+  .cc-quick-pair {
+    font-size: 21px;
+  }
+
+  .cc-quick-diagrams {
+    max-width: 164px;
+  }
+
+  .cc-any-grid {
+    grid-template-columns: 1fr;
+  }
+
   .cc-picker-card,
   .cc-challenge-card,
   .cc-best-card,

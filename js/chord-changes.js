@@ -1,7 +1,10 @@
 // One-Minute Chord Change Challenge data and small helpers.
-// Eight practice pairs Nicky is learning, plus a random pair picker.
-// Tap only. Microphone listening is not used because it is not reliable for fast changes.
-// Only the best clean-change score for each pair and the last 10 drills are saved.
+// Eight practice pairs Nicky is learning, six quick pairs, and any two chords
+// from the chord library. Tap only.
+// Only the best clean-change score for each pair, the last pair used, and the
+// last 10 drills are saved inside loud.chordChanges.v1.
+
+import { CHORD_LIBRARY } from './chord-library.js';
 
 export const CHORD_CHANGES_ROUND_MS = 60000;
 export const CHORD_CHANGES_COUNTDOWN_MS = 700;
@@ -21,6 +24,101 @@ export const CHORD_CHANGES_PAIRS = Object.freeze([
 ]);
 
 export const CHORD_CHANGE_PRACTICE_PAIRS = CHORD_CHANGES_PAIRS.filter((pair) => !pair.random);
+
+// Quick pairs Nicky is learning, in the order shown on the drill page.
+export const CHORD_CHANGES_QUICK_PAIRS = Object.freeze([
+  { id: 'em-c', a: 'Em', b: 'C', label: 'Em → C' },
+  { id: 'c-am', a: 'C', b: 'Am', label: 'C → Am' },
+  { id: 'am-g', a: 'Am', b: 'G', label: 'Am → G' },
+  { id: 'g-a', a: 'G', b: 'A', label: 'G → A' },
+  { id: 'a-d', a: 'A', b: 'D', label: 'A → D' },
+  { id: 'd-e', a: 'D', b: 'E', label: 'D → E' }
+]);
+
+const LIBRARY_NAMES = new Set(CHORD_LIBRARY.map((chord) => chord.name));
+const LIBRARY_BY_SLUG = new Map(CHORD_LIBRARY.map((chord) => [chordSlug(chord.name), chord.name]));
+
+function chordSlug(name) {
+  return String(name).toLowerCase().replace(/#/g, 'x');
+}
+
+export function isLibraryChordName(name) {
+  return LIBRARY_NAMES.has(String(name || ''));
+}
+
+export function chordChangesPairLabel(a, b) {
+  return `${a} → ${b}`;
+}
+
+// Build a pair from two chord library names. Known pairs keep their short id.
+// Any other library pair gets a stable id like x-c-g (max 24 characters).
+export function chordChangesPairFromNames(a, b) {
+  const nameA = String(a || '');
+  const nameB = String(b || '');
+  if (!isLibraryChordName(nameA) || !isLibraryChordName(nameB) || nameA === nameB) return null;
+  const known = [...CHORD_CHANGE_PRACTICE_PAIRS, ...CHORD_CHANGES_QUICK_PAIRS]
+    .find((pair) => pair.a === nameA && pair.b === nameB);
+  const id = known ? known.id : `x-${chordSlug(nameA)}-${chordSlug(nameB)}`;
+  return { id, a: nameA, b: nameB, label: `${nameA} → ${nameB}` };
+}
+
+// Find a pair by id. Custom library pairs use x-<slugA>-<slugB>.
+export function chordChangesPairForId(id, records = []) {
+  const wanted = String(id || '').trim();
+  if (!wanted) return null;
+  const fromRecords = (Array.isArray(records) ? records : [])
+    .filter((row) => row && row.a && row.b)
+    .map((row) => ({ id: row.pairId, a: row.a, b: row.b }));
+  const hit = [...CHORD_CHANGE_PRACTICE_PAIRS, ...CHORD_CHANGES_QUICK_PAIRS, ...fromRecords]
+    .find((pair) => pair.id === wanted && isLibraryChordName(pair.a) && isLibraryChordName(pair.b) && pair.a !== pair.b);
+  if (hit) return { id: hit.id, a: hit.a, b: hit.b, label: `${hit.a} → ${hit.b}` };
+  if (wanted.startsWith('x-')) {
+    const parts = wanted.split('-');
+    if (parts.length === 3) {
+      const a = LIBRARY_BY_SLUG.get(parts[1]);
+      const b = LIBRARY_BY_SLUG.get(parts[2]);
+      if (a && b && a !== b) return { id: wanted, a, b, label: `${a} → ${b}` };
+    }
+  }
+  return null;
+}
+
+// A history row has a recorded pair only when both chord names were saved.
+export function chordChangesHistoryPair(entry) {
+  if (!entry || typeof entry !== 'object') return null;
+  return chordChangesPairFromNames(entry.a, entry.b);
+}
+
+// Pair with the lowest average changes per minute in the saved history.
+// Rows without a recorded pair are ignored. Needs at least two different pairs.
+export function hardestChordChangePair(history) {
+  const rows = (Array.isArray(history) ? history : []).filter((row) => (
+    row && isLibraryChordName(row.a) && isLibraryChordName(row.b) && row.a !== row.b
+    && Number.isFinite(Number(row.count)) && Number(row.at) > 0
+  ));
+  const groups = new Map();
+  rows.forEach((row) => {
+    const key = `${row.a}|${row.b}`;
+    if (!groups.has(key)) groups.set(key, { a: row.a, b: row.b, total: 0, rounds: 0 });
+    const group = groups.get(key);
+    group.total += Math.max(0, Math.floor(Number(row.count) || 0));
+    group.rounds += 1;
+  });
+  if (groups.size < 2) return null;
+  const ranked = [...groups.values()].map((group) => ({
+    ...group,
+    changesPerMinute: Math.round(group.total / group.rounds)
+  }));
+  ranked.sort((x, y) => x.changesPerMinute - y.changesPerMinute);
+  const slowest = ranked[0];
+  const pair = chordChangesPairFromNames(slowest.a, slowest.b);
+  if (!pair) return null;
+  return {
+    ...pair,
+    changesPerMinute: slowest.changesPerMinute,
+    rounds: slowest.rounds
+  };
+}
 
 export function chordChangesPair(id) {
   return CHORD_CHANGES_PAIRS.find((pair) => pair.id === id) || CHORD_CHANGES_PAIRS[0];

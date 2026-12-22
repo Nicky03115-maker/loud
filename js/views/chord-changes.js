@@ -5,17 +5,24 @@
 import {
   CHORD_CHANGES_COUNTDOWN_MS,
   CHORD_CHANGES_PAIRS,
+  CHORD_CHANGES_QUICK_PAIRS,
   CHORD_CHANGES_ROUND_MS,
   CHORD_CHANGES_TARGET_LINE,
   CHORD_CHANGE_PRACTICE_PAIRS,
   chordChangesPair,
+  chordChangesPairForId,
+  chordChangesPairFromNames,
+  chordChangesPairLabel,
   chordChangesTip,
   compareChangesToBest,
   formatChordChangesDate,
   formatChangesPerSecond,
+  hardestChordChangePair,
+  isLibraryChordName,
   randomChordPair
 } from '../chord-changes.js';
-import { changeTip, trainerChordByName } from '../chord-trainer.js';
+import { CHORD_LIBRARY, LIBRARY_TYPES } from '../chord-library.js';
+import { changeTip } from '../chord-trainer.js';
 import { chordDiagram } from '../diagrams.js';
 import { store } from '../store.js';
 import { detailTopbar, esc } from '../ui.js';
@@ -23,15 +30,31 @@ import { icon } from '../icons.js';
 import { playBeep } from '../sound.js';
 
 const DEFAULT_HINT = 'Ready. Tap Start for a 3-2-1 count in.';
-const SHAPES = new Map();
+const CHORD_BY_NAME = new Map(CHORD_LIBRARY.map((chord) => [chord.name, chord]));
 
 function chordInfo(name) {
-  if (!SHAPES.has(name)) SHAPES.set(name, trainerChordByName(name));
-  return SHAPES.get(name);
+  const chord = CHORD_BY_NAME.get(name) || CHORD_BY_NAME.get('Em');
+  const shape = chord.shapes.find((item) => item.isEasy) || chord.shapes[0];
+  return {
+    name: chord.name,
+    full: chord.full,
+    shapeLabel: shape.isEasy ? 'Easy shape' : (shape.position || shape.label || 'Shape'),
+    isEasy: Boolean(shape.isEasy),
+    diagram: shape.diagram
+  };
 }
 
 function pairLabel(pair) {
-  return `${pair.a} → ${pair.b}`;
+  return chordChangesPairLabel(pair.a, pair.b);
+}
+
+function libraryOptionsHTML(selectedName) {
+  return LIBRARY_TYPES.map((type) => {
+    const group = CHORD_LIBRARY.filter((chord) => chord.type === type.id);
+    return `<optgroup label="${esc(type.label)}">${group.map((chord) => (
+      `<option value="${esc(chord.name)}"${chord.name === selectedName ? ' selected' : ''}>${esc(chord.name)} · ${esc(chord.full)}</option>`
+    )).join('')}</optgroup>`;
+  }).join('');
 }
 
 function pairMarkup(pair) {
@@ -44,10 +67,24 @@ function pairMarkup(pair) {
       </span>`;
   }
   return `
-    <span class="cc-pair-main"><strong>${esc(pair.a)}</strong><span class="cc-pair-arrow" aria-hidden="true">→</span><strong>${esc(pair.b)}</strong></span>
+    <span class="cc-pair-main"><strong>${esc(pair.a)}</strong> <span class="cc-pair-arrow" aria-hidden="true">→</span> <strong>${esc(pair.b)}</strong></span>
     <span class="cc-pair-meta">
       <span class="cc-diff cc-diff-${pair.difficultyClass}">${esc(pair.difficulty)}</span>
       <span class="cc-pair-best" data-cc-card-best>Best: 0</span>
+    </span>`;
+}
+
+function quickPairMarkup(pair) {
+  const chordA = chordInfo(pair.a);
+  const chordB = chordInfo(pair.b);
+  return `
+    <span class="cc-quick-copy">
+      <span class="cc-quick-pair"><strong>${esc(chordA.name)}</strong> <span class="cc-pair-arrow" aria-hidden="true">→</span> <strong>${esc(chordB.name)}</strong></span>
+      <span class="cc-quick-note">Start drill</span>
+    </span>
+    <span class="cc-quick-diagrams">
+      <span class="cc-quick-diagram" data-cc-quick-diagram="a">${chordDiagram(chordA.diagram)}</span>
+      <span class="cc-quick-diagram" data-cc-quick-diagram="b">${chordDiagram(chordB.diagram)}</span>
     </span>`;
 }
 
@@ -63,10 +100,18 @@ function chordSlotMarkup(slot) {
 }
 
 export function renderChordChanges(view, options = {}) {
-  const wantedPair = options && typeof options.pairId === 'string' ? options.pairId : '';
-  const selectedPair = CHORD_CHANGE_PRACTICE_PAIRS.find((pair) => pair.id === wantedPair);
-  let chosenConfig = selectedPair || chordChangesPair('em-c');
-  let activePair = chosenConfig;
+  let wantedPair = options && typeof options.pairId === 'string' ? options.pairId : '';
+  try { wantedPair = decodeURIComponent(wantedPair); } catch { /* keep the raw id */ }
+  const savedStart = store.getChordChanges();
+  let initialPair = wantedPair ? chordChangesPairForId(wantedPair, savedStart.history) : null;
+  if (!initialPair && savedStart.lastPair) {
+    initialPair = chordChangesPairFromNames(savedStart.lastPair.a, savedStart.lastPair.b);
+  }
+  if (!initialPair) initialPair = chordChangesPairFromNames('Em', 'C');
+
+  let activePair = initialPair;
+  let randomMode = false;
+  let chosenConfig = CHORD_CHANGE_PRACTICE_PAIRS.find((pair) => pair.id === activePair.id) || activePair;
   let phase = 'idle';
   let changes = 0;
   let runToken = 0;
@@ -75,6 +120,7 @@ export function renderChordChanges(view, options = {}) {
   let clockTimer = 0;
   let endAt = 0;
   let confirmOpen = false;
+  let hardestPair = null;
 
   view.innerHTML = `
     ${detailTopbar('#/learn', 'Learn', `<span class="tag tag-yellow">${icon('clock')} 60 seconds</span>`)}
@@ -92,15 +138,39 @@ export function renderChordChanges(view, options = {}) {
             <p class="eyebrow">Step 1 · Pick a pair</p>
             <h2 id="cc-picker-title">Choose your chords</h2>
           </div>
-          <span class="tag tag-ghost" data-cc-picked-tag>Em → C</span>
+          <span class="tag tag-ghost" data-cc-picked-tag>${esc(pairLabel(activePair))}</span>
         </div>
+        <div class="cc-quick-wrap" data-cc-quick-pairs>
+          <p class="cc-subhead">Quick pairs <span>One tap starts the drill on that pair</span></p>
+          <div class="cc-quick-list" role="group" aria-label="Quick pairs">
+            ${CHORD_CHANGES_QUICK_PAIRS.map((pair) => `
+              <button type="button" class="cc-quick" data-cc-quick="${pair.id}" data-cc-quick-a="${esc(pair.a)}" data-cc-quick-b="${esc(pair.b)}" aria-label="Start ${esc(pair.a)} to ${esc(pair.b)} drill" aria-pressed="false">
+                ${quickPairMarkup(pair)}
+              </button>`).join('')}
+          </div>
+        </div>
+        <div class="cc-any" data-cc-any>
+          <p class="cc-subhead">Pick any two chords <span>Choose chord A and chord B from the chord library</span></p>
+          <div class="cc-any-grid">
+            <label class="song-field cc-select-field">
+              <span class="song-field-label">Chord A</span>
+              <select data-cc-select="a" aria-label="Choose chord A">${libraryOptionsHTML(activePair.a)}</select>
+            </label>
+            <label class="song-field cc-select-field">
+              <span class="song-field-label">Chord B</span>
+              <select data-cc-select="b" aria-label="Choose chord B">${libraryOptionsHTML(activePair.b)}</select>
+            </label>
+          </div>
+          <p class="cc-any-note">Chord A and Chord B can be any two chords in the library. Your last pair stays saved on this phone.</p>
+        </div>
+        <p class="cc-subhead cc-more-head">More pairs <span>Saved practice pairs and best scores</span></p>
         <div class="cc-pair-grid" role="group" aria-label="Chord pairs">
           ${CHORD_CHANGES_PAIRS.map((pair) => `
             <button type="button" class="cc-pair${pair.id === chosenConfig.id ? ' is-active' : ''}" data-cc-pair="${pair.id}" aria-pressed="${pair.id === chosenConfig.id ? 'true' : 'false'}">
               ${pairMarkup(pair)}
             </button>`).join('')}
         </div>
-        <p class="cc-picker-note">Random picks one of the 8 pairs for you. Best scores and your last 10 drills save on this phone.</p>
+        <p class="cc-picker-note">Random picks one of the 8 pairs for you. Best scores, your last pair, and your last 10 drills save on this phone.</p>
       </section>
 
       <section class="sheet cc-challenge-card" data-cc-stage data-state="idle" aria-labelledby="cc-challenge-title">
@@ -119,8 +189,15 @@ export function renderChordChanges(view, options = {}) {
           <span class="cc-chord-arrow" aria-hidden="true">→</span>
           ${chordSlotMarkup('b')}
         </div>
+        <div class="finger-legend cc-legend" role="group" aria-label="Finger labels and diagram key" data-cc-legend>
+          <span><b>T</b> thumb</span>
+          <span><b>1</b> index</span>
+          <span><b>2</b> middle</span>
+          <span><b>3</b> ring</span>
+          <span><b>4</b> pinky</span>
+        </div>
         <p class="cc-change-tip"><strong>Change tip:</strong> <span data-cc-tip></span></p>
-        <p class="cc-pair-best-line" data-cc-pair-best>Best for Em → C: 0 changes</p>
+        <p class="cc-pair-best-line" data-cc-pair-best>Best for ${esc(pairLabel(activePair))}: 0 changes</p>
 
         <div class="cc-stats">
           <div class="cc-stat cc-stat-time">
@@ -179,7 +256,7 @@ export function renderChordChanges(view, options = {}) {
         </div>
         <p class="cc-best-top" data-cc-best-top>No scores yet. Finish a round and your best saves here.</p>
         <ul class="cc-best-list" data-cc-best-list></ul>
-        <p class="fineprint">Only your best number of clean changes for each pair and your last 10 drills are saved on this phone. This is a quiet practice tool.</p>
+        <p class="fineprint">Only your best number of clean changes for each pair, your last pair, and your last 10 drills are saved on this phone. This is a quiet practice tool.</p>
       </section>
 
       <section class="sheet cc-history-card" aria-labelledby="cc-history-title" data-cc-history-card>
@@ -189,6 +266,10 @@ export function renderChordChanges(view, options = {}) {
             <h2 id="cc-history-title">Last 10 drills</h2>
           </div>
           <span class="tag tag-ghost" data-cc-history-count>0 drills</span>
+        </div>
+        <div class="cc-hardest" data-cc-hardest hidden>
+          <p class="cc-hardest-line" data-cc-hardest-line></p>
+          <button type="button" class="btn btn-secondary cc-hardest-btn" data-cc-hardest-start hidden>Drill this pair again</button>
         </div>
         <table class="cc-history-table" data-cc-history-table aria-label="Last 10 drills">
           <thead>
@@ -218,6 +299,11 @@ export function renderChordChanges(view, options = {}) {
   const stageEl = view.querySelector('[data-cc-stage]');
   const pickerEl = view.querySelector('[data-cc-picker]');
   const pairButtons = Array.from(view.querySelectorAll('[data-cc-pair]'));
+  const quickButtons = Array.from(view.querySelectorAll('[data-cc-quick]'));
+  const selectEls = {
+    a: view.querySelector('[data-cc-select="a"]'),
+    b: view.querySelector('[data-cc-select="b"]')
+  };
   const pickedTagEl = view.querySelector('[data-cc-picked-tag]');
   const stateTagEl = view.querySelector('[data-cc-state-tag]');
   const pairBestEl = view.querySelector('[data-cc-pair-best]');
@@ -247,18 +333,23 @@ export function renderChordChanges(view, options = {}) {
   const bestListEl = view.querySelector('[data-cc-best-list]');
   const historyCountEl = view.querySelector('[data-cc-history-count]');
   const historyBodyEl = view.querySelector('[data-cc-history-body]');
+  const hardestEl = view.querySelector('[data-cc-hardest]');
+  const hardestLineEl = view.querySelector('[data-cc-hardest-line]');
+  const hardestBtn = view.querySelector('[data-cc-hardest-start]');
   const clearBtn = view.querySelector('[data-cc-clear]');
   const confirmEl = view.querySelector('[data-cc-confirm]');
   const clearYesBtn = view.querySelector('[data-cc-clear-yes]');
   const clearNoBtn = view.querySelector('[data-cc-clear-no]');
   const slotEls = {
     a: {
+      card: view.querySelector('.cc-chord-card[data-cc-slot="a"]'),
       name: view.querySelector('[data-cc-name="a"]'),
       full: view.querySelector('[data-cc-full="a"]'),
       diagram: view.querySelector('[data-cc-diagram="a"]'),
       shape: view.querySelector('[data-cc-shape="a"]')
     },
     b: {
+      card: view.querySelector('.cc-chord-card[data-cc-slot="b"]'),
       name: view.querySelector('[data-cc-name="b"]'),
       full: view.querySelector('[data-cc-full="b"]'),
       diagram: view.querySelector('[data-cc-diagram="b"]'),
@@ -270,6 +361,17 @@ export function renderChordChanges(view, options = {}) {
     return phase === 'countdown' || phase === 'running';
   }
 
+  function refreshQuickDiagrams() {
+    quickButtons.forEach((button) => {
+      const pair = chordChangesPairFromNames(button.dataset.ccQuickA, button.dataset.ccQuickB);
+      if (!pair) return;
+      ['a', 'b'].forEach((slot) => {
+        const target = button.querySelector(`[data-cc-quick-diagram="${slot}"]`);
+        if (target) target.innerHTML = chordDiagram(chordInfo(pair[slot]).diagram);
+      });
+    });
+  }
+
   function paintPair() {
     const chords = { a: chordInfo(activePair.a), b: chordInfo(activePair.b) };
     ['a', 'b'].forEach((slot) => {
@@ -278,9 +380,15 @@ export function renderChordChanges(view, options = {}) {
       slotEls[slot].full.textContent = chord.full;
       slotEls[slot].diagram.innerHTML = chordDiagram(chord.diagram);
       slotEls[slot].shape.textContent = chord.shapeLabel;
+      if (slotEls[slot].card) {
+        slotEls[slot].card.classList.toggle('is-easy', chord.isEasy);
+        slotEls[slot].card.dataset.ccEasy = chord.isEasy ? 'true' : 'false';
+      }
     });
+    if (selectEls.a) selectEls.a.value = activePair.a;
+    if (selectEls.b) selectEls.b.value = activePair.b;
     tipEl.textContent = changeTip(chords.a, chords.b);
-    pickedTagEl.textContent = chosenConfig.random
+    pickedTagEl.textContent = randomMode
       ? `Random: ${pairLabel(activePair)}`
       : pairLabel(activePair);
   }
@@ -293,14 +401,40 @@ export function renderChordChanges(view, options = {}) {
       return;
     }
     historyBodyEl.innerHTML = list.map((entry) => {
-      const pair = chordChangesPair(entry.pairId);
+      const pair = chordChangesPairFromNames(entry.a, entry.b);
+      const pairCell = pair
+        ? esc(pairLabel(pair))
+        : '<span class="cc-history-missing">not recorded</span>';
       return `
-        <tr data-cc-history-row>
-          <td>${esc(pairLabel(pair))}</td>
+        <tr data-cc-history-row data-cc-history-pair="${pair ? esc(pairLabel(pair)) : 'not-recorded'}">
+          <td>${pairCell}</td>
           <td><strong>${esc(String(entry.count))}</strong></td>
           <td>${esc(formatChordChangesDate(entry.at))}</td>
         </tr>`;
     }).join('');
+  }
+
+  function refreshHardest(history, busy) {
+    hardestPair = hardestChordChangePair(history);
+    if (!hardestPair) {
+      hardestEl.hidden = true;
+      hardestLineEl.textContent = '';
+      hardestBtn.hidden = true;
+      hardestBtn.disabled = true;
+      hardestBtn.dataset.ccHardestA = '';
+      hardestBtn.dataset.ccHardestB = '';
+      hardestBtn.dataset.ccHardestId = '';
+      return;
+    }
+    const minutes = hardestPair.changesPerMinute;
+    hardestEl.hidden = false;
+    hardestLineEl.innerHTML = `Your hardest pair: <strong>${esc(pairLabel(hardestPair))}</strong> · <strong>${minutes} ${minutes === 1 ? 'change' : 'changes'} per minute</strong>`;
+    hardestBtn.hidden = false;
+    hardestBtn.disabled = Boolean(busy);
+    hardestBtn.dataset.ccHardestA = hardestPair.a;
+    hardestBtn.dataset.ccHardestB = hardestPair.b;
+    hardestBtn.dataset.ccHardestId = hardestPair.id;
+    hardestBtn.setAttribute('aria-label', `Drill ${hardestPair.a} to ${hardestPair.b} again`);
   }
 
   function setConfirm(open) {
@@ -329,13 +463,15 @@ export function renderChordChanges(view, options = {}) {
   function refreshScores() {
     const data = store.getChordChanges();
     const best = data.best || {};
+    const busy = isBusy();
+
     pairButtons.forEach((button) => {
       const id = button.dataset.ccPair;
       const pair = chordChangesPair(id);
       const on = id === chosenConfig.id;
       button.classList.toggle('is-active', on);
       button.setAttribute('aria-pressed', on ? 'true' : 'false');
-      button.disabled = isBusy();
+      button.disabled = busy;
       const cardBest = button.querySelector('[data-cc-card-best]');
       if (cardBest && !pair.random) {
         const score = Number(best[id] || 0);
@@ -343,9 +479,38 @@ export function renderChordChanges(view, options = {}) {
       }
     });
 
-    const scored = CHORD_CHANGE_PRACTICE_PAIRS
-      .map((pair) => ({ pair, score: Number(best[pair.id] || 0) }))
-      .sort((x, y) => y.score - x.score || CHORD_CHANGE_PRACTICE_PAIRS.indexOf(x.pair) - CHORD_CHANGE_PRACTICE_PAIRS.indexOf(y.pair));
+    quickButtons.forEach((button) => {
+      const id = button.dataset.ccQuick;
+      const on = !randomMode && id === activePair.id;
+      button.classList.toggle('is-active', on);
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+      button.disabled = busy;
+    });
+    if (selectEls.a) selectEls.a.disabled = busy;
+    if (selectEls.b) selectEls.b.disabled = busy;
+
+    const scoredPairs = CHORD_CHANGE_PRACTICE_PAIRS.map((pair) => ({ ...pair }));
+    const seen = new Set(scoredPairs.map((pair) => pair.id));
+    Object.keys(best).forEach((id) => {
+      if (seen.has(id)) return;
+      const pair = chordChangesPairForId(id, data.history || []);
+      if (pair) {
+        seen.add(id);
+        scoredPairs.push(pair);
+      }
+    });
+    // Keep known quick pairs in the score pool for top best checks without
+    // adding empty rows to the original eight-pair best list.
+    CHORD_CHANGES_QUICK_PAIRS.forEach((pair) => {
+      if (!seen.has(pair.id)) {
+        seen.add(pair.id);
+        scoredPairs.push(pair);
+      }
+    });
+
+    const scored = scoredPairs
+      .map((pair, index) => ({ pair, index, score: Number(best[pair.id] || 0) }))
+      .sort((x, y) => y.score - x.score || x.index - y.index);
     const top = scored[0];
     if (top && top.score > 0) {
       pageBestEl.textContent = `Top best: ${top.score}`;
@@ -355,7 +520,17 @@ export function renderChordChanges(view, options = {}) {
       bestTopEl.textContent = 'No scores yet. Finish a round and your best saves here.';
     }
 
-    bestListEl.innerHTML = CHORD_CHANGE_PRACTICE_PAIRS.map((pair) => {
+    const listPairs = CHORD_CHANGE_PRACTICE_PAIRS.map((pair) => ({ ...pair }));
+    const listSeen = new Set(listPairs.map((pair) => pair.id));
+    Object.keys(best).forEach((id) => {
+      if (listSeen.has(id)) return;
+      const pair = chordChangesPairForId(id, data.history || []);
+      if (pair) {
+        listSeen.add(id);
+        listPairs.push(pair);
+      }
+    });
+    bestListEl.innerHTML = listPairs.map((pair) => {
       const score = Number(best[pair.id] || 0);
       const current = pair.id === activePair.id ? ' is-current' : '';
       return `
@@ -369,8 +544,9 @@ export function renderChordChanges(view, options = {}) {
     pairBestEl.textContent = `Best for ${pairLabel(activePair)}: ${pairBest} ${pairBest === 1 ? 'change' : 'changes'}`;
 
     refreshHistory(data.history || []);
+    refreshHardest(data.history || [], busy);
     const hasSaved = data.rounds > 0 || Object.keys(best).length > 0 || (data.history || []).length > 0;
-    clearBtn.disabled = isBusy() || !hasSaved;
+    clearBtn.disabled = busy || !hasSaved;
   }
 
   function paintControls() {
@@ -455,7 +631,7 @@ export function renderChordChanges(view, options = {}) {
     resultScoreEl.textContent = `${score} ${score === 1 ? 'change' : 'changes'} in a minute`;
     const rate = formatChangesPerSecond(score);
     resultRateEl.textContent = `That is ${rate} ${rate === '1' ? 'change' : 'changes'} per second.`;
-    resultPairEl.textContent = chosenConfig.random
+    resultPairEl.textContent = randomMode
       ? `${pairLabel(activePair)} · random pick`
       : `Chord pair: ${pairLabel(activePair)}`;
     resultBestEl.textContent = result.newBest
@@ -477,7 +653,7 @@ export function renderChordChanges(view, options = {}) {
     timeEl.textContent = '0';
     const score = changes;
     playBeep();
-    const result = store.recordChordChangesRound(activePair.id, score);
+    const result = store.recordChordChangesRound(activePair.id, score, { a: activePair.a, b: activePair.b });
     paintDone(result, score);
   }
 
@@ -535,6 +711,24 @@ export function renderChordChanges(view, options = {}) {
     paintIdle(wasBusy ? 'Stopped. No score saved. Tap Start to try again.' : DEFAULT_HINT);
   }
 
+  function choosePair(pair, { random = false, save = true } = {}) {
+    const normalized = chordChangesPairFromNames(pair.a, pair.b);
+    if (!normalized) return;
+    activePair = normalized;
+    randomMode = random;
+    chosenConfig = random
+      ? chordChangesPair('random')
+      : (CHORD_CHANGE_PRACTICE_PAIRS.find((item) => item.id === normalized.id) || normalized);
+    if (save) store.setChordChangesLastPair(normalized.a, normalized.b);
+  }
+
+  function drillPair(pair) {
+    if (isBusy()) return;
+    choosePair(pair);
+    paintIdle(DEFAULT_HINT);
+    startRound();
+  }
+
   function onStart() {
     if (isBusy()) stopRound();
     else startRound();
@@ -564,7 +758,9 @@ export function renderChordChanges(view, options = {}) {
     try {
       pickerEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch { /* older browsers still keep the pair picker at the top */ }
-    const activeBtn = pairButtons.find((button) => button.dataset.ccPair === chosenConfig.id);
+    const activeBtn = pairButtons.find((button) => button.dataset.ccPair === chosenConfig.id)
+      || quickButtons.find((button) => button.dataset.ccQuick === chosenConfig.id)
+      || selectEls.a;
     if (activeBtn) activeBtn.focus({ preventScroll: true });
   }
 
@@ -573,13 +769,56 @@ export function renderChordChanges(view, options = {}) {
     const button = event.currentTarget;
     const config = chordChangesPair(button.dataset.ccPair);
     if (config.random) {
-      activePair = randomChordPair(activePair.id);
+      const next = randomChordPair(activePair.id);
+      choosePair(next, { random: true, save: false });
       chosenConfig = config;
+      store.setChordChangesLastPair(activePair.a, activePair.b);
     } else {
-      chosenConfig = config;
-      activePair = config;
+      choosePair(config);
     }
     paintIdle(DEFAULT_HINT);
+  }
+
+  function onQuickClick(event) {
+    const button = event.currentTarget;
+    const pair = chordChangesPairFromNames(button.dataset.ccQuickA, button.dataset.ccQuickB);
+    if (pair) drillPair(pair);
+  }
+
+  function onHardestClick() {
+    if (!hardestPair) return;
+    drillPair(hardestPair);
+  }
+
+  function onSelectChange(event) {
+    if (isBusy()) return;
+    const slot = event.currentTarget.dataset.ccSelect;
+    const picked = event.currentTarget.value;
+    if (!isLibraryChordName(picked)) {
+      paintPair();
+      return;
+    }
+    let nextA = activePair.a;
+    let nextB = activePair.b;
+    if (slot === 'a') {
+      if (picked === activePair.b) nextB = activePair.a;
+      nextA = picked;
+    } else {
+      if (picked === activePair.a) nextA = activePair.b;
+      nextB = picked;
+    }
+    const next = chordChangesPairFromNames(nextA, nextB);
+    if (!next || next.a === next.b) {
+      paintPair();
+      return;
+    }
+    choosePair(next);
+    paintIdle(DEFAULT_HINT);
+  }
+
+  function onLeftHanded() {
+    refreshQuickDiagrams();
+    paintPair();
   }
 
   function onClearClick() {
@@ -605,6 +844,11 @@ export function renderChordChanges(view, options = {}) {
   }
 
   pairButtons.forEach((button) => button.addEventListener('click', onPairClick));
+  quickButtons.forEach((button) => button.addEventListener('click', onQuickClick));
+  selectEls.a.addEventListener('change', onSelectChange);
+  selectEls.b.addEventListener('change', onSelectChange);
+  hardestBtn.addEventListener('click', onHardestClick);
+  window.addEventListener('loud:left-handed', onLeftHanded);
   startBtn.addEventListener('click', onStart);
   tapBtn.addEventListener('click', onTap);
   undoBtn.addEventListener('click', onUndo);
@@ -621,6 +865,11 @@ export function renderChordChanges(view, options = {}) {
     stopTimers();
     runToken += 1;
     pairButtons.forEach((button) => button.removeEventListener('click', onPairClick));
+    quickButtons.forEach((button) => button.removeEventListener('click', onQuickClick));
+    selectEls.a.removeEventListener('change', onSelectChange);
+    selectEls.b.removeEventListener('change', onSelectChange);
+    hardestBtn.removeEventListener('click', onHardestClick);
+    window.removeEventListener('loud:left-handed', onLeftHanded);
     startBtn.removeEventListener('click', onStart);
     tapBtn.removeEventListener('click', onTap);
     undoBtn.removeEventListener('click', onUndo);

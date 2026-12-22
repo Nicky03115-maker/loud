@@ -359,13 +359,23 @@ function readChordTrainer() {
   return cleanChordTrainer(read(CHORD_TRAINER_KEY));
 }
 
+function cleanChordPairName(value) {
+  const name = typeof value === 'string' ? value.trim() : '';
+  return /^[A-Za-z0-9#]{1,12}$/.test(name) ? name : '';
+}
+
 function cleanChordChanges(value) {
-  const out = { rounds: 0, best: {}, history: [], updatedAt: 0 };
+  const out = { rounds: 0, best: {}, history: [], lastPair: null, updatedAt: 0 };
   if (!value || typeof value !== 'object' || Array.isArray(value)) return out;
   const rounds = Number(value.rounds);
   out.rounds = Number.isFinite(rounds) ? Math.max(0, Math.min(99999, Math.floor(rounds))) : 0;
   const updatedAt = Number(value.updatedAt);
   out.updatedAt = Number.isFinite(updatedAt) ? updatedAt : 0;
+  if (value.lastPair && typeof value.lastPair === 'object' && !Array.isArray(value.lastPair)) {
+    const a = cleanChordPairName(value.lastPair.a);
+    const b = cleanChordPairName(value.lastPair.b);
+    if (a && b && a !== b) out.lastPair = { a, b };
+  }
   if (value.best && typeof value.best === 'object' && !Array.isArray(value.best)) {
     for (const [key, score] of Object.entries(value.best)) {
       if (typeof key !== 'string' || !/^[a-z0-9-]{1,24}$/.test(key)) continue;
@@ -382,11 +392,18 @@ function cleanChordChanges(value) {
       const count = Number(item.count);
       const at = Number(item.at);
       if (!Number.isFinite(count) || !Number.isFinite(at) || at <= 0) continue;
-      out.history.push({
+      const a = cleanChordPairName(item.a);
+      const b = cleanChordPairName(item.b);
+      const entry = {
         pairId,
         count: Math.max(0, Math.min(999, Math.floor(count))),
         at: Math.min(Number.MAX_SAFE_INTEGER, Math.floor(at))
-      });
+      };
+      if (a && b && a !== b) {
+        entry.a = a;
+        entry.b = b;
+      }
+      out.history.push(entry);
     }
   }
   return out;
@@ -1338,11 +1355,24 @@ export const store = {
       rounds: chordChanges.rounds,
       best: { ...chordChanges.best },
       history: chordChanges.history.map((entry) => ({ ...entry })),
+      lastPair: chordChanges.lastPair ? { ...chordChanges.lastPair } : null,
       updatedAt: chordChanges.updatedAt
     };
   },
 
-  recordChordChangesRound(pairId, score) {
+  setChordChangesLastPair(a, b) {
+    const nameA = cleanChordPairName(a);
+    const nameB = cleanChordPairName(b);
+    if (!nameA || !nameB || nameA === nameB) {
+      return { saved: false, lastPair: chordChanges.lastPair ? { ...chordChanges.lastPair } : null };
+    }
+    chordChanges.lastPair = { a: nameA, b: nameB };
+    chordChanges.updatedAt = Date.now();
+    const saved = write(CHORD_CHANGES_KEY, chordChanges);
+    return { saved, lastPair: { ...chordChanges.lastPair } };
+  },
+
+  recordChordChangesRound(pairId, score, pair) {
     const id = String(pairId || '').trim().toLowerCase().slice(0, 24);
     if (!id || !/^[a-z0-9-]+$/.test(id)) {
       return {
@@ -1353,6 +1383,7 @@ export const store = {
         best: 0,
         newBest: false,
         rounds: chordChanges.rounds,
+        lastPair: chordChanges.lastPair ? { ...chordChanges.lastPair } : null,
         history: chordChanges.history.map((entry) => ({ ...entry }))
       };
     }
@@ -1360,9 +1391,18 @@ export const store = {
     const previousBest = chordChanges.best[id] || 0;
     const newBest = value > previousBest;
     const now = Date.now();
+    const pairA = cleanChordPairName(pair && pair.a);
+    const pairB = cleanChordPairName(pair && pair.b);
+    const hasPair = Boolean(pairA && pairB && pairA !== pairB);
     chordChanges.rounds = Math.min(99999, chordChanges.rounds + 1);
     if (newBest) chordChanges.best[id] = value;
-    chordChanges.history = [{ pairId: id, count: value, at: now }, ...chordChanges.history].slice(0, 10);
+    if (hasPair) chordChanges.lastPair = { a: pairA, b: pairB };
+    const entry = { pairId: id, count: value, at: now };
+    if (hasPair) {
+      entry.a = pairA;
+      entry.b = pairB;
+    }
+    chordChanges.history = [entry, ...chordChanges.history].slice(0, 10);
     chordChanges.updatedAt = now;
     const saved = write(CHORD_CHANGES_KEY, chordChanges);
     return {
@@ -1373,12 +1413,14 @@ export const store = {
       best: chordChanges.best[id] || previousBest,
       newBest,
       rounds: chordChanges.rounds,
-      history: chordChanges.history.map((entry) => ({ ...entry }))
+      lastPair: chordChanges.lastPair ? { ...chordChanges.lastPair } : null,
+      history: chordChanges.history.map((row) => ({ ...row }))
     };
   },
 
   clearChordChanges() {
-    chordChanges = { rounds: 0, best: {}, history: [], updatedAt: 0 };
+    const lastPair = chordChanges.lastPair ? { ...chordChanges.lastPair } : null;
+    chordChanges = { rounds: 0, best: {}, history: [], lastPair, updatedAt: 0 };
     return write(CHORD_CHANGES_KEY, chordChanges);
   },
 
