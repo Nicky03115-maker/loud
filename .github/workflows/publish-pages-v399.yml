@@ -1,0 +1,81 @@
+name: Publish LOUD pages v399
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v399 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/wmAjkTuCS8NJ/loud-v399.tar.gz" -o /tmp/page.html
+          grep -q "loud-v399.tar.gz" /tmp/page.html
+          DIRECT=$(grep -oE 'https://tmpfiles\.org/dl/[^"]*loud-v399\.tar\.gz' /tmp/page.html | head -n 1)
+          test -n "$DIRECT"
+          curl -L --fail -s "$DIRECT" -o /tmp/loud-v399.tar.gz
+          echo "48319828a9cf56c9477943f82ff1d4ee  /tmp/loud-v399.tar.gz" | md5sum -c -
+          test "$(stat -c%s /tmp/loud-v399.tar.gz)" -gt 1000000
+          test "$(tar -tzf /tmp/loud-v399.tar.gz | grep -v '/$' | wc -l)" -eq 489
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v399.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f index.html
+          test -f js/song-expansion159-defs.js
+          test -f js/song-expansion159-charts.js
+          test -f js/song-catalog.js
+          test -f js/song-full-charts.js
+          test -f js/views/songs.js
+          test -f css/tools-songs.css
+          grep -qF "loud-shell-v399" sw.js
+          ! grep -qF "loud-shell-v398" sw.js
+          test "$(grep -c "^  '\./" sw.js)" -eq 487
+          grep -qF "'./js/song-expansion159-defs.js'" sw.js
+          grep -qF "'./js/song-expansion159-charts.js'" sw.js
+          grep -qF "from './song-expansion159-defs.js'" js/song-catalog.js
+          grep -qF "EXPANSION159_DEFS" js/song-catalog.js
+          grep -qF "EXPANSION159_KEYS" js/song-catalog.js
+          grep -qF "DEFS.push(...EXPANSION159_DEFS)" js/song-catalog.js
+          grep -qF "from './song-expansion159-charts.js'" js/song-full-charts.js
+          grep -qF "Object.assign(FULL_CHARTS, EXPANSION159_CHARTS)" js/song-full-charts.js
+          grep -qF "from '../song-expansion159-defs.js'" js/views/songs.js
+          grep -qF "EXPANSION159_DEFS" js/views/songs.js
+          grep -qF "Songs I can play now" js/views/songs.js
+          grep -qF "data-known-empty" js/views/songs.js
+          grep -qF "data-song-row-needs" js/views/songs.js
+          grep -qF "data-known-filter-count" js/views/songs.js
+          grep -qF "data-known-review-link" js/views/songs.js
+          grep -qF "Mark chords as known in" js/views/songs.js
+          grep -qF "Chord review</a> first." js/views/songs.js
+          grep -qF "#/tools/chords" js/views/songs.js
+          ! grep -qF "knownPlayLineHTML" js/views/songs.js
+          ! grep -qF "knownOnlyLineHTML" js/views/songs.js
+          grep -qF ".song-sort-chips" css/tools-songs.css
+          grep -qF ".song-sort-chips .song-filter-chip" css/tools-songs.css
+          grep -qF ".song-row-needs" css/tools-songs.css
+          grep -qF ".known-empty-line" css/tools-songs.css
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 489
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v399"
+          git push origin HEAD:main
