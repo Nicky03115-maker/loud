@@ -47,7 +47,8 @@
 // v388 adds 100 new rock and metal songs in song batch 152 (song expansion 154) from Russian, Saudi Arabian, Salvadoran, Cypriot and Maltese acts.
 // v387 improves Ear Training into a chord ear trainer with 3, 4 or 6 choices, known or all chords, easy diagrams and a session tally.
 // v389 improves the Songs sort picker (A to Z, newest, fewest chords, slowest tempo) and adds a 4-chords-or-fewer chip.
-const CACHE_VERSION = 'loud-shell-v389';
+// v390 adds 100 new rock and metal songs in song batch 153 (song expansion 155) from English, Macedonian, Kosovar/Albanian, Paraguayan and Nicaraguan acts.
+const CACHE_VERSION = 'loud-shell-v390';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -446,6 +447,8 @@ const APP_SHELL = [
   './js/song-expansion144-charts.js',
   './js/song-expansion145-defs.js',
   './js/song-expansion145-charts.js',
+  './js/song-expansion155-defs.js',
+  './js/song-expansion155-charts.js',
   './js/song-expansion154-defs.js',
   './js/song-expansion154-charts.js',
   './js/song-expansion153-defs.js',
