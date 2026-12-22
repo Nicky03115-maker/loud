@@ -346,7 +346,7 @@ function readChordTrainer() {
 }
 
 function cleanChordChanges(value) {
-  const out = { rounds: 0, best: {}, updatedAt: 0 };
+  const out = { rounds: 0, best: {}, history: [], updatedAt: 0 };
   if (!value || typeof value !== 'object' || Array.isArray(value)) return out;
   const rounds = Number(value.rounds);
   out.rounds = Number.isFinite(rounds) ? Math.max(0, Math.min(99999, Math.floor(rounds))) : 0;
@@ -357,6 +357,22 @@ function cleanChordChanges(value) {
       if (typeof key !== 'string' || !/^[a-z0-9-]{1,24}$/.test(key)) continue;
       const number = Number(score);
       if (Number.isFinite(number) && number > 0) out.best[key] = Math.min(999, Math.floor(number));
+    }
+  }
+  if (Array.isArray(value.history)) {
+    for (const item of value.history) {
+      if (out.history.length >= 10) break;
+      if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+      const pairId = String(item.pairId || '').trim().toLowerCase();
+      if (!/^[a-z0-9-]{1,24}$/.test(pairId)) continue;
+      const count = Number(item.count);
+      const at = Number(item.at);
+      if (!Number.isFinite(count) || !Number.isFinite(at) || at <= 0) continue;
+      out.history.push({
+        pairId,
+        count: Math.max(0, Math.min(999, Math.floor(count))),
+        at: Math.min(Number.MAX_SAFE_INTEGER, Math.floor(at))
+      });
     }
   }
   return out;
@@ -1307,6 +1323,7 @@ export const store = {
     return {
       rounds: chordChanges.rounds,
       best: { ...chordChanges.best },
+      history: chordChanges.history.map((entry) => ({ ...entry })),
       updatedAt: chordChanges.updatedAt
     };
   },
@@ -1314,14 +1331,25 @@ export const store = {
   recordChordChangesRound(pairId, score) {
     const id = String(pairId || '').trim().toLowerCase().slice(0, 24);
     if (!id || !/^[a-z0-9-]+$/.test(id)) {
-      return { saved: false, pairId: '', score: 0, previousBest: 0, best: 0, newBest: false, rounds: chordChanges.rounds };
+      return {
+        saved: false,
+        pairId: '',
+        score: 0,
+        previousBest: 0,
+        best: 0,
+        newBest: false,
+        rounds: chordChanges.rounds,
+        history: chordChanges.history.map((entry) => ({ ...entry }))
+      };
     }
     const value = Math.max(0, Math.min(999, Math.round(Number(score) || 0)));
     const previousBest = chordChanges.best[id] || 0;
     const newBest = value > previousBest;
+    const now = Date.now();
     chordChanges.rounds = Math.min(99999, chordChanges.rounds + 1);
     if (newBest) chordChanges.best[id] = value;
-    chordChanges.updatedAt = Date.now();
+    chordChanges.history = [{ pairId: id, count: value, at: now }, ...chordChanges.history].slice(0, 10);
+    chordChanges.updatedAt = now;
     const saved = write(CHORD_CHANGES_KEY, chordChanges);
     return {
       saved,
@@ -1330,8 +1358,14 @@ export const store = {
       previousBest,
       best: chordChanges.best[id] || previousBest,
       newBest,
-      rounds: chordChanges.rounds
+      rounds: chordChanges.rounds,
+      history: chordChanges.history.map((entry) => ({ ...entry }))
     };
+  },
+
+  clearChordChanges() {
+    chordChanges = { rounds: 0, best: {}, history: [], updatedAt: 0 };
+    return write(CHORD_CHANGES_KEY, chordChanges);
   },
 
   getChordQuiz() {

@@ -50,7 +50,8 @@
 // v390 adds 100 new rock and metal songs in song batch 153 (song expansion 155) from English, Macedonian, Kosovar/Albanian, Paraguayan and Nicaraguan acts.
 // v391 improves each band page with one easiest-song start card, chord count and tempo in rows, a lowest chord count line and a next band link.
 // v392 adds 100 new rock and metal songs in song batch 154 (song expansion 156) from Honduran, Panamanian, Zambian, Botswanan and Bhutanese acts, with English and Honduran fill acts for the small scenes.
-const CACHE_VERSION = 'loud-shell-v392';
+// v393 improves the chord change drill with changes per second, a best-score comparison, a beginner target line and a last-10-drills history with confirmation before clearing.
+const CACHE_VERSION = 'loud-shell-v393';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

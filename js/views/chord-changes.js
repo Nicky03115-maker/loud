@@ -1,14 +1,18 @@
 // One-Minute Chord Change Challenge: pick a pair, get a 3-2-1 count in,
 // tap for each clean change in 60 seconds, then save your best score on this phone.
-// No microphone, no coins, no reward game. Just a quiet practice tool.
+// Tap only; microphone listening is not used. No coins, no reward game. Just a quiet practice tool.
 
 import {
   CHORD_CHANGES_COUNTDOWN_MS,
   CHORD_CHANGES_PAIRS,
   CHORD_CHANGES_ROUND_MS,
+  CHORD_CHANGES_TARGET_LINE,
   CHORD_CHANGE_PRACTICE_PAIRS,
   chordChangesPair,
   chordChangesTip,
+  compareChangesToBest,
+  formatChordChangesDate,
+  formatChangesPerSecond,
   randomChordPair
 } from '../chord-changes.js';
 import { changeTip, trainerChordByName } from '../chord-trainer.js';
@@ -70,6 +74,7 @@ export function renderChordChanges(view, options = {}) {
   let countdownTimer = 0;
   let clockTimer = 0;
   let endAt = 0;
+  let confirmOpen = false;
 
   view.innerHTML = `
     ${detailTopbar('#/learn', 'Learn', `<span class="tag tag-yellow">${icon('clock')} 60 seconds</span>`)}
@@ -77,7 +82,8 @@ export function renderChordChanges(view, options = {}) {
       <header class="page-head cc-head">
         <p class="eyebrow">Chord Change Challenge</p>
         <h1 class="page-title">One minute. <span class="hero-hot">How many changes?</span></h1>
-        <p class="page-lede">Pick a pair. Tap on each clean change. Keep the beat and see your best score. No microphone needed.</p>
+        <p class="page-lede">Pick a pair. Tap the big button on each clean change. Keep the beat and see your best score.</p>
+        <p class="cc-target-line" data-cc-target>${esc(CHORD_CHANGES_TARGET_LINE)}</p>
       </header>
 
       <section class="sheet cc-picker-card" aria-labelledby="cc-picker-title" data-cc-picker>
@@ -94,7 +100,7 @@ export function renderChordChanges(view, options = {}) {
               ${pairMarkup(pair)}
             </button>`).join('')}
         </div>
-        <p class="cc-picker-note">Random picks one of the 8 pairs for you. Best scores save on this phone.</p>
+        <p class="cc-picker-note">Random picks one of the 8 pairs for you. Best scores and your last 10 drills save on this phone.</p>
       </section>
 
       <section class="sheet cc-challenge-card" data-cc-stage data-state="idle" aria-labelledby="cc-challenge-title">
@@ -105,6 +111,8 @@ export function renderChordChanges(view, options = {}) {
           </div>
           <span class="tag tag-ghost" data-cc-state-tag>Ready</span>
         </div>
+
+        <p class="cc-mode-note" data-cc-mode-note><strong>Tap each change.</strong> This drill counts taps only. Microphone listening is not used because it is not reliable for fast chord changes.</p>
 
         <div class="cc-chord-pair">
           ${chordSlotMarkup('a')}
@@ -143,8 +151,10 @@ export function renderChordChanges(view, options = {}) {
         <div class="cc-result" data-cc-result hidden>
           <span class="tag tag-yellow">${icon('check')} Time is up</span>
           <h3 data-cc-result-score>0 changes in a minute</h3>
+          <p class="cc-result-rate" data-cc-result-rate></p>
           <p class="cc-result-pair" data-cc-result-pair></p>
           <p class="cc-result-best" data-cc-result-best></p>
+          <p class="cc-result-compare" data-cc-result-compare></p>
           <p class="cc-result-tip" data-cc-result-tip></p>
           <div class="cc-result-actions">
             <button type="button" class="btn btn-primary" data-cc-again>Try again</button>
@@ -169,7 +179,39 @@ export function renderChordChanges(view, options = {}) {
         </div>
         <p class="cc-best-top" data-cc-best-top>No scores yet. Finish a round and your best saves here.</p>
         <ul class="cc-best-list" data-cc-best-list></ul>
-        <p class="fineprint">Only your best number of clean changes for each pair is saved on this phone. This is a quiet practice tool. No coins and no rewards.</p>
+        <p class="fineprint">Only your best number of clean changes for each pair and your last 10 drills are saved on this phone. This is a quiet practice tool. No coins and no rewards.</p>
+      </section>
+
+      <section class="sheet cc-history-card" aria-labelledby="cc-history-title" data-cc-history-card>
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Saved on this phone</p>
+            <h2 id="cc-history-title">Last 10 drills</h2>
+          </div>
+          <span class="tag tag-ghost" data-cc-history-count>0 drills</span>
+        </div>
+        <table class="cc-history-table" data-cc-history-table aria-label="Last 10 drills">
+          <thead>
+            <tr>
+              <th scope="col">Pair</th>
+              <th scope="col">Changes</th>
+              <th scope="col">Date</th>
+            </tr>
+          </thead>
+          <tbody data-cc-history-body>
+            <tr><td colspan="3" class="cc-history-empty" data-cc-history-empty>No drills yet.</td></tr>
+          </tbody>
+        </table>
+        <div class="cc-history-actions">
+          <button type="button" class="btn btn-secondary cc-clear-btn" data-cc-clear disabled>Clear history</button>
+        </div>
+        <div class="cc-confirm" data-cc-confirm role="group" aria-label="Confirm clear history" hidden>
+          <p class="cc-confirm-text">Clear your best scores and last 10 drills? This cannot be undone.</p>
+          <div class="cc-confirm-actions">
+            <button type="button" class="btn btn-primary cc-confirm-yes" data-cc-clear-yes>Yes, clear history</button>
+            <button type="button" class="btn btn-secondary cc-confirm-no" data-cc-clear-no>Cancel</button>
+          </div>
+        </div>
       </section>
     </div>`;
 
@@ -191,8 +233,10 @@ export function renderChordChanges(view, options = {}) {
   const undoBtn = view.querySelector('[data-cc-undo]');
   const resultEl = view.querySelector('[data-cc-result]');
   const resultScoreEl = view.querySelector('[data-cc-result-score]');
+  const resultRateEl = view.querySelector('[data-cc-result-rate]');
   const resultPairEl = view.querySelector('[data-cc-result-pair]');
   const resultBestEl = view.querySelector('[data-cc-result-best]');
+  const resultCompareEl = view.querySelector('[data-cc-result-compare]');
   const resultTipEl = view.querySelector('[data-cc-result-tip]');
   const againBtn = view.querySelector('[data-cc-again]');
   const pickAnotherBtn = view.querySelector('[data-cc-pick-another]');
@@ -201,6 +245,12 @@ export function renderChordChanges(view, options = {}) {
   const pageBestEl = view.querySelector('[data-cc-page-best]');
   const bestTopEl = view.querySelector('[data-cc-best-top]');
   const bestListEl = view.querySelector('[data-cc-best-list]');
+  const historyCountEl = view.querySelector('[data-cc-history-count]');
+  const historyBodyEl = view.querySelector('[data-cc-history-body]');
+  const clearBtn = view.querySelector('[data-cc-clear]');
+  const confirmEl = view.querySelector('[data-cc-confirm]');
+  const clearYesBtn = view.querySelector('[data-cc-clear-yes]');
+  const clearNoBtn = view.querySelector('[data-cc-clear-no]');
   const slotEls = {
     a: {
       name: view.querySelector('[data-cc-name="a"]'),
@@ -233,6 +283,47 @@ export function renderChordChanges(view, options = {}) {
     pickedTagEl.textContent = chosenConfig.random
       ? `Random: ${pairLabel(activePair)}`
       : pairLabel(activePair);
+  }
+
+  function refreshHistory(history) {
+    const list = Array.isArray(history) ? history : [];
+    historyCountEl.textContent = `${list.length} ${list.length === 1 ? 'drill' : 'drills'}`;
+    if (!list.length) {
+      historyBodyEl.innerHTML = '<tr><td colspan="3" class="cc-history-empty" data-cc-history-empty>No drills yet.</td></tr>';
+      return;
+    }
+    historyBodyEl.innerHTML = list.map((entry) => {
+      const pair = chordChangesPair(entry.pairId);
+      return `
+        <tr data-cc-history-row>
+          <td>${esc(pairLabel(pair))}</td>
+          <td><strong>${esc(String(entry.count))}</strong></td>
+          <td>${esc(formatChordChangesDate(entry.at))}</td>
+        </tr>`;
+    }).join('');
+  }
+
+  function setConfirm(open) {
+    confirmOpen = Boolean(open);
+    confirmEl.hidden = !confirmOpen;
+    clearBtn.hidden = confirmOpen;
+  }
+
+  function closeConfirm(returnFocus = false) {
+    if (!confirmOpen) return;
+    setConfirm(false);
+    if (returnFocus && !clearBtn.disabled) clearBtn.focus({ preventScroll: true });
+  }
+
+  function hasSavedData() {
+    const data = store.getChordChanges();
+    return data.rounds > 0 || Object.keys(data.best || {}).length > 0 || (data.history || []).length > 0;
+  }
+
+  function openConfirm() {
+    if (isBusy() || !hasSavedData()) return;
+    setConfirm(true);
+    clearNoBtn.focus({ preventScroll: true });
   }
 
   function refreshScores() {
@@ -276,6 +367,10 @@ export function renderChordChanges(view, options = {}) {
 
     const pairBest = Number(best[activePair.id] || 0);
     pairBestEl.textContent = `Best for ${pairLabel(activePair)}: ${pairBest} ${pairBest === 1 ? 'change' : 'changes'}`;
+
+    refreshHistory(data.history || []);
+    const hasSaved = data.rounds > 0 || Object.keys(best).length > 0 || (data.history || []).length > 0;
+    clearBtn.disabled = isBusy() || !hasSaved;
   }
 
   function paintControls() {
@@ -309,6 +404,7 @@ export function renderChordChanges(view, options = {}) {
   }
 
   function paintIdle(message = DEFAULT_HINT) {
+    closeConfirm(false);
     phase = 'idle';
     changes = 0;
     stageEl.dataset.state = 'idle';
@@ -357,12 +453,15 @@ export function renderChordChanges(view, options = {}) {
     progressBarEl.setAttribute('aria-valuenow', '60');
     resultEl.hidden = false;
     resultScoreEl.textContent = `${score} ${score === 1 ? 'change' : 'changes'} in a minute`;
+    const rate = formatChangesPerSecond(score);
+    resultRateEl.textContent = `That is ${rate} ${rate === '1' ? 'change' : 'changes'} per second.`;
     resultPairEl.textContent = chosenConfig.random
       ? `${pairLabel(activePair)} · random pick`
       : `Chord pair: ${pairLabel(activePair)}`;
     resultBestEl.textContent = result.newBest
       ? `New best for this pair! Saved: ${result.best} ${result.best === 1 ? 'change' : 'changes'}.`
       : `Best for this pair: ${result.best} ${result.best === 1 ? 'change' : 'changes'}.`;
+    resultCompareEl.textContent = compareChangesToBest(score, result.previousBest);
     resultTipEl.textContent = chordChangesTip(score);
     statusEl.textContent = `Time is up. You made ${score} ${score === 1 ? 'change' : 'changes'}.`;
     leadEl.hidden = true;
@@ -417,6 +516,7 @@ export function renderChordChanges(view, options = {}) {
 
   function startRound() {
     if (isBusy()) return;
+    closeConfirm(false);
     stopTimers();
     runToken += 1;
     const token = runToken;
@@ -482,12 +582,38 @@ export function renderChordChanges(view, options = {}) {
     paintIdle(DEFAULT_HINT);
   }
 
+  function onClearClick() {
+    openConfirm();
+  }
+
+  function onClearNo() {
+    closeConfirm(true);
+  }
+
+  function onClearYes() {
+    if (isBusy()) return;
+    const saved = store.clearChordChanges();
+    closeConfirm(false);
+    paintIdle(saved ? 'History cleared. Your best scores and last 10 drills are gone.' : 'Could not clear saved history on this phone.');
+  }
+
+  function onConfirmKeydown(event) {
+    if (event.key === 'Escape' && confirmOpen) {
+      event.preventDefault();
+      closeConfirm(true);
+    }
+  }
+
   pairButtons.forEach((button) => button.addEventListener('click', onPairClick));
   startBtn.addEventListener('click', onStart);
   tapBtn.addEventListener('click', onTap);
   undoBtn.addEventListener('click', onUndo);
   againBtn.addEventListener('click', onAgain);
   pickAnotherBtn.addEventListener('click', onPickAnother);
+  clearBtn.addEventListener('click', onClearClick);
+  clearYesBtn.addEventListener('click', onClearYes);
+  clearNoBtn.addEventListener('click', onClearNo);
+  confirmEl.addEventListener('keydown', onConfirmKeydown);
 
   paintIdle();
 
@@ -500,5 +626,9 @@ export function renderChordChanges(view, options = {}) {
     undoBtn.removeEventListener('click', onUndo);
     againBtn.removeEventListener('click', onAgain);
     pickAnotherBtn.removeEventListener('click', onPickAnother);
+    clearBtn.removeEventListener('click', onClearClick);
+    clearYesBtn.removeEventListener('click', onClearYes);
+    clearNoBtn.removeEventListener('click', onClearNo);
+    confirmEl.removeEventListener('keydown', onConfirmKeydown);
   };
 }
