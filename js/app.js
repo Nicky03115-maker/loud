@@ -23,6 +23,7 @@ const view = document.getElementById('view');
 const tabbar = document.getElementById('tabbar');
 const backToTop = initBackToTop();
 let cleanup = null;
+let bandListContext = null;
 
 tabbar.innerHTML = TABS.map((tab) => `
   <a class="tab" href="#/${tab.id}" data-tab="${tab.id}">
@@ -173,6 +174,7 @@ async function renderRoute() {
   const token = ++routeToken;
   const stale = () => token !== routeToken;
   const route = parseRoute();
+  if (route.name !== 'band') bandListContext = null;
   let title = 'LOUD';
   let assignedCleanup = null;
 
@@ -311,7 +313,7 @@ async function renderRoute() {
     if (stale()) return;
     const band = getBand(route.id);
     if (band) {
-      assignedCleanup = renderBand(view, band);
+      assignedCleanup = renderBand(view, band, { listContext: bandListContext });
       title = band.name;
     } else {
       ({ title } = renderMissing());
@@ -434,6 +436,25 @@ initWakeLock();
 if (!window.location.hash) {
   window.history.replaceState(null, '', '#/learn');
 }
+
+function bandListContextFromLink(link) {
+  const list = link.closest('[data-mp-bands-list], [data-band-nav-list]');
+  if (!list) return null;
+  const keys = [...new Set([...list.querySelectorAll('a[data-mp-band-link], a[data-band-list-link]')]
+    .map((item) => item.getAttribute('data-mp-band-link') || item.getAttribute('data-band-list-link'))
+    .filter(Boolean))];
+  return keys.length > 1
+    ? { keys, source: list.hasAttribute('data-mp-bands-list') ? 'top-bands' : 'band-list' }
+    : null;
+}
+
+document.addEventListener('click', (event) => {
+  const target = event.target instanceof Element ? event.target : null;
+  const link = target ? target.closest('a[data-mp-band-link], a[data-band-list-link]') : null;
+  if (!link) return;
+  const nextContext = bandListContextFromLink(link);
+  if (nextContext) bandListContext = nextContext;
+}, true);
 
 window.addEventListener('hashchange', renderRoute);
 window.addEventListener('offline', () => showToast('You are offline. Lessons and tools still work.', 'info'));

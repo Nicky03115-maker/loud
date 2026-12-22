@@ -2400,3 +2400,222 @@ html[data-theme="contrast"] .song-sort-option.is-active {
     display: none;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Band pages v391: start card, song stats, lowest count, next band    */
+/* ------------------------------------------------------------------ */
+
+.band-page-head .page-lede {
+  margin-bottom: 10px;
+}
+
+.band-lowest-chords {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  margin: 0 0 2px;
+  padding: 6px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card-2);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.03em;
+}
+
+.band-lowest-chords.is-empty {
+  color: var(--ink-soft);
+}
+
+.band-start-card {
+  padding: 16px 14px 15px;
+  border-color: var(--line-strong);
+}
+
+.band-start-title {
+  margin: 0 0 4px;
+  color: var(--ink);
+  font-size: clamp(28px, 8vw, 36px);
+  line-height: 0.98;
+}
+
+.band-start-note {
+  margin: 0 0 11px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.band-start-pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 76px;
+  padding: 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: var(--card-2);
+  color: var(--ink);
+  text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.band-start-pick:active {
+  transform: scale(0.99);
+}
+
+.band-start-pick:focus-visible {
+  outline: 2px solid var(--orange-hot);
+  outline-offset: 2px;
+}
+
+.band-start-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.band-start-name {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(24px, 7.5vw, 30px);
+  font-weight: 800;
+  line-height: 1.02;
+  overflow-wrap: anywhere;
+}
+
+.band-start-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.band-start-stat,
+.band-page .song-row-stat {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 4px 8px 3px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.band-start-stat.is-missing,
+.band-page .song-row-stat.is-missing {
+  color: var(--ink-soft);
+}
+
+.band-start-go {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.band-start-go .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.band-start-line {
+  margin: 0 0 16px;
+  padding: 3px 0 3px 11px;
+  border-left: 3px solid var(--accent);
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.band-nav .btn.band-next-link {
+  grid-column: 1 / -1;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+  padding: 11px 13px;
+  text-align: left;
+}
+
+.band-next-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.band-next-kicker {
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.band-next-name {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.band-next-link .icon {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+}
+
+@media (max-width: 360px) {
+  .band-start-card {
+    padding: 14px 12px;
+  }
+  .band-start-pick {
+    gap: 8px;
+    padding: 12px 11px;
+  }
+  .band-start-go {
+    width: 36px;
+    height: 36px;
+  }
+  .band-start-name {
+    font-size: 26px;
+  }
+  .band-start-stat,
+  .band-page .song-row-stat {
+    padding-left: 7px;
+    padding-right: 7px;
+    font-size: 12.5px;
+  }
+  .band-nav .btn.band-next-link {
+    padding: 11px 12px;
+  }
+  .band-next-name {
+    font-size: 21px;
+  }
+}

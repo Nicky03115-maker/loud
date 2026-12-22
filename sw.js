@@ -48,7 +48,8 @@
 // v387 improves Ear Training into a chord ear trainer with 3, 4 or 6 choices, known or all chords, easy diagrams and a session tally.
 // v389 improves the Songs sort picker (A to Z, newest, fewest chords, slowest tempo) and adds a 4-chords-or-fewer chip.
 // v390 adds 100 new rock and metal songs in song batch 153 (song expansion 155) from English, Macedonian, Kosovar/Albanian, Paraguayan and Nicaraguan acts.
-const CACHE_VERSION = 'loud-shell-v390';
+// v391 improves each band page with one easiest-song start card, chord count and tempo in rows, a lowest chord count line and a next band link.
+const CACHE_VERSION = 'loud-shell-v391';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

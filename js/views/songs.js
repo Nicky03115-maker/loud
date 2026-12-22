@@ -450,7 +450,8 @@ function bucketFor(song) {
 }
 
 function chartChords(song) {
-  return [...new Set(song.chords.map((chord) => chord.name))];
+  const list = Array.isArray(song && song.chords) ? song.chords : [];
+  return [...new Set(list.map((chord) => chord.name))];
 }
 
 // Count the distinct chords in the chart itself. The shared loose chord name
@@ -506,6 +507,12 @@ function bandGroups(entries) {
     group.entries.push(entry);
   }
   return [...map.values()].sort((a, b) => bandSortKey(a.name).localeCompare(bandSortKey(b.name)) || a.name.localeCompare(b.name));
+}
+
+let BAND_GROUPS_CACHE = null;
+function allBandGroups() {
+  if (!BAND_GROUPS_CACHE) BAND_GROUPS_CACHE = bandGroups(songEntries());
+  return BAND_GROUPS_CACHE;
 }
 
 let TOTAL_BAND_COUNT = null;
@@ -1000,7 +1007,7 @@ function entryRowHTML(entry, options = {}) {
   const markId = markIdForEntry(entry);
   const favourite = store.isSongMarked(markId, 'favourite');
   const learned = store.isSongMarked(markId, 'learned');
-  const isNew = Boolean(chart.isNew && !store.isSongOpened(chart.id));
+  const isNew = Boolean(chart && chart.isNew && !store.isSongOpened(chart.id));
   const artist = chart ? chart.artist : entry.artist;
   const title = chart ? chart.title : entry.title;
   if (!chart) {
@@ -1011,6 +1018,7 @@ function entryRowHTML(entry, options = {}) {
             <span class="song-row-artist">${esc(artist)}</span>
             <strong class="song-row-title">${esc(title)}</strong>
             <div class="song-row-meta">
+              ${options.bandStats ? bandRowStatsHTML(null) : ''}
               <span class="song-soon">Coming soon</span>
               <span class="song-chip is-soon">Chords TBC</span>
             </div>
@@ -1032,6 +1040,7 @@ function entryRowHTML(entry, options = {}) {
           <span class="song-row-artist">${esc(chart.artist)}</span>
           <strong class="song-row-title">${esc(chart.title)}</strong>
           <div class="song-row-meta">
+            ${options.bandStats ? bandRowStatsHTML(chart) : ''}
             <span class="song-diff" data-diff="${bucket.toLowerCase()}" data-song-diff>${esc(diff.text)}</span>
             ${isNew ? '<span class="song-new-flag">New</span>' : ''}
             ${learned ? `<span class="song-mark-flag">${icon('check')} Learned</span>` : ''}
@@ -3132,77 +3141,111 @@ export function renderSongs(view, options = {}) {
 export function getBand(bandKey) {
   const key = artistKey(String(bandKey || ''));
   if (!key) return null;
-  return bandGroups(songEntries()).find((group) => group.key === key) || null;
+  return allBandGroups().find((group) => group.key === key) || null;
 }
 
-// Count chord changes in the full chart, including repeated sections.
-function songChangeCount(song) {
-  const bars = [];
-  if (Array.isArray(song.sections) && song.sections.length) {
-    for (const section of song.sections) {
-      const repeat = Math.max(1, Math.round(Number(section.repeat) || 1));
-      for (let pass = 0; pass < repeat; pass++) {
-        for (const bar of section.bars || []) bars.push(bar);
-      }
-    }
-  } else if (Array.isArray(song.progression)) {
-    for (const bar of song.progression) bars.push(bar);
-  }
-  let changes = 0;
-  let previous = '';
-  for (const bar of bars) {
-    const tokens = Array.isArray(bar) ? bar : [bar];
-    for (const token of tokens) {
-      const name = String(token || '').trim();
-      if (!name) continue;
-      if (previous && name !== previous) changes += 1;
-      previous = name;
-    }
-  }
-  return changes;
+function bandTempoValue(chart) {
+  const bpm = chart ? Number(chart.bpm) : NaN;
+  return Number.isFinite(bpm) && bpm > 0 ? Math.round(bpm) : null;
 }
 
-// Pick easy songs by fewest different chords first, then fewest chord changes.
-function bandStartPicks(entries) {
+function bandRowStatsHTML(chart) {
+  const count = chart ? chartChordCount(chart) : 0;
+  const hasChords = Boolean(chart) && count > 0 && count < Number.MAX_SAFE_INTEGER;
+  const chordText = hasChords ? `${count} ${count === 1 ? 'chord' : 'chords'}` : 'No chord data';
+  const bpm = bandTempoValue(chart);
+  const tempoText = bpm ? `${bpm} BPM` : 'Tempo not listed';
+  return `
+    <span class="song-row-stat${hasChords ? '' : ' is-missing'}" data-band-row-chords="${hasChords ? count : 'none'}">${esc(chordText)}</span>
+    <span class="song-row-stat${bpm ? '' : ' is-missing'}" data-band-row-tempo="${bpm || 'none'}">${esc(tempoText)}</span>`;
+}
+
+// Pick one easy song by fewest distinct chords first, then slowest tempo.
+function bandStartPick(entries) {
   return entries
-    .filter((entry) => entry.chart)
+    .filter((entry) => entry.chart && chartChordCount(entry.chart) > 0)
     .slice()
     .sort((a, b) => chordCountForSort(a) - chordCountForSort(b)
-      || songChangeCount(a.chart) - songChangeCount(b.chart)
+      || tempoForSort(a) - tempoForSort(b)
       || a.title.localeCompare(b.title, undefined, { sensitivity: 'base' })
-      || a.artist.localeCompare(b.artist))
-    .slice(0, 3);
+      || a.artist.localeCompare(b.artist))[0] || null;
+}
+
+function bandLowestChordCount(entries) {
+  const counts = entries
+    .filter((entry) => entry.chart)
+    .map((entry) => chartChordCount(entry.chart))
+    .filter((count) => count > 0 && count < Number.MAX_SAFE_INTEGER);
+  return counts.length ? Math.min(...counts) : null;
 }
 
 function bandStartMarkup(entries) {
-  const picks = bandStartPicks(entries);
-  if (!picks.length) return '';
-  const note = entries.length > 3
-    ? '<p class="band-start-note" data-band-start-note>Three songs with the fewest chords.</p>'
-    : '';
-  const rows = picks.map((entry) => {
-    const chords = chartChords(entry.chart);
-    return `
-      <a class="band-start-pick" href="#/songs/${esc(entry.chart.id)}" data-band-start-pick="${esc(entry.chart.id)}">
-        <strong class="band-start-name" data-band-start-name>${esc(entry.title)}</strong>
-        <span class="song-chips band-start-chords" data-band-start-chords>${chords.map((name) => `<span class="song-chip">${esc(name)}</span>`).join('')}</span>
-      </a>`;
-  }).join('');
+  if (entries.length === 1) {
+    return '<p class="band-start-line" data-band-start-single>This band has one song. Open it from the list below.</p>';
+  }
+  const pick = bandStartPick(entries);
+  if (!pick) {
+    return '<p class="band-start-line band-start-empty" data-band-start-empty>No chord data yet for this band.</p>';
+  }
+  const chart = pick.chart;
+  const count = chartChordCount(chart);
+  const bpm = bandTempoValue(chart);
+  const tempoText = bpm ? `${bpm} BPM` : 'Tempo not listed';
   return `
     <section class="sheet band-start-card" data-band-start-card aria-labelledby="band-start-title">
-      <h2 class="band-start-title" id="band-start-title" data-band-start-title>Start with these</h2>
-      ${note}
-      <div class="band-start-list">
-        ${rows}
-      </div>
+      <h2 class="band-start-title" id="band-start-title" data-band-start-title>Start with this one</h2>
+      <p class="band-start-note">Fewest chords first, then slowest tempo.</p>
+      <a class="band-start-pick" href="#/songs/${encodeURIComponent(chart.id)}" data-band-start-pick="${esc(chart.id)}" aria-label="Open ${esc(pick.title)}">
+        <span class="band-start-copy">
+          <strong class="band-start-name" data-band-start-name>${esc(pick.title)}</strong>
+          <span class="band-start-meta">
+            <span class="band-start-stat${count > 0 ? '' : ' is-missing'}" data-band-start-chords="${count}">${esc(`${count} ${count === 1 ? 'chord' : 'chords'}`)}</span>
+            <span class="band-start-stat${bpm ? '' : ' is-missing'}" data-band-start-tempo="${bpm || 'none'}">${esc(tempoText)}</span>
+          </span>
+        </span>
+        <span class="band-start-go" aria-hidden="true">${icon('arrowRight')}</span>
+      </a>
     </section>`;
 }
 
-export function renderBand(view, band) {
+function bandNextInfo(bandKey, listContext) {
+  const groups = allBandGroups();
+  if (!groups.length) return null;
+  const byKey = new Map(groups.map((group) => [group.key, group]));
+  const contextKeys = listContext && Array.isArray(listContext.keys)
+    ? [...new Set(listContext.keys)].filter((key) => byKey.has(key))
+    : [];
+  if (contextKeys.length > 1) {
+    const index = contextKeys.indexOf(bandKey);
+    if (index >= 0) {
+      const nextKey = contextKeys[(index + 1) % contextKeys.length];
+      if (nextKey && nextKey !== bandKey) return { ...byKey.get(nextKey), source: 'list' };
+    }
+  }
+  const index = groups.findIndex((group) => group.key === bandKey);
+  const next = index >= 0 ? groups[(index + 1) % groups.length] : groups[0];
+  if (!next || (groups.length === 1 && next.key === bandKey)) return null;
+  return { key: next.key, name: next.name, source: 'alphabetical' };
+}
+
+export function renderBand(view, band, options = {}) {
   const songs = band.entries
     .slice()
     .sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base' }));
   const ready = songs.filter((entry) => entry.chart).length;
+  const lowest = bandLowestChordCount(songs);
+  const lowestLine = lowest != null
+    ? `<p class="band-lowest-chords" data-band-lowest-chords="${lowest}">Lowest chord count: ${lowest}</p>`
+    : '<p class="band-lowest-chords is-empty" data-band-lowest-chords="none">No chord data yet</p>';
+  const nextBand = bandNextInfo(band.key, options && options.listContext);
+  const nextLink = nextBand ? `
+      <a class="btn btn-secondary band-next-link" href="#/bands/${encodeURIComponent(nextBand.key)}" data-band-next="${esc(nextBand.key)}" data-band-next-source="${esc(nextBand.source)}" aria-label="Next band: ${esc(nextBand.name)}">
+        <span class="band-next-copy">
+          <span class="band-next-kicker">Next band</span>
+          <strong class="band-next-name">${esc(nextBand.name)}</strong>
+        </span>
+        ${icon('arrowRight')}
+      </a>` : '';
   view.innerHTML = `
     ${detailTopbar('#/bands', 'Bands', '<span class="tag tag-hero">Band</span>')}
     <header class="page-head songs-head band-page-head">
@@ -3213,17 +3256,18 @@ export function renderBand(view, band) {
         </div>
       </div>
       <p class="page-lede">${songs.length} ${songs.length === 1 ? 'song' : 'songs'} ready to play. Open a song for the full chart and easy acoustic version.</p>
+      ${lowestLine}
     </header>
     ${bandStartMarkup(songs)}
     <section class="song-browser band-page" data-band-page="${esc(band.key)}" aria-label="${esc(band.name)} songs">
       <p class="song-count" data-band-page-count>${songs.length} ${songs.length === 1 ? 'song' : 'songs'} · ${ready} ready</p>
       <div class="song-list song-browser-list" data-band-page-list>
-        ${songs.map((entry) => entryRowHTML(entry)).join('')}
+        ${songs.map((entry) => entryRowHTML(entry, { bandStats: true })).join('')}
       </div>
     </section>
-    <nav class="lesson-nav song-nav" aria-label="Band navigation">
+    <nav class="lesson-nav song-nav band-nav" aria-label="Band navigation">
       <a class="btn btn-ghost" href="#/bands">${icon('arrowLeft')} All bands</a>
-      <a class="btn btn-secondary" href="#/songs">All songs ${icon('arrowRight')}</a>
+      <a class="btn btn-secondary" href="#/songs">All songs ${icon('arrowRight')}</a>${nextLink}
     </nav>`;
   const list = view.querySelector('[data-band-page-list]');
   const onClick = (event) => {
