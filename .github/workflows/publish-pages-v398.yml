@@ -58,7 +58,7 @@ jobs:
           ! grep -qF "knownPlayLineHTML" js/views/songs.js
           ! grep -qF "knownOnlyLineHTML" js/views/songs.js
           grep -qF ".song-sort-chips" css/tools-songs.css
-          grep -qF ".song-now-chip" css/tools-songs.css
+          grep -qF ".song-sort-chips .song-filter-chip" css/tools-songs.css
           grep -qF ".song-row-needs" css/tools-songs.css
           grep -qF ".known-empty-line" css/tools-songs.css
           test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 487
