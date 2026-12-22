@@ -136,12 +136,29 @@ function mirrorLegend(legend) {
     .replace('__BOTTOM_LINE__', flippedBottom);
 }
 
+const SONG_SORT_OPTIONS = [
+  { value: 'az', label: 'A to Z' },
+  { value: 'newest', label: 'Newest first' },
+  { value: 'fewest', label: 'Fewest chords first' },
+  { value: 'tempo', label: 'Slowest tempo first' }
+];
+const SONG_SORT_VALUES = new Set(SONG_SORT_OPTIONS.map((option) => option.value));
+
+function normalizeSongSort(value) {
+  return SONG_SORT_VALUES.has(value) ? value : 'az';
+}
+
+function songSortLabel(value) {
+  const mode = normalizeSongSort(value);
+  return (SONG_SORT_OPTIONS.find((option) => option.value === mode) || SONG_SORT_OPTIONS[0]).label;
+}
+
 const BROWSER = {
   view: 'all',
   query: '',
   bandQuery: '',
   bandPlay: false,
-  sort: '',
+  sort: 'az',
   filters: { artist: '', difficulty: '', tuning: '', key: '', chordLimit: '', status: '', learned: false, favourite: false, new: false, known: false, recent: false, chord: '' }
 };
 
@@ -698,7 +715,6 @@ export function prepareSongsStatusFilter(status) {
   BROWSER.query = '';
   BROWSER.bandQuery = '';
   BROWSER.bandPlay = false;
-  BROWSER.sort = '';
   BROWSER.filters = { ...emptyFilters(), status: STATUS_FILTERS.has(status) ? status : '' };
 }
 
@@ -707,7 +723,6 @@ export function prepareSongsSearch(query) {
   BROWSER.query = String(query || '').trim();
   BROWSER.bandQuery = '';
   BROWSER.bandPlay = false;
-  BROWSER.sort = '';
   BROWSER.filters = emptyFilters();
 }
 
@@ -819,34 +834,37 @@ function matchesEntry(entry) {
   return matchesQuery(entry, BROWSER.query) && matchesFilters(entry, BROWSER.filters);
 }
 
-function newestFirst(rows) {
-  return rows.slice().sort((a, b) => {
-    const aRank = a.chart ? RECENT_ADDED_RANK.get(a.chart.id) : undefined;
-    const bRank = b.chart ? RECENT_ADDED_RANK.get(b.chart.id) : undefined;
-    return (aRank ?? Number.MAX_SAFE_INTEGER) - (bRank ?? Number.MAX_SAFE_INTEGER);
-  });
-}
-
 function chordCountForSort(entry) {
   return entry.chart ? chartChordCount(entry.chart) : Number.MAX_SAFE_INTEGER;
 }
 
-// Sort modes from the Songs page control. Empty sort keeps the existing order.
-function sortedRows(rows, fallback) {
-  const mode = BROWSER.sort;
+function tempoForSort(entry) {
+  const bpm = entry.chart ? Number(entry.chart.bpm) : NaN;
+  return Number.isFinite(bpm) && bpm > 0 ? bpm : Number.MAX_SAFE_INTEGER;
+}
+
+function titleSortCompare(a, b) {
+  return a.title.localeCompare(b.title) || a.artist.localeCompare(b.artist) || a.key.localeCompare(b.key);
+}
+
+// Sort modes from the Songs page control. Ties always fall back to title A to Z.
+// Songs without a tempo go after every song that has one.
+function sortedRows(rows) {
+  const mode = normalizeSongSort(BROWSER.sort);
+  if (mode === 'newest') {
+    return rows.slice().sort((a, b) => {
+      const aRank = a.chart ? RECENT_ADDED_RANK.get(a.chart.id) : undefined;
+      const bRank = b.chart ? RECENT_ADDED_RANK.get(b.chart.id) : undefined;
+      return (aRank ?? Number.MAX_SAFE_INTEGER) - (bRank ?? Number.MAX_SAFE_INTEGER) || titleSortCompare(a, b);
+    });
+  }
   if (mode === 'fewest') {
-    return rows.slice().sort((a, b) => chordCountForSort(a) - chordCountForSort(b) || a.artist.localeCompare(b.artist) || a.title.localeCompare(b.title));
+    return rows.slice().sort((a, b) => chordCountForSort(a) - chordCountForSort(b) || titleSortCompare(a, b));
   }
-  if (mode === 'hardest') {
-    return rows.slice().sort((a, b) => chordCountForSort(b) - chordCountForSort(a) || a.artist.localeCompare(b.artist) || a.title.localeCompare(b.title));
+  if (mode === 'tempo') {
+    return rows.slice().sort((a, b) => tempoForSort(a) - tempoForSort(b) || titleSortCompare(a, b));
   }
-  if (mode === 'title') {
-    return rows.slice().sort((a, b) => a.title.localeCompare(b.title) || a.artist.localeCompare(b.artist));
-  }
-  if (mode === 'band') {
-    return rows.slice().sort((a, b) => a.artist.localeCompare(b.artist) || a.title.localeCompare(b.title));
-  }
-  return fallback(rows);
+  return rows.slice().sort(titleSortCompare);
 }
 
 function recentlyAddedMatchCount() {
@@ -1030,7 +1048,7 @@ function favouritesHTML() {
   const all = songEntries();
   const favourites = all.filter(isFavouriteEntry);
   const rows = favourites.filter((entry) => matchesEntry(entry));
-  const ordered = sortedRows(rows, (list) => (BROWSER.filters.recent ? newestFirst(list) : list));
+  const ordered = sortedRows(rows);
   const ready = rows.filter((entry) => entry.chart).length;
   const active = filterStateActive();
   let html;
@@ -1061,9 +1079,7 @@ function allSongsHTML(limit = SONG_PAGE_SIZE) {
   const rows = all.filter((entry) => matchesEntry(entry));
   const ready = rows.filter((entry) => entry.chart).length;
   const active = filterStateActive();
-  const sorted = sortedRows(rows, (list) => (BROWSER.filters.recent
-    ? newestFirst(list)
-    : list.slice().sort((a, b) => a.artist.localeCompare(b.artist) || a.title.localeCompare(b.title))));
+  const sorted = sortedRows(rows);
   const emptyCopy = BROWSER.filters.recent
     ? 'No recently added songs match these filters. Try a different search or filter, or tap Clear all filters.'
     : undefined;
@@ -1195,7 +1211,7 @@ function bandsHTML() {
   const all = songEntries();
   const matching = all.filter((entry) => matchesEntry(entry));
   const allGroups = bandGroups(matching).map((group) => {
-    const ordered = BROWSER.filters.recent ? newestFirst(group.entries) : group.entries;
+    const ordered = sortedRows(group.entries);
     return { ...group, entries: ordered, songs: ordered };
   });
   const totalBands = totalBandCount();
@@ -2360,11 +2376,11 @@ export function renderSongs(view, options = {}) {
     BROWSER.query = '';
     BROWSER.bandQuery = '';
     BROWSER.bandPlay = false;
-    BROWSER.sort = '';
     BROWSER.filters = { ...emptyFilters(), chord: normalizeChordFilter(options.chordFilter) };
   } else if (options.chordFilter === null && BROWSER.filters.chord) {
     BROWSER.filters.chord = '';
   }
+  BROWSER.sort = normalizeSongSort(BROWSER.sort);
   if (options.initialView) BROWSER.view = options.initialView;
   const entries = songEntries();
   refreshNoteStatusCache();
@@ -2502,16 +2518,18 @@ export function renderSongs(view, options = {}) {
             </select>
           </label>
         </div>
-        <label class="song-filter-field song-sort-field" for="song-sort" data-song-sort-field>
-          <span class="song-filter-label">Sort</span>
-          <select id="song-sort" data-song-sort>
-            <option value=""${BROWSER.sort === '' ? ' selected' : ''}>Default order</option>
-            <option value="fewest"${BROWSER.sort === 'fewest' ? ' selected' : ''}>Fewest chords first</option>
-            <option value="hardest"${BROWSER.sort === 'hardest' ? ' selected' : ''}>Hardest first</option>
-            <option value="title"${BROWSER.sort === 'title' ? ' selected' : ''}>Song title A to Z</option>
-            <option value="band"${BROWSER.sort === 'band' ? ' selected' : ''}>Band A to Z</option>
-          </select>
-        </label>
+        <div class="song-sort-row" data-song-sort-row>
+          <div class="song-sort-field" data-song-sort-field>
+            <span class="song-filter-label" id="song-sort-label">Sort</span>
+            <button type="button" class="song-sort-btn" data-song-sort-button aria-haspopup="true" aria-expanded="false" aria-controls="song-sort-menu" aria-labelledby="song-sort-label song-sort-value">
+              <span class="song-sort-value" id="song-sort-value" data-song-sort-label>Sort: ${esc(songSortLabel(BROWSER.sort))}</span>
+            </button>
+            <div class="song-sort-menu" id="song-sort-menu" data-song-sort-menu role="group" aria-label="Sort songs" hidden>
+              ${SONG_SORT_OPTIONS.map((option) => `<button type="button" class="song-sort-option${BROWSER.sort === option.value ? ' is-active' : ''}" data-song-sort-option="${option.value}" aria-pressed="${BROWSER.sort === option.value ? 'true' : 'false'}">${esc(option.label)}</button>`).join('')}
+            </div>
+          </div>
+          <button type="button" class="song-filter-chip song-beginner-chip${filter.chordLimit === '4' ? ' is-on' : ''}" data-song-beginner-filter data-song-filter-toggle="fewChords" aria-pressed="${filter.chordLimit === '4' ? 'true' : 'false'}">${icon('grid')} 4 chords or fewer</button>
+        </div>
         <div class="song-filter-chips" role="group" aria-label="Quick filters">
           <button type="button" class="song-filter-chip${filter.status === 'learning' ? ' is-on' : ''}" data-song-filter-toggle="learning" data-song-status-filter="learning" aria-pressed="${filter.status === 'learning' ? 'true' : 'false'}">${icon('learn')} Learning <span class="song-filter-count" data-learning-filter-count>${statusCounts.learning}</span></button>
           <button type="button" class="song-filter-chip${filter.status === 'almost' ? ' is-on' : ''}" data-song-filter-toggle="almost" data-song-status-filter="almost" aria-pressed="${filter.status === 'almost' ? 'true' : 'false'}">${icon('clock')} Almost <span class="song-filter-count" data-almost-filter-count>${statusCounts.almost}</span></button>
@@ -2567,7 +2585,10 @@ export function renderSongs(view, options = {}) {
   const tabs = [...view.querySelectorAll('[data-song-view]')];
   const filterEls = [...view.querySelectorAll('[data-song-filter]')];
   const sortFieldEl = view.querySelector('[data-song-sort-field]');
-  const sortSelect = view.querySelector('[data-song-sort]');
+  const sortButton = view.querySelector('[data-song-sort-button]');
+  const sortMenu = view.querySelector('[data-song-sort-menu]');
+  const sortLabelEl = view.querySelector('[data-song-sort-label]');
+  const sortOptionEls = [...view.querySelectorAll('[data-song-sort-option]')];
   const toggleEls = [...view.querySelectorAll('[data-song-filter-toggle]')];
   const clearBtn = view.querySelector('[data-song-clear-filters]');
   const activeEl = view.querySelector('[data-filter-active]');
@@ -2803,6 +2824,16 @@ export function renderSongs(view, options = {}) {
     if (view.isConnected) renderRecentSearches();
   };
 
+  const closeSortMenu = (focusButton = false) => {
+    if (!sortMenu) return;
+    sortMenu.hidden = true;
+    if (sortButton) {
+      sortButton.setAttribute('aria-expanded', 'false');
+      sortButton.classList.remove('is-open');
+      if (focusButton) sortButton.focus();
+    }
+  };
+
   const syncControls = () => {
     if (searchInput.value !== BROWSER.query) searchInput.value = BROWSER.query;
     filterEls.forEach((el) => {
@@ -2810,10 +2841,21 @@ export function renderSongs(view, options = {}) {
     });
     if (sortFieldEl) sortFieldEl.hidden = BROWSER.view === 'bands';
     if (topLinkRow) topLinkRow.hidden = BROWSER.view === 'bands';
-    if (sortSelect && sortSelect.value !== BROWSER.sort) sortSelect.value = BROWSER.sort;
+    if (BROWSER.view === 'bands') closeSortMenu();
+    if (sortLabelEl) sortLabelEl.textContent = `Sort: ${songSortLabel(BROWSER.sort)}`;
+    sortOptionEls.forEach((btn) => {
+      const on = btn.dataset.songSortOption === BROWSER.sort;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
     toggleEls.forEach((el) => {
+      const beginner = el.hasAttribute('data-song-beginner-filter');
       const status = el.dataset.songStatusFilter;
-      const on = status ? BROWSER.filters.status === status : Boolean(BROWSER.filters[el.dataset.songFilterToggle]);
+      const on = beginner
+        ? BROWSER.filters.chordLimit === '4'
+        : status
+          ? BROWSER.filters.status === status
+          : Boolean(BROWSER.filters[el.dataset.songFilterToggle]);
       el.classList.toggle('is-on', on);
       el.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
@@ -2940,21 +2982,48 @@ export function renderSongs(view, options = {}) {
     });
   });
 
-  if (sortSelect) {
-    sortSelect.addEventListener('change', () => {
-      BROWSER.sort = sortSelect.value;
+  if (sortButton && sortMenu) {
+    sortButton.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const open = sortMenu.hidden;
+      sortMenu.hidden = !open;
+      sortButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+      sortButton.classList.toggle('is-open', open);
+    });
+    sortMenu.addEventListener('click', (event) => {
+      const option = event.target.closest('[data-song-sort-option]');
+      if (!option) return;
+      BROWSER.sort = normalizeSongSort(option.dataset.songSortOption);
+      closeSortMenu(true);
       refresh();
     });
   }
 
+  const onSortDocumentClick = (event) => {
+    if (!sortMenu || sortMenu.hidden) return;
+    if (sortFieldEl && sortFieldEl.contains(event.target)) return;
+    closeSortMenu();
+  };
+  const onSortDocumentKeydown = (event) => {
+    if (event.key !== 'Escape' || !sortMenu || sortMenu.hidden) return;
+    event.preventDefault();
+    closeSortMenu(true);
+  };
+  document.addEventListener('click', onSortDocumentClick);
+  document.addEventListener('keydown', onSortDocumentKeydown);
+
   toggleEls.forEach((el) => {
     el.addEventListener('click', () => {
-      const status = el.dataset.songStatusFilter;
-      if (status) {
-        BROWSER.filters.status = BROWSER.filters.status === status ? '' : status;
+      if (el.hasAttribute('data-song-beginner-filter')) {
+        BROWSER.filters.chordLimit = BROWSER.filters.chordLimit === '4' ? '' : '4';
       } else {
-        const key = el.dataset.songFilterToggle;
-        BROWSER.filters[key] = !BROWSER.filters[key];
+        const status = el.dataset.songStatusFilter;
+        if (status) {
+          BROWSER.filters.status = BROWSER.filters.status === status ? '' : status;
+        } else {
+          const key = el.dataset.songFilterToggle;
+          BROWSER.filters[key] = !BROWSER.filters[key];
+        }
       }
       refresh();
     });
@@ -3052,6 +3121,8 @@ export function renderSongs(view, options = {}) {
     listEl.removeEventListener('click', onBandSummaryClick);
     window.removeEventListener('storage', onKnownStorage);
     window.removeEventListener('loud:known-chords', onKnownChange);
+    document.removeEventListener('click', onSortDocumentClick);
+    document.removeEventListener('keydown', onSortDocumentKeydown);
     bandRandomBtns.forEach((button) => button.removeEventListener('click', pickRandomBand));
   };
 }
