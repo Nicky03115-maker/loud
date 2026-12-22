@@ -1,0 +1,81 @@
+name: Publish LOUD pages v403
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v403 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/w2A8k1DgyqDw/loud-v403.tar.gz" -o /tmp/page.html
+          grep -q "loud-v403.tar.gz" /tmp/page.html
+          DIRECT=$(grep -oE 'https://tmpfiles\.org/dl/[^"]*loud-v403\.tar\.gz' /tmp/page.html | head -n 1)
+          test -n "$DIRECT"
+          curl -L --fail -s "$DIRECT" -o /tmp/loud-v403.tar.gz
+          echo "ec4745166d7e3908cc67460fe1e64108  /tmp/loud-v403.tar.gz" | md5sum -c -
+          test "$(stat -c%s /tmp/loud-v403.tar.gz)" -gt 1000000
+          test "$(tar -tzf /tmp/loud-v403.tar.gz | grep -v '/$' | wc -l)" -eq 493
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v403.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f index.html
+          grep -qF "const CACHE_VERSION = 'loud-shell-v403';" sw.js
+          ! grep -qF "loud-shell-v402" sw.js
+          test "$(grep -c "^  '\./" sw.js)" -eq 491
+          grep -qF "export const PACK_THEMES = [" js/store.js
+          grep -qF "PACK_THEMES" js/views/me.js
+          grep -qF "data-practice-idea" js/views/learn.js
+          grep -qF "data-daily-plan-card" js/views/today.js
+          grep -qF "Mark riff passed" js/views/riffs.js
+          grep -qF "data-moved-me-link" js/views/shop.js
+          grep -qF "data-moved-progress-link" js/views/badges.js
+          grep -qF "markPracticeDay()" js/views/riffs.js js/views/trainer.js js/views/fretboard.js js/views/rhythm-tap.js js/views/chords-by-ear.js js/views/song-practice.js
+          grep -qF "recordGameRun" js/views/game.js
+          grep -qF "recordLaneRun" js/views/lane.js
+          grep -qF "recordChordEarRound" js/views/chords-by-ear.js
+          grep -qF "recordRhythmTapRun" js/views/rhythm-tap.js
+          grep -qF "recordFretQuizRound" js/views/fretboard.js
+          grep -qF "recordChordTrainerRound" js/views/trainer.js
+          ! grep -qi "coin" js/extras.js js/goals.js js/views/me.js js/views/today.js js/views/learn.js js/views/my-progress.js js/views/goals.js js/views/game.js js/views/trainer.js js/views/fretboard.js js/views/rhythm-tap.js js/views/chords-by-ear.js js/views/riffs.js js/views/song-practice.js js/views/chord-changes.js js/views/sing.js js/sing-lab.js js/progress-print.js js/lesson-grade5.js js/lesson-grade6.js
+          ! grep -qF "Daily challenge" js/views/learn.js js/views/today.js js/extras.js
+          ! grep -qF "Guitarist badge" js/lesson-grade5.js js/lesson-grade6.js
+          node <<'NODE'
+          const fs = require('fs');
+          const files = ['extras.js','shop.js','goals.js','sing-lab.js','progress-print.js','lesson-grade5.js','lesson-grade6.js','views/shop.js','views/badges.js','views/me.js','views/today.js','views/learn.js','views/my-progress.js','views/goals.js','views/game.js','views/lane.js','views/riffs.js','views/trainer.js','views/fretboard.js','views/rhythm-tap.js','views/chords-by-ear.js','views/sing.js','views/song-practice.js','views/chord-changes.js'];
+          const BAD = /\b(coins?|badges?|rewards?|shops?|shopping|buy|spend|spending|price|prices|chest|xp|level[\s-]*up)\b|🪙|🏅|🥇|💎|🎁|\+?\d+\s+points?\b/i;
+          const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/^\s*\/\/.*$/gm, ' ').replace(/([^:'"`])\/\/[^\n]*/g, '$1 ');
+          for (const f of files) {
+            const src = strip(fs.readFileSync('js/' + f, 'utf8')).replace(/\.\.\/shop\.js/g, '').replace(/loud\.shop\.v1/g, '');
+            const m = src.match(BAD);
+            if (m) { console.error('reward wording left in', f, m[0]); process.exit(1); }
+          }
+          console.log('source reward wording clean', files.length);
+          NODE
+          node --input-type=module -e "import { SONGS } from './js/song-data.js'; import { CHORD_LIBRARY } from './js/chord-library.js'; import { LOOK_THEMES, PACK_THEMES } from './js/store.js'; const norm=(v)=>String(v||'').replace(/&/g,' and ').normalize('NFKC').toLowerCase().replace(/['’\`]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim(); const bands=new Set(SONGS.map(s=>norm(s.artist))).size; if(SONGS.length!==16098||bands!==6391||CHORD_LIBRARY.length!==216||LOOK_THEMES.length+PACK_THEMES.length!==32) process.exit(1); console.log('counts ok', SONGS.length, bands);"
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 493
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v403"
+          git push origin HEAD:main
