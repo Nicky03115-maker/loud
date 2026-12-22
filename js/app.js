@@ -69,6 +69,7 @@ function parseRoute() {
   if (section === 'songs-i-can-play') return { name: 'songFinder', tab: 'songs' };
   if (section === 'my-progress') return { name: 'myProgress', tab: 'me' };
   if (section === 'goals') return { name: 'goals', tab: 'me' };
+  if (section === 'beginner-path') return { name: 'beginnerPath', tab: 'learn' };
   if (section === 'shop') return { name: 'shop', tab: 'me' };
   if (section === 'setlist') return { name: 'setlist', tab: 'songs' };
   if (section === 'lesson') return { name: 'lesson', id: parts[1] || '', tab: 'learn' };
@@ -398,6 +399,11 @@ async function renderRoute() {
     if (stale()) return;
     assignedCleanup = renderGame(view);
     title = 'Riff Rush';
+  } else if (route.name === 'beginnerPath') {
+    const [{ renderBeginnerPath }] = await loadRoute('./views/beginner-path.js');
+    if (stale()) return;
+    assignedCleanup = renderBeginnerPath(view);
+    title = 'Beginner Path';
   } else if (route.name === 'learn') {
     const [{ renderLearn }] = await loadRoute('./views/learn.js');
     if (stale()) return;
@@ -416,6 +422,7 @@ async function renderRoute() {
     || route.name === 'bands'
     || route.name === 'band'
     || route.name === 'learn'
+    || route.name === 'beginnerPath'
     || route.name === 'song'
     || route.name === 'myProgress'
     || (route.name === 'tools' && route.tool === 'chords');

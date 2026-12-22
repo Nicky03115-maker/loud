@@ -8,6 +8,7 @@ import { buildPracticeSections } from './song-practice.js';
 import { recordGoalDone } from './extras.js';
 
 export const GOALS_KEY = 'loud.goals.v1';
+export const BEGINNER_PATH_STEPS = ['Em', 'C', 'Am', 'G'];
 export const MAX_ACTIVE_GOALS = 3;
 export const MAX_DONE_GOALS = 20;
 export const GOAL_COINS = 5;
@@ -316,6 +317,18 @@ function progressFor(preset, entry) {
 // Saved goal data
 // ---------------------------------------------------------------------------
 
+function cleanBeginnerPath(value) {
+  const source = obj(value);
+  const rawTicks = source.ticks && typeof source.ticks === 'object' && !Array.isArray(source.ticks)
+    ? source.ticks
+    : source;
+  const ticks = {};
+  for (const step of BEGINNER_PATH_STEPS) {
+    if (rawTicks[step] === true) ticks[step] = true;
+  }
+  return { ticks };
+}
+
 export function cleanGoals(value) {
   const out = { active: [], done: [] };
   if (!value || typeof value !== 'object' || Array.isArray(value)) return out;
@@ -351,6 +364,9 @@ export function cleanGoals(value) {
     });
     used.add(preset.id);
   }
+  if (value.beginnerPath && typeof value.beginnerPath === 'object' && !Array.isArray(value.beginnerPath)) {
+    out.beginnerPath = cleanBeginnerPath(value.beginnerPath);
+  }
   return out;
 }
 
@@ -367,6 +383,31 @@ function saveGoals(data) {
   } catch {
     return false;
   }
+}
+
+// Beginner Path ticks live inside loud.goals.v1 so no new storage key is added.
+export function getBeginnerPathTicks() {
+  const data = loadGoals();
+  return data.beginnerPath && data.beginnerPath.ticks ? { ...data.beginnerPath.ticks } : {};
+}
+
+export function setBeginnerPathTick(step, on) {
+  const key = BEGINNER_PATH_STEPS.includes(step) ? step : '';
+  if (!key) return { ok: false, reason: 'unknown', ticks: getBeginnerPathTicks() };
+  const data = loadGoals();
+  const ticks = cleanBeginnerPath(data.beginnerPath).ticks;
+  if (on) ticks[key] = true;
+  else delete ticks[key];
+  data.beginnerPath = { ticks };
+  const saved = saveGoals(data);
+  return { ok: saved, reason: saved ? '' : 'save', ticks: getBeginnerPathTicks() };
+}
+
+export function resetBeginnerPath() {
+  const data = loadGoals();
+  data.beginnerPath = { ticks: {} };
+  const saved = saveGoals(data);
+  return { ok: saved, reason: saved ? '' : 'save', ticks: getBeginnerPathTicks() };
 }
 
 export function addGoal(id, now = new Date()) {

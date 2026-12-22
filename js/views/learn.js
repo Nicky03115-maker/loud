@@ -324,6 +324,18 @@ export function renderLearn(view) {
       </div>
     </header>
 
+    <section class="learn-lane-card bp-learn-card" aria-labelledby="learn-beginner-path-title" data-learn-beginner-path>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Start here · Beginner Path</p>
+          <h2 id="learn-beginner-path-title">Learn four chords in order.</h2>
+        </div>
+        <span class="tag tag-yellow">${icon('learn')} 4 steps</span>
+      </div>
+      <p>Start with Em, then C, then Am, then G. See every fingering, a short drill and a real song for each step. Chords only. Go at your own speed.</p>
+      <a class="btn btn-primary btn-block" href="#/beginner-path" data-learn-beginner-path-open>Open Beginner Path ${icon('arrowRight')}</a>
+    </section>
+
     <section class="learn-lane-card learn-today-card${todayPlanAllDone ? ' is-done' : ''}" aria-labelledby="learn-today-title" data-learn-today-card>
       <div class="section-head">
         <div>

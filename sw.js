@@ -52,7 +52,8 @@
 // v392 adds 100 new rock and metal songs in song batch 154 (song expansion 156) from Honduran, Panamanian, Zambian, Botswanan and Bhutanese acts, with English and Honduran fill acts for the small scenes.
 // v393 improves the chord change drill with changes per second, a best-score comparison, a beginner target line and a last-10-drills history with confirmation before clearing.
 // v394 adds 100 real songs in song batch 155 (song expansion 157) from Sudanese, Kuwaiti, Omani, Malagasy and Bahamian acts: 50 real acts across five country scenes.
-const CACHE_VERSION = 'loud-shell-v394';
+// v395 adds the Beginner Path at #/beginner-path: Em, C, Am, G in order, with every library fingering, easy diagrams, the chord change trainer, real songs and ticks saved inside loud.goals.v1.
+const CACHE_VERSION = 'loud-shell-v395';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -84,6 +85,7 @@ const APP_SHELL = [
   './css/update-notice.css',
   './css/back-to-top.css',
   './css/chord-practice-songs.css',
+  './css/beginner-path.css',
   './css/chord-changes.css',
   './css/common-chord-changes.css',
   './css/capo-helper.css',
@@ -492,6 +494,7 @@ const APP_SHELL = [
   './js/ui.js',
   './js/views/lane.js',
   './js/views/learn.js',
+  './js/views/beginner-path.js',
   './js/views/riffs.js',
   './js/views/today.js',
   './js/views/tools.js',
