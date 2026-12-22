@@ -2902,73 +2902,19 @@ html[data-theme='contrast'] .quiz-result-number {
 }
 
 /* ------------------------------------------------------------------ */
-/* Ear Training (#/ear-training)                                      */
+/* Ear Training (#/ear-training): chord ear trainer                         */
 /* ------------------------------------------------------------------ */
 
 .ear-page [hidden] {
   display: none !important;
 }
 
+.ear-page .ear-head {
+  margin-bottom: 12px;
+}
+
 .ear-head .page-title {
   overflow-wrap: anywhere;
-}
-
-.ear-game-switch {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 14px;
-}
-
-.ear-game-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-  min-width: 0;
-  min-height: 58px;
-  padding: 10px 12px;
-  border: 1px solid var(--line-strong);
-  border-radius: 16px;
-  background: var(--card-2);
-  color: var(--ink-soft);
-  text-align: left;
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: transform 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
-}
-
-.ear-game-btn:active {
-  transform: translateY(1px);
-}
-
-.ear-game-btn strong {
-  color: inherit;
-  font-family: var(--font-display);
-  font-size: 19px;
-  font-weight: 800;
-  line-height: 1.02;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  overflow-wrap: anywhere;
-}
-
-.ear-game-btn small {
-  color: inherit;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.3;
-  opacity: 0.85;
-}
-
-.ear-game-btn.is-active {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-
-.ear-game-btn.is-active small {
-  opacity: 0.92;
 }
 
 .ear-sound-note {
@@ -3004,156 +2950,180 @@ html[data-theme='contrast'] .quiz-result-number {
   margin-top: 0;
 }
 
-.ear-setup-card,
-.ear-stage-card,
-.ear-result-card {
-  margin-bottom: 16px;
+.ear-page .ear-settings,
+.ear-page .ear-stage-card {
+  margin-bottom: 14px;
+  padding: 14px;
+  min-width: 0;
 }
 
-.ear-setup-card .section-head {
+.ear-page .ear-settings .section-head {
   align-items: flex-start;
   margin-bottom: 10px;
 }
 
-.ear-setup-copy {
-  margin: 0 0 12px;
+.ear-page .ear-settings .section-head h2 {
+  overflow-wrap: anywhere;
+}
+
+.ear-setting-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+  min-width: 0;
+}
+
+.ear-setting-row:last-child {
+  margin-bottom: 0;
+}
+
+.ear-setting-label {
   color: var(--ink-soft);
-  font-size: 15px;
-  line-height: 1.45;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
 }
 
-.ear-best {
-  margin: 0 0 12px;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--card-2);
-}
-
-.ear-best .eyebrow {
-  margin: 0 0 8px;
-}
-
-.ear-best-grid {
+.ear-choice-switch {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 
-.ear-best-item {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.ear-choice-btn {
   min-width: 0;
-  padding: 9px 10px;
-  border: 1px solid var(--line);
+  min-height: 46px;
+  padding: 8px 6px;
+  border: 1px solid var(--line-strong);
   border-radius: 12px;
-  background: var(--card-3);
+  background: var(--card-2);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
 }
 
-.ear-best-name {
-  color: var(--muted);
-  font-size: 12px;
+.ear-choice-btn:active {
+  transform: translateY(1px);
+}
+
+.ear-choice-btn.is-active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 0 0 2px var(--accent-line);
+}
+
+.ear-pool-select {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card-2);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
   font-weight: 600;
   line-height: 1.25;
 }
 
-.ear-best-item strong {
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: 23px;
-  font-weight: 900;
-  line-height: 1.05;
+.ear-setting-actions {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.ear-play-again {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: auto;
+  min-height: 46px;
+  margin: 0;
+  padding: 9px 18px;
+}
+
+.ear-pool-note {
+  flex: 1 1 150px;
+  min-width: 0;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
-.ear-best-item strong.is-empty {
-  font-size: 16px;
-  font-weight: 800;
-  line-height: 1.15;
-}
-
-.ear-best-sub {
-  color: var(--ink-soft);
-  font-size: 12px;
-  line-height: 1.3;
-}
-
-.ear-all-row {
-  margin: 0 0 12px;
-}
-
-.ear-audio-error {
-  margin: 0 0 10px;
-  color: var(--red);
-  font-weight: 600;
-}
-
-.ear-start-btn {
-  margin-top: 0;
-}
-
-.ear-setup-card .fineprint {
-  margin: 10px 0 0;
-}
-
-.ear-stage-card {
-  padding: 14px;
-}
-
-.ear-stage-top {
-  margin-bottom: 10px;
-}
-
-.ear-stage-status {
+.ear-tally {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 6px 10px;
-  margin-bottom: 8px;
+  gap: 8px 10px;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card-2);
+  min-width: 0;
 }
 
-.ear-question-count {
+.ear-tally-line {
   margin: 0;
   color: var(--ink-soft);
-  font-family: var(--font-display);
-  font-size: 21px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-
-.ear-question-count strong {
-  color: var(--ink);
-}
-
-.ear-live-chip {
-  padding: 6px 10px;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  color: var(--ink-soft);
-  font-size: 12.5px;
-  font-weight: 600;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.ear-live-chip strong {
-  color: var(--ink);
   font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
-.ear-progress {
-  height: 8px;
+.ear-tally-line strong {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1;
 }
 
-.ear-stage-meta {
+.ear-dots {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 10px;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+
+.ear-dot {
+  display: block;
+  flex: 0 0 auto;
+  width: 11px;
+  height: 11px;
+  box-sizing: border-box;
+  border-radius: 50%;
+}
+
+.ear-dot.is-empty {
+  background: var(--card-3);
+  border: 1px solid var(--line-strong);
+}
+
+.ear-dot.is-right {
+  background: var(--green);
+}
+
+.ear-dot.is-wrong {
+  background: var(--red);
 }
 
 .ear-prompt {
@@ -3163,6 +3133,7 @@ html[data-theme='contrast'] .quiz-result-number {
   border-radius: 18px;
   background: var(--card-2);
   text-align: center;
+  min-width: 0;
 }
 
 .ear-prompt-caption {
@@ -3191,40 +3162,25 @@ html[data-theme='contrast'] .quiz-result-number {
   height: 28px;
 }
 
-.ear-prompt.is-playing .ear-prompt-icon {
-  animation: ear-pulse 0.8s ease-in-out infinite;
-}
-
-@keyframes ear-pulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.08); }
-}
-
-.ear-replay {
-  display: inline-flex;
-  width: auto;
-  min-height: 44px;
-  margin: 0 auto;
-  padding: 9px 18px;
-}
-
 .ear-sound-status {
   min-height: 17px;
   margin: 8px 0 0;
   color: var(--muted);
   font-size: 12.5px;
   line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
 .ear-answers {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 12px;
+  min-width: 0;
 }
 
-.ear-answers-big,
-.ear-answers-chords {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.ear-answers[data-count='3'] .ear-answer:last-child {
+  grid-column: 1 / -1;
 }
 
 .ear-answer {
@@ -3253,24 +3209,10 @@ html[data-theme='contrast'] .quiz-result-number {
   cursor: default;
 }
 
-.ear-answer-big {
-  min-height: 86px;
-  font-family: var(--font-display);
-  font-size: clamp(28px, 9vw, 38px);
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-
-.ear-answer-arrow {
-  font-size: 1.15em;
-  line-height: 1;
-}
-
 .ear-answer-chord {
+  padding: 8px 6px;
   font-family: var(--font-display);
-  font-size: clamp(24px, 8vw, 34px);
+  font-size: clamp(22px, 7.5vw, 32px);
   font-weight: 900;
   line-height: 1.05;
   letter-spacing: 0.01em;
@@ -3287,6 +3229,11 @@ html[data-theme='contrast'] .quiz-result-number {
   border-color: var(--red);
   background: rgba(255, 92, 108, 0.14);
   box-shadow: 0 0 0 2px var(--red), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.ear-feedback-box {
+  margin-bottom: 12px;
+  min-width: 0;
 }
 
 .ear-feedback {
@@ -3311,95 +3258,126 @@ html[data-theme='contrast'] .quiz-result-number {
   border-left-color: var(--red);
 }
 
-.ear-next-btn {
-  margin-top: 0;
-}
-
-.ear-result-card {
-  text-align: center;
-}
-
-.ear-result-number {
-  display: block;
-  margin: 2px 0;
-  color: var(--orange-hot);
-  font-family: var(--font-display);
-  font-size: clamp(72px, 24vw, 108px);
-  font-weight: 900;
-  line-height: 0.9;
-  letter-spacing: 0.01em;
-}
-
-.ear-result-number small {
-  color: var(--muted);
-  font-size: 0.42em;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-}
-
-.ear-result-card h2 {
-  margin: 0 0 6px;
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: clamp(25px, 8vw, 34px);
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: 0.01em;
-}
-
-.ear-result-line,
-.ear-result-best {
-  max-width: 360px;
-  margin: 0 auto 6px;
-  color: var(--ink-soft);
-  font-size: 15px;
-  line-height: 1.4;
-}
-
-.ear-result-best {
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.ear-result-box {
-  margin: 12px 0;
-  padding: 12px 14px;
+.ear-answer-shape {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--card-2);
-  text-align: left;
+  min-width: 0;
 }
 
-.ear-result-box p {
-  margin: 0 0 6px;
+.ear-diagram {
+  width: 100%;
+  max-width: 172px;
+  min-width: 0;
+}
+
+.ear-diagram .chord-svg {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.ear-shape-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+}
+
+.ear-shape-title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+
+.ear-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px 9px;
+  width: 100%;
+  min-width: 0;
+}
+
+.ear-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.ear-legend-item b {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--card-3);
+  color: var(--ink);
+  font-family: var(--font-display);
   font-size: 14px;
-  line-height: 1.4;
+  font-weight: 800;
+  line-height: 1;
 }
 
-.ear-result-box p:last-child {
-  margin-bottom: 0;
+.ear-hear-again {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 9px 18px;
 }
 
-.ear-result-box .ear-result-extra {
-  color: var(--muted);
-  font-size: 13px;
+.ear-next-btn {
+  margin-top: 0;
+  min-height: 48px;
 }
 
-.ear-result-card .btn + .btn {
-  margin-top: 8px;
+.ear-choice-btn:focus-visible,
+.ear-pool-select:focus-visible,
+.ear-answer:focus-visible,
+.ear-play-again:focus-visible,
+.ear-hear-again:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
-html[data-theme='contrast'] .ear-answer.is-right {
+html[data-theme='contrast'] .ear-page .ear-answer.is-right {
+  border-color: #117a3e;
   background: #e6f4ec;
+  color: #0b3a1e;
+  box-shadow: 0 0 0 2px #117a3e;
 }
 
-html[data-theme='contrast'] .ear-answer.is-wrong {
+html[data-theme='contrast'] .ear-page .ear-answer.is-wrong {
+  border-color: #b01d35;
   background: #fbe8ec;
-}
-
-html[data-theme='contrast'] .ear-result-number {
-  color: var(--orange);
+  color: #6b1020;
+  box-shadow: 0 0 0 2px #b01d35;
 }
 
 @media (max-width: 360px) {
@@ -3407,48 +3385,70 @@ html[data-theme='contrast'] .ear-result-number {
     margin-bottom: 12px;
   }
 
-  .ear-game-switch {
-    gap: 6px;
-  }
-
-  .ear-game-btn {
-    min-height: 56px;
-    padding: 9px 10px;
-    border-radius: 14px;
-  }
-
-  .ear-game-btn strong {
-    font-size: 17px;
-  }
-
-  .ear-game-btn small {
-    font-size: 11.5px;
-  }
-
-  .ear-setup-card,
-  .ear-stage-card,
-  .ear-result-card {
+  .ear-page .ear-settings,
+  .ear-page .ear-stage-card {
     padding: 12px;
   }
 
-  .ear-best {
-    padding: 10px;
-  }
-
-  .ear-best-grid {
+  .ear-choice-switch {
     gap: 6px;
   }
 
-  .ear-best-item {
-    padding: 8px;
+  .ear-choice-btn {
+    min-height: 44px;
+    font-size: 20px;
   }
 
-  .ear-best-item strong {
-    font-size: 21px;
+  .ear-pool-select {
+    padding: 9px 10px;
+    font-size: 14px;
   }
 
-  .ear-best-item strong.is-empty {
-    font-size: 14.5px;
+  .ear-play-again {
+    min-height: 44px;
+    padding: 8px 14px;
+    font-size: 14px;
+  }
+
+  .ear-pool-note {
+    font-size: 12px;
+  }
+
+  .ear-tally {
+    padding: 9px 10px;
+  }
+
+  .ear-tally-line {
+    font-size: 13px;
+  }
+
+  .ear-tally-line strong {
+    font-size: 20px;
+  }
+
+  .ear-dots {
+    gap: 3px;
+  }
+
+  .ear-dot {
+    width: 10px;
+    height: 10px;
+  }
+
+  .ear-prompt {
+    padding: 11px 10px 10px;
+    border-radius: 16px;
+  }
+
+  .ear-prompt-icon {
+    width: 50px;
+    height: 50px;
+    margin-bottom: 8px;
+  }
+
+  .ear-prompt-icon .icon {
+    width: 24px;
+    height: 24px;
   }
 
   .ear-answers {
@@ -3457,32 +3457,46 @@ html[data-theme='contrast'] .ear-result-number {
 
   .ear-answer {
     min-height: 58px;
+    padding: 8px 5px;
     border-radius: 14px;
   }
 
-  .ear-answer-big {
-    min-height: 78px;
-    font-size: clamp(26px, 9.5vw, 34px);
-  }
-
   .ear-answer-chord {
-    font-size: clamp(22px, 8.5vw, 30px);
+    font-size: clamp(21px, 7.2vw, 28px);
   }
 
-  .ear-live-chip {
-    padding: 5px 8px;
-    font-size: 12px;
+  .ear-answer-shape {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .ear-diagram {
+    max-width: 148px;
+  }
+
+  .ear-shape-title {
+    font-size: 20px;
+  }
+
+  .ear-legend {
+    gap: 4px 7px;
+  }
+
+  .ear-legend-item {
+    font-size: 11.5px;
+  }
+
+  .ear-legend-item b {
+    min-width: 18px;
+    height: 18px;
+    font-size: 13px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ear-game-btn,
+  .ear-choice-btn,
   .ear-answer {
     transition: none;
-  }
-
-  .ear-prompt.is-playing .ear-prompt-icon {
-    animation: none;
   }
 }
 

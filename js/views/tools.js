@@ -255,7 +255,7 @@ function metronomeMarkup(settings = {}) {
         <span class="trainer-tools-icon" aria-hidden="true">${icon('wave')}</span>
         <span class="trainer-tools-copy">
           <strong>Ear Training</strong>
-          <span>Hear two notes or a chord. Pick the right answer. No mic needed.</span>
+          <span>Hear one chord. Tap its name from 3, 4 or 6 choices. No mic needed.</span>
         </span>
         <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
       </a>

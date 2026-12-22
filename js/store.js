@@ -29,6 +29,9 @@ const CHORD_CHANGES_KEY = 'loud.chordChanges.v1';
 const CHORD_QUIZ_KEY = 'loud.chordQuiz.v1';
 const FRET_QUIZ_KEY = 'loud.fretQuiz.v1';
 const EAR_TRAINING_KEY = 'loud.earTraining.v1';
+export const EAR_TRAINING_DEFAULTS = { choices: 4, pool: 'known' };
+const EAR_TRAINING_CHOICES = [3, 4, 6];
+const EAR_TRAINING_POOLS = ['known', 'marked', 'all'];
 const CHORD_EAR_KEY = 'loud.chordEar.v1';
 const RHYTHM_TAP_KEY = 'loud.rhythmTap.v1';
 const LOOK_KEY = 'loud.look.v1';
@@ -397,29 +400,43 @@ function readFretQuiz() {
   return cleanFretQuiz(read(FRET_QUIZ_KEY));
 }
 
+function cleanEarEntry(raw, max) {
+  const entry = raw && typeof raw === 'object' ? raw : {};
+  const best = Number(entry.best);
+  const rounds = Number(entry.rounds);
+  const perfects = Number(entry.perfects);
+  const updatedAt = Number(entry.updatedAt);
+  return {
+    best: Number.isFinite(best) ? Math.max(0, Math.min(max, Math.floor(best))) : 0,
+    rounds: Number.isFinite(rounds) ? Math.max(0, Math.min(99999, Math.floor(rounds))) : 0,
+    perfects: Number.isFinite(perfects) ? Math.max(0, Math.min(99999, Math.floor(perfects))) : 0,
+    updatedAt: Number.isFinite(updatedAt) ? updatedAt : 0
+  };
+}
+
 function cleanEarTraining(value) {
-  const empty = () => ({ best: 0, rounds: 0, perfects: 0, updatedAt: 0 });
-  const out = { higher: empty(), chord: empty() };
-  if (!value || typeof value !== 'object') return out;
-  const limits = { higher: 12, chord: 10 };
-  for (const [game, max] of Object.entries(limits)) {
-    const raw = value[game] && typeof value[game] === 'object' ? value[game] : {};
-    const best = Number(raw.best);
-    const rounds = Number(raw.rounds);
-    const perfects = Number(raw.perfects);
-    const updatedAt = Number(raw.updatedAt);
-    out[game] = {
-      best: Number.isFinite(best) ? Math.max(0, Math.min(max, Math.floor(best))) : 0,
-      rounds: Number.isFinite(rounds) ? Math.max(0, Math.min(99999, Math.floor(rounds))) : 0,
-      perfects: Number.isFinite(perfects) ? Math.max(0, Math.min(99999, Math.floor(perfects))) : 0,
-      updatedAt: Number.isFinite(updatedAt) ? updatedAt : 0
-    };
-  }
+  const raw = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  const choices = Number(raw.choices);
+  const pool = typeof raw.pool === 'string' ? raw.pool : '';
+  const out = {
+    choices: EAR_TRAINING_CHOICES.includes(choices) ? choices : EAR_TRAINING_DEFAULTS.choices,
+    pool: EAR_TRAINING_POOLS.includes(pool) ? pool : EAR_TRAINING_DEFAULTS.pool
+  };
+  // Keep older saved best scores so existing goals and badges still read them.
+  if (raw.higher && typeof raw.higher === 'object') out.higher = cleanEarEntry(raw.higher, 12);
+  if (raw.chord && typeof raw.chord === 'object') out.chord = cleanEarEntry(raw.chord, 10);
   return out;
 }
 
 function readEarTraining() {
   return cleanEarTraining(read(EAR_TRAINING_KEY));
+}
+
+function earTrainingStored() {
+  const out = { choices: earTraining.choices, pool: earTraining.pool };
+  if (earTraining.higher) out.higher = { ...earTraining.higher };
+  if (earTraining.chord) out.chord = { ...earTraining.chord };
+  return out;
 }
 
 function cleanChordEar(value) {
@@ -1364,24 +1381,38 @@ export const store = {
   },
 
   getEarTraining() {
+    const empty = () => ({ best: 0, rounds: 0, perfects: 0, updatedAt: 0 });
     return {
-      higher: { ...earTraining.higher },
-      chord: { ...earTraining.chord }
+      higher: { ...(earTraining.higher || empty()) },
+      chord: { ...(earTraining.chord || empty()) }
     };
+  },
+
+  getEarTrainingSettings() {
+    return { choices: earTraining.choices, pool: earTraining.pool };
+  },
+
+  setEarTrainingSettings(patch = {}) {
+    const source = patch && typeof patch === 'object' ? patch : {};
+    earTraining = cleanEarTraining({ ...earTraining, ...source });
+    return write(EAR_TRAINING_KEY, earTrainingStored());
   },
 
   recordEarTrainingRound(gameId, score) {
     const game = gameId === 'chord' ? 'chord' : 'higher';
     const total = game === 'chord' ? 10 : 12;
     const value = Math.max(0, Math.min(total, Math.round(Number(score) || 0)));
-    const entry = earTraining[game];
+    const entry = earTraining[game]
+      ? { ...earTraining[game] }
+      : { best: 0, rounds: 0, perfects: 0, updatedAt: 0 };
     const previousBest = entry.best;
     const newBest = value > previousBest;
     entry.rounds = Math.min(99999, entry.rounds + 1);
     if (newBest) entry.best = value;
     if (value === total) entry.perfects = Math.min(99999, entry.perfects + 1);
     entry.updatedAt = Date.now();
-    const saved = write(EAR_TRAINING_KEY, earTraining);
+    earTraining = { ...earTraining, [game]: entry };
+    const saved = write(EAR_TRAINING_KEY, earTrainingStored());
     return {
       saved,
       game,

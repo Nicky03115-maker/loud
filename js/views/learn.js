@@ -487,15 +487,15 @@ export function renderLearn(view) {
       <div class="section-head">
         <div>
           <p class="eyebrow">New · Ear Training</p>
-          <h2 id="learn-ear-title">Train your ears.</h2>
+          <h2 id="learn-ear-title">Hear the chord.</h2>
         </div>
-        <span class="tag tag-yellow">${icon('wave')} 2 games</span>
+        <span class="tag tag-yellow">${icon('wave')} 3 / 4 / 6</span>
       </div>
-      <p>Hear two notes or a chord. Tap the right answer. No guitar or microphone needed.</p>
+      <p>Hear one chord. Tap its name. See the easy shape. No guitar or microphone needed.</p>
       <div class="trainer-learn-facts" aria-hidden="true">
-        <span>Higher or Lower · 12 turns</span>
-        <span>Hear the chord · 10 turns</span>
-        <span>Best scores saved</span>
+        <span>3, 4 or 6 choices</span>
+        <span>Known or all chords</span>
+        <span>Session tally</span>
       </div>
       <a class="btn btn-primary btn-block" href="#/ear-training" data-learn-ear-open>Open Ear Training ${icon('arrowRight')}</a>
     </section>
@@ -570,7 +570,7 @@ export function renderLearn(view) {
           <div><dt>Chord Quiz</dt><dd>Tap the chord name or chord shape for 10 quick questions. Start with easy chords, or turn on All chords. A finished quiz gives 3 coins once a day, and the Chord Sharp badge unlocks with 10 out of 10 once or 5 finished quizzes. No microphone is needed.</dd></div>
           <div><dt>Strumming Patterns</dt><dd>Pick one of 5 patterns and watch the arrows on beats 1 to 4. Filled arrows are down. Open arrows are up. Tap Start to play and Stop to stop. The tempo is the same as the metronome, and Tap tempo sets it by tapping. No guitar or microphone is needed.</dd></div>
           <div><dt>Rhythm Tap</dt><dd>Pick a strumming pattern and a speed from 50 to 120 BPM. Tap the big pad on each D or U for 8 bars. A drum bar counts you in. The app scores each tap as on time, close, early or late and saves your best score for each pattern and speed. The first finished run each day gives 3 coins. No guitar or microphone is needed.</dd></div>
-          <div><dt>Ear Training</dt><dd>Two short listening games. Higher or Lower plays two notes for 12 turns. Hear the chord plays one chord for 10 turns, with an Easy set or All chords switch. Tap Replay to hear the sound again. Best scores save on this phone, the first finished round each day gives 3 coins, and a perfect round unlocks the Golden Ears badge. No guitar or microphone is needed.</dd></div>
+          <div><dt>Ear Training</dt><dd>Hear one chord, then tap its name. Pick 3, 4 or 6 choices, and pick all known chords, only chords you marked as known, or all chords in the app. Tap Play again to hear the chord. After each answer you see right or wrong, the chord name, its easy diagram and the finger labels T, 1, 2, 3 and 4. Tap Hear it again to listen once more. A session tally shows right out of tried and the last 10 answers as green or red dots. Settings save on this phone. No guitar or microphone is needed.</dd></div>
           <div><dt>Chords by Ear</dt><dd>Five short listening levels to help you spot chords in songs. Start with Em or Am, then try major or minor, open chords, power chords and up or down. Each round has 10 questions. Tap Replay to hear the chord again. After a wrong answer, tap Play both to compare the chords. Best scores save for every level on this phone. The first finished round each day gives 3 coins. No guitar or microphone is needed.</dd></div>
           <div><dt>Chord Progression Builder</dt><dd>Pick a key and a style: Punk, Rock, Metal, Ballad or Blues. See four chord cards with diagrams and roman numerals. Tap Hear it to play the loop, or Shuffle for another progression in the same key and style. Left-handed diagrams follow your setting in Me. Chords only. No lyrics and no microphone.</dd></div>
           <div><dt>Practice Timer</dt><dd>Pick 5, 10, 15 or 20 minutes, or pick Open to count up. Tap Start, Pause, Resume or Finish. The timer keeps counting if your phone locks or the tab is hidden. Finish saves the session on this phone, rounded to the nearest minute. A session under 1 minute is not saved. The first saved session of 10 minutes or more each day gives 3 coins. Save 5 sessions to unlock the Focused badge. No microphone is needed.</dd></div>
