@@ -73,7 +73,8 @@
 // v413 improves the Me progress backup in place: dated progress copy, paste box, summary, confirm and safe restore.
 // v414 adds 100 real songs from 50 acts across Namibia, Malawi, Comoros, Djibouti and Eritrea (song batch 164).
 // v415 extends the Beginner Path to two stages and seven chords: Stage 1 Em, C, Am, G and Stage 2 D, E, A, with the same steps and ticks in loud.goals.v1.
-const CACHE_VERSION = 'loud-shell-v415';
+// v416 adds 100 real songs from 50 acts across Somalia, South Sudan, Gabon, Central African Republic and Sao Tome and Principe (song batch 165).
+const CACHE_VERSION = 'loud-shell-v416';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -474,6 +475,8 @@ const APP_SHELL = [
   './js/song-expansion144-charts.js',
   './js/song-expansion145-defs.js',
   './js/song-expansion145-charts.js',
+  './js/song-expansion167-defs.js',
+  './js/song-expansion167-charts.js',
   './js/song-expansion166-defs.js',
   './js/song-expansion166-charts.js',
   './js/song-expansion165-defs.js',
