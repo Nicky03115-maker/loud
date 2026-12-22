@@ -1,0 +1,118 @@
+name: Publish LOUD pages v408
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v408 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/wfAxkpxb07R2/loud-v408.tar.gz" -o /tmp/page.html
+          grep -q "loud-v408.tar.gz" /tmp/page.html
+          DIRECT=$(grep -oE 'https://tmpfiles\.org/dl/[^"]*loud-v408\.tar\.gz' /tmp/page.html | head -n 1)
+          test -n "$DIRECT"
+          curl -L --fail -s "$DIRECT" -o /tmp/loud-v408.tar.gz
+          echo "cfe9b163f026f475500956f5766d0a22  /tmp/loud-v408.tar.gz" | md5sum -c -
+          test "$(stat -c%s /tmp/loud-v408.tar.gz)" -gt 1000000
+          test "$(tar -tzf /tmp/loud-v408.tar.gz | grep -v '/$' | wc -l)" -eq 499
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v408.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f index.html
+          test -f js/song-expansion163-defs.js
+          test -f js/song-expansion163-charts.js
+          test -f js/song-expansion162-defs.js
+          test -f js/song-catalog.js
+          test -f js/song-full-charts.js
+          test -f js/views/songs.js
+          test -f js/store.js
+          test -f css/tools-songs.css
+          test -f js/chord-preview.js
+          grep -qF "loud-shell-v408" sw.js
+          ! grep -qF "loud-shell-v407" sw.js
+          ! grep -qF "loud-shell-v406" sw.js
+          ! grep -qF "loud-shell-v405" sw.js
+          test "$(grep -c "^  '\./" sw.js)" -eq 497
+          grep -qF "'./js/song-expansion163-defs.js'" sw.js
+          grep -qF "'./js/song-expansion163-charts.js'" sw.js
+          grep -qF "'./js/song-expansion162-defs.js'" sw.js
+          grep -qF "'./js/chord-preview.js'" sw.js
+          grep -qF "from './song-expansion163-defs.js'" js/song-catalog.js
+          grep -qF "...EXPANSION163_DEFS, ...EXPANSION162_DEFS," js/song-catalog.js
+          grep -qF "DEFS.push(...EXPANSION163_DEFS);" js/song-catalog.js
+          grep -qF "EXPANSION163_KEYS[def[0]] || EXPANSION162_KEYS[def[0]]" js/song-catalog.js
+          grep -qF "from './song-expansion163-charts.js'" js/song-full-charts.js
+          grep -qF "Object.assign(FULL_CHARTS, EXPANSION163_CHARTS);" js/song-full-charts.js
+          grep -qF "from '../song-expansion163-defs.js'" js/views/songs.js
+          grep -A3 "const RECENT_ADDED_FILES = \[" js/views/songs.js | grep -qF "EXPANSION163_DEFS,"
+          grep -A3 "const RECENT_ADDED_FILES = \[" js/views/songs.js | grep -qF "EXPANSION162_DEFS,"
+          ! grep -q "song-expansion163" js/views/learn.js js/views/tools.js js/views/today.js
+          ! grep -q "song-expansion162" js/views/learn.js js/views/tools.js js/views/today.js
+          grep -qF 'data-song-practice-panel' js/views/songs.js
+          grep -qF 'data-song-practice-open' js/views/songs.js
+          grep -qF 'data-song-practice-loop="70"' js/views/songs.js
+          grep -qF 'data-song-practice-play-along="70"' js/views/songs.js
+          grep -qF 'Try full speed when step 3 feels easy.' js/views/songs.js
+          grep -qF 'setSongPracticeStepDone' js/store.js
+          grep -qF 'getSongPracticeSteps' js/store.js
+          grep -qF '.song-learn-card' css/tools-songs.css
+          grep -qF "export function playChordShape" js/chord-preview.js
+          grep -qF "export function stopSlowChord" js/chord-preview.js
+          grep -qF "export function playChordSlowly" js/chord-preview.js
+          grep -qF "export function playHearChord" js/chord-preview.js
+          grep -qF "export function stopHearChord" js/chord-preview.js
+          grep -qF "export function chordHearControlsMarkup" js/chord-preview.js
+          grep -qF "export function bindChordHearControls" js/chord-preview.js
+          grep -qF "const HEAR_VOLUME = 0.6;" js/chord-preview.js
+          grep -qF "const HEAR_MAX_STRUMS = 8;" js/chord-preview.js
+          grep -qF "const HEAR_STRUM_INTERVAL_MS = 1000;" js/chord-preview.js
+          grep -qF "const HEAR_STRUM_GAP = 0.03;" js/chord-preview.js
+          grep -qF "Tap Hear it again to allow sound on this phone." js/chord-preview.js
+          grep -qF "Sound is off. Turn it on in Me to hear chords." js/chord-preview.js
+          grep -qF "addEventListener('hashchange'" js/chord-preview.js
+          ! grep -qF "localStorage" js/chord-preview.js
+          ! grep -qF "sessionStorage" js/chord-preview.js
+          ! grep -qE "(new Audio|fetch\\()" js/chord-preview.js
+          ! grep -qiE "colour|favourite|centre|organise|realise|practise|travelled|grey" js/chord-preview.js
+          ! grep -qiE "coin|badge|reward" js/chord-preview.js
+          grep -qF "chordHearControlsMarkup({ name: item.name, chordId: item.id, surface: 'review' })" js/views/tools.js
+          grep -qF "chordHearControlsMarkup({ name: chord.name, chordId: chord.id, shapeIndex, surface: 'library' })" js/views/tools.js
+          grep -qF "data-chord-review-diagram" js/views/tools.js
+          grep -qF "bindChordHearControls(panel" js/views/tools.js
+          grep -qF "chordHearControlsMarkup({ name: def.chord" js/views/beginner-path.js
+          grep -qF "bindChordHearControls(root" js/views/beginner-path.js
+          grep -qF "function capoFretForSong" js/views/songs.js
+          grep -qF "chordHearControlsMarkup({ name, chordId: data.pageId || '', surface: 'practice' })" js/views/songs.js
+          grep -qF "bindChordHearControls(panel" js/views/songs.js
+          grep -qF "stopHearChord" js/views/songs.js
+          grep -qF "2100" js/views/ear-training.js
+          grep -qF ".chord-hear-btn.is-playing" css/base.css
+          grep -qF ".chord-review-row" css/base.css
+          grep -qF "max-width: 360px" css/base.css
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 499
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v408"
+          git push origin HEAD:main
