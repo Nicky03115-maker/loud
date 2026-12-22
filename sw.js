@@ -44,8 +44,9 @@
 // v384 adds 100 new songs in song batch 150 (song expansion 152) from Portuguese, Spanish, Italian, French and German acts.
 // v385 improves the metronome with beat 1 accent option, 4/3/6 beats per bar, eighth notes, volume and a big beat counter.
 // v386 adds 100 new songs in song batch 151 (song expansion 153) from Belgian, Canadian, Welsh, American indie/garage and Jamaican acts.
+// v388 adds 100 new rock and metal songs in song batch 152 (song expansion 154) from Russian, Saudi Arabian, Salvadoran, Cypriot and Maltese acts.
 // v387 improves Ear Training into a chord ear trainer with 3, 4 or 6 choices, known or all chords, easy diagrams and a session tally.
-const CACHE_VERSION = 'loud-shell-v387';
+const CACHE_VERSION = 'loud-shell-v388';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -444,6 +445,8 @@ const APP_SHELL = [
   './js/song-expansion144-charts.js',
   './js/song-expansion145-defs.js',
   './js/song-expansion145-charts.js',
+  './js/song-expansion154-defs.js',
+  './js/song-expansion154-charts.js',
   './js/song-expansion153-defs.js',
   './js/song-expansion153-charts.js',
   './js/song-expansion152-defs.js',
