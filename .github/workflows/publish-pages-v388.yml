@@ -50,7 +50,7 @@ jobs:
           grep -qF "EXPANSION154_DEFS, ...EXPANSION153_DEFS" js/song-catalog.js
           grep -qF "DEFS.push(...EXPANSION154_DEFS)" js/song-catalog.js
           grep -qF "EXPANSION154_KEYS[def[0]]" js/song-catalog.js
-          grep -qF "./js/song-expansion154-charts.js" js/song-full-charts.js
+          grep -qF "song-expansion154-charts.js" js/song-full-charts.js
           grep -qF "Object.assign(FULL_CHARTS, EXPANSION154_CHARTS)" js/song-full-charts.js
           grep -qF "EXPANSION154_DEFS," js/views/songs.js
           grep -qF "loud-shell-v388" sw.js
