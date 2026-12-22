@@ -43,7 +43,8 @@
 // v381 adds a play-along chord timeline on song pages. The play-along code loads only when Play along is pressed.
 // v384 adds 100 new songs in song batch 150 (song expansion 152) from Portuguese, Spanish, Italian, French and German acts.
 // v385 improves the metronome with beat 1 accent option, 4/3/6 beats per bar, eighth notes, volume and a big beat counter.
-const CACHE_VERSION = 'loud-shell-v385';
+// v386 adds 100 new songs in song batch 151 (song expansion 153) from Belgian, Canadian, Welsh, American indie/garage and Jamaican acts.
+const CACHE_VERSION = 'loud-shell-v386';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -442,6 +443,8 @@ const APP_SHELL = [
   './js/song-expansion144-charts.js',
   './js/song-expansion145-defs.js',
   './js/song-expansion145-charts.js',
+  './js/song-expansion153-defs.js',
+  './js/song-expansion153-charts.js',
   './js/song-expansion152-defs.js',
   './js/song-expansion152-charts.js',
   './js/song-expansion151-defs.js',
