@@ -3331,31 +3331,288 @@ function hardestSectionForSections(sections, offset = 0) {
   return best;
 }
 
+// Section with the most chord changes. Ties go to the fastest change rate.
+function practiceSectionWithMostChanges(sections) {
+  let best = null;
+  (Array.isArray(sections) ? sections : []).forEach((section, order) => {
+    const bars = Array.isArray(section && section.bars) ? section.bars : [];
+    let changes = 0;
+    let chordCount = 0;
+    let previous = '';
+    bars.forEach((bar) => {
+      (Array.isArray(bar) ? bar : []).forEach((raw) => {
+        const name = String(raw || '').trim();
+        if (!name) return;
+        chordCount += 1;
+        if (previous && previous !== name) changes += 1;
+        previous = name;
+      });
+    });
+    if (!chordCount) return;
+    const barCount = Math.max(1, bars.length);
+    const candidate = {
+      index: Number.isFinite(Number(section.index)) ? Number(section.index) : order,
+      name: String(section.name || `Section ${order + 1}`).trim() || `Section ${order + 1}`,
+      changes,
+      rate: changes / barCount
+    };
+    if (!best || candidate.changes > best.changes || (candidate.changes === best.changes && candidate.rate > best.rate + 1e-9)) {
+      best = candidate;
+    }
+  });
+  return best;
+}
+
+function practiceChordCardData(song, name, knownList) {
+  const pageId = chordPageIdForName(name);
+  const known = pageId ? chordKnownInList(pageId, knownList) : chordKnownInList(name, knownList);
+  const lib = LIB_BY_NAME.get(name) || (pageId ? LIB_BY_ID.get(pageId) : null);
+  const rawList = Array.isArray(song && song.chords) ? song.chords : [];
+  const raw = rawList.find((chord) => chord && chord.name === name) || resolveChord(name) || null;
+  let diagram = null;
+  let label = 'Easy way';
+  if (lib && Array.isArray(lib.shapes) && lib.shapes.length) {
+    const shape = lib.shapes.find((item) => item.isEasy) || lib.shapes[0];
+    const source = shape && (shape.diagram || shape);
+    if (source && Array.isArray(source.frets)) {
+      diagram = {
+        ...source,
+        name,
+        variant: shape.isEasy ? 'Easy' : (shape.label || 'Shape'),
+        frets: source.frets,
+        fingers: source.fingers,
+        barre: source.barre || shape.barre || null,
+        startFret: source.startFret || shape.startFret
+      };
+    }
+    label = shape.isEasy ? 'Easy way' : (shape.position || 'Shape');
+  }
+  if (!diagram && raw) {
+    const easy = easyChordFor(raw);
+    const shape = easy || raw;
+    const source = shape && shape.frets ? shape : (shape && shape.diagram ? shape.diagram : null);
+    if (source && Array.isArray(source.frets)) {
+      diagram = { ...source, name, variant: easy ? 'Easy' : (source.variant || '') };
+      label = easy ? 'Easy way' : 'Shape';
+    }
+  }
+  return { name, known, pageId, diagram, label };
+}
+
+function songPracticeDoneMarkup(step, done) {
+  return `<label class="song-learn-done">
+    <input type="checkbox" class="song-learn-done-check" data-song-practice-done="${step}"${done ? ' checked' : ''}>
+    <span class="song-learn-done-box" aria-hidden="true">${icon('check')}</span>
+    <span class="song-learn-done-text">Done</span>
+  </label>`;
+}
+
 function learnStepsMarkup(song, sections) {
   const chordNames = orderedLearnChordNames(song);
-  const hardest = hardestChordForNames(songChordNames(song));
-  const hardestSection = hardestSectionForSections(sections);
-  const sectionCount = Array.isArray(sections) ? sections.length : 0;
-  if (!chordNames.length || !hardest || !hardestSection || !sectionCount) return '';
-  const chordList = chordNames.map((name, index) => `${index ? ' → ' : ''}<span class="song-learn-chord" data-learn-chord="${esc(name)}" data-orig-chord="${esc(name)}">${esc(name)}</span>`).join('');
+  const sectionList = Array.isArray(sections) ? sections : [];
+  if (!chordNames.length || !sectionList.length) return '';
+  const hardestSection = practiceSectionWithMostChanges(sectionList);
+  if (!hardestSection) return '';
+  const knownList = readSavedKnownChordList();
+  const steps = store.getSongPracticeSteps(song.id);
+  const doneCount = [1, 2, 3].filter((step) => steps[step]).length;
+  const openStep = [1, 2, 3].find((step) => !steps[step]) || 1;
+  const chordCards = chordNames.map((name) => {
+    const data = practiceChordCardData(song, name, knownList);
+    const diagram = data.diagram
+      ? `<div class="chord-diagram" data-song-practice-diagram="${esc(name)}">${chordDiagram(data.diagram)}</div>`
+      : '';
+    const status = data.known
+      ? '<p class="song-learn-known">Known chord</p>'
+      : `<a class="song-learn-review" href="#/tools/chords" data-learn-chord-review="${esc(name)}" aria-label="Open ${esc(name)} in Chord review">Chord review</a>`;
+    return `<article class="song-learn-chord" data-learn-chord="${esc(name)}" data-song-practice-easy="${esc(data.label)}">
+      <div class="song-learn-chord-head"><strong>${esc(name)}</strong><span>${esc(data.label)}</span></div>
+      ${diagram}
+      ${status}
+    </article>`;
+  }).join('');
+  const stepList = [
+    { num: 1, title: 'Chords' },
+    { num: 2, title: 'Hardest part' },
+    { num: 3, title: 'Whole song' }
+  ];
+  const stepsMarkup = stepList.map(({ num, title }) => {
+    const done = Boolean(steps[num]);
+    const isOpen = num === openStep;
+    let body = '';
+    if (num === 1) {
+      body = `<p class="song-learn-lead">Play each chord slowly. Use the easy shape.</p>
+        <div class="finger-legend" role="group" aria-label="Finger labels and diagram key">
+          <span><b>T</b> thumb</span><span><b>1</b> index</span><span><b>2</b> middle</span><span><b>3</b> ring</span><span><b>4</b> pinky</span><span><b class="is-mark">O</b> open</span><span><b class="is-mark">X</b> muted</span>
+        </div>
+        <div class="song-learn-chord-grid" data-song-practice-chords>${chordCards}</div>
+        ${songPracticeDoneMarkup(1, done)}`;
+    } else if (num === 2) {
+      body = `<p class="song-learn-lead">Most chord changes: <strong data-song-practice-section>${esc(hardestSection.name)}</strong>.</p>
+        <p class="song-learn-sub">Loop this section at 70%, then 85%.</p>
+        <div class="song-learn-actions song-learn-actions-loop">
+          <button type="button" class="btn btn-primary song-learn-action" data-song-practice-loop="70" data-song-practice-section-index="${hardestSection.index}">Loop at 70%</button>
+          <button type="button" class="btn btn-secondary song-learn-action" data-song-practice-loop="85" data-song-practice-section-index="${hardestSection.index}">Loop at 85%</button>
+        </div>
+        ${songPracticeDoneMarkup(2, done)}`;
+    } else {
+      body = `<p class="song-learn-lead">Play the whole song at 70% speed. A count-in plays first.</p>
+        <button type="button" class="btn btn-primary song-learn-action song-learn-action-wide" data-song-practice-play-along="70">${icon('play')} Start Play along at 70%</button>
+        <p class="song-learn-sub" data-song-practice-full-speed>Try full speed when step 3 feels easy.</p>
+        ${songPracticeDoneMarkup(3, done)}`;
+    }
+    return `<li class="song-learn-step${isOpen ? ' is-open' : ''}${done ? ' is-done' : ''}" data-learn-step="${num}" data-step-done="${done ? 'true' : 'false'}">
+      <h3 class="song-learn-step-heading">
+        <button type="button" class="song-learn-step-toggle" data-song-step-toggle="${num}" aria-expanded="${isOpen ? 'true' : 'false'}" aria-controls="song-learn-step-${num}">
+          <span class="song-learn-step-num" aria-hidden="true">${num}</span>
+          <span class="song-learn-step-title">${title}</span>
+          <span class="song-learn-step-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+        </button>
+      </h3>
+      <div class="song-learn-step-body" id="song-learn-step-${num}" data-song-step-body="${num}"${isOpen ? '' : ' hidden'}>
+        ${body}
+      </div>
+    </li>`;
+  }).join('');
   return `
-      <section class="song-learn-card" data-song-learn-card aria-labelledby="song-learn-title">
-        <h2 id="song-learn-title">Learn this in 3 steps</h2>
-        <ol class="song-learn-steps">
-          <li class="song-learn-step" data-learn-step="1">
-            <span class="song-learn-step-num" aria-hidden="true">1</span>
-            <p class="song-learn-step-text">Play the chords slowly with the metronome at about 60 BPM. Chords in order: ${chordList}.</p>
-          </li>
-          <li class="song-learn-step" data-learn-step="2">
-            <span class="song-learn-step-num" aria-hidden="true">2</span>
-            <p class="song-learn-step-text">Practice the hardest section on its own: <strong data-learn-hardest-section>${esc(hardestSection)}</strong>.</p>
-          </li>
-          <li class="song-learn-step" data-learn-step="3">
-            <span class="song-learn-step-num" aria-hidden="true">3</span>
-            <p class="song-learn-step-text">Play the whole song at the tempo you can hold. It has <span data-learn-section-count>${sectionCount}</span> ${sectionCount === 1 ? 'section' : 'sections'}. Hardest chord: <strong data-learn-hardest-chord>${esc(hardest)}</strong>.</p>
-          </li>
-        </ol>
+      <section class="sheet song-learn-card" id="song-learn-card" data-song-learn-card data-song-practice-panel data-open-step="${openStep}" hidden aria-labelledby="song-learn-title">
+        <div class="song-learn-head">
+          <div class="song-learn-head-copy">
+            <p class="eyebrow">Practice this song</p>
+            <h2 id="song-learn-title">Learn this in 3 steps</h2>
+          </div>
+          <button type="button" class="song-learn-close" data-song-practice-close>Close</button>
+        </div>
+        <p class="song-learn-progress" data-song-practice-progress role="status"${doneCount ? '' : ' hidden'}>${doneCount ? `Step ${doneCount} of 3 done` : ''}</p>
+        <ol class="song-learn-steps">${stepsMarkup}</ol>
+        <p class="song-learn-more"><a class="song-learn-more-link" href="#/songs/${encodeURIComponent(song.id)}/practice" data-song-practice-link>Open full practice page</a></p>
       </section>`;
+}
+
+function bindSongPracticeOrder(view, song, actions = {}) {
+  const panel = view.querySelector('[data-song-practice-panel]');
+  const openBtn = view.querySelector('[data-song-practice-open]');
+  if (!panel || !openBtn) return () => {};
+  const progressEl = panel.querySelector('[data-song-practice-progress]');
+  const stepButtons = [...panel.querySelectorAll('[data-song-step-toggle]')];
+  let openStep = Number(panel.dataset.openStep) || 1;
+  let stepsDone = store.getSongPracticeSteps(song.id);
+  const closest = (target, selector) => (target && typeof target.closest === 'function' ? target.closest(selector) : null);
+  const doneInput = (step) => panel.querySelector(`[data-song-practice-done="${step}"]`);
+  const stepEl = (step) => panel.querySelector(`[data-learn-step="${step}"]`);
+  const paintOpen = () => {
+    stepButtons.forEach((button) => {
+      const step = Number(button.dataset.songStepToggle);
+      const open = step === openStep;
+      button.setAttribute('aria-expanded', open ? 'true' : 'false');
+      const item = stepEl(step);
+      if (item) item.classList.toggle('is-open', open);
+      const body = panel.querySelector(`[data-song-step-body="${step}"]`);
+      if (body) body.hidden = !open;
+    });
+    panel.dataset.openStep = String(openStep);
+  };
+  const paintDone = () => {
+    [1, 2, 3].forEach((step) => {
+      const input = doneInput(step);
+      if (input) input.checked = Boolean(stepsDone[step]);
+      const item = stepEl(step);
+      if (item) {
+        item.dataset.stepDone = stepsDone[step] ? 'true' : 'false';
+        item.classList.toggle('is-done', Boolean(stepsDone[step]));
+      }
+    });
+    const count = [1, 2, 3].filter((step) => stepsDone[step]).length;
+    if (progressEl) {
+      progressEl.textContent = count ? `Step ${count} of 3 done` : '';
+      progressEl.hidden = count === 0;
+    }
+  };
+  const openPanel = () => {
+    panel.hidden = false;
+    openBtn.setAttribute('aria-expanded', 'true');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    if (typeof panel.scrollIntoView === 'function') panel.scrollIntoView({ block: 'start', behavior: motion });
+  };
+  const closePanel = (focusOpen = true) => {
+    panel.hidden = true;
+    openBtn.setAttribute('aria-expanded', 'false');
+    if (focusOpen && typeof openBtn.focus === 'function') openBtn.focus({ preventScroll: true });
+  };
+  const onOpenClick = () => {
+    if (panel.hidden) openPanel();
+    else closePanel(false);
+  };
+  const onPanelClick = (event) => {
+    if (closest(event.target, '[data-song-practice-close]')) {
+      closePanel(true);
+      return;
+    }
+    const stepBtn = closest(event.target, '[data-song-step-toggle]');
+    if (stepBtn) {
+      const step = Number(stepBtn.dataset.songStepToggle);
+      if ([1, 2, 3].includes(step)) {
+        openStep = step;
+        paintOpen();
+      }
+      return;
+    }
+    const loopBtn = closest(event.target, '[data-song-practice-loop]');
+    if (loopBtn) {
+      const sectionIndex = Number(loopBtn.dataset.songPracticeSectionIndex);
+      const speed = Number(loopBtn.dataset.songPracticeLoop);
+      if (typeof actions.openLoopAt === 'function') Promise.resolve(actions.openLoopAt(sectionIndex, speed)).catch(() => {});
+      return;
+    }
+    const playBtn = closest(event.target, '[data-song-practice-play-along]');
+    if (playBtn) {
+      const speed = Number(playBtn.dataset.songPracticePlayAlong) || 70;
+      if (typeof actions.openPlayAlongAt === 'function') Promise.resolve(actions.openPlayAlongAt(speed)).catch(() => {});
+    }
+  };
+  const onChange = (event) => {
+    const input = closest(event.target, '[data-song-practice-done]');
+    if (!input) return;
+    const step = Number(input.dataset.songPracticeDone);
+    if (![1, 2, 3].includes(step)) return;
+    const done = Boolean(input.checked);
+    stepsDone = { ...stepsDone, [step]: done };
+    store.setSongPracticeStepDone(song.id, step, done);
+    paintDone();
+    if (done) {
+      const nextStep = [1, 2, 3].find((candidate) => !stepsDone[candidate]);
+      if (nextStep) {
+        openStep = nextStep;
+        paintOpen();
+      }
+    }
+  };
+  const onKeyDown = (event) => {
+    if (event.key === 'Escape' && !panel.hidden) closePanel(true);
+  };
+  const onLeftHanded = () => {
+    const knownList = readSavedKnownChordList();
+    panel.querySelectorAll('.song-learn-chord').forEach((card) => {
+      const name = card.dataset.learnChord || '';
+      const data = practiceChordCardData(song, name, knownList);
+      const wrap = card.querySelector('.chord-diagram');
+      if (wrap && data.diagram) wrap.innerHTML = chordDiagram(data.diagram);
+    });
+  };
+  openBtn.addEventListener('click', onOpenClick);
+  panel.addEventListener('click', onPanelClick);
+  panel.addEventListener('change', onChange);
+  panel.addEventListener('keydown', onKeyDown);
+  window.addEventListener('loud:left-handed', onLeftHanded);
+  paintOpen();
+  paintDone();
+  return () => {
+    openBtn.removeEventListener('click', onOpenClick);
+    panel.removeEventListener('click', onPanelClick);
+    panel.removeEventListener('change', onChange);
+    panel.removeEventListener('keydown', onKeyDown);
+    window.removeEventListener('loud:left-handed', onLeftHanded);
+  };
 }
 
 function sharedChordCountFor(song) {
@@ -3531,6 +3788,7 @@ export function renderSong(view, song, options = {}) {
   const setMode = Boolean(options && options.setMode);
   const setStrip = setMode ? setlistStripMarkup(song) : '';
   const inSetAtTop = setStrip !== '';
+  const practiceOrder = learnStepsMarkup(song, practiceSections);
 
   view.innerHTML = `
     ${detailTopbar(inSetAtTop ? '#/setlist' : '#/songs', inSetAtTop ? 'My setlist' : 'Songs', `<span class="tag tag-hero${song.firstWeek ? ' tag-firstweek' : ''}">${esc(topTag)}</span>`)}
@@ -3546,7 +3804,7 @@ export function renderSong(view, song, options = {}) {
         <p class="song-hero-blurb">${esc(song.blurb)}</p>
         <p class="song-listen"><span class="listen-label">Listen for</span>${esc(song.listen)}</p>
         <div class="song-practice-cta" data-song-practice-cta>
-          <a class="btn btn-primary btn-block" href="#/songs/${encodeURIComponent(song.id)}/practice" data-song-practice-link>${icon('play')} Practice this song</a>
+          ${practiceOrder ? `<button type="button" class="btn btn-primary btn-block song-practice-open" data-song-practice-open aria-expanded="false" aria-controls="song-learn-card">${icon('play')} Practice this song</button>` : ''}
           <button type="button" class="btn btn-secondary btn-block song-play-along-open" data-song-play-along-open aria-expanded="false" aria-controls="song-play-along-panel">${icon('play')} Play along</button>
           <button type="button" class="btn btn-secondary btn-block song-section-loop-open" data-song-section-loop-open aria-expanded="false" aria-controls="song-section-loop-panel">${icon('reset')} Loop a section</button>
           <p class="song-practice-note" data-song-practice-note>${practiceDone > 0 ? `${icon('check')} ${practiceDone} of ${practiceSections.length} sections practiced.` : 'Pick a section. Use the click at any speed.'}</p>
@@ -3593,7 +3851,7 @@ export function renderSong(view, song, options = {}) {
       <div id="song-play-along-panel" class="song-play-along-panel" data-song-play-along-panel hidden></div>
       <div id="song-section-loop-panel" class="song-section-loop-panel" data-song-section-loop-panel hidden></div>
 
-      ${learnStepsMarkup(song, practiceSections)}
+      ${practiceOrder}
 
       ${chordChangeTipsMarkup(song)}
 
@@ -3856,6 +4114,67 @@ export function renderSong(view, song, options = {}) {
     }
   };
   if (sectionLoopBtn) sectionLoopBtn.addEventListener('click', onSectionLoopClick);
+  const waitFor = async (test, tries = 40) => {
+    for (let i = 0; i < tries; i += 1) {
+      if (test()) return true;
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+    return Boolean(test());
+  };
+  const openSectionLoopAt = async (sectionIndex, speedPercent) => {
+    if (!sectionLoopBtn || !sectionLoopPanel || songDisposed) return false;
+    if (!sectionLoopCleanup) {
+      await onSectionLoopClick();
+      await waitFor(() => sectionLoopCleanup || !sectionLoopLoading);
+    }
+    if (songDisposed || !sectionLoopCleanup) return false;
+    const pick = sectionLoopPanel.querySelector(`[data-loop-pick="${Number(sectionIndex)}"]`);
+    if (!pick) return false;
+    pick.click();
+    const speedInput = sectionLoopPanel.querySelector('[data-loop-speed]');
+    const speed = Math.round(Number(speedPercent));
+    if (speedInput && Number.isFinite(speed)) {
+      speedInput.value = String(Math.max(50, Math.min(100, speed)));
+      speedInput.dispatchEvent(new Event('input', { bubbles: true }));
+      speedInput.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    sectionLoopPanel.scrollIntoView({ block: 'start', behavior: motion });
+    return true;
+  };
+  const startPlayAlongAt = async (percent = 70) => {
+    if (!playAlongBtn || !playAlongPanel || songDisposed) return false;
+    if (playAlongCleanup) {
+      try { playAlongCleanup(); } catch { /* ignore cleanup errors */ }
+      playAlongCleanup = null;
+      playAlongPanel.hidden = true;
+      playAlongPanel.innerHTML = '';
+      playAlongBtn.setAttribute('aria-expanded', 'false');
+      playAlongBtn.setAttribute('aria-busy', 'false');
+      playAlongLoading = false;
+    }
+    if (!playAlongCleanup) {
+      await onPlayAlongClick();
+      await waitFor(() => playAlongCleanup || !playAlongLoading);
+    }
+    if (songDisposed || !playAlongCleanup) return false;
+    const speedInput = playAlongPanel.querySelector('[data-play-along-speed]');
+    if (speedInput) {
+      const base = Number(song.bpm);
+      const songBpm = Number.isFinite(base) && base > 0 ? Math.round(base) : 90;
+      const target = Math.max(40, Math.min(220, Math.round((songBpm * Number(percent)) / 100)));
+      speedInput.value = String(target);
+      speedInput.dispatchEvent(new Event('input', { bubbles: true }));
+      speedInput.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    playAlongPanel.scrollIntoView({ block: 'start', behavior: motion });
+    return true;
+  };
+  const cleanupPracticeOrder = bindSongPracticeOrder(view, song, {
+    openLoopAt: openSectionLoopAt,
+    openPlayAlongAt: startPlayAlongAt
+  });
   const refreshSongKnown = () => {
     const section = view.querySelector('[data-song-know]');
     if (section) section.outerHTML = songKnownChordsMarkup(song);
@@ -3873,6 +4192,7 @@ export function renderSong(view, song, options = {}) {
     if (strumBtn) strumBtn.removeEventListener('click', onStrumClick);
     if (playAlongBtn) playAlongBtn.removeEventListener('click', onPlayAlongClick);
     if (sectionLoopBtn) sectionLoopBtn.removeEventListener('click', onSectionLoopClick);
+    cleanupPracticeOrder();
     if (playAlongCleanup) {
       playAlongCleanup();
       playAlongCleanup = null;

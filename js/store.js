@@ -277,9 +277,10 @@ function readSectionMarks() {
 }
 
 function cleanSongPractice(value) {
-  const out = { songs: {}, updatedAt: 0 };
+  const out = { songs: {}, steps: {}, updatedAt: 0 };
   if (!value || typeof value !== 'object') return out;
-  const source = value.songs && typeof value.songs === 'object' ? value.songs : value;
+  const wrapped = value.songs && typeof value.songs === 'object' && !Array.isArray(value.songs);
+  const source = wrapped ? value.songs : value;
   for (const [songId, sections] of Object.entries(source)) {
     if (typeof songId !== 'string' || !songId || songId.length > 80) continue;
     if (!sections || typeof sections !== 'object' || Array.isArray(sections)) continue;
@@ -290,6 +291,19 @@ function cleanSongPractice(value) {
       done[name] = Number.isFinite(number) && number > 0 ? number : true;
     }
     if (Object.keys(done).length) out.songs[songId] = done;
+  }
+  const stepSource = wrapped && value.steps && typeof value.steps === 'object' && !Array.isArray(value.steps) ? value.steps : {};
+  for (const [songId, steps] of Object.entries(stepSource)) {
+    if (typeof songId !== 'string' || !songId || songId.length > 120) continue;
+    if (!steps || typeof steps !== 'object' || Array.isArray(steps)) continue;
+    const done = {};
+    for (const step of [1, 2, 3]) {
+      const stamp = steps[String(step)];
+      if (stamp === undefined) continue;
+      const number = Number(stamp);
+      done[String(step)] = Number.isFinite(number) && number > 0 ? number : true;
+    }
+    if (Object.keys(done).length) out.steps[songId] = done;
   }
   const updated = Number(value.updatedAt);
   out.updatedAt = Number.isFinite(updated) ? updated : 0;
@@ -1570,6 +1584,26 @@ export const store = {
       songs[songId] = { ...sections };
     }
     return { songs, updatedAt: songPractice.updatedAt };
+  },
+
+  getSongPracticeSteps(songId) {
+    const done = songPractice.steps[String(songId || '')] || {};
+    return { 1: Boolean(done['1']), 2: Boolean(done['2']), 3: Boolean(done['3']) };
+  },
+
+  setSongPracticeStepDone(songId, step, done = true) {
+    const id = String(songId || '');
+    const key = Number(step);
+    if (!id || id.length > 120 || ![1, 2, 3].includes(key)) return false;
+    if (done) {
+      if (!songPractice.steps[id]) songPractice.steps[id] = {};
+      songPractice.steps[id][String(key)] = Date.now();
+    } else if (songPractice.steps[id]) {
+      delete songPractice.steps[id][String(key)];
+      if (!Object.keys(songPractice.steps[id]).length) delete songPractice.steps[id];
+    }
+    songPractice.updatedAt = Date.now();
+    return write(SONG_PRACTICE_KEY, songPractice);
   },
 
   isSectionPracticeDone(songId, sectionName) {

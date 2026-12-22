@@ -61,7 +61,8 @@
 // v401 adds 100 real songs from 50 acts across Aruba, Curacao, Martinique, Guadeloupe and Saint Lucia (song batch 158).
 // v403 removes the rest of the coin, badge, shop and reward layer while keeping every real practice feature and result.
 // v404 adds 100 real songs from 50 acts across Macau, Congo-Brazzaville, Guinea-Bissau, Mauritania and Mayotte (song batch 159).
-const CACHE_VERSION = 'loud-shell-v404';
+// v405 adds a guided three-step Practice this song panel with saved ticks on song pages.
+const CACHE_VERSION = 'loud-shell-v405';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
