@@ -50,13 +50,14 @@ const STEP_DEFS = [
   }
 ];
 
-// Real library songs. The library has no full-chart song using only Em, only
-// Em and C, or only Em, C and Am, so the early steps use the closest easy
-// versions and name any extra chord plainly on the card.
+// Real library songs for each step. Stupidmop is a sound-collage drone, so
+// the Em step uses Eleanor Rigby (Em and C) as the closest honest song and
+// labels the one extra chord plainly. C uses the Em+C song, Am uses the
+// Em+C+Am song, and G keeps Little Wing, which uses all four learned chords.
 const PREFERRED_SONGS = {
-  Em: 'stupidmop',
-  C: 'hunger-strike',
-  Am: 'fade-to-black',
+  Em: 'eleanor-rigby',
+  C: 'eleanor-rigby',
+  Am: 'bellyache',
   G: 'little-wing'
 };
 

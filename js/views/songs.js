@@ -3,6 +3,7 @@
 
 import { easyChordFor, resolveChord } from '../core-data.js';
 import { RIFF_NOTE, SONGS } from '../song-data.js';
+import { V396_DEFS } from '../song-catalog.js';
 import { artistKey, normalizeName, songKey } from '../playlist.js';
 import { store } from '../store.js';
 import { chordGrid, detailTopbar, difficultyPips, esc, topbar } from '../ui.js';
@@ -168,6 +169,7 @@ const BROWSER = {
 // Recently added: the newest songs from the latest song-expansion files, newest first.
 // Add each new expansion at the front. Inside a file, later rows were added later.
 const RECENT_ADDED_FILES = [
+  V396_DEFS,
   EXPANSION157_DEFS,
   EXPANSION156_DEFS,
   EXPANSION155_DEFS,

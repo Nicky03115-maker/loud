@@ -4389,6 +4389,42 @@ export const FULL_CHARTS = {
       sec('Chorus 3', [['C#m'], ['B'], ['F#m'], ['A']], { repeat: 4 }),
       sec('Outro', [['C#m'], ['B'], ['F#m'], ['A']], { repeat: 4 })
     ]
+  },
+  // v396: two real chord-only songs for the early Beginner Path steps.
+  // Both use the standard 11-section chart and only chords already in the library.
+  'eleanor-rigby': {
+    bpm: 90,
+    note: 'Standard tuning, no capo. Chords only: Em and C. The original has no separate pre-chorus or guitar solo; the repeated C and Em refrain and string break fill those standard chart sections.',
+    sections: [
+      sec('Intro', [['C'], ['C'], ['Em'], ['Em']], { repeat: 2 }),
+      sec('Verse 1', [['Em'], ['Em'], ['Em'], ['C'], ['C'], ['Em']], { repeat: 2 }),
+      sec('Pre-Chorus 1', [['C'], ['C'], ['Em'], ['Em']], { repeat: 2 }),
+      sec('Chorus 1', [['Em'], ['C'], ['Em']], { repeat: 2 }),
+      sec('Verse 2', [['Em'], ['Em'], ['Em'], ['C'], ['C'], ['Em']], { repeat: 2 }),
+      sec('Pre-Chorus 2', [['C'], ['C'], ['Em'], ['Em']], { repeat: 2 }),
+      sec('Chorus 2', [['Em'], ['C'], ['Em']], { repeat: 2 }),
+      sec('Bridge', [['C'], ['C'], ['Em'], ['Em']], { repeat: 2 }),
+      sec('Solo', [['Em'], ['C'], ['Em']], { repeat: 2 }),
+      sec('Chorus 3', [['Em'], ['C'], ['Em']], { repeat: 2 }),
+      sec('Outro', [['C'], ['C'], ['Em'], ['Em']], { repeat: 2 })
+    ]
+  },
+  'bellyache': {
+    bpm: 100,
+    note: 'Standard tuning, no capo. Chords only: C, Am and Em. The recording adds passing bass notes and a brief C chord with an added seventh; this chart stays on the three open shapes and repeats the C, Am and Em loop where the song holds the pattern.',
+    sections: [
+      sec('Intro', [['C'], ['Am'], ['Em'], ['Em']], { repeat: 2 }),
+      sec('Verse 1', [['C'], ['Am'], ['Em'], ['C'], ['Am'], ['Em']], { repeat: 2 }),
+      sec('Pre-Chorus 1', [['C'], ['Am'], ['Em'], ['Em'], ['C'], ['Am'], ['Em'], ['Em']]),
+      sec('Chorus 1', [['C'], ['Am'], ['Em'], ['C'], ['Am'], ['Em']]),
+      sec('Verse 2', [['C'], ['Am'], ['Em'], ['C'], ['Am'], ['Em']], { repeat: 2 }),
+      sec('Pre-Chorus 2', [['C'], ['Am'], ['Em'], ['Em'], ['C'], ['Am'], ['Em'], ['Em']]),
+      sec('Chorus 2', [['C'], ['Am'], ['Em'], ['C'], ['Am'], ['Em']]),
+      sec('Bridge', [['C'], ['Am'], ['Em'], ['C'], ['Am'], ['Em']], { repeat: 2 }),
+      sec('Solo', [['C'], ['Am'], ['Em'], ['C'], ['Am'], ['Em']], { repeat: 2 }),
+      sec('Chorus 3', [['C'], ['Am'], ['Em'], ['C'], ['Am'], ['Em']]),
+      sec('Outro', [['C'], ['Am'], ['Em'], ['Em']], { repeat: 2 })
+    ]
   }
 };
 

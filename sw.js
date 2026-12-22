@@ -53,7 +53,8 @@
 // v393 improves the chord change drill with changes per second, a best-score comparison, a beginner target line and a last-10-drills history with confirmation before clearing.
 // v394 adds 100 real songs in song batch 155 (song expansion 157) from Sudanese, Kuwaiti, Omani, Malagasy and Bahamian acts: 50 real acts across five country scenes.
 // v395 adds the Beginner Path at #/beginner-path: Em, C, Am, G in order, with every library fingering, easy diagrams, the chord change trainer, real songs and ticks saved inside loud.goals.v1.
-const CACHE_VERSION = 'loud-shell-v395';
+// v396 adds two real chord-only songs for the Beginner Path early steps: Eleanor Rigby (Em and C) and bellyache (C, Am and Em).
+const CACHE_VERSION = 'loud-shell-v396';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
