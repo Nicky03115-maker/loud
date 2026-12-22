@@ -1,0 +1,75 @@
+name: Publish LOUD pages v418
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v418 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/wVAd4GnQPQ4M/loud-v418.tar.gz" -o /tmp/page.html
+          grep -q "loud-v418.tar.gz" /tmp/page.html
+          DIRECT=$(grep -oE 'https://tmpfiles\.org/dl/[^"]*loud-v418\.tar\.gz' /tmp/page.html | head -n 1)
+          test -n "$DIRECT"
+          curl -L --fail -s "$DIRECT" -o /tmp/loud-v418.tar.gz
+          echo "9e3f97baad37a96691d089cb2ab7a914  /tmp/loud-v418.tar.gz" | md5sum -c -
+          test "$(stat -c%s /tmp/loud-v418.tar.gz)" -eq 2126351
+          test "$(tar -tzf /tmp/loud-v418.tar.gz | grep -v '/$' | wc -l)" -eq 510
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v418.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f index.html
+          test -f js/views/tools.js
+          test -f js/store.js
+          test -f css/base.css
+          test -f js/song-expansion168-defs.js
+          test -f js/song-expansion168-charts.js
+          grep -qF "loud-shell-v418" sw.js
+          ! grep -qF "loud-shell-v417" sw.js
+          test "$(grep -c "^  '\./" sw.js)" -eq 508
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 510
+          grep -qF "EXPANSION168_DEFS" js/song-catalog.js
+          grep -qF "EXPANSION168_KEYS" js/song-catalog.js
+          grep -qF "EXPANSION168_CHARTS" js/song-full-charts.js
+          grep -qF "EXPANSION168_DEFS" js/views/songs.js
+          grep -qF "song-expansion168-defs.js" sw.js
+          grep -qF "song-expansion168-charts.js" sw.js
+          grep -qF "All chords" js/views/tools.js
+          grep -qF "3 fingers or fewer" js/views/tools.js
+          grep -qF "2 fingers or fewer" js/views/tools.js
+          grep -qF "Easy shapes only" js/views/tools.js
+          grep -qF "data-chord-finger-count" js/views/tools.js
+          grep -qF "__chordFilter" js/store.js
+          grep -qF ".chord-finger-filters" css/base.css
+          grep -qF "No chords match these filters." js/views/tools.js
+          grep -qF "Back to All chords" js/views/tools.js
+          grep -qF "FINGER_FILTERS" js/views/tools.js
+          grep -qF "shapeIsOpenPositionNoBarre" js/views/tools.js
+          grep -qF "CHORD_SHAPE_FILTER_FIELD" js/store.js
+          ! test -e .github
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v418"
+          git push origin HEAD:main
