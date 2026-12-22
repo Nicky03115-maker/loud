@@ -66,7 +66,8 @@
 // v407 adds Hear it and Strum buttons beside chord diagrams with the shared two-second acoustic chord sound.
 // v408 adds 100 real songs from 50 acts across Laos, Bahrain, Qatar, Yemen and Libya (song batch 161).
 // v409 adds the practice history page at #/practice-history using the existing loud.practiceLog.v1 key.
-const CACHE_VERSION = 'loud-shell-v409';
+// v410 adds 100 real songs from 50 acts across Gambia, Sierra Leone, Liberia, Togo and Benin (song batch 162).
+const CACHE_VERSION = 'loud-shell-v410';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -467,6 +468,8 @@ const APP_SHELL = [
   './js/song-expansion144-charts.js',
   './js/song-expansion145-defs.js',
   './js/song-expansion145-charts.js',
+  './js/song-expansion164-defs.js',
+  './js/song-expansion164-charts.js',
   './js/song-expansion163-defs.js',
   './js/song-expansion163-charts.js',
   './js/song-expansion162-defs.js',
