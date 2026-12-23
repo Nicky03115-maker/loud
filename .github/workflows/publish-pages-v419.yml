@@ -1,0 +1,75 @@
+name: Publish LOUD pages v419
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v419 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/wTAG4hUrUpWU/loud-v419.tar.gz" -o /tmp/page.html
+          grep -q "loud-v419.tar.gz" /tmp/page.html
+          DIRECT=$(grep -oE 'https://tmpfiles\.org/dl/[^"]*loud-v419\.tar\.gz' /tmp/page.html | head -n 1)
+          test -n "$DIRECT"
+          curl -L --fail -s "$DIRECT" -o /tmp/loud-v419.tar.gz
+          echo "8586b3b65ba1dce8bf7a908b1b1bebb2  /tmp/loud-v419.tar.gz" | md5sum -c -
+          test "$(stat -c%s /tmp/loud-v419.tar.gz)" -eq 2128576
+          test "$(tar -tzf /tmp/loud-v419.tar.gz | grep -v '/$' | wc -l)" -eq 510
+          ! tar -tzf /tmp/loud-v419.tar.gz | grep -q '\.github'
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v419.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f index.html
+          test -f js/song-play-along.js
+          test -f js/song-loop.js
+          test -f js/store.js
+          test -f js/views/songs.js
+          test -f css/tools-songs.css
+          grep -qF "loud-shell-v419" sw.js
+          ! grep -qF "loud-shell-v418" sw.js
+          test "$(grep -c "^  '\./" sw.js)" -eq 508
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 510
+          grep -qF "data-play-along-percent" js/song-play-along.js
+          grep -qF "data-play-along-speed-down" js/song-play-along.js
+          grep -qF "data-play-along-speed-up" js/song-play-along.js
+          grep -qF "data-play-along-speed-value" js/song-play-along.js
+          grep -qF "data-play-along-countin-toggle" js/song-play-along.js
+          grep -qF "data-play-along-pitch-note" js/song-play-along.js
+          grep -qF "Slower speeds keep the pitch the same." js/song-play-along.js
+          grep -qF "setSongPlayAlong" js/song-play-along.js
+          grep -qF "getSongPlayAlong" js/song-play-along.js
+          grep -qF "setSongPlayAlong" js/song-loop.js
+          grep -qF "getSongPlayAlong" js/song-loop.js
+          grep -qF 'step="5"' js/song-loop.js
+          grep -qF "cleanSongPlayAlong" js/store.js
+          grep -qF "setSongPlayAlong" js/store.js
+          grep -qF "mapChord: playAlongChordMap" js/views/songs.js
+          grep -qF ".play-along-speed-box" css/tools-songs.css
+          grep -qF ".play-along-countin-toggle" css/tools-songs.css
+          ! test -e .github
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v419"
+          git push origin HEAD:main
