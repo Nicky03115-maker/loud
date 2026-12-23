@@ -57,6 +57,12 @@ function emptyMarkup() {
   </div>`;
 }
 
+function printControlMarkup(items) {
+  const empty = !(Array.isArray(items) ? items.length : 0);
+  return `<button type="button" class="song-export-btn setlist-print-btn" data-setlist-print${empty ? ' disabled' : ''}>${icon('print')}<span>Print setlist</span></button>
+      <p class="setlist-print-hint" data-setlist-print-hint${empty ? '' : ' hidden'}>Add a song first.</p>`;
+}
+
 async function copyPlainText(text) {
   if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
     try {
@@ -177,7 +183,7 @@ export function renderSetlist(view) {
       </label>
       <p id="setlist-top-title" class="setlist-total" data-setlist-total>${esc(totalLine(initialItems))}</p>
       <div data-setlist-start-wrap>${startMarkup(initialItems)}</div>
-      <button type="button" class="song-export-btn setlist-print-btn" data-setlist-print${initialItems.length ? '' : ' disabled'}>${icon('print')}<span>Print setlist</span></button>
+      ${printControlMarkup(initialItems)}
       <button type="button" class="song-export-btn setlist-print-btn setlist-copy-btn" data-setlist-copy${initialItems.length ? '' : ' disabled'} aria-label="${initialItems.length ? 'Copy setlist as text' : 'Your setlist is empty'}">${icon('grid')}<span>${initialItems.length ? 'Copy setlist' : 'Your setlist is empty'}</span></button>
       <button type="button" class="song-export-btn setlist-print-btn setlist-clear-btn" data-setlist-clear${initialItems.length ? '' : ' disabled'}>Clear setlist</button>
       <p class="setlist-status" data-setlist-status role="status" aria-live="polite"></p>
@@ -210,6 +216,7 @@ export function renderSetlist(view) {
   const resultCount = view.querySelector('[data-setlist-result-count]');
   const resultsEl = view.querySelector('[data-setlist-results]');
   const printBtn = view.querySelector('[data-setlist-print]');
+  const printHint = view.querySelector('[data-setlist-print-hint]');
   const copyBtn = view.querySelector('[data-setlist-copy]');
   const clearBtn = view.querySelector('[data-setlist-clear]');
 
@@ -232,6 +239,7 @@ export function renderSetlist(view) {
     if (totalEl) totalEl.textContent = totalLine(items);
     if (startWrap) startWrap.innerHTML = startMarkup(items);
     if (printBtn) printBtn.disabled = items.length === 0;
+    if (printHint) printHint.hidden = items.length > 0;
     if (copyBtn) {
       copyBtn.disabled = items.length === 0;
       copyBtn.setAttribute('aria-label', items.length ? 'Copy setlist as text' : 'Your setlist is empty');
@@ -380,8 +388,14 @@ export function renderSetlistPractice(view) {
       </header>
       <section class="sheet setlist-runner-card" data-setlist-practice-empty>
         <p>Your setlist is empty. Add songs from the <a class="setlist-empty-link" href="#/songs" data-setlist-practice-add-songs>Songs page</a>.</p>
+        <div class="setlist-runner-action-stack">
+          ${printControlMarkup([])}
+        </div>
       </section>`;
-    return () => {};
+    return bindSetlistPrint(view, {
+      getTitle: () => store.getSetlist().name,
+      getSongs: () => itemsFor(store.getSetlist())
+    });
   }
 
   const firstId = state.items[0].id;
@@ -402,6 +416,7 @@ export function renderSetlistPractice(view) {
         ${missingNote}
         <div class="setlist-runner-action-stack">
           <a class="btn btn-primary btn-block" href="${runnerHref(firstId)}" data-setlist-start-again="${esc(firstId)}">Start again</a>
+          ${printControlMarkup(state.items)}
           <a class="btn btn-secondary btn-block" href="#/setlist" data-setlist-exit>Exit setlist</a>
         </div>
       </section>`;
@@ -425,6 +440,7 @@ export function renderSetlistPractice(view) {
         <div class="setlist-runner-action-stack">
           <a class="btn btn-primary btn-block" href="${runnerHref(state.current.id)}" data-setlist-continue>Continue setlist practice, song ${position} of ${state.total}</a>
           <a class="btn btn-secondary btn-block" href="${runnerHref(firstId)}" data-setlist-start-again="${esc(firstId)}">Start again</a>
+          ${printControlMarkup(state.items)}
           <a class="setlist-runner-back-link" href="#/setlist">Back to setlist</a>
         </div>
       </section>`;
@@ -439,6 +455,7 @@ export function renderSetlistPractice(view) {
         ${missingNote}
         <div class="setlist-runner-action-stack">
           <a class="btn btn-primary btn-block" href="${runnerHref(firstId)}" data-setlist-start data-setlist-practice-start="${esc(firstId)}">Practice this setlist</a>
+          ${printControlMarkup(state.items)}
           <a class="setlist-runner-back-link" href="#/setlist">Back to setlist</a>
         </div>
       </section>`;
@@ -455,5 +472,12 @@ export function renderSetlistPractice(view) {
     if (exit) store.clearSetlistPractice();
   };
   view.addEventListener('click', onClick);
-  return () => view.removeEventListener('click', onClick);
+  const cleanupSetlistPrint = bindSetlistPrint(view, {
+    getTitle: () => store.getSetlist().name,
+    getSongs: () => itemsFor(store.getSetlist())
+  });
+  return () => {
+    cleanupSetlistPrint();
+    view.removeEventListener('click', onClick);
+  };
 }

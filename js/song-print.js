@@ -297,19 +297,24 @@ function printChordsMarkup(song, chords) {
       </section>`;
 }
 
-function printSongMarkup(song, offset) {
+function printSongMarkup(song, offset, options = {}) {
   const data = printDataForSong(song, offset);
   const idAttr = data.id ? ` data-print-song="${esc(data.id)}"` : '';
+  const position = String(options.position || '').trim();
+  const rawBpm = Number(song && song.bpm);
+  const hasTempo = Number.isFinite(rawBpm) && rawBpm > 0;
+  const showTempo = !options.omitMissingTempo || hasTempo;
   return `
     <article class="song-print-song"${idAttr}>
       <header class="song-print-head">
+        ${position ? `<p class="song-print-position" data-print-position>${esc(position)}</p>` : ''}
         <h1 class="song-print-title" data-print-title>${esc(data.title)}</h1>
         <p class="song-print-artist" data-print-artist>${esc(data.artist)}</p>
         <dl class="song-print-facts">
           <div data-print-fact="key"><dt>Key</dt><dd>${esc(data.key)}</dd></div>
           <div data-print-fact="tuning"><dt>Tuning</dt><dd>${esc(data.tuning)}</dd></div>
           ${data.capo ? `<div data-print-fact="capo"><dt>Capo</dt><dd>${esc(data.capo)}</dd></div>` : ''}
-          <div data-print-fact="tempo"><dt>Tempo</dt><dd>${esc(data.bpm)}</dd></div>
+          ${showTempo ? `<div data-print-fact="tempo"><dt>Tempo</dt><dd>${esc(data.bpm)}</dd></div>` : ''}
         </dl>
       </header>
       ${printChordsMarkup(song, data.chords)}
@@ -326,10 +331,10 @@ function printSongMarkup(song, offset) {
     </article>`;
 }
 
-function songPrintToolbarMarkup() {
+function songPrintToolbarMarkup(backLabel = 'Back to song') {
   return `
     <div class="song-print-toolbar" data-song-print-toolbar>
-      <button type="button" class="song-print-tool-btn song-print-back" data-song-print-close>Back to song</button>
+      <button type="button" class="song-print-tool-btn song-print-back" data-song-print-close>${esc(backLabel)}</button>
       <span class="song-print-toolbar-title">Print sheet</span>
       <button type="button" class="song-print-tool-btn song-print-run" data-song-print-run>Print / Save PDF</button>
     </div>`;
@@ -396,6 +401,7 @@ export function showSongPrint(song, offset = 0) {
   }
   const el = printRoot();
   el.className = 'song-print-view is-open';
+  el.removeAttribute('data-print-kind');
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
   el.setAttribute('aria-label', `Print sheet for ${data.title}`);
@@ -436,18 +442,77 @@ export function showSongPrint(song, offset = 0) {
   return el;
 }
 
+function setlistPrintableSongs(songs) {
+  return (Array.isArray(songs) ? songs : []).filter((song) => {
+    if (!song) return false;
+    if (!Array.isArray(song.sections) || !song.sections.length) return false;
+    const data = printDataForSong(song, 0);
+    return data.sections.length > 0 && data.chords.length > 0;
+  });
+}
+
 export function showSetlistPrint(title, songs) {
-  const list = (Array.isArray(songs) ? songs : []).filter(Boolean);
+  const list = setlistPrintableSongs(songs);
   if (!list.length) return null;
-  const el = printView();
+  const existing = document.getElementById('song-print-view');
+  if (!existing || !existing.classList.contains('is-open')) {
+    const active = document.activeElement;
+    printReturnFocus = active && active !== document.body ? active : null;
+  }
+  const el = printRoot();
   const setTitle = String(title || 'My setlist').trim() || 'My setlist';
-  el.innerHTML = `
-    <header class="song-print-setlist-head">
-      <p class="song-print-setlist-label">Setlist</p>
-      <h1 class="song-print-setlist-title">${esc(setTitle)}</h1>
-      <p class="song-print-setlist-count">${list.length} ${list.length === 1 ? 'song' : 'songs'}</p>
-    </header>
-    ${list.map((song) => printSongMarkup(song, 0)).join('')}`;
+  const count = list.length;
+  const dateLabel = `Printed ${new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`;
+  el.className = 'song-print-view is-open';
+  el.setAttribute('data-print-kind', 'setlist');
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  el.setAttribute('aria-label', `Print sheet for ${setTitle}`);
+  el.setAttribute('aria-hidden', 'false');
+  el.setAttribute('tabindex', '-1');
+  el.innerHTML = `${songPrintToolbarMarkup('Back to setlist')}
+    <div class="song-print-scroll">
+      <div class="song-print-paper">
+        <header class="song-print-setlist-head" data-print-setlist-head>
+          <h1 class="song-print-setlist-title" data-print-setlist-title>${esc(setTitle)}</h1>
+          <p class="song-print-setlist-date" data-print-setlist-date>${esc(dateLabel)}</p>
+          <p class="song-print-setlist-count" data-print-setlist-count>${count} ${count === 1 ? 'song' : 'songs'}</p>
+        </header>
+        ${list.map((song, index) => printSongMarkup(song, 0, {
+          position: `Song ${index + 1} of ${count}`,
+          omitMissingTempo: true
+        })).join('')}
+      </div>
+    </div>`;
+  document.body.classList.add('song-print-open');
+  const app = document.querySelector('.app');
+  if (app && 'inert' in app) app.inert = true;
+  if (printKeyHandler) document.removeEventListener('keydown', printKeyHandler);
+  printKeyHandler = (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      hideSongPrint();
+    }
+  };
+  document.addEventListener('keydown', printKeyHandler);
+  const closeBtn = el.querySelector('[data-song-print-close]');
+  const runBtn = el.querySelector('[data-song-print-run]');
+  if (closeBtn) {
+    closeBtn.onclick = (event) => {
+      event.preventDefault();
+      hideSongPrint();
+      if (window.location.hash !== '#/setlist') window.location.hash = '#/setlist';
+    };
+  }
+  if (runBtn) {
+    runBtn.onclick = (event) => {
+      event.preventDefault();
+      window.print();
+    };
+  }
+  if (closeBtn) {
+    try { closeBtn.focus({ preventScroll: true }); } catch { closeBtn.focus(); }
+  }
   return el;
 }
 
@@ -501,15 +566,21 @@ export function bindSongPrint(view, song) {
 }
 
 export function bindSetlistPrint(view, options = {}) {
-  const btn = view.querySelector('[data-setlist-print]');
-  if (!btn) return () => {};
-  const onPrint = () => {
+  if (!view) return () => {};
+  const onClick = (event) => {
+    const btn = event.target && typeof event.target.closest === 'function' ? event.target.closest('[data-setlist-print]') : null;
+    if (!btn || !view.contains(btn) || btn.disabled) return;
+    event.preventDefault();
     const songs = typeof options.getSongs === 'function' ? options.getSongs() : [];
     const title = typeof options.getTitle === 'function' ? options.getTitle() : 'My setlist';
-    if (!Array.isArray(songs) || !songs.length) return;
-    showSetlistPrint(title, songs);
-    window.print();
+    const printed = setlistPrintableSongs(songs);
+    if (!printed.length) return;
+    showSetlistPrint(title, printed);
   };
-  btn.addEventListener('click', onPrint);
-  return () => btn.removeEventListener('click', onPrint);
+  view.addEventListener('click', onClick);
+  return () => {
+    view.removeEventListener('click', onClick);
+    const el = document.getElementById('song-print-view');
+    if (el && el.classList.contains('is-open')) hideSongPrint(false);
+  };
 }

@@ -96,6 +96,9 @@ export function runnerStripMarkup(song) {
       <button type="button" class="btn btn-secondary setlist-runner-btn" data-setlist-skip="${esc(song.id)}">Skip</button>
       <button type="button" class="btn btn-primary setlist-runner-btn" data-setlist-done="${esc(song.id)}">Done, next song</button>
     </div>
+    <div class="setlist-runner-print-row">
+      <button type="button" class="song-export-btn setlist-print-btn" data-setlist-print><span>Print setlist</span></button>
+    </div>
   </section>`;
 }
 

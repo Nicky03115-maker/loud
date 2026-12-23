@@ -6,7 +6,7 @@ import { RIFF_NOTE, SONGS } from '../song-data.js';
 import { V396_DEFS } from '../song-catalog.js';
 import { artistKey, normalizeName, songKey } from '../playlist.js';
 import { store } from '../store.js';
-import { bindRunnerStrip, prepareRunnerForSong, runnerStripMarkup } from '../setlist-runner.js';
+import { bindRunnerStrip, prepareRunnerForSong, runnerStripMarkup, setlistPlan } from '../setlist-runner.js';
 import { chordGrid, detailTopbar, difficultyPips, esc, topbar } from '../ui.js';
 import { CHORD_LIBRARY } from '../chord-library.js';
 import { chordDiagram } from '../diagrams.js';
@@ -15,7 +15,7 @@ import { icon } from '../icons.js';
 import { hasLaneForSong } from '../lane-engine.js';
 import { bindSectionPractice } from '../section-timer.js';
 import { bindSongToolkit, songToolkitMarkup } from '../song-toolkit.js';
-import { bindSongPrint, songExportMarkup } from '../song-print.js';
+import { bindSetlistPrint, bindSongPrint, songExportMarkup } from '../song-print.js';
 import { bindSongNotes, getAllSongNotes, getSongStatusCounts, songNotesMarkup } from '../song-notes.js';
 import { chordChangeTipsMarkup } from '../song-chord-tips.js';
 import { chordHearControlsMarkup, bindChordHearControls, stopHearChord } from '../chord-preview.js';
@@ -4422,6 +4422,10 @@ export function renderSong(view, song, options = {}) {
     if (slot) slot.innerHTML = runnerStripMarkup(song);
   });
   const cleanupRunnerStrip = setMode ? bindRunnerStrip(view, song) : () => {};
+  const cleanupSetlistPrint = setMode ? bindSetlistPrint(view, {
+    getTitle: () => store.getSetlist().name,
+    getSongs: () => setlistPlan().items
+  }) : () => {};
   const cleanupBigChords = bindBigChords(view);
   const playAlongBtn = view.querySelector('[data-song-play-along-open]');
   const playAlongPanel = view.querySelector('[data-song-play-along-panel]');
@@ -4605,6 +4609,7 @@ export function renderSong(view, song, options = {}) {
     cleanupSongToolkit();
     cleanupSongMarks();
     cleanupRunnerStrip();
+    cleanupSetlistPrint();
     cleanupBigChords();
     undo.destroy();
   };

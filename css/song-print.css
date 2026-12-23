@@ -56,6 +56,24 @@
   width: 100%;
 }
 
+.setlist-print-hint {
+  margin: 6px 0 8px;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+}
+
+.setlist-print-hint[hidden] {
+  display: none !important;
+}
+
+.setlist-runner-print-row {
+  margin-top: 10px;
+}
+
 /* Screen preview sheet. Hidden until Print this song opens it. */
 .song-print-view {
   display: none;
@@ -211,6 +229,8 @@ body.song-print-open {
   margin: 0 0 6mm;
   padding: 0 0 4mm;
   border-bottom: 2px solid #000;
+  break-inside: avoid;
+  page-break-inside: avoid;
   break-after: avoid;
   page-break-after: avoid;
 }
@@ -234,6 +254,14 @@ body.song-print-open {
   overflow-wrap: anywhere;
 }
 
+.song-print-view .song-print-setlist-date {
+  margin: 0 0 0.6mm;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 10pt;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
 .song-print-view .song-print-setlist-count {
   margin: 0;
   font-family: Arial, Helvetica, sans-serif;
@@ -245,6 +273,19 @@ body.song-print-open {
   margin: 0 0 3.5mm;
   padding: 0 0 3mm;
   border-bottom: 2px solid #000;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+.song-print-view .song-print-position {
+  margin: 0 0 1.5mm;
+  color: #000;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 9pt;
+  font-weight: 700;
+  line-height: 1.15;
   break-after: avoid;
   page-break-after: avoid;
 }
@@ -576,6 +617,12 @@ body.song-print-open {
 
   html body #song-print-view .song-print-chord-easy {
     font-size: 6.4pt;
+  }
+
+  html body #song-print-view[data-print-kind='setlist'] .song-print-chord-easy {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
   }
 
   html body #song-print-view .song-print-bar {
