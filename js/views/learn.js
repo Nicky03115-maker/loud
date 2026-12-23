@@ -422,7 +422,16 @@ export function renderLearn(view) {
       <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
     </a>
 
-    <a class="trainer-tools-link" href="#/progressions" data-learn-prog-open data-learn-progression-builder-link>
+    <a class="trainer-tools-link prog-trainer-link" href="#/learn/progressions" data-learn-progression-trainer-link>
+      <span class="trainer-tools-icon" aria-hidden="true">${icon('metro')}</span>
+      <span class="trainer-tools-copy">
+        <strong>Chord Progression Trainer</strong>
+        <span>Practice common rock loops with a steady click, four-beat count-in and two beats per chord.</span>
+      </span>
+      <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+
+    <a class="trainer-tools-link" href="#/progression-builder" data-learn-prog-open data-learn-progression-builder-link>
       <span class="trainer-tools-icon" aria-hidden="true">${icon('grid')}</span>
       <span class="trainer-tools-copy">
         <strong>Chord Progression Builder</strong>
@@ -614,6 +623,7 @@ export function renderLearn(view) {
           <div><dt>Rhythm Tap</dt><dd>Pick a strumming pattern and a speed from 50 to 120 BPM. Tap the big pad on each D or U for 8 bars. A drum bar counts you in. The app scores each tap as on time, close, early or late and saves your best score for each pattern and speed. No guitar or microphone is needed.</dd></div>
           <div><dt>Ear Training</dt><dd>Hear one chord, then tap its name. Pick 3, 4 or 6 choices, and pick all known chords, only chords you marked as known, or all chords in the app. Tap Play again to hear the chord. After each answer you see right or wrong, the chord name, its easy diagram and the finger labels T, 1, 2, 3 and 4. Tap Hear it again to listen once more. A session tally shows right out of tried and the last 10 answers as green or red dots. Settings save on this phone. No guitar or microphone is needed.</dd></div>
           <div><dt>Chords by Ear</dt><dd>Five short listening levels to help you spot chords in songs. Start with Em or Am, then try major or minor, open chords, power chords and up or down. Each round has 10 questions. Tap Replay to hear the chord again. After a wrong answer, tap Play both to compare the chords. Best scores save for every level on this phone. No guitar or microphone is needed.</dd></div>
+          <div><dt>Chord Progression Trainer</dt><dd>Pick a common rock loop, such as Em and C, G D Em C or 12-bar blues in A. Tap Start for a four-beat count-in, then each chord gets one bar with a steady click. Set the tempo from 50 to 120 BPM in 5 BPM steps, turn on Two beats per chord to change faster, or turn Count-in off. Your last loop, tempo and beats per chord save on this phone. Chords only. No lyrics and no microphone.</dd></div>
           <div><dt>Chord Progression Builder</dt><dd>Pick a key and a style: Punk, Rock, Metal, Ballad or Blues. See four chord cards with diagrams and roman numerals. Tap Hear it to play the loop, or Shuffle for another progression in the same key and style. Left-handed diagrams follow your setting in Me. Chords only. No lyrics and no microphone.</dd></div>
           <div><dt>Practice Timer</dt><dd>Pick 5, 10, 15 or 20 minutes, or pick Open to count up. Tap Start, Pause, Resume or Finish. The timer keeps counting if your phone locks or the tab is hidden. Finish saves the session on this phone, rounded to the nearest minute. A session under 1 minute is not saved. No microphone is needed.</dd></div>
           <div><dt>Finger Warm-Ups</dt><dd>One guided warm-up for small hands: 5 steps, 30 seconds each, with a countdown and no sound. You strum with your left hand and fret with your right hand. No guitar or microphone is needed.</dd></div>

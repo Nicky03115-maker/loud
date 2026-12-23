@@ -3504,8 +3504,19 @@ html[data-theme='contrast'] .ear-page .ear-answer.is-wrong {
 /* Rock Progressions (#/progressions)                                 */
 /* ------------------------------------------------------------------ */
 
+.prog-page {
+  min-width: 0;
+}
+
 .prog-head .page-title {
   overflow-wrap: anywhere;
+}
+
+.prog-stage-head .tag {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
 }
 
 .prog-lefty-note {
@@ -3623,7 +3634,7 @@ html[data-theme='contrast'] .ear-page .ear-answer.is-wrong {
 
 .prog-chords {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--prog-cols, 4), minmax(0, 1fr));
   gap: 6px;
   align-items: stretch;
   margin-top: 10px;
@@ -3640,13 +3651,19 @@ html[data-theme='contrast'] .ear-page .ear-answer.is-wrong {
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--card);
-  transition: border-color 0.12s ease, background-color 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
+  opacity: 1;
+  transition: border-color 0.12s ease, background-color 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease, opacity 0.12s ease;
+}
+
+.prog-chord.is-dim {
+  opacity: 0.42;
 }
 
 .prog-chord.is-active {
   border-color: var(--orange);
   background: var(--accent-soft);
   box-shadow: 0 0 0 2px var(--accent-line), 0 6px 18px var(--accent-soft);
+  opacity: 1;
   transform: translateY(-2px);
 }
 
@@ -3656,10 +3673,21 @@ html[data-theme='contrast'] .ear-page .ear-answer.is-wrong {
   margin: 0;
   color: var(--ink);
   font-family: var(--font-display);
-  font-size: clamp(20px, 5.8vw, 27px);
+  font-size: clamp(24px, 6.2vw, 32px);
   font-weight: 800;
   line-height: 1;
   letter-spacing: 0.01em;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.prog-chord-full {
+  display: block;
+  max-width: 100%;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.15;
   text-align: center;
   overflow-wrap: anywhere;
 }
@@ -3701,14 +3729,16 @@ html[data-theme='contrast'] .ear-page .ear-answer.is-wrong {
 }
 
 .prog-beats {
-  display: grid;
+  display: flex;
   flex: 1 1 auto;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
+  min-width: 0;
 }
 
 .prog-beat {
   display: grid;
+  flex: 1 1 0;
+  min-width: 0;
   place-items: center;
   height: 30px;
   border: 1px solid var(--line);
@@ -3833,9 +3863,11 @@ html[data-theme='contrast'] .ear-page .ear-answer.is-wrong {
   font-weight: 600;
   line-height: 1.35;
   text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .prog-play {
+  min-height: 48px;
   margin-top: 0;
 }
 
@@ -3845,9 +3877,96 @@ html[data-theme='contrast'] .ear-page .ear-answer.is-wrong {
   margin-top: 14px;
 }
 
+.prog-tempo {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.prog-tempo-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 8px;
+}
+
+.prog-step-btn {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  min-width: 48px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--card-2);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+}
+
+.prog-step-btn:active:not(:disabled) {
+  background: var(--accent-soft);
+  transform: translateY(1px);
+}
+
+.prog-step-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.prog-bpm-readout {
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.prog-bpm-readout strong {
+  color: var(--ink);
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
 .prog-speed {
   display: block;
   min-width: 0;
+}
+
+.prog-speed .range {
+  width: 100%;
+  min-height: 44px;
+}
+
+.prog-switches {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.switch-row.prog-switch-row {
+  min-height: 48px;
+  margin: 0;
+  padding: 8px 0;
+  gap: 10px;
+}
+
+.prog-finger-legend {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
 }
 
 .prog-control-head {
@@ -3898,8 +4017,10 @@ html[data-theme='contrast'] .ear-page .ear-answer.is-wrong {
 .prog-song-link {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 1px;
   min-width: 0;
+  min-height: 44px;
   padding: 9px 11px;
   border: 1px solid var(--line);
   border-radius: 13px;
@@ -4026,6 +4147,7 @@ html[data-theme='contrast'] .ear-page .ear-answer.is-wrong {
   gap: 10px;
   width: 100%;
   min-width: 0;
+  min-height: 48px;
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -4093,13 +4215,15 @@ html[data-theme='contrast'] .ear-page .ear-answer.is-wrong {
 }
 
 .prog-pick-chords {
+  max-width: 100%;
   color: var(--orange-hot, var(--orange));
   font-family: var(--font-display);
   font-size: 15px;
   font-weight: 800;
-  line-height: 1.05;
+  line-height: 1.2;
   letter-spacing: 0.03em;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .prog-pick-note {
@@ -4116,6 +4240,14 @@ html[data-theme='contrast'] .prog-diagram .fret-string {
 
 html[data-theme='contrast'] .prog-diagram .fret-finger {
   fill: #ffffff;
+}
+
+html[data-theme='contrast'] .prog-chord.is-dim {
+  opacity: 0.62;
+}
+
+html[data-theme='contrast'] .prog-chord.is-active {
+  border-width: 2px;
 }
 
 @media (max-width: 359px) {
@@ -4144,7 +4276,16 @@ html[data-theme='contrast'] .prog-diagram .fret-finger {
   }
 
   .prog-chord-name {
-    font-size: 26px;
+    font-size: 28px;
+  }
+
+  .prog-tempo-row {
+    grid-template-columns: 48px minmax(0, 1fr) 48px;
+    gap: 6px;
+  }
+
+  .prog-bpm-readout strong {
+    font-size: 27px;
   }
 
   .prog-diagram {
@@ -4191,7 +4332,8 @@ html[data-theme='contrast'] .prog-diagram .fret-finger {
   .prog-pick,
   .prog-song-link,
   .prog-beat,
-  .prog-arrow {
+  .prog-arrow,
+  .prog-step-btn {
     transition: none;
   }
 }

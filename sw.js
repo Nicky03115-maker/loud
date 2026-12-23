@@ -90,7 +90,8 @@
 // v425 adds a Barre Chord Helper at #/barre-help for small hands: F, Bm, Bb, F#m and C#m one at a time, with tips, buzz fixes, a ring check, easy versions and linked songs.
 // v431 adds a setlist practice runner: top strip with Skip and Done, next song, plain summary, continue point and links from setlist, Today and Me.
 // v432 adds 100 new rock songs in song batch 173 (song expansion 175).
-const CACHE_VERSION = 'loud-shell-v432';
+// v433 improves the chord progression trainer at #/learn/progressions: common rock loops, tempo 50 to 120 in 5 BPM steps, four-beat count-in, two beats per chord and saved settings.
+const CACHE_VERSION = 'loud-shell-v433';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

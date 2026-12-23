@@ -132,6 +132,15 @@ export function renderChordChanges(view, options = {}) {
         <p class="cc-target-line" data-cc-target>${esc(CHORD_CHANGES_TARGET_LINE)}</p>
       </header>
 
+      <a class="trainer-tools-link cc-prog-link" href="#/learn/progressions" data-cc-progression-trainer-link>
+        <span class="trainer-tools-icon" aria-hidden="true">${icon('metro')}</span>
+        <span class="trainer-tools-copy">
+          <strong>Chord Progression Trainer</strong>
+          <span>Practice Em and C, G D Em C and 12-bar blues with a steady click and a count-in.</span>
+        </span>
+        <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+      </a>
+
       <section class="sheet cc-picker-card" aria-labelledby="cc-picker-title" data-cc-picker>
         <div class="section-head">
           <div>

@@ -106,6 +106,9 @@ function parseRoute() {
   if (section === 'progressions' || (section === 'learn' && parts[1] === 'progressions')) {
     return { name: 'progressions', tab: 'learn' };
   }
+  if (section === 'progression-builder' || (section === 'learn' && parts[1] === 'progression-builder')) {
+    return { name: 'progressionBuilder', tab: 'learn' };
+  }
   if (section === 'practice-timer' || (section === 'learn' && parts[1] === 'practice-timer')) {
     return { name: 'practiceTimer', tab: 'learn' };
   }
@@ -260,6 +263,11 @@ async function renderRoute() {
     assignedCleanup = renderChordsByEar(view);
     title = 'Chords by Ear';
   } else if (route.name === 'progressions') {
+    const [{ renderProgressions }] = await loadRoute('./views/progressions.js');
+    if (stale()) return;
+    assignedCleanup = renderProgressions(view);
+    title = 'Chord Progression Trainer';
+  } else if (route.name === 'progressionBuilder') {
     const [{ renderProgressionBuilder }] = await loadRoute('./views/progression-builder.js');
     if (stale()) return;
     assignedCleanup = renderProgressionBuilder(view);

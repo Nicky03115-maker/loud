@@ -1,5 +1,5 @@
-// Rock Progressions: pick a famous chord loop, see the chords, and play along.
-// Uses the shared metronome click. No guitar and no microphone are needed.
+// Chord Progression Trainer (#/learn/progressions): pick a common rock loop,
+// see one chord per bar, and keep a steady click. Chords only.
 
 import { getSong } from '../song-data.js';
 import { store } from '../store.js';
@@ -8,14 +8,12 @@ import { icon } from '../icons.js';
 import { playClick } from '../metronome.js';
 import { drumGuideFor, scheduleDrumBeat } from '../drum-beat.js';
 import { chordDiagram } from '../diagrams.js';
-import { trainerChordByName } from '../chord-trainer.js';
+import { CHORD_LIBRARY } from '../chord-library.js';
 import {
-  COUNT_IN_BEATS,
   STRUM_PATTERNS,
   strokeSymbol
 } from '../strumming-patterns.js';
 import {
-  PROG_BEATS,
   PROG_BPM,
   PROG_COUNT_IN,
   PROG_PATTERN_IDS,
@@ -25,21 +23,49 @@ import {
 const PROG_PATTERNS = PROG_PATTERN_IDS
   .map((id) => STRUM_PATTERNS.find((pattern) => pattern.id === id))
   .filter(Boolean);
+const CHORD_BY_NAME = new Map(CHORD_LIBRARY.map((chord) => [chord.name, chord]));
 
 function pad(number) {
   return String(number).padStart(2, '0');
 }
 
-function progressionListMarkup() {
+function clampBpm(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return PROG_BPM.default;
+  const stepped = Math.round(number / PROG_BPM.step) * PROG_BPM.step;
+  return Math.min(PROG_BPM.max, Math.max(PROG_BPM.min, stepped));
+}
+
+function chordShapeFor(name) {
+  const chord = CHORD_BY_NAME.get(name) || null;
+  const shapes = chord && Array.isArray(chord.shapes) ? chord.shapes : [];
+  const shape = shapes.find((item) => item.isEasy)
+    || shapes.find((item) => item.label === 'Easy')
+    || shapes[0]
+    || null;
+  return {
+    chord,
+    shape,
+    label: shape ? (shape.isEasy ? 'Easy shape' : (shape.label || 'Shape')) : 'Shape'
+  };
+}
+
+function leftyMessage(leftHanded) {
+  return leftHanded
+    ? 'You play left-handed. The chord diagrams are mirrored for you.'
+    : 'You play right-handed. The chord diagrams are shown the right-handed way. Change this in Me.';
+}
+
+function progressionListMarkup(selectedProgression) {
   return PROGRESSIONS.map((progression, index) => `
-    <button type="button" class="prog-pick${index === 0 ? ' is-active' : ''}" data-prog-pick="${index}" aria-pressed="${index === 0 ? 'true' : 'false'}">
+    <button type="button" class="prog-pick${index === selectedProgression ? ' is-active' : ''}" data-prog-pick="${index}" data-prog-id="${esc(progression.id)}" data-prog-roman="${esc(progression.roman || '')}" aria-pressed="${index === selectedProgression ? 'true' : 'false'}">
       <span class="prog-pick-num" aria-hidden="true">${pad(index + 1)}</span>
       <span class="prog-pick-copy">
         <span class="prog-pick-top">
           <strong class="prog-pick-name">${esc(progression.name)}</strong>
           <span class="prog-pick-chords">${esc(progression.chords.join(' · '))}</span>
         </span>
-        <span class="prog-pick-note">${esc(progression.note)}</span>
+        <span class="prog-pick-note">${esc(`${progression.roman ? `${progression.roman}. ` : ''}${progression.note}`)}</span>
       </span>
     </button>`).join('');
 }
@@ -57,19 +83,15 @@ function arrowsMarkup(pattern) {
     <span class="prog-arrow${stroke === 'rest' ? ' is-rest' : ''}" data-prog-arrow="${index}" data-stroke="${stroke}" aria-hidden="true">${strokeSymbol(stroke)}</span>`).join('');
 }
 
-function chordShapeFor(name) {
-  const quick = trainerChordByName(name);
-  return quick && quick.name === name && quick.diagram ? quick.diagram : null;
-}
-
 function chordsMarkup(progression) {
   return progression.chords.map((name, index) => {
-    const shape = chordShapeFor(name);
-    const diagram = shape ? chordDiagram(shape) : '';
+    const info = chordShapeFor(name);
+    const diagram = info.shape ? chordDiagram(info.shape.diagram) : '';
     return `
-      <article class="prog-chord" data-prog-chord="${index}" data-chord="${esc(name)}" aria-label="Chord ${index + 1}: ${esc(name)}">
+      <article class="prog-chord" data-prog-chord="${index}" data-prog-bar="${index + 1}" data-chord="${esc(name)}" data-prog-shape="${esc(info.label)}" aria-label="Bar ${index + 1}: ${esc(name)}">
         <strong class="prog-chord-name" data-prog-chord-name>${esc(name)}</strong>
         <div class="prog-diagram" data-prog-diagram>${diagram}</div>
+        <span class="prog-chord-full">${esc(info.label)}</span>
       </article>`;
   }).join('');
 }
@@ -88,31 +110,31 @@ function songsMarkup(progression) {
     </div>`;
 }
 
-function leftyNoteMarkup() {
-  const leftHanded = store.getLeftHanded();
-  const message = leftHanded
-    ? 'You play left-handed. The chord diagrams are mirrored for you.'
-    : 'You play right-handed. The chord diagrams are shown the right-handed way. Change this in Me.';
-  return `
-    <p class="prog-lefty-note" data-prog-lefty-note>
-      <span class="prog-lefty-icon" aria-hidden="true">${icon('info')}</span>
-      <span>${message}</span>
-    </p>`;
-}
-
-function beatsMarkup() {
-  return Array.from({ length: PROG_BEATS }, (_, index) => {
+function beatsMarkup(count) {
+  return Array.from({ length: count }, (_, index) => {
     const beat = index + 1;
     return `<span class="prog-beat" data-prog-beat="${beat}" aria-label="Beat ${beat}">${beat}</span>`;
   }).join('');
 }
 
+function gridCols(count) {
+  if (count <= 2) return count;
+  if (count === 3) return 3;
+  if (count > 4) return 3;
+  return 4;
+}
+
 export function renderProgressions(view) {
-  let selectedProgression = 0;
+  const saved = store.getProgressionTrainerSettings();
+  const savedIndex = saved ? PROGRESSIONS.findIndex((progression) => progression.id === saved.id) : -1;
+  let selectedProgression = savedIndex >= 0 ? savedIndex : 0;
   let selectedPattern = 0;
-  let bpm = PROG_BPM.default;
+  let bpm = clampBpm(saved && saved.bpm !== undefined ? saved.bpm : PROG_BPM.default);
+  let beatsPerChord = saved && Number(saved.beatsPerChord) === 2 ? 2 : 4;
+  let countInOn = true;
   let clickOn = true;
   let drumOn = store.getDrumBeatOn();
+  let leftHanded = store.getLeftHanded();
   let playing = false;
   let phase = 'idle';
   let ctx = null;
@@ -124,20 +146,38 @@ export function renderProgressions(view) {
   let globalStep = 0;
   let chordCards = [];
   let arrowEls = [];
+  let beatEls = [];
   const visualTimers = new Set();
 
   view.innerHTML = `
     ${detailTopbar('#/learn', 'Learn', `<span class="tag tag-yellow">${icon('bolt')} No guitar needed</span>`)}
     <div class="prog-page" data-prog-page>
       <header class="page-head prog-head">
-        <p class="eyebrow">Rock Progressions</p>
-        <h1 class="page-title">Play real <span class="hero-hot">chord loops.</span></h1>
-        <p class="page-lede">Pick a famous progression and play along. One chord per bar. Four clicks count you in. No guitar or microphone needed.</p>
+        <p class="eyebrow">Chord Progression Trainer</p>
+        <h1 class="page-title">Keep the beat. <span class="hero-hot">Change chords.</span></h1>
+        <p class="page-lede">Pick a common progression. One bar per chord, a steady click, four beats to count you in, and clear chord shapes for small hands. Chords only. No singing.</p>
       </header>
 
-      ${leftyNoteMarkup()}
+      <p class="prog-lefty-note" data-prog-lefty-banner>
+        <span class="prog-lefty-icon" aria-hidden="true">${icon('info')}</span>
+        <span data-prog-lefty-note>${esc(leftyMessage(leftHanded))}</span>
+      </p>
 
-      <section class="sheet prog-stage" data-prog-stage data-phase="idle" data-bpm="${PROG_BPM.default}" data-progression="${PROGRESSIONS[0].id}" aria-labelledby="prog-current-name">
+      <section class="sheet prog-list-card" aria-labelledby="prog-list-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Step 1 · Pick a progression</p>
+            <h2 id="prog-list-title">Common rock loops</h2>
+          </div>
+          <span class="tag tag-ghost">${PROGRESSIONS.length} progressions</span>
+        </div>
+        <p class="section-copy">Start at the top with the two-chord loops. Each bar shows one chord and its easy shape.</p>
+        <div class="prog-list" data-prog-list role="group" aria-label="Chord progressions">
+          ${progressionListMarkup(selectedProgression)}
+        </div>
+      </section>
+
+      <section class="sheet prog-stage" data-prog-stage data-phase="idle" data-bpm="${bpm}" data-progression="${esc(PROGRESSIONS[selectedProgression].id)}" data-prog-bars="${PROGRESSIONS[selectedProgression].chords.length}" data-prog-beats-per-chord="${beatsPerChord}" data-prog-countin-on="${countInOn ? 'true' : 'false'}" aria-labelledby="prog-current-name">
         <div class="section-head prog-stage-head">
           <div>
             <p class="eyebrow" data-prog-position>Progression 1 of ${PROGRESSIONS.length}</p>
@@ -161,8 +201,8 @@ export function renderProgressions(view) {
 
           <div class="prog-beat-row">
             <span class="prog-beat-label" aria-hidden="true">Beats</span>
-            <div class="prog-beats" data-prog-beats role="group" aria-label="Beats in the bar">
-              ${beatsMarkup()}
+            <div class="prog-beats" data-prog-beats role="group" aria-label="Beats for each chord">
+              ${beatsMarkup(beatsPerChord)}
             </div>
           </div>
 
@@ -178,22 +218,51 @@ export function renderProgressions(view) {
           </div>
         </div>
 
-        <p class="prog-status" data-prog-status role="status" aria-live="polite">Ready. Tap Play to start.</p>
-        <button type="button" class="btn btn-primary btn-block prog-play" data-prog-play aria-pressed="false">
-          <span class="toggle-icon toggle-play" aria-hidden="true"></span> Play
+        <p class="prog-status" data-prog-status role="status" aria-live="polite">Ready. Tap Start to play.</p>
+        <button type="button" class="btn btn-primary btn-block prog-play" data-prog-play data-prog-start-stop aria-pressed="false">
+          <span class="toggle-icon toggle-play" aria-hidden="true"></span> Start
         </button>
 
         <div class="prog-controls">
-          <label class="prog-speed">
-            <span class="prog-control-head">
-              <span class="eyebrow">Speed</span>
-              <strong><span data-prog-bpm>${PROG_BPM.default}</span> BPM</strong>
-            </span>
-            <input class="range" type="range" min="${PROG_BPM.min}" max="${PROG_BPM.max}" step="1" value="${PROG_BPM.default}" data-prog-speed aria-label="Speed, ${PROG_BPM.min} to ${PROG_BPM.max} beats per minute">
-            <span class="range-ends" aria-hidden="true"><span>${PROG_BPM.min} · Slow</span><span>${PROG_BPM.max} · Fast</span></span>
-          </label>
-          <div class="drum-controls prog-drum-controls" data-prog-audio-controls>
-            <label class="switch-row drum-switch-row" for="prog-click-switch">
+          <div class="prog-tempo">
+            <span class="eyebrow">Tempo</span>
+            <div class="prog-tempo-row">
+              <button type="button" class="prog-step-btn" data-prog-minus aria-label="Slower, 5 BPM less">−</button>
+              <span class="prog-bpm-readout" data-prog-bpm-readout role="status" aria-live="polite"><strong data-prog-bpm>${bpm}</strong> BPM</span>
+              <button type="button" class="prog-step-btn" data-prog-plus aria-label="Faster, 5 BPM more">+</button>
+            </div>
+            <label class="prog-speed">
+              <input class="range" type="range" min="${PROG_BPM.min}" max="${PROG_BPM.max}" step="${PROG_BPM.step}" value="${bpm}" data-prog-speed aria-label="Tempo, ${PROG_BPM.min} to ${PROG_BPM.max} beats per minute">
+              <span class="range-ends" aria-hidden="true"><span>${PROG_BPM.min} · Slow</span><span>${PROG_BPM.max} · Fast</span></span>
+            </label>
+          </div>
+
+          <div class="prog-switches">
+            <label class="switch-row prog-switch-row" for="prog-countin-switch">
+              <span class="switch-copy">
+                <span class="switch-title">Count-in</span>
+                <span class="switch-sub">Four clicks before the loop starts.</span>
+              </span>
+              <input id="prog-countin-switch" type="checkbox" role="switch" data-prog-countin-toggle checked>
+              <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+            </label>
+            <label class="switch-row prog-switch-row" for="prog-two-beats-switch">
+              <span class="switch-copy">
+                <span class="switch-title">Two beats per chord</span>
+                <span class="switch-sub">Change chords faster without raising the tempo.</span>
+              </span>
+              <input id="prog-two-beats-switch" type="checkbox" role="switch" data-prog-two-beats${beatsPerChord === 2 ? ' checked' : ''}>
+              <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+            </label>
+            <label class="switch-row prog-switch-row" for="prog-lefty-switch">
+              <span class="switch-copy">
+                <span class="switch-title">Left-handed diagrams</span>
+                <span class="switch-sub">Mirror every chord diagram for left-handed play.</span>
+              </span>
+              <input id="prog-lefty-switch" type="checkbox" role="switch" data-prog-lefty${leftHanded ? ' checked' : ''}>
+              <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+            </label>
+            <label class="switch-row prog-switch-row" for="prog-click-switch">
               <span class="switch-copy">
                 <span class="switch-title">Metronome click</span>
                 <span class="switch-sub">Click on each beat. Count-in stays click only.</span>
@@ -201,7 +270,7 @@ export function renderProgressions(view) {
               <input id="prog-click-switch" type="checkbox" role="switch" data-prog-click checked>
               <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
             </label>
-            <label class="switch-row drum-switch-row" for="prog-drum-switch">
+            <label class="switch-row prog-switch-row" for="prog-drum-switch">
               <span class="switch-copy">
                 <span class="switch-title">Drum beat</span>
                 <span class="switch-sub">A built-in rock beat. Starts after the count-in.</span>
@@ -209,8 +278,10 @@ export function renderProgressions(view) {
               <input id="prog-drum-switch" type="checkbox" role="switch" data-prog-drums${drumOn ? ' checked' : ''}>
               <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
             </label>
-            <p class="drum-guide" data-prog-drum-guide>${esc(drumGuideFor('4/4'))}</p>
           </div>
+
+          <p class="drum-guide" data-prog-drum-guide>${esc(drumGuideFor('4/4'))}</p>
+          <p class="prog-finger-legend">Finger marks: T thumb · 1 index · 2 middle · 3 ring · 4 pinky. All shapes are the easy library shapes.</p>
         </div>
         <p class="fineprint prog-hint" data-prog-hint></p>
         <div class="prog-songs" data-prog-songs hidden></div>
@@ -219,7 +290,7 @@ export function renderProgressions(view) {
       <section class="sheet prog-pattern-card" aria-labelledby="prog-pattern-title">
         <div class="section-head">
           <div>
-            <p class="eyebrow">Strum pattern</p>
+            <p class="eyebrow">Optional · Strum pattern</p>
             <h2 id="prog-pattern-title">Pick a strum</h2>
           </div>
           <span class="tag tag-ghost">${PROG_PATTERNS.length} patterns</span>
@@ -235,20 +306,6 @@ export function renderProgressions(view) {
           <span><b>·</b> rest</span>
         </p>
       </section>
-
-      <section class="sheet prog-list-card" aria-labelledby="prog-list-title">
-        <div class="section-head">
-          <div>
-            <p class="eyebrow">Progression list</p>
-            <h2 id="prog-list-title">Pick a progression</h2>
-          </div>
-          <span class="tag tag-ghost">${PROGRESSIONS.length} progressions</span>
-        </div>
-        <p class="section-copy">Start at the top. They get a little harder as you go down.</p>
-        <div class="prog-list" data-prog-list role="group" aria-label="Rock progressions">
-          ${progressionListMarkup()}
-        </div>
-      </section>
     </div>`;
 
   const stage = view.querySelector('[data-prog-stage]');
@@ -257,8 +314,8 @@ export function renderProgressions(view) {
   const chordsLabelEl = view.querySelector('[data-prog-chords-label]');
   const noteEl = view.querySelector('[data-prog-note]');
   const chordsEl = view.querySelector('[data-prog-chords]');
+  const beatsEl = view.querySelector('[data-prog-beats]');
   const countDots = Array.from(view.querySelectorAll('[data-prog-count-dot]'));
-  const beatEls = Array.from(view.querySelectorAll('[data-prog-beat]'));
   const followEl = view.querySelector('[data-prog-follow]');
   const followChordEl = view.querySelector('[data-prog-follow-chord]');
   const followCopyEl = view.querySelector('[data-prog-follow-copy]');
@@ -266,9 +323,15 @@ export function renderProgressions(view) {
   const statusEl = view.querySelector('[data-prog-status]');
   const playBtn = view.querySelector('[data-prog-play]');
   const speedInput = view.querySelector('[data-prog-speed]');
+  const bpmEl = view.querySelector('[data-prog-bpm]');
+  const minusBtn = view.querySelector('[data-prog-minus]');
+  const plusBtn = view.querySelector('[data-prog-plus]');
+  const countInInput = view.querySelector('[data-prog-countin-toggle]');
+  const twoBeatsInput = view.querySelector('[data-prog-two-beats]');
+  const leftyInput = view.querySelector('[data-prog-lefty]');
+  const leftyNoteEl = view.querySelector('[data-prog-lefty-note]');
   const clickInput = view.querySelector('[data-prog-click]');
   const drumInput = view.querySelector('[data-prog-drums]');
-  const bpmEl = view.querySelector('[data-prog-bpm]');
   const hintEl = view.querySelector('[data-prog-hint]');
   const songsEl = view.querySelector('[data-prog-songs]');
   const patternListEl = view.querySelector('[data-prog-pattern-list]');
@@ -285,9 +348,102 @@ export function renderProgressions(view) {
     return PROG_PATTERNS[selectedPattern] || PROG_PATTERNS[0];
   }
 
+  function saveSettings() {
+    store.setProgressionTrainerSettings({
+      id: currentProgression().id,
+      bpm,
+      beatsPerChord
+    });
+  }
+
+  function refreshHint() {
+    if (!store.getSoundOn()) {
+      hintEl.textContent = 'Sound is off in Me. The chords still move, but clicks and drums are off.';
+      return;
+    }
+    if (!clickOn && !drumOn) {
+      hintEl.textContent = 'Clicks and drums are off. The chords still move with no sound.';
+      return;
+    }
+    if (!countInOn) {
+      hintEl.textContent = clickOn && drumOn
+        ? `Count-in is off. Each chord gets ${beatsPerChord} beats with the drum beat.`
+        : `Count-in is off. Each chord gets ${beatsPerChord} beats.`;
+      return;
+    }
+    if (!clickOn && drumOn) {
+      hintEl.textContent = `Count-in: ${PROG_COUNT_IN} silent beats. Then each chord gets ${beatsPerChord} beats with the drum beat.`;
+      return;
+    }
+    if (clickOn && drumOn) {
+      hintEl.textContent = `Count-in: ${PROG_COUNT_IN} clicks. Then each chord gets ${beatsPerChord} beats with the drum beat.`;
+      return;
+    }
+    hintEl.textContent = `Count-in: ${PROG_COUNT_IN} clicks. Then each chord gets ${beatsPerChord} beats.`;
+  }
+
+  function paintPicked() {
+    pickButtons.forEach((button) => {
+      const on = Number(button.dataset.progPick) === selectedProgression;
+      button.classList.toggle('is-active', on);
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function paintPickedPattern() {
+    patternButtons.forEach((button) => {
+      const on = Number(button.dataset.progPattern) === selectedPattern;
+      button.classList.toggle('is-active', on);
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function refreshPlayingStatus() {
+    if (!playing) return;
+    const progression = currentProgression();
+    if (stage.dataset.phase === 'countin') {
+      const count = Number(stage.dataset.countin || 0);
+      statusEl.textContent = count > 0
+        ? `Count-in, beat ${count} of ${PROG_COUNT_IN}`
+        : `Get ready. Count-in: ${PROG_COUNT_IN} clicks.`;
+      return;
+    }
+    const chordIndex = Math.max(0, Math.min(progression.chords.length - 1, Number(stage.dataset.chordIndex || 0)));
+    const chord = progression.chords[chordIndex];
+    statusEl.textContent = `Playing, bar ${chordIndex + 1} of ${progression.chords.length}: ${chord}, ${bpm} BPM`;
+  }
+
+  function updateTempoUi() {
+    bpmEl.textContent = String(bpm);
+    if (speedInput) {
+      speedInput.value = String(bpm);
+      const fill = ((bpm - PROG_BPM.min) / (PROG_BPM.max - PROG_BPM.min)) * 100;
+      speedInput.style.setProperty('--fill', `${fill}%`);
+      speedInput.setAttribute('aria-valuetext', `${bpm} beats per minute`);
+    }
+    if (minusBtn) minusBtn.disabled = bpm <= PROG_BPM.min;
+    if (plusBtn) plusBtn.disabled = bpm >= PROG_BPM.max;
+    stage.dataset.bpm = String(bpm);
+  }
+
+  function setBpm(value, persist = false) {
+    bpm = clampBpm(value);
+    updateTempoUi();
+    if (persist) saveSettings();
+    refreshPlayingStatus();
+  }
+
+  function renderBeats(count) {
+    if (!beatsEl) return;
+    beatsEl.innerHTML = beatsMarkup(count);
+    beatEls = Array.from(beatsEl.querySelectorAll('[data-prog-beat]'));
+    beatsEl.setAttribute('aria-label', `${count} ${count === 1 ? 'beat' : 'beats'} for each chord`);
+  }
+
   function clearActive() {
     chordCards.forEach((card) => {
       card.classList.remove('is-active');
+      card.classList.remove('is-dim');
       card.removeAttribute('aria-current');
     });
     arrowEls.forEach((el) => el.classList.remove('is-on'));
@@ -315,63 +471,16 @@ export function renderProgressions(view) {
     playBtn.classList.toggle('btn-stop', playing);
     playBtn.innerHTML = playing
       ? '<span class="toggle-icon" aria-hidden="true"><span></span><span></span></span> Stop'
-      : '<span class="toggle-icon toggle-play" aria-hidden="true"></span> Play';
-    playBtn.setAttribute('aria-label', playing ? `Stop ${currentProgression().name}` : `Play ${currentProgression().name}`);
-  }
-
-  function setBpm(value) {
-    const number = Math.round(Number(value));
-    const safe = Number.isFinite(number) ? number : PROG_BPM.default;
-    bpm = Math.min(PROG_BPM.max, Math.max(PROG_BPM.min, safe));
-    speedInput.value = String(bpm);
-    const fill = ((bpm - PROG_BPM.min) / (PROG_BPM.max - PROG_BPM.min)) * 100;
-    speedInput.style.setProperty('--fill', `${fill}%`);
-    speedInput.setAttribute('aria-valuetext', `${bpm} beats per minute`);
-    bpmEl.textContent = String(bpm);
-    stage.dataset.bpm = String(bpm);
-  }
-
-  function updateHint() {
-    if (!store.getSoundOn()) {
-      hintEl.textContent = 'Sound is off in Me. The chords still move, but clicks and drums are off.';
-      return;
-    }
-    if (!clickOn && !drumOn) {
-      hintEl.textContent = 'Clicks and drums are off. The chords still move with no sound.';
-      return;
-    }
-    if (!clickOn && drumOn) {
-      hintEl.textContent = 'Clicks are off. The drum beat keeps time after a silent count-in.';
-      return;
-    }
-    if (clickOn && drumOn) {
-      hintEl.textContent = `Count in: ${PROG_COUNT_IN} clicks. Then each chord gets one bar of ${PROG_BEATS} beats with the drum beat.`;
-      return;
-    }
-    hintEl.textContent = `Count in: ${PROG_COUNT_IN} louder clicks. Then each chord gets one bar of ${PROG_BEATS} beats.`;
-  }
-
-  function paintPicked() {
-    pickButtons.forEach((button) => {
-      const on = Number(button.dataset.progPick) === selectedProgression;
-      button.classList.toggle('is-active', on);
-      button.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-  }
-
-  function paintPickedPattern() {
-    patternButtons.forEach((button) => {
-      const on = Number(button.dataset.progPattern) === selectedPattern;
-      button.classList.toggle('is-active', on);
-      button.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
+      : '<span class="toggle-icon toggle-play" aria-hidden="true"></span> Start';
+    playBtn.setAttribute('aria-label', playing ? `Stop ${currentProgression().name}` : `Start ${currentProgression().name}`);
   }
 
   function paintCountinBeat(count) {
-    if (!playing || stage.dataset.phase !== 'countin') return;
-    countDots.forEach((dot, index) => dot.classList.toggle('is-on', index < count));
+    if (!playing) return;
+    stage.dataset.phase = 'countin';
     stage.dataset.countin = String(count);
-    statusEl.textContent = `Count in: ${count} of ${PROG_COUNT_IN}`;
+    countDots.forEach((dot, index) => dot.classList.toggle('is-on', index < count));
+    statusEl.textContent = `Count-in, beat ${count} of ${PROG_COUNT_IN}`;
   }
 
   function enterPlayingUi() {
@@ -380,42 +489,64 @@ export function renderProgressions(view) {
     stage.dataset.phase = 'playing';
     delete stage.dataset.countin;
     clearCountDots();
-    statusEl.textContent = 'Playing. One chord per bar.';
   }
 
   function paintPlayingStep(stepNumber) {
     if (!playing) return;
+    if (stage.dataset.phase !== 'playing') {
+      stage.dataset.phase = 'playing';
+      clearCountDots();
+    }
     const pattern = currentPattern();
     const progression = currentProgression();
     const total = pattern.strokes.length;
     if (!total) return;
-    const bar = Math.floor(stepNumber / total);
-    const step = stepNumber % total;
-    const chordIndex = bar % progression.chords.length;
-    const beat = Math.min(PROG_BEATS, Math.floor(step / pattern.stepsPerBeat) + 1);
+    const stepsPerBeat = Math.max(1, Number(pattern.stepsPerBeat) || 1);
+    const beatIndex = Math.floor(stepNumber / stepsPerBeat);
+    const chordIndex = Math.floor(beatIndex / beatsPerChord) % progression.chords.length;
+    const beatInChord = beatIndex % beatsPerChord;
+    const chordName = progression.chords[chordIndex];
 
     chordCards.forEach((card, index) => {
       const on = index === chordIndex;
       card.classList.toggle('is-active', on);
+      card.classList.toggle('is-dim', !on);
       if (on) card.setAttribute('aria-current', 'true');
       else card.removeAttribute('aria-current');
     });
-    arrowEls.forEach((el, index) => el.classList.toggle('is-on', index === step));
-    beatEls.forEach((el, index) => el.classList.toggle('is-on', index === beat - 1));
+    arrowEls.forEach((el, index) => el.classList.toggle('is-on', index === (stepNumber % total)));
+    beatEls.forEach((el, index) => el.classList.toggle('is-on', index === beatInChord));
 
     followEl.hidden = false;
-    followChordEl.textContent = progression.chords[chordIndex];
-    followCopyEl.textContent = `Beat ${beat} of ${PROG_BEATS}`;
+    followChordEl.textContent = chordName;
+    followCopyEl.textContent = `Beat ${beatInChord + 1} of ${beatsPerChord}`;
 
-    stage.dataset.activeChord = progression.chords[chordIndex];
-    stage.dataset.beat = String(beat);
-    stage.dataset.activeStep = String(step);
-    stage.dataset.bar = String(bar);
+    stage.dataset.activeChord = chordName;
+    stage.dataset.beat = String(beatInChord + 1);
+    stage.dataset.activeStep = String(stepNumber % total);
+    stage.dataset.bar = String(chordIndex);
     stage.dataset.chordIndex = String(chordIndex);
+    statusEl.textContent = `Playing, bar ${chordIndex + 1} of ${progression.chords.length}: ${chordName}, ${bpm} BPM`;
+  }
+
+  function refreshDiagrams() {
+    chordCards.forEach((card) => {
+      const slot = card.querySelector('[data-prog-diagram]');
+      if (!slot) return;
+      const info = chordShapeFor(card.dataset.chord);
+      if (info.shape) slot.innerHTML = chordDiagram(info.shape.diagram);
+    });
+  }
+
+  function applyLeftHanded(next) {
+    leftHanded = Boolean(next);
+    if (leftyInput) leftyInput.checked = leftHanded;
+    if (leftyNoteEl) leftyNoteEl.textContent = leftyMessage(leftHanded);
+    refreshDiagrams();
   }
 
   function renderPattern(index) {
-    if (playing) stopPlayback('Ready. Tap Play to start.');
+    if (playing) stopPlayback('Ready. Tap Start to play.');
     selectedPattern = Math.max(0, Math.min(PROG_PATTERNS.length - 1, Number(index) || 0));
     const pattern = currentPattern();
     stage.dataset.pattern = pattern.id;
@@ -435,20 +566,23 @@ export function renderProgressions(view) {
     stage.dataset.phase = 'idle';
     delete stage.dataset.countin;
     paintPlayingUi();
-    updateHint();
-    statusEl.textContent = 'Ready. Tap Play to start.';
+    refreshHint();
+    statusEl.textContent = 'Ready. Tap Start to play.';
   }
 
-  function renderProgression(index, options = {}) {
-    if (playing) stopPlayback('Ready. Tap Play to start.');
+  function renderProgression(index) {
+    if (playing) stopPlayback('Ready. Tap Start to play.');
     selectedProgression = Math.max(0, Math.min(PROGRESSIONS.length - 1, Number(index) || 0));
     const progression = currentProgression();
     positionEl.textContent = `Progression ${selectedProgression + 1} of ${PROGRESSIONS.length}`;
     nameEl.textContent = progression.name;
     chordsLabelEl.textContent = progression.chords.join(' · ');
-    noteEl.textContent = progression.note;
+    noteEl.textContent = `${progression.roman ? `${progression.roman}. ` : ''}${progression.note}`;
     stage.dataset.progression = progression.id;
+    stage.dataset.progBars = String(progression.chords.length);
     stage.dataset.bars = String(progression.chords.length);
+    stage.dataset.progRomans = progression.roman || '';
+    chordsEl.style.setProperty('--prog-cols', String(gridCols(progression.chords.length)));
     chordsEl.innerHTML = chordsMarkup(progression);
     chordCards = Array.from(chordsEl.querySelectorAll('[data-prog-chord]'));
     songsEl.innerHTML = songsMarkup(progression);
@@ -460,14 +594,8 @@ export function renderProgressions(view) {
     stage.dataset.phase = 'idle';
     delete stage.dataset.countin;
     paintPlayingUi();
-    updateHint();
-    statusEl.textContent = 'Ready. Tap Play to start.';
-
-    if (options.scroll && typeof stage.scrollIntoView === 'function') {
-      const reduce = typeof window.matchMedia === 'function'
-        && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      stage.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-    }
+    refreshHint();
+    statusEl.textContent = 'Ready. Tap Start to play.';
   }
 
   function scheduleVisual(fn, when) {
@@ -489,7 +617,9 @@ export function renderProgressions(view) {
       if (phase === 'countin') {
         const count = PROG_COUNT_IN - countinLeft + 1;
         const when = nextTime;
-        if (store.getSoundOn() && clickOn) playClick(ctx, when, true);
+        if (store.getSoundOn() && clickOn) {
+          try { playClick(ctx, when, true); } catch { /* keep the chords moving */ }
+        }
         scheduleVisual(() => paintCountinBeat(count), when);
         nextTime += 60 / bpm;
         countinLeft -= 1;
@@ -501,21 +631,22 @@ export function renderProgressions(view) {
         const pattern = currentPattern();
         const total = pattern.strokes.length;
         if (!total) break;
+        const stepsPerBeat = Math.max(1, Number(pattern.stepsPerBeat) || 1);
         const stepNumber = globalStep;
-        const stepInBar = stepNumber % total;
-        const beat = Math.min(PROG_BEATS, Math.floor(stepInBar / pattern.stepsPerBeat) + 1);
+        const sub = stepNumber % stepsPerBeat;
         const when = nextTime;
-        const isBeatStart = stepInBar % pattern.stepsPerBeat === 0;
+        const isBeatStart = sub === 0;
         if (isBeatStart && store.getSoundOn()) {
+          const beatIndex = Math.floor(stepNumber / stepsPerBeat);
           if (clickOn) {
-            try { playClick(ctx, when, beat === 1); } catch { /* keep the chords moving */ }
+            try { playClick(ctx, when, beatIndex % 4 === 0); } catch { /* keep the chords moving */ }
           }
           if (drumOn) {
-            try { scheduleDrumBeat(ctx, '4/4', beat - 1, when, 60 / bpm); } catch { /* keep the chords moving */ }
+            try { scheduleDrumBeat(ctx, '4/4', beatIndex % 4, when, 60 / bpm); } catch { /* keep the chords moving */ }
           }
         }
         scheduleVisual(() => paintPlayingStep(stepNumber), when);
-        nextTime += 60 / bpm / pattern.stepsPerBeat;
+        nextTime += (60 / bpm) / stepsPerBeat;
         globalStep += 1;
       }
     }
@@ -523,53 +654,64 @@ export function renderProgressions(view) {
   }
 
   function startFallback(token) {
-    clearCountDots();
-    let count = 1;
+    let stepsPlayed = 0;
+    let count = 0;
     const beatMs = () => 60000 / bpm;
+    const playStep = () => {
+      if (!playing || token !== runToken) return;
+      paintPlayingStep(stepsPlayed);
+      const stepsPerBeat = Math.max(1, Number(currentPattern().stepsPerBeat) || 1);
+      stepsPlayed += 1;
+      fallbackTimer = window.setTimeout(playStep, beatMs() / stepsPerBeat);
+    };
     const countStep = () => {
       if (!playing || token !== runToken) return;
-      stage.dataset.phase = 'countin';
+      count += 1;
       paintCountinBeat(count);
       if (count < PROG_COUNT_IN) {
-        count += 1;
         fallbackTimer = window.setTimeout(countStep, beatMs());
         return;
       }
       fallbackTimer = window.setTimeout(() => {
         if (!playing || token !== runToken) return;
-        globalStep = 0;
         enterPlayingUi();
-        const patternStep = () => {
-          if (!playing || token !== runToken) return;
-          const pattern = currentPattern();
-          const stepNumber = globalStep;
-          paintPlayingStep(stepNumber);
-          const delay = (60000 / bpm) / pattern.stepsPerBeat;
-          globalStep += 1;
-          fallbackTimer = window.setTimeout(patternStep, delay);
-        };
-        patternStep();
+        paintPlayingStep(0);
+        const stepsPerBeat = Math.max(1, Number(currentPattern().stepsPerBeat) || 1);
+        stepsPlayed = 1;
+        fallbackTimer = window.setTimeout(playStep, beatMs() / stepsPerBeat);
       }, beatMs());
     };
-    countStep();
+    if (countInOn) {
+      phase = 'countin';
+      fallbackTimer = window.setTimeout(countStep, 0);
+    } else {
+      phase = 'playing';
+      enterPlayingUi();
+      paintPlayingStep(0);
+      const stepsPerBeat = Math.max(1, Number(currentPattern().stepsPerBeat) || 1);
+      stepsPlayed = 1;
+      fallbackTimer = window.setTimeout(playStep, beatMs() / stepsPerBeat);
+    }
   }
 
   async function start() {
     if (playing) return;
     const token = ++runToken;
     playing = true;
-    phase = 'countin';
+    phase = countInOn ? 'countin' : 'playing';
     globalStep = 0;
-    countinLeft = COUNT_IN_BEATS;
+    countinLeft = countInOn ? PROG_COUNT_IN : 0;
     clearActive();
     clearCountDots();
     hideFollow();
-    stage.dataset.phase = 'countin';
-    stage.dataset.countin = '0';
+    stage.dataset.phase = countInOn ? 'countin' : 'playing';
+    delete stage.dataset.countin;
     paintPlayingUi();
-    statusEl.textContent = clickOn && store.getSoundOn()
-      ? `Get ready. Count in: ${PROG_COUNT_IN} clicks.`
-      : 'Get ready. Count in.';
+    statusEl.textContent = countInOn
+      ? (clickOn && store.getSoundOn()
+        ? `Get ready. Count-in: ${PROG_COUNT_IN} clicks.`
+        : 'Get ready. Count-in.')
+      : `Playing, bar 1 of ${currentProgression().chords.length}: ${currentProgression().chords[0]}, ${bpm} BPM`;
 
     if (!ctx) {
       const AudioCtor = window.AudioContext || window.webkitAudioContext;
@@ -593,6 +735,7 @@ export function renderProgressions(view) {
       return;
     }
     nextTime = audio.currentTime + 0.08;
+    if (!countInOn) paintPlayingStep(0);
     schedule();
   }
 
@@ -624,7 +767,7 @@ export function renderProgressions(view) {
     stage.dataset.phase = 'idle';
     delete stage.dataset.countin;
     paintPlayingUi();
-    statusEl.textContent = message || 'Stopped. Tap Play to try again.';
+    statusEl.textContent = message || 'Stopped. Tap Start to try again.';
   }
 
   function onPlay() {
@@ -633,18 +776,60 @@ export function renderProgressions(view) {
   }
 
   function onSpeed() {
-    setBpm(speedInput.value);
+    setBpm(speedInput.value, true);
+  }
+
+  function onMinus() {
+    if (bpm <= PROG_BPM.min) return;
+    setBpm(bpm - PROG_BPM.step, true);
+  }
+
+  function onPlus() {
+    if (bpm >= PROG_BPM.max) return;
+    setBpm(bpm + PROG_BPM.step, true);
+  }
+
+  function onCountInChange() {
+    countInOn = Boolean(countInInput && countInInput.checked);
+    stage.dataset.progCountinOn = countInOn ? 'true' : 'false';
+    refreshHint();
+  }
+
+  function onTwoBeatsChange() {
+    beatsPerChord = twoBeatsInput && twoBeatsInput.checked ? 2 : 4;
+    stage.dataset.progBeatsPerChord = String(beatsPerChord);
+    renderBeats(beatsPerChord);
+    refreshHint();
+    saveSettings();
+    refreshPlayingStatus();
+  }
+
+  function onLeftHandedInput() {
+    const next = Boolean(leftyInput && leftyInput.checked);
+    store.setLeftHanded(next);
+    applyLeftHanded(next);
+  }
+
+  function onLeftHandedEvent(event) {
+    const next = event && event.detail && typeof event.detail.leftHanded === 'boolean'
+      ? event.detail.leftHanded
+      : store.getLeftHanded();
+    if (store.getLeftHanded() !== next) {
+      store.setLeftHanded(next);
+      return;
+    }
+    applyLeftHanded(next);
   }
 
   function onClickChange() {
-    clickOn = clickInput.checked;
-    updateHint();
+    clickOn = Boolean(clickInput && clickInput.checked);
+    refreshHint();
   }
 
   function onDrumChange() {
-    drumOn = drumInput.checked;
+    drumOn = Boolean(drumInput && drumInput.checked);
     store.setDrumBeatOn(drumOn);
-    updateHint();
+    refreshHint();
   }
 
   function scrollToStage() {
@@ -668,27 +853,43 @@ export function renderProgressions(view) {
     if (!button || !listEl.contains(button)) return;
     const index = Number(button.dataset.progPick);
     if (!Number.isFinite(index) || index === selectedProgression) return;
-    renderProgression(index, { scroll: true });
+    renderProgression(index);
+    saveSettings();
+    scrollToStage();
   }
 
   playBtn.addEventListener('click', onPlay);
   speedInput.addEventListener('input', onSpeed);
+  minusBtn.addEventListener('click', onMinus);
+  plusBtn.addEventListener('click', onPlus);
+  countInInput.addEventListener('change', onCountInChange);
+  twoBeatsInput.addEventListener('change', onTwoBeatsChange);
+  leftyInput.addEventListener('change', onLeftHandedInput);
   clickInput.addEventListener('change', onClickChange);
   drumInput.addEventListener('change', onDrumChange);
   patternListEl.addEventListener('click', onPattern);
   listEl.addEventListener('click', onPick);
+  window.addEventListener('loud:left-handed', onLeftHandedEvent);
 
-  setBpm(PROG_BPM.default);
+  updateTempoUi();
+  renderBeats(beatsPerChord);
   renderPattern(0);
-  renderProgression(0);
+  renderProgression(selectedProgression);
+  applyLeftHanded(store.getLeftHanded());
 
   return () => {
     stopPlayback('Stopped.');
     playBtn.removeEventListener('click', onPlay);
     speedInput.removeEventListener('input', onSpeed);
+    minusBtn.removeEventListener('click', onMinus);
+    plusBtn.removeEventListener('click', onPlus);
+    countInInput.removeEventListener('change', onCountInChange);
+    twoBeatsInput.removeEventListener('change', onTwoBeatsChange);
+    leftyInput.removeEventListener('change', onLeftHandedInput);
     clickInput.removeEventListener('change', onClickChange);
     drumInput.removeEventListener('change', onDrumChange);
     patternListEl.removeEventListener('click', onPattern);
     listEl.removeEventListener('click', onPick);
+    window.removeEventListener('loud:left-handed', onLeftHandedEvent);
   };
 }

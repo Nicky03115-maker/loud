@@ -100,6 +100,15 @@ export function renderChordTrainer(view, options = {}) {
       <p class="page-lede">Pick two chords. Hold one, then change on the click. Keep going for 60 seconds.</p>
     </header>
 
+    <a class="trainer-tools-link trainer-prog-link" href="#/learn/progressions" data-trainer-progression-trainer-link>
+      <span class="trainer-tools-icon" aria-hidden="true">${icon('metro')}</span>
+      <span class="trainer-tools-copy">
+        <strong>Chord Progression Trainer</strong>
+        <span>Move from two chords to full rock loops with a steady click and a count-in.</span>
+      </span>
+      <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+
     <section class="sheet trainer-setup-card" aria-labelledby="trainer-pick-title">
       <div class="section-head">
         <div>

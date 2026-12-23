@@ -168,6 +168,18 @@ function cleanMetronomeVolume(value) {
   return Math.min(100, Math.max(0, Math.round(number)));
 }
 
+function cleanProgressionTrainer(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const id = typeof value.id === 'string' ? value.id.trim() : '';
+  if (!/^[a-z0-9-]{1,40}$/.test(id)) return null;
+  const rawBpm = Number(value.bpm);
+  const bpm = Number.isFinite(rawBpm)
+    ? Math.min(120, Math.max(50, Math.round(rawBpm / 5) * 5))
+    : 70;
+  const beatsPerChord = Number(value.beatsPerChord) === 2 ? 2 : 4;
+  return { id, bpm, beatsPerChord };
+}
+
 function readMetronomeSettings() {
   const saved = read(METRONOME_KEY);
   const source = saved && typeof saved === 'object' ? saved : {};
@@ -179,7 +191,8 @@ function readMetronomeSettings() {
   else if (source.timeSignature === '3/4') beatsPerBar = 3;
   else if (source.timeSignature === '6/8') beatsPerBar = 6;
   const rawAccent = source.accentFirstBeat !== undefined ? source.accentFirstBeat : source.accent;
-  return {
+  const progression = cleanProgressionTrainer(source.progression);
+  const settings = {
     bpm,
     timeSignature: metronomeSignatureForBeats(beatsPerBar),
     beatsPerBar,
@@ -187,6 +200,8 @@ function readMetronomeSettings() {
     subdivision: cleanMetronomeSubdivision(source.subdivision),
     volume: cleanMetronomeVolume(source.volume)
   };
+  if (progression) settings.progression = progression;
+  return settings;
 }
 
 function writeMetronomeSettings(settings) {
@@ -195,14 +210,17 @@ function writeMetronomeSettings(settings) {
   const bpm = Number.isFinite(rawBpm) ? Math.min(220, Math.max(40, Math.round(rawBpm))) : 100;
   const beatsPerBar = cleanMetronomeBeats(source.beatsPerBar, source.timeSignature);
   const rawAccent = source.accentFirstBeat !== undefined ? source.accentFirstBeat : source.accent;
-  return write(METRONOME_KEY, {
+  const progression = cleanProgressionTrainer(source.progression);
+  const payload = {
     bpm,
     timeSignature: metronomeSignatureForBeats(beatsPerBar),
     beatsPerBar,
     accentFirstBeat: cleanMetronomeAccent(rawAccent),
     subdivision: cleanMetronomeSubdivision(source.subdivision),
     volume: cleanMetronomeVolume(source.volume)
-  });
+  };
+  if (progression) payload.progression = progression;
+  return write(METRONOME_KEY, payload);
 }
 
 function readDrumBeatOn() {
@@ -1063,6 +1081,19 @@ export const store = {
   setMetronomeVolume(volume) {
     const current = readMetronomeSettings();
     return writeMetronomeSettings({ ...current, volume: cleanMetronomeVolume(volume) });
+  },
+
+  getProgressionTrainerSettings() {
+    return readMetronomeSettings().progression || null;
+  },
+
+  setProgressionTrainerSettings(settings) {
+    const current = readMetronomeSettings();
+    const source = settings && typeof settings === 'object' ? settings : {};
+    const merged = { ...(current.progression || {}), ...source };
+    const progression = cleanProgressionTrainer(merged);
+    if (!progression) return readMetronomeSettings();
+    return writeMetronomeSettings({ ...current, progression });
   },
 
   getGear() {
