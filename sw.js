@@ -100,7 +100,8 @@
 // v440 adds 100 new rock and metal songs in song batch 177 (song expansion 179).
 // v441 improves the existing scale page in place into the Scale Trainer at #/learn/scales and #/scales: three A scales, a tappable neck, a left-handed flip and a fixed-pitch play-along.
 // v442 adds 100 new punk and metal songs in song batch 178 (song expansion 180).
-const CACHE_VERSION = 'loud-shell-v442';
+// v443 adds a Guitar check-up page at #/learn/gear-check and #/gear-check: three problem sections with plain home steps for buzz, tuning and hard-to-press strings.
+const CACHE_VERSION = 'loud-shell-v443';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -128,6 +129,7 @@ const APP_SHELL = [
   './css/song-notes.css',
   './css/chord-text.css',
   './css/scales.css',
+  './css/gear-check.css',
   './css/progress-print.css',
   './css/lesson-print.css',
   './css/chord-print.css',
@@ -609,6 +611,7 @@ const APP_SHELL = [
   './js/views/chord-quiz.js',
   './js/views/fretboard.js',
   './js/views/scales.js',
+  './js/views/gear-check.js',
   './js/views/ear-training.js',
   './js/views/chords-by-ear.js',
   './js/views/rhythm-tap.js',
@@ -716,6 +719,12 @@ self.addEventListener('fetch', (event) => {
     const scalesAlias = aliasPath.match(/\/learn\/scales$/);
     if (scalesAlias || /\/scales$/.test(aliasPath)) {
       const hash = scalesAlias ? '#/learn/scales' : '#/scales';
+      event.respondWith(Response.redirect(new URL(hash, self.registration.scope).href, 302));
+      return;
+    }
+    const gearCheckAlias = aliasPath.match(/\/learn\/gear-check$/);
+    if (gearCheckAlias || /\/gear-check$/.test(aliasPath)) {
+      const hash = gearCheckAlias ? '#/learn/gear-check' : '#/gear-check';
       event.respondWith(Response.redirect(new URL(hash, self.registration.scope).href, 302));
       return;
     }

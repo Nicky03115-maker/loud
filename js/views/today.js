@@ -1094,6 +1094,15 @@ export function renderToday(view) {
       <span class="today-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
     </a>
 
+    <a class="sheet today-finder-card today-gear-check-card" href="#/learn/gear-check" data-today-gear-check-link>
+      <span class="today-finder-icon" aria-hidden="true">${icon('check')}</span>
+      <span class="today-finder-copy">
+        <strong>Guitar check-up</strong>
+        <small>It buzzes, will not stay in tune or feels hard to press? Try simple steps at home and know when to ask a shop.</small>
+      </span>
+      <span class="today-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+
     <a class="sheet today-finder-card today-progressions-card" href="#/learn/progressions" data-today-progression-trainer-link>
       <span class="today-finder-icon" aria-hidden="true">${icon('metro')}</span>
       <span class="today-finder-copy">

@@ -458,6 +458,15 @@ export function renderLearn(view) {
       <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
     </a>
 
+    <a class="trainer-tools-link gear-check-tools-link" href="#/learn/gear-check" data-learn-gear-check-link>
+      <span class="trainer-tools-icon" aria-hidden="true">${icon('check')}</span>
+      <span class="trainer-tools-copy">
+        <strong>Guitar check-up</strong>
+        <span>Figure out why your guitar buzzes, slips out of tune or feels hard to press. Simple steps for home and when to ask a shop.</span>
+      </span>
+      <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+
     <section class="learn-lane-card learn-trainer-card" aria-labelledby="learn-trainer-title">
       <div class="section-head">
         <div>

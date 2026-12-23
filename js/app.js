@@ -130,6 +130,9 @@ function parseRoute() {
   if (section === 'barre-help' || (section === 'learn' && parts[1] === 'barre-help')) {
     return { name: 'barreHelp', tab: 'learn' };
   }
+  if (section === 'gear-check' || (section === 'learn' && parts[1] === 'gear-check')) {
+    return { name: 'gearCheck', tab: 'learn' };
+  }
   if (section === 'notes' || (section === 'learn' && parts[1] === 'notes')) {
     return { name: 'notesMap', tab: 'learn' };
   }
@@ -310,6 +313,11 @@ async function renderRoute() {
     if (stale()) return;
     assignedCleanup = renderBarreHelp(view);
     title = 'Barre Chord Helper';
+  } else if (route.name === 'gearCheck') {
+    const [{ renderGearCheck }] = await loadRoute('./views/gear-check.js');
+    if (stale()) return;
+    renderGearCheck(view);
+    title = 'Guitar check-up';
   } else if (route.name === 'notesMap') {
     const [{ renderNotesMap }] = await loadRoute('./views/notes-map.js');
     if (stale()) return;

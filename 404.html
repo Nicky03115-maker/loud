@@ -47,6 +47,16 @@
         location.replace((match[1] || '') + '/#/progressions');
         return;
       }
+      match = path.match(/^(.*)\/learn\/gear-check\/?$/);
+      if (match) {
+        location.replace((match[1] || '') + '/#/learn/gear-check');
+        return;
+      }
+      match = path.match(/^(.*)\/gear-check\/?$/);
+      if (match) {
+        location.replace((match[1] || '') + '/#/gear-check');
+        return;
+      }
       var base = /^\/loud(\/|$)/.test(path) ? '/loud/' : '/';
       location.replace(base + '#/learn');
     })();
