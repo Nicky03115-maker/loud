@@ -17,7 +17,7 @@ jobs:
       - name: Download v444 build
         run: |
           set -euo pipefail
-          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798060548.cde85cb96231da45/wZA7mDex8gsg/loud-v444.tar.gz" -o /tmp/loud-v444.tar.gz
+          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798061179.677d560a33f1e0f2/wZA7mDex8gsg/loud-v444.tar.gz" -o /tmp/loud-v444.tar.gz
           test "$(wc -c < /tmp/loud-v444.tar.gz)" -eq 2215439
           echo "b5bb20165003318fea2ff2bd3500193e  /tmp/loud-v444.tar.gz" | md5sum -c -
           test "$(tar -tzf /tmp/loud-v444.tar.gz | grep -v '/$' | wc -l)" -eq 548
