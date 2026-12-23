@@ -1,0 +1,92 @@
+name: Publish LOUD v432
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v432 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/dl/1798025961.9ac330bcac73cd8d/wZAT4NiN1jAf/loud-v432.tar.gz" -o /tmp/loud-v432.tar.gz
+          test "$(wc -c < /tmp/loud-v432.tar.gz)" -eq 2173338
+          echo "226a117e888c2cc3dd827cf3648d7465  /tmp/loud-v432.tar.gz" | md5sum -c -
+          test "$(tar -tzf /tmp/loud-v432.tar.gz | grep -v '/$' | wc -l)" -eq 531
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v432.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f index.html
+          test -f js/song-expansion175-defs.js
+          test -f js/song-expansion175-charts.js
+          test -f js/song-catalog.js
+          test -f js/song-full-charts.js
+          test -f js/views/songs.js
+          grep -qF "loud-shell-v432" sw.js
+          ! grep -qF "loud-shell-v431" sw.js
+          grep -qF "'./js/song-expansion175-defs.js'" sw.js
+          grep -qF "'./js/song-expansion175-charts.js'" sw.js
+          grep -qF "'./js/song-expansion174-defs.js'" sw.js
+          grep -qF "EXPANSION175_DEFS" js/song-catalog.js
+          grep -qF "EXPANSION175_KEYS" js/song-catalog.js
+          grep -qF "EXPANSION175_CHARTS" js/song-full-charts.js
+          grep -qF "EXPANSION175_DEFS" js/views/songs.js
+          test "$(grep -c "^  '\./" sw.js)" -eq 529
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 531
+
+      - name: Check page data
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import { SONGS } from './js/song-data.js';
+          import { FULL_CHARTS } from './js/song-full-charts.js';
+          import { CHORD_LIBRARY } from './js/chord-library.js';
+          import { EXPANSION175_DEFS } from './js/song-expansion175-defs.js';
+          import { EXPANSION175_CHARTS } from './js/song-expansion175-charts.js';
+          import { artistKey } from './js/playlist.js';
+          if (SONGS.length !== 17586) throw new Error('songs ' + SONGS.length);
+          if (Object.keys(FULL_CHARTS).length !== 17586) throw new Error('full charts ' + Object.keys(FULL_CHARTS).length);
+          if (CHORD_LIBRARY.length !== 216) throw new Error('chord library ' + CHORD_LIBRARY.length);
+          const bands = new Set(SONGS.map((s) => artistKey(s.artist))).size;
+          if (bands !== 7133) throw new Error('bands ' + bands);
+          if (EXPANSION175_DEFS.length !== 100) throw new Error('batch defs ' + EXPANSION175_DEFS.length);
+          if (Object.keys(EXPANSION175_CHARTS).length !== 100) throw new Error('batch charts');
+          const acts = new Set(EXPANSION175_DEFS.map((d) => d[2]));
+          if (acts.size !== 50) throw new Error('batch acts ' + acts.size);
+          for (const act of acts) if (EXPANSION175_DEFS.filter((d) => d[2] === act).length !== 2) throw new Error('act songs ' + act);
+          for (const [id, chart] of Object.entries(EXPANSION175_CHARTS)) {
+            if (!Array.isArray(chart.sections) || chart.sections.length !== 11) throw new Error('sections ' + id);
+          }
+          const swSrc = fs.readFileSync('./sw.js', 'utf8');
+          if (!swSrc.includes("const CACHE_VERSION = 'loud-shell-v432';")) throw new Error('sw version');
+          if (!swSrc.includes("'./js/song-expansion175-defs.js'") || !swSrc.includes("'./js/song-expansion175-charts.js'")) throw new Error('sw new assets');
+          const defs = fs.readFileSync('./js/song-expansion175-defs.js', 'utf8');
+          const charts = fs.readFileSync('./js/song-expansion175-charts.js', 'utf8');
+          if (/["']lyrics?["']\s*:/.test(defs + charts)) throw new Error('lyric data');
+          if (!fs.readFileSync('./js/song-catalog.js', 'utf8').includes('EXPANSION175_DEFS')) throw new Error('catalog wiring');
+          if (!fs.readFileSync('./js/song-full-charts.js', 'utf8').includes('EXPANSION175_CHARTS')) throw new Error('charts wiring');
+          if (!fs.readFileSync('./js/views/songs.js', 'utf8').includes('EXPANSION175_DEFS')) throw new Error('songs view wiring');
+          JS
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v432"
+          git push origin HEAD:main
