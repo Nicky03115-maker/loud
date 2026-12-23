@@ -1,0 +1,80 @@
+name: Publish LOUD pages v429
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v429 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/wAA34l1FulvF/loud-v429.tar.gz" -o /tmp/page.html
+          grep -q "loud-v429.tar.gz" /tmp/page.html
+          DIRECT=$(grep -oE 'https://tmpfiles\.org/dl/[^"]*loud-v429\.tar\.gz' /tmp/page.html | head -n 1)
+          test -n "$DIRECT"
+          curl -L --fail -s "$DIRECT" -o /tmp/loud-v429.tar.gz
+          echo "300354c89945e2e4990fd9c0f0f513bf  /tmp/loud-v429.tar.gz" | md5sum -c -
+          test "$(stat -c%s /tmp/loud-v429.tar.gz)" -eq 2162574
+          test "$(tar -tzf /tmp/loud-v429.tar.gz | grep -v '/$' | wc -l)" -eq 525
+          ! tar -tzf /tmp/loud-v429.tar.gz | grep -q '\.github'
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v429.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f index.html
+          test -f 404.html
+          test -f css/notes-map.css
+          test -f js/views/notes-map.js
+          test -f js/store.js
+          test -f js/song-play-along.js
+          test -f js/song-loop.js
+          test -f js/views/songs.js
+          test -f js/song-expansion173-defs.js
+          test -f js/song-expansion173-charts.js
+          test -f css/learn.css
+          test -f css/tools-songs.css
+          test -f js/song-print.js
+          test -f js/views/barre-help.js
+          test -f js/tuner.js
+          test -f js/chord-library.js
+          grep -qF "loud-shell-v429" sw.js
+          ! grep -qF "loud-shell-v428" sw.js
+          grep -qF "./css/notes-map.css" sw.js
+          grep -qF "./js/views/notes-map.js" sw.js
+          grep -qF "./404.html" sw.js
+          test "$(grep -c "^  '\./" sw.js)" -eq 523
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 525
+          grep -qF "notesMap" js/app.js
+          grep -qF "data-learn-notes-link" js/views/learn.js
+          grep -qF "data-today-notes-link" js/views/today.js
+          grep -qF "data-chord-review-notes-link" js/views/tools.js
+          grep -qF "Start on the easy side." js/views/notes-map.js
+          grep -qF "DOTTED_FRETS = new Set([3, 5, 7, 9, 12])" js/views/notes-map.js
+          grep -qF "loud:left-handed" js/views/notes-map.js
+          grep -qF "learn/notes" 404.html
+          ! grep -qE "localStorage|sessionStorage" js/views/notes-map.js
+          ! test -e .github
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v429"
+          git push origin HEAD:main
