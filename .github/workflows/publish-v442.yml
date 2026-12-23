@@ -1,0 +1,90 @@
+name: Publish LOUD v442
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v442 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/dl/1798057115.3f5339fdfd313514/w6AQm6Anlj0c/loud-v442.tar.gz" -o /tmp/loud-v442.tar.gz
+          test "$(wc -c < /tmp/loud-v442.tar.gz)" -eq 2209358
+          echo "bd83a0f2db90b4f9d6d7dac735d2e745  /tmp/loud-v442.tar.gz" | md5sum -c -
+          test "$(tar -tzf /tmp/loud-v442.tar.gz | grep -v '/$' | wc -l)" -eq 544
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v442.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f index.html
+          test -f 404.html
+          test -f js/song-expansion180-defs.js
+          test -f js/song-expansion180-charts.js
+          grep -qF "loud-shell-v442" sw.js
+          ! grep -qF "loud-shell-v441" sw.js
+          grep -qF "EXPANSION180_DEFS" js/song-expansion180-defs.js
+          grep -qF "EXPANSION180_CHARTS" js/song-expansion180-charts.js
+          grep -qF "EXPANSION180_DEFS" js/song-catalog.js
+          grep -qF "EXPANSION180_CHARTS" js/song-full-charts.js
+          grep -qF "EXPANSION180_DEFS" js/views/songs.js
+          grep -qF "'./js/song-expansion180-defs.js'" sw.js
+          grep -qF "'./js/song-expansion180-charts.js'" sw.js
+          echo "65d585c1260b5a58d521701686af3eea  js/chord-library.js" | md5sum -c -
+          test "$(find . -path ./.git -prune -o -path ./.github -prune -o -name README.md -prune -o -type f -print | wc -l)" -eq 544
+
+      - name: Check page data
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import crypto from 'node:crypto';
+          import { SONGS } from './js/song-data.js';
+          import { FULL_CHARTS } from './js/song-full-charts.js';
+          import { CHORD_LIBRARY, CHORD_LIBRARY_STATS } from './js/chord-library.js';
+          import { artistKey } from './js/playlist.js';
+          import { EXPANSION180_DEFS } from './js/song-expansion180-defs.js';
+          import { EXPANSION180_CHARTS } from './js/song-expansion180-charts.js';
+          if (SONGS.length !== 18086) throw new Error('songs ' + SONGS.length);
+          if (Object.keys(FULL_CHARTS).length !== 18086) throw new Error('full charts ' + Object.keys(FULL_CHARTS).length);
+          if (CHORD_LIBRARY.length !== 216) throw new Error('chord library ' + CHORD_LIBRARY.length);
+          if (CHORD_LIBRARY_STATS.shapes !== 779) throw new Error('chord shapes ' + CHORD_LIBRARY_STATS.shapes);
+          const bands = new Set(SONGS.map((s) => artistKey(s.artist))).size;
+          if (bands !== 7383) throw new Error('bands ' + bands);
+          if (EXPANSION180_DEFS.length !== 100) throw new Error('new defs ' + EXPANSION180_DEFS.length);
+          if (Object.keys(EXPANSION180_CHARTS).length !== 100) throw new Error('new charts ' + Object.keys(EXPANSION180_CHARTS).length);
+          const acts = new Set(EXPANSION180_DEFS.map((d) => d[2]));
+          if (acts.size !== 50) throw new Error('new acts ' + acts.size);
+          const swSrc = fs.readFileSync('./sw.js', 'utf8');
+          if (!swSrc.includes("const CACHE_VERSION = 'loud-shell-v442';")) throw new Error('sw version');
+          if (swSrc.includes("const CACHE_VERSION = 'loud-shell-v441';")) throw new Error('old sw version');
+          const shellStart = swSrc.indexOf('const APP_SHELL = [');
+          const shellBlock = swSrc.slice(shellStart, swSrc.indexOf('];', shellStart));
+          const shell = [...shellBlock.matchAll(/'([^']+)'/g)].map((m) => m[1]);
+          if (shell.length !== 542) throw new Error('APP_SHELL entries ' + shell.length);
+          if (!shell.includes('./js/song-expansion180-defs.js') || !shell.includes('./js/song-expansion180-charts.js')) throw new Error('new files not in APP_SHELL');
+          const chordMd5 = crypto.createHash('md5').update(fs.readFileSync('./js/chord-library.js')).digest('hex');
+          if (chordMd5 !== '65d585c1260b5a58d521701686af3eea') throw new Error('chord library md5 ' + chordMd5);
+          console.log('PAGE_DATA_OK', SONGS.length, bands, CHORD_LIBRARY.length, CHORD_LIBRARY_STATS.shapes, EXPANSION180_DEFS.length, acts.size, shell.length);
+          JS
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v442"
+          git push origin HEAD:main
