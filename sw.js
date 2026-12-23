@@ -84,8 +84,9 @@
 // v424 adds 100 real songs from 50 acts across Faroe Islands, Greenland, Gibraltar, Isle of Man and the Channel Islands (Jersey and Guernsey) (song batch 169).
 // v426 adds 88 real songs from 44 acts across Bermuda, Turks and Caicos Islands, Sint Maarten, Saint Barthelemy and Saint Pierre and Miquelon (song batch 170).
 // v427 makes Play along and section loop follow the current chord in the chord chart, with a per-song toggle and a status line under the chart.
+// v428 adds 100 real songs from 50 acts across Finnish metal, Swedish metal, German thrash, Brazilian metal and Japanese metal (song batch 171).
 // v425 adds a Barre Chord Helper at #/barre-help for small hands: F, Bm, Bb, F#m and C#m one at a time, with tips, buzz fixes, a ring check, easy versions and linked songs.
-const CACHE_VERSION = 'loud-shell-v427';
+const CACHE_VERSION = 'loud-shell-v428';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -487,6 +488,8 @@ const APP_SHELL = [
   './js/song-expansion144-charts.js',
   './js/song-expansion145-defs.js',
   './js/song-expansion145-charts.js',
+  './js/song-expansion173-defs.js',
+  './js/song-expansion173-charts.js',
   './js/song-expansion172-defs.js',
   './js/song-expansion172-charts.js',
   './js/song-expansion171-defs.js',
