@@ -1,0 +1,73 @@
+name: Publish LOUD pages v424
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v424 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/wpAT4OWtpsjF/loud-v424.tar.gz" -o /tmp/page.html
+          grep -q "loud-v424.tar.gz" /tmp/page.html
+          DIRECT=$(grep -oE 'https://tmpfiles\.org/dl/[^"]*loud-v424\.tar\.gz' /tmp/page.html | head -n 1)
+          test -n "$DIRECT"
+          curl -L --fail -s "$DIRECT" -o /tmp/loud-v424.tar.gz
+          echo "87165d474414688c4b4f8a116c461225  /tmp/loud-v424.tar.gz" | md5sum -c -
+          test "$(stat -c%s /tmp/loud-v424.tar.gz)" -eq 2139853
+          test "$(tar -tzf /tmp/loud-v424.tar.gz | grep -v '/$' | wc -l)" -eq 516
+          ! tar -tzf /tmp/loud-v424.tar.gz | grep -q '\.github'
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v424.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f index.html
+          test -f js/song-print.js
+          test -f css/song-print.css
+          grep -qF "loud-shell-v424" sw.js
+          ! grep -qF "loud-shell-v423" sw.js
+          test "$(grep -c "^  '\./" sw.js)" -eq 514
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 516
+          grep -qF "./css/song-print.css" index.html
+          grep -qF "./js/song-print.js" sw.js
+          grep -qF "data-song-print-close" js/song-print.js
+          grep -qF "Back to song" js/song-print.js
+          grep -qF "Print / Save PDF" js/song-print.js
+          grep -qF "Easy version:" js/song-print.js
+          grep -qF "T thumb" js/song-print.js
+          grep -qF "data-print-legend" js/song-print.js
+          grep -qF ".song-print-view.is-open" css/song-print.css
+          grep -qF "min-height: 44px" css/song-print.css
+          grep -qF "@page" css/song-print.css
+          grep -qF "break-after: avoid" css/song-print.css
+          grep -qF "./js/song-expansion171-defs.js" sw.js
+          grep -qF "./js/song-expansion171-charts.js" sw.js
+          grep -qF "EXPANSION171_DEFS" js/song-catalog.js
+          grep -qF "EXPANSION171_CHARTS" js/song-full-charts.js
+          grep -qF "song-expansion171-defs.js" js/views/songs.js
+          grep -qF "100 real songs from 50 acts across Faroe Islands" sw.js
+          ! test -e .github
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v424"
+          git push origin HEAD:main
