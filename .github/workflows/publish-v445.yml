@@ -17,7 +17,7 @@ jobs:
       - name: Download v445 build
         run: |
           set -euo pipefail
-          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798063631.bb344212751f833f/wzAcmalKSfAm/loud-v445.tar.gz" -o /tmp/loud-v445.tar.gz
+          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798063786.bc08f85dbfa5b631/wzAcmalKSfAm/loud-v445.tar.gz" -o /tmp/loud-v445.tar.gz
           test "$(wc -c < /tmp/loud-v445.tar.gz)" -eq 2220910
           echo "61752d16af3175b0de69481298deb24a  /tmp/loud-v445.tar.gz" | md5sum -c -
           test "$(tar -tzf /tmp/loud-v445.tar.gz | grep -v '/$' | wc -l)" -eq 549
@@ -40,7 +40,10 @@ jobs:
           ! grep -qF "loud-shell-v444" sw.js
           grep -qF "'./js/song-hear-chords.js'" sw.js
           grep -qF "Hear the chords" js/song-hear-chords.js
-          grep -qF "Chords only, in order. Tap Stop any time." js/song-hear-chords.js
+          grep -qF "playHearChord" js/song-hear-chords.js
+          grep -qF "buildPlayAlongBars" js/song-hear-chords.js
+          grep -qF "followChart" js/song-hear-chords.js
+          grep -qF "holdSeconds" js/song-hear-chords.js
           grep -qF "Chords only, in order. Tap Stop any time." js/views/songs.js
           grep -qF "song-hear-chords.js" js/views/songs.js
           grep -qF "holdSeconds" js/chord-preview.js
