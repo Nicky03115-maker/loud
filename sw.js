@@ -95,7 +95,8 @@
 // v435 adds a chord shapes panel over the song page. Tap a chord name to see every library shape.
 // v436 adds 100 new rock and metal songs in song batch 175 (song expansion 177).
 // v437 improves the setlist print sheet in place: toolbar, song order lines, date and runner buttons.
-const CACHE_VERSION = 'loud-shell-v437';
+// v438 adds 100 new rock and metal songs in song batch 176 (song expansion 178).
+const CACHE_VERSION = 'loud-shell-v438';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -500,6 +501,8 @@ const APP_SHELL = [
   './js/song-expansion144-charts.js',
   './js/song-expansion145-defs.js',
   './js/song-expansion145-charts.js',
+  './js/song-expansion178-defs.js',
+  './js/song-expansion178-charts.js',
   './js/song-expansion177-defs.js',
   './js/song-expansion177-charts.js',
   './js/song-expansion176-defs.js',
