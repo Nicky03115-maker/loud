@@ -17,7 +17,10 @@ jobs:
       - name: Download v436 build
         run: |
           set -euo pipefail
-          curl -L --fail -s "https://tmpfiles.org/dl/1798037881.421fcb3e78e20534/wyAI46287wIL/loud-v436.tar.gz" -o /tmp/loud-v436.tar.gz
+          PAGE="$(curl -L --fail -s "https://tmpfiles.org/wyAI46287wIL/loud-v436.tar.gz")"
+          DL_URL="$(printf '%s' "$PAGE" | grep -o 'https://tmpfiles\.org/dl/[^"<]*' | head -n 1)"
+          test -n "$DL_URL"
+          curl -L --fail -s "$DL_URL" -o /tmp/loud-v436.tar.gz
           test "$(wc -c < /tmp/loud-v436.tar.gz)" -eq 2186190
           echo "fd17d02372f468ecb9a98bf02dc901cd  /tmp/loud-v436.tar.gz" | md5sum -c -
           test "$(tar -tzf /tmp/loud-v436.tar.gz | grep -v '/$' | wc -l)" -eq 535
