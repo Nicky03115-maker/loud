@@ -91,7 +91,8 @@
 // v431 adds a setlist practice runner: top strip with Skip and Done, next song, plain summary, continue point and links from setlist, Today and Me.
 // v432 adds 100 new rock songs in song batch 173 (song expansion 175).
 // v433 improves the chord progression trainer at #/learn/progressions: common rock loops, tempo 50 to 120 in 5 BPM steps, four-beat count-in, two beats per chord and saved settings.
-const CACHE_VERSION = 'loud-shell-v433';
+// v434 adds 100 new rock songs in song batch 174 (song expansion 176).
+const CACHE_VERSION = 'loud-shell-v434';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -496,6 +497,8 @@ const APP_SHELL = [
   './js/song-expansion144-charts.js',
   './js/song-expansion145-defs.js',
   './js/song-expansion145-charts.js',
+  './js/song-expansion176-defs.js',
+  './js/song-expansion176-charts.js',
   './js/song-expansion175-defs.js',
   './js/song-expansion175-charts.js',
   './js/song-expansion174-defs.js',
