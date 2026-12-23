@@ -623,12 +623,20 @@ function topSongChordsMarkup(songMap = toolSongsById) {
     </section>`;
 }
 
+function chordReviewBarreLinkMarkup() {
+  return `<div class="chord-review-barre">
+      <p>Barre chords with small hands? Take them one at a time, with an easy version for each.</p>
+      <a class="btn btn-secondary btn-block" href="#/barre-help" data-chord-review-barre-link>Open Barre Chord Helper ${icon('arrowRight')}</a>
+    </div>`;
+}
+
 function chordReviewLoadingMarkup() {
   return `
     <section class="sheet chord-review is-loading" data-chord-review data-chord-review-state="loading" aria-labelledby="chord-review-title">
       <p class="chord-review-kicker">Known chords</p>
       <h2 id="chord-review-title">Chord review</h2>
       <p class="chord-review-copy" data-chord-review-copy>Checking when you last played your known chords.</p>
+      ${chordReviewBarreLinkMarkup()}
     </section>`;
 }
 
@@ -672,6 +680,7 @@ function chordReviewMarkup(result, expanded = false) {
       ${copy ? `<p class="chord-review-copy" data-chord-review-copy>${esc(copy)}</p>` : ''}
       ${total ? `<ul class="chord-review-list" data-chord-review-list>${rows}</ul>` : '<p class="chord-review-empty" data-chord-review-empty>Mark chords you know on a chord card, and they will show here.</p>'}
       ${toggle}
+      ${chordReviewBarreLinkMarkup()}
     </section>`;
 }
 

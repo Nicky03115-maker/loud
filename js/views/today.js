@@ -1055,6 +1055,15 @@ export function renderToday(view) {
       <span class="today-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
     </a>
 
+    <a class="sheet today-finder-card today-barre-card" href="#/barre-help" data-today-barre-help-link>
+      <span class="today-finder-icon" aria-hidden="true">${icon('heart')}</span>
+      <span class="today-finder-copy">
+        <strong>Barre Chord Helper</strong>
+        <small>F, Bm, Bb, F#m and C#m one at a time. Small-hand tips, ring check and easy shapes.</small>
+      </span>
+      <span class="today-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+
     <a class="sheet today-finder-card" href="#/songs-i-can-play" data-today-finder-link>
       <span class="today-finder-icon" aria-hidden="true">${icon('songs')}</span>
       <span class="today-finder-copy">

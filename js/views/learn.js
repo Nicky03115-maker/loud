@@ -404,6 +404,15 @@ export function renderLearn(view) {
       <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
     </a>
 
+    <a class="trainer-tools-link barre-h-link" href="#/barre-help" data-learn-barre-help-link>
+      <span class="trainer-tools-icon" aria-hidden="true">${icon('heart')}</span>
+      <span class="trainer-tools-copy">
+        <strong>Barre Chord Helper</strong>
+        <span>One barre chord at a time for small hands: F, Bm, Bb, F#m and C#m, with tips, a ring check and easy versions.</span>
+      </span>
+      <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+
     <a class="trainer-tools-link" href="#/progressions" data-learn-prog-open data-learn-progression-builder-link>
       <span class="trainer-tools-icon" aria-hidden="true">${icon('grid')}</span>
       <span class="trainer-tools-copy">

@@ -118,6 +118,9 @@ function parseRoute() {
   if (section === 'capo' || (section === 'learn' && parts[1] === 'capo')) {
     return { name: 'capo', tab: 'learn' };
   }
+  if (section === 'barre-help' || (section === 'learn' && parts[1] === 'barre-help')) {
+    return { name: 'barreHelp', tab: 'learn' };
+  }
   if (section === 'lane') {
     if (parts[1] === 'lesson' && parts[2]) return { name: 'lane', laneKind: 'lesson', laneId: parts[2], tab: 'learn' };
     if (parts[1] === 'song' && parts[2]) return { name: 'lane', laneKind: 'song', laneId: parts[2], tab: 'songs' };
@@ -280,6 +283,11 @@ async function renderRoute() {
     if (stale()) return;
     renderCapo(view);
     title = 'Capo Helper';
+  } else if (route.name === 'barreHelp') {
+    const [{ renderBarreHelp }] = await loadRoute('./views/barre-help.js');
+    if (stale()) return;
+    assignedCleanup = renderBarreHelp(view);
+    title = 'Barre Chord Helper';
   } else if (route.name === 'laneHub') {
     const [{ renderLaneHub }] = await loadRoute('./views/lane.js');
     if (stale()) return;
@@ -439,6 +447,7 @@ async function renderRoute() {
     || route.name === 'band'
     || route.name === 'learn'
     || route.name === 'beginnerPath'
+    || route.name === 'barreHelp'
     || route.name === 'song'
     || route.name === 'myProgress'
     || (route.name === 'tools' && route.tool === 'chords');
