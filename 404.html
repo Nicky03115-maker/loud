@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LOUD</title>
+  <script>
+    (function () {
+      var path = location.pathname;
+      var match = path.match(/^(.*)\/learn\/notes\/?$/);
+      if (match) {
+        location.replace((match[1] || '') + '/#/learn/notes');
+        return;
+      }
+      match = path.match(/^(.*)\/notes\/?$/);
+      if (match) {
+        location.replace((match[1] || '') + '/#/notes');
+        return;
+      }
+      var base = /^\/loud(\/|$)/.test(path) ? '/loud/' : '/';
+      location.replace(base + '#/learn');
+    })();
+  </script>
+</head>
+<body>
+  <p><a href="/#/learn/notes">Open the LOUD Fretboard Note Map</a></p>
+</body>
+</html>

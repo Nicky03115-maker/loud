@@ -1064,6 +1064,15 @@ export function renderToday(view) {
       <span class="today-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
     </a>
 
+    <a class="sheet today-finder-card today-notes-card" href="#/learn/notes" data-today-notes-link>
+      <span class="today-finder-icon" aria-hidden="true">${icon('grid')}</span>
+      <span class="today-finder-copy">
+        <strong>Fretboard Note Map</strong>
+        <small>Find the notes on the neck. Start on frets 1 to 5 and tap any spot.</small>
+      </span>
+      <span class="today-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+
     <a class="sheet today-finder-card" href="#/songs-i-can-play" data-today-finder-link>
       <span class="today-finder-icon" aria-hidden="true">${icon('songs')}</span>
       <span class="today-finder-copy">

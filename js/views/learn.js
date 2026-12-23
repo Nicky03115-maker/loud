@@ -413,6 +413,15 @@ export function renderLearn(view) {
       <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
     </a>
 
+    <a class="trainer-tools-link notes-map-link" href="#/learn/notes" data-learn-notes-link>
+      <span class="trainer-tools-icon" aria-hidden="true">${icon('grid')}</span>
+      <span class="trainer-tools-copy">
+        <strong>Fretboard Note Map</strong>
+        <span>Learn where the notes are on the neck. Start on frets 1 to 5 and tap any spot.</span>
+      </span>
+      <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+
     <a class="trainer-tools-link" href="#/progressions" data-learn-prog-open data-learn-progression-builder-link>
       <span class="trainer-tools-icon" aria-hidden="true">${icon('grid')}</span>
       <span class="trainer-tools-copy">

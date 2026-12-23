@@ -85,12 +85,14 @@
 // v426 adds 88 real songs from 44 acts across Bermuda, Turks and Caicos Islands, Sint Maarten, Saint Barthelemy and Saint Pierre and Miquelon (song batch 170).
 // v427 makes Play along and section loop follow the current chord in the chord chart, with a per-song toggle and a status line under the chart.
 // v428 adds 100 real songs from 50 acts across Finnish metal, Swedish metal, German thrash, Brazilian metal and Japanese metal (song batch 171).
+// v429 adds a Fretboard Note Map at #/learn/notes for small hands: six strings, frets 0 to 12, a 216-chord picker, open-string names and a left-handed flip.
 // v425 adds a Barre Chord Helper at #/barre-help for small hands: F, Bm, Bb, F#m and C#m one at a time, with tips, buzz fixes, a ring check, easy versions and linked songs.
-const CACHE_VERSION = 'loud-shell-v428';
+const CACHE_VERSION = 'loud-shell-v429';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
   './index.html',
+  './404.html',
   './manifest.webmanifest',
   './assets/orange-scheme.png',
   './css/base.css',
@@ -124,6 +126,7 @@ const APP_SHELL = [
   './css/common-chord-changes.css',
   './css/capo-helper.css',
   './css/barre-helper.css',
+  './css/notes-map.css',
   './css/progression-builder.css',
   './css/daily-plan.css',
   './js/app.js',
@@ -571,6 +574,7 @@ const APP_SHELL = [
   './js/views/common-chord-changes.js',
   './js/views/capo.js',
   './js/views/barre-help.js',
+  './js/views/notes-map.js',
   './js/views/chord-quiz.js',
   './js/views/fretboard.js',
   './js/views/scales.js',
@@ -664,6 +668,13 @@ self.addEventListener('fetch', (event) => {
 
   // Pages: show the cached app shell right away. Update it quietly when online.
   if (request.mode === 'navigate') {
+    const aliasPath = url.pathname.replace(/\/+$/, '');
+    const notesAlias = aliasPath.match(/\/learn\/notes$/);
+    if (notesAlias || /\/notes$/.test(aliasPath)) {
+      const hash = notesAlias ? '#/learn/notes' : '#/notes';
+      event.respondWith(Response.redirect(new URL(hash, self.registration.scope).href, 302));
+      return;
+    }
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_VERSION);
       const cached = (await cache.match('./index.html')) || (await cache.match('./'));

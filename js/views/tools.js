@@ -627,6 +627,7 @@ function chordReviewBarreLinkMarkup() {
   return `<div class="chord-review-barre">
       <p>Barre chords with small hands? Take them one at a time, with an easy version for each.</p>
       <a class="btn btn-secondary btn-block" href="#/barre-help" data-chord-review-barre-link>Open Barre Chord Helper ${icon('arrowRight')}</a>
+      <a class="btn btn-secondary btn-block chord-review-notes-link" href="#/learn/notes" data-chord-review-notes-link>Open Fretboard Note Map ${icon('arrowRight')}</a>
     </div>`;
 }
 
