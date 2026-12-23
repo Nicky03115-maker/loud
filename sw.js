@@ -99,7 +99,8 @@
 // v439 adds a Strum Pattern Trainer at #/learn/strum with four patterns, count-in, fixed-pitch clicks and saved tempo and pattern.
 // v440 adds 100 new rock and metal songs in song batch 177 (song expansion 179).
 // v441 improves the existing scale page in place into the Scale Trainer at #/learn/scales and #/scales: three A scales, a tappable neck, a left-handed flip and a fixed-pitch play-along.
-const CACHE_VERSION = 'loud-shell-v441';
+// v442 adds 100 new punk and metal songs in song batch 178 (song expansion 180).
+const CACHE_VERSION = 'loud-shell-v442';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -505,6 +506,8 @@ const APP_SHELL = [
   './js/song-expansion144-charts.js',
   './js/song-expansion145-defs.js',
   './js/song-expansion145-charts.js',
+  './js/song-expansion180-defs.js',
+  './js/song-expansion180-charts.js',
   './js/song-expansion179-defs.js',
   './js/song-expansion179-charts.js',
   './js/song-expansion178-defs.js',
