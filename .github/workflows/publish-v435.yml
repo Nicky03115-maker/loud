@@ -1,0 +1,77 @@
+name: Publish LOUD v435
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v435 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/dl/1798035435.8065aae1be58c9de/wFAp4yC2askN/loud-v435.tar.gz" -o /tmp/loud-v435.tar.gz
+          test "$(wc -c < /tmp/loud-v435.tar.gz)" -eq 2183172
+          echo "001e2b1456f4ab4e5f9ccff73e7bb768  /tmp/loud-v435.tar.gz" | md5sum -c -
+          test "$(tar -tzf /tmp/loud-v435.tar.gz | grep -v '/$' | wc -l)" -eq 533
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v435.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f index.html
+          test -f 404.html
+          test -f js/song-expansion176-defs.js
+          test -f js/song-expansion176-charts.js
+          grep -qF "loud-shell-v435" sw.js
+          ! grep -qF "loud-shell-v434" sw.js
+          grep -qF "// v435 adds a chord shapes panel over the song page" sw.js
+          grep -qF "data-wc-chord" js/views/songs.js
+          grep -qF "data-chord-panel" js/views/songs.js
+          grep -qF "Pick the one that fits your hand." js/views/songs.js
+          grep -qF "No other shapes saved for this chord yet." js/views/songs.js
+          grep -qF "bindChordHearControls" js/views/songs.js
+          grep -qF ".chord-panel-backdrop" css/tools-songs.css
+          grep -qF ".chord-panel-close" css/tools-songs.css
+          echo "65d585c1260b5a58d521701686af3eea  js/chord-library.js" | md5sum -c -
+          test "$(grep -c "^  '\./" sw.js)" -eq 531
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 533
+
+      - name: Check page data
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import { SONGS } from './js/song-data.js';
+          import { FULL_CHARTS } from './js/song-full-charts.js';
+          import { CHORD_LIBRARY, CHORD_LIBRARY_STATS } from './js/chord-library.js';
+          import { artistKey } from './js/playlist.js';
+          if (SONGS.length !== 17686) throw new Error('songs ' + SONGS.length);
+          if (Object.keys(FULL_CHARTS).length !== 17686) throw new Error('full charts ' + Object.keys(FULL_CHARTS).length);
+          if (CHORD_LIBRARY.length !== 216) throw new Error('chord library ' + CHORD_LIBRARY.length);
+          if (CHORD_LIBRARY_STATS.shapes !== 779) throw new Error('chord shapes ' + CHORD_LIBRARY_STATS.shapes);
+          const bands = new Set(SONGS.map((s) => artistKey(s.artist))).size;
+          if (bands !== 7183) throw new Error('bands ' + bands);
+          const swSrc = fs.readFileSync('./sw.js', 'utf8');
+          if (!swSrc.includes("const CACHE_VERSION = 'loud-shell-v435';")) throw new Error('sw version');
+          if (swSrc.includes("const CACHE_VERSION = 'loud-shell-v434';")) throw new Error('old sw version');
+          JS
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v435"
+          git push origin HEAD:main
