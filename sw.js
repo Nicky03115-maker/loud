@@ -78,7 +78,8 @@
 // v418 adds 100 real songs from 50 acts across Haiti, Reunion, French Guiana, Dominica and Grenada (song batch 166).
 // v419 adds a per-song speed slider from 50 to 100 percent, minus and plus buttons, a count-in toggle and saved speed in play along and section loop.
 // v420 adds 100 real songs from 50 acts across Anguilla, Montserrat, Saint Kitts and Nevis, Saint Vincent and the Grenadines and Cayman Islands (song batch 167).
-const CACHE_VERSION = 'loud-shell-v420';
+// v421 adds a "Speed up each pass" ramp toggle inside Loop a section, with saved per-song toggle and reset on stop.
+const CACHE_VERSION = 'loud-shell-v421';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

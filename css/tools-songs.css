@@ -1238,6 +1238,37 @@
   line-height: 1.2;
 }
 
+.section-loop-ramp {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  margin: 10px 0 2px;
+}
+
+.section-loop-ramp-toggle {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  font-size: 16px;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: normal;
+}
+
+.section-loop-ramp-toggle[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35), inset 0 0 0 2px var(--accent);
+}
+
+.section-loop-ramp-line {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
 .section-loop-status {
   margin: 10px 0 0;
   color: var(--muted);

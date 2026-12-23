@@ -1,7 +1,9 @@
-// Section loop for song pages (v383, v419).
+// Section loop for song pages (v383, v419, v421).
 // Loaded only when "Loop a section" is pressed.
 // Uses the per-song speed saved in loud.songPractice.v1 and saves a speed change
-// there too. Count and passes stay in memory for this visit only. Chords only.
+// there too. v421 adds "Speed up each pass": each full pass adds 5 percent up
+// to 100 percent, never below the saved speed. The saved speed does not change
+// because of the ramp. Stopping or leaving resets to saved speed. Chords only.
 
 import { store } from './store.js';
 import { icon } from './icons.js';
@@ -14,6 +16,7 @@ const BEATS_PER_BAR = 4;
 const COUNT_IN_BEATS = 2;
 const MIN_SPEED = 50;
 const MAX_SPEED = 100;
+const RAMP_STEP = 5;
 const LIB_BY_NAME = new Map(CHORD_LIBRARY.map((shape) => [shape.name, shape]));
 
 function esc(value) {
@@ -175,6 +178,7 @@ export function mountSectionLoop(container, song, options = {}) {
   let passes = 0;
   let savedSpeedPercent = snapSpeed(savedSettings && savedSettings.speed);
   let speedPercent = savedSpeedPercent;
+  let rampOn = Boolean(savedSettings && savedSettings.speedRamp);
   let beatTimer = 0;
   let nextBeatAt = 0;
   let runToken = 0;
@@ -185,7 +189,9 @@ export function mountSectionLoop(container, song, options = {}) {
   container.innerHTML = `
     <section class="sheet song-section song-section-loop" data-section-loop-stage data-loop-stage
       data-phase="pick" data-section-index="-1" data-section-name="" data-active-index="0" data-active-chords=""
-      data-passes="0" data-bpm="${songBpm}" data-song-bpm="${songBpm}" data-speed="100" data-countin="0" data-beat="1"
+      data-passes="0" data-bpm="${songBpm}" data-song-bpm="${songBpm}" data-speed="${savedSpeedPercent}" data-saved-speed="${savedSpeedPercent}"
+      data-ramp="${rampOn ? 'on' : 'off'}" data-ramp-pass="1" data-ramp-speed="${savedSpeedPercent}" data-at-full-speed="false"
+      data-countin="0" data-beat="1"
       aria-labelledby="section-loop-title">
       <div class="section-head">
         <div>
@@ -275,6 +281,10 @@ export function mountSectionLoop(container, song, options = {}) {
             data-loop-speed data-section-loop-speed aria-label="Loop speed, 50 to 100 percent of song tempo in 5 percent steps">
           <span class="section-loop-speed-ends"><span>50% · Slow</span><span>100% · Song tempo</span></span>
         </label>
+        <div class="section-loop-ramp" data-loop-ramp-box>
+          <button type="button" class="btn btn-secondary section-loop-ramp-toggle" data-loop-ramp-toggle data-section-loop-ramp-toggle aria-pressed="${rampOn ? 'true' : 'false'}">Speed up each pass: ${rampOn ? 'on' : 'off'}</button>
+          <p class="section-loop-ramp-line" data-loop-ramp-line role="status" aria-live="polite">Ramp off · Saved speed ${savedSpeedPercent}%</p>
+        </div>
         <p class="section-loop-status fineprint" data-loop-status role="status" aria-live="polite"></p>
       </div>
     </section>
@@ -288,6 +298,8 @@ export function mountSectionLoop(container, song, options = {}) {
   const pauseBtn = container.querySelector('[data-loop-pause]');
   const speedInput = container.querySelector('[data-loop-speed]');
   const speedLabel = container.querySelector('[data-loop-speed-label]');
+  const rampToggleBtn = container.querySelector('[data-loop-ramp-toggle]');
+  const rampLineEl = container.querySelector('[data-loop-ramp-line]');
   const passesEl = container.querySelector('[data-loop-passes]');
   const countInBox = container.querySelector('[data-loop-countin]');
   const countInNum = container.querySelector('[data-loop-countin-num]');
@@ -375,6 +387,24 @@ export function mountSectionLoop(container, song, options = {}) {
     stage.dataset.passes = String(passes);
   }
 
+  function paintRamp() {
+    const fullSpeed = rampOn && speedPercent >= MAX_SPEED;
+    if (rampToggleBtn) {
+      rampToggleBtn.textContent = `Speed up each pass: ${rampOn ? 'on' : 'off'}`;
+      rampToggleBtn.setAttribute('aria-pressed', rampOn ? 'true' : 'false');
+    }
+    if (rampLineEl) {
+      if (!rampOn) rampLineEl.textContent = `Ramp off · Saved speed ${savedSpeedPercent}%`;
+      else if (fullSpeed) rampLineEl.textContent = `Pass ${passes + 1}, ${speedPercent}% · Reached full speed`;
+      else rampLineEl.textContent = `Pass ${passes + 1}, ${speedPercent}%`;
+    }
+    stage.dataset.ramp = rampOn ? 'on' : 'off';
+    stage.dataset.rampPass = String(passes + 1);
+    stage.dataset.rampSpeed = String(speedPercent);
+    stage.dataset.savedSpeed = String(savedSpeedPercent);
+    stage.dataset.atFullSpeed = fullSpeed ? 'true' : 'false';
+  }
+
   function paintSpeed() {
     const bpm = effectiveBpm();
     const rounded = Math.round(bpm * 10) / 10;
@@ -387,6 +417,7 @@ export function mountSectionLoop(container, song, options = {}) {
     if (speedLabel) speedLabel.textContent = `${speedPercent}% · ${Math.round(bpm)} BPM`;
     stage.dataset.speed = String(speedPercent);
     stage.dataset.bpm = String(rounded);
+    paintRamp();
   }
 
   function paintBeat() {
@@ -586,6 +617,12 @@ export function mountSectionLoop(container, song, options = {}) {
       } else {
         passes += 1;
         paintPasses();
+        if (rampOn) {
+          speedPercent = Math.max(savedSpeedPercent, Math.min(MAX_SPEED, speedPercent + RAMP_STEP));
+          paintSpeed();
+        } else {
+          paintRamp();
+        }
         phase = 'countin';
         pausedFrom = '';
         countInBeat = 1;
@@ -613,6 +650,7 @@ export function mountSectionLoop(container, song, options = {}) {
     setPhase(phase);
     paintBeat();
     paintActive();
+    resetRampSpeed();
   }
 
   function resumePlayback() {
@@ -652,6 +690,32 @@ export function mountSectionLoop(container, song, options = {}) {
     }
   }
 
+  function resetRampSpeed() {
+    if (speedPercent === savedSpeedPercent) {
+      paintRamp();
+      return;
+    }
+    speedPercent = savedSpeedPercent;
+    paintSpeed();
+  }
+
+  function setRamp(next) {
+    const value = next === true;
+    if (value === rampOn) {
+      paintRamp();
+      return;
+    }
+    rampOn = value;
+    if (song && song.id) store.setSongPlayAlong(song.id, { speedRamp: rampOn });
+    if (!rampOn) speedPercent = savedSpeedPercent;
+    paintSpeed();
+    if (!disposed && beatTimer && (phase === 'countin' || phase === 'playing')) {
+      clearBeatTimer();
+      nextBeatAt = performance.now() + beatDuration();
+      scheduleNextBeat();
+    }
+  }
+
   function startSection(index) {
     const picked = sections[index];
     if (!picked) return;
@@ -666,7 +730,9 @@ export function mountSectionLoop(container, song, options = {}) {
     currentBeat = 0;
     countInBeat = 0;
     pausedFrom = '';
-    savedSpeedPercent = snapSpeed(store.getSongPlayAlong(song && song.id).speed);
+    const sectionSettings = store.getSongPlayAlong(song && song.id);
+    savedSpeedPercent = snapSpeed(sectionSettings && sectionSettings.speed);
+    rampOn = Boolean(sectionSettings && sectionSettings.speedRamp);
     speedPercent = savedSpeedPercent;
     shapeCache.clear();
     picker.hidden = true;
@@ -695,6 +761,7 @@ export function mountSectionLoop(container, song, options = {}) {
 
   function onDoneClick() {
     if (disposed) return;
+    resetRampSpeed();
     onClose();
   }
 
@@ -704,6 +771,10 @@ export function mountSectionLoop(container, song, options = {}) {
 
   function onSpeedInput() {
     setSpeed(speedInput.value);
+  }
+
+  function onRampClick() {
+    setRamp(!rampOn);
   }
 
   function onLeftHandedChange() {
@@ -719,6 +790,7 @@ export function mountSectionLoop(container, song, options = {}) {
   pauseBtn.addEventListener('click', onPauseClick);
   speedInput.addEventListener('input', onSpeedInput);
   speedInput.addEventListener('change', onSpeedInput);
+  if (rampToggleBtn) rampToggleBtn.addEventListener('click', onRampClick);
   window.addEventListener('loud:left-handed', onLeftHandedChange);
 
   paintAll();
@@ -726,6 +798,7 @@ export function mountSectionLoop(container, song, options = {}) {
   function cleanup() {
     if (disposed) return;
     disposed = true;
+    speedPercent = savedSpeedPercent;
     runToken += 1;
     clearBeatTimer();
     closeAudio();
@@ -734,6 +807,7 @@ export function mountSectionLoop(container, song, options = {}) {
     pauseBtn.removeEventListener('click', onPauseClick);
     speedInput.removeEventListener('input', onSpeedInput);
     speedInput.removeEventListener('change', onSpeedInput);
+    if (rampToggleBtn) rampToggleBtn.removeEventListener('click', onRampClick);
     window.removeEventListener('loud:left-handed', onLeftHandedChange);
     if (container.contains(stage)) container.innerHTML = '';
   }

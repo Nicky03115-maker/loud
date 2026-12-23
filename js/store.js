@@ -322,10 +322,12 @@ function cleanSongPlayAlong(value) {
   for (const [songId, raw] of Object.entries(value)) {
     if (typeof songId !== 'string' || !songId || songId.length > 120) continue;
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) continue;
-    out[songId] = {
+    const entry = {
       speed: cleanPlayAlongSpeed(raw.speed, 100),
       countIn: raw.countIn !== false
     };
+    if (raw.speedRamp === true) entry.speedRamp = true;
+    out[songId] = entry;
   }
   return out;
 }
@@ -1694,8 +1696,8 @@ export const store = {
 
   getSongPlayAlong(songId) {
     const saved = songPractice.playAlong[String(songId || '')];
-    if (!saved) return { speed: 100, countIn: true };
-    return { speed: saved.speed, countIn: saved.countIn };
+    if (!saved) return { speed: 100, countIn: true, speedRamp: false };
+    return { speed: saved.speed, countIn: saved.countIn, speedRamp: saved.speedRamp === true };
   },
 
   setSongPlayAlong(songId, patch = {}) {
@@ -1706,8 +1708,13 @@ export const store = {
     const source = patch && typeof patch === 'object' ? patch : {};
     const speed = source.speed === undefined ? current.speed : cleanPlayAlongSpeed(source.speed, current.speed);
     const countIn = source.countIn === undefined ? current.countIn : source.countIn !== false;
-    if (speed === 100 && countIn === true) delete songPractice.playAlong[id];
-    else songPractice.playAlong[id] = { speed, countIn };
+    const speedRamp = source.speedRamp === undefined ? current.speedRamp === true : source.speedRamp === true;
+    if (speed === 100 && countIn === true && !speedRamp) delete songPractice.playAlong[id];
+    else {
+      const entry = { speed, countIn };
+      if (speedRamp) entry.speedRamp = true;
+      songPractice.playAlong[id] = entry;
+    }
     return write(SONG_PRACTICE_KEY, songPractice);
   },
 
