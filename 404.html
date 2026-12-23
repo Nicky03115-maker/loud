@@ -17,6 +17,16 @@
         location.replace((match[1] || '') + '/#/notes');
         return;
       }
+      match = path.match(/^(.*)\/learn\/strum\/?$/);
+      if (match) {
+        location.replace((match[1] || '') + '/#/learn/strum');
+        return;
+      }
+      match = path.match(/^(.*)\/strum\/?$/);
+      if (match) {
+        location.replace((match[1] || '') + '/#/strum');
+        return;
+      }
       match = path.match(/^(.*)\/learn\/progressions\/?$/);
       if (match) {
         location.replace((match[1] || '') + '/#/learn/progressions');

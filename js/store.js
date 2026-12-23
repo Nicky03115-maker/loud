@@ -180,6 +180,12 @@ function cleanProgressionTrainer(value) {
   return { id, bpm, beatsPerChord };
 }
 
+function cleanStrumPattern(value) {
+  if (typeof value !== 'string') return '';
+  const id = value.trim();
+  return /^[a-z0-9-]{1,40}$/.test(id) ? id : '';
+}
+
 function readMetronomeSettings() {
   const saved = read(METRONOME_KEY);
   const source = saved && typeof saved === 'object' ? saved : {};
@@ -192,6 +198,7 @@ function readMetronomeSettings() {
   else if (source.timeSignature === '6/8') beatsPerBar = 6;
   const rawAccent = source.accentFirstBeat !== undefined ? source.accentFirstBeat : source.accent;
   const progression = cleanProgressionTrainer(source.progression);
+  const strumPattern = cleanStrumPattern(source.strumPattern);
   const settings = {
     bpm,
     timeSignature: metronomeSignatureForBeats(beatsPerBar),
@@ -201,6 +208,7 @@ function readMetronomeSettings() {
     volume: cleanMetronomeVolume(source.volume)
   };
   if (progression) settings.progression = progression;
+  if (strumPattern) settings.strumPattern = strumPattern;
   return settings;
 }
 
@@ -211,6 +219,7 @@ function writeMetronomeSettings(settings) {
   const beatsPerBar = cleanMetronomeBeats(source.beatsPerBar, source.timeSignature);
   const rawAccent = source.accentFirstBeat !== undefined ? source.accentFirstBeat : source.accent;
   const progression = cleanProgressionTrainer(source.progression);
+  const strumPattern = cleanStrumPattern(source.strumPattern);
   const payload = {
     bpm,
     timeSignature: metronomeSignatureForBeats(beatsPerBar),
@@ -220,6 +229,7 @@ function writeMetronomeSettings(settings) {
     volume: cleanMetronomeVolume(source.volume)
   };
   if (progression) payload.progression = progression;
+  if (strumPattern) payload.strumPattern = strumPattern;
   return write(METRONOME_KEY, payload);
 }
 
@@ -1081,6 +1091,20 @@ export const store = {
   setMetronomeVolume(volume) {
     const current = readMetronomeSettings();
     return writeMetronomeSettings({ ...current, volume: cleanMetronomeVolume(volume) });
+  },
+
+  getStrumTrainerSettings() {
+    const settings = readMetronomeSettings();
+    return { bpm: settings.bpm, strumPattern: settings.strumPattern || '' };
+  },
+
+  setStrumTrainerSettings(settings) {
+    const current = readMetronomeSettings();
+    const source = settings && typeof settings === 'object' ? settings : {};
+    const next = { ...current };
+    if (source.strumPattern !== undefined) next.strumPattern = cleanStrumPattern(source.strumPattern);
+    if (source.bpm !== undefined) next.bpm = source.bpm;
+    return writeMetronomeSettings(next);
   },
 
   getProgressionTrainerSettings() {

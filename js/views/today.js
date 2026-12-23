@@ -1076,6 +1076,15 @@ export function renderToday(view) {
       <span class="today-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
     </a>
 
+    <a class="sheet today-finder-card today-strum-trainer-card" href="#/learn/strum" data-today-strum-trainer-link>
+      <span class="today-finder-icon" aria-hidden="true">${icon('pick')}</span>
+      <span class="today-finder-copy">
+        <strong>Strum Pattern Trainer</strong>
+        <small>Four patterns from easy to rock. Watch each arrow light on the beat with a steady click and count-in.</small>
+      </span>
+      <span class="today-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+
     <a class="sheet today-finder-card today-progressions-card" href="#/learn/progressions" data-today-progression-trainer-link>
       <span class="today-finder-icon" aria-hidden="true">${icon('metro')}</span>
       <span class="today-finder-copy">

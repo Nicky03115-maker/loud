@@ -96,7 +96,8 @@
 // v436 adds 100 new rock and metal songs in song batch 175 (song expansion 177).
 // v437 improves the setlist print sheet in place: toolbar, song order lines, date and runner buttons.
 // v438 adds 100 new rock and metal songs in song batch 176 (song expansion 178).
-const CACHE_VERSION = 'loud-shell-v438';
+// v439 adds a Strum Pattern Trainer at #/learn/strum with four patterns, count-in, fixed-pitch clicks and saved tempo and pattern.
+const CACHE_VERSION = 'loud-shell-v439';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -137,6 +138,7 @@ const APP_SHELL = [
   './css/capo-helper.css',
   './css/barre-helper.css',
   './css/notes-map.css',
+  './css/strum-trainer.css',
   './css/progression-builder.css',
   './css/daily-plan.css',
   './js/app.js',
@@ -576,6 +578,7 @@ const APP_SHELL = [
   './js/store.js',
   './js/setlist-runner.js',
   './js/strumming-patterns.js',
+  './js/strum-trainer-patterns.js',
   './js/tap-tempo.js',
   './js/tip-of-day.js',
   './js/toast.js',
@@ -608,6 +611,7 @@ const APP_SHELL = [
   './js/views/practice-history.js',
   './js/views/warmups.js',
   './js/views/strumming.js',
+  './js/views/strum-trainer.js',
   './js/views/songs.js',
   './js/views/song-practice.js',
   './js/views/song-finder.js',
@@ -693,6 +697,12 @@ self.addEventListener('fetch', (event) => {
     const notesAlias = aliasPath.match(/\/learn\/notes$/);
     if (notesAlias || /\/notes$/.test(aliasPath)) {
       const hash = notesAlias ? '#/learn/notes' : '#/notes';
+      event.respondWith(Response.redirect(new URL(hash, self.registration.scope).href, 302));
+      return;
+    }
+    const strumAlias = aliasPath.match(/\/learn\/strum$/);
+    if (strumAlias || /\/strum$/.test(aliasPath)) {
+      const hash = strumAlias ? '#/learn/strum' : '#/strum';
       event.respondWith(Response.redirect(new URL(hash, self.registration.scope).href, 302));
       return;
     }

@@ -422,6 +422,15 @@ export function renderLearn(view) {
       <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
     </a>
 
+    <a class="trainer-tools-link strum-trainer-link" href="#/learn/strum" data-learn-strum-trainer-link>
+      <span class="trainer-tools-icon" aria-hidden="true">${icon('pick')}</span>
+      <span class="trainer-tools-copy">
+        <strong>Strum Pattern Trainer</strong>
+        <span>Four patterns, easy to hard. Watch the arrows light on the beat with a steady click and a four-beat count-in.</span>
+      </span>
+      <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+
     <a class="trainer-tools-link prog-trainer-link" href="#/learn/progressions" data-learn-progression-trainer-link>
       <span class="trainer-tools-icon" aria-hidden="true">${icon('metro')}</span>
       <span class="trainer-tools-copy">

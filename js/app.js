@@ -94,6 +94,9 @@ function parseRoute() {
   if (section === 'strumming' || (section === 'learn' && parts[1] === 'strumming')) {
     return { name: 'strumming', tab: 'learn', bpm: query.get('bpm') || '' };
   }
+  if (section === 'strum' || (section === 'learn' && parts[1] === 'strum')) {
+    return { name: 'strumTrainer', tab: 'learn' };
+  }
   if (section === 'rhythm-tap' || (section === 'learn' && parts[1] === 'rhythm-tap')) {
     return { name: 'rhythmTap', tab: 'learn' };
   }
@@ -247,6 +250,11 @@ async function renderRoute() {
     if (stale()) return;
     assignedCleanup = renderStrumming(view, { bpm: route.bpm });
     title = 'Strumming Patterns';
+  } else if (route.name === 'strumTrainer') {
+    const [{ renderStrumTrainer }] = await loadRoute('./views/strum-trainer.js');
+    if (stale()) return;
+    assignedCleanup = renderStrumTrainer(view);
+    title = 'Strum Pattern Trainer';
   } else if (route.name === 'rhythmTap') {
     const [{ renderRhythmTap }] = await loadRoute('./views/rhythm-tap.js');
     if (stale()) return;
