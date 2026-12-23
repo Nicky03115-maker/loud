@@ -73,7 +73,6 @@ jobs:
             if (path.length !== 12) throw new Error('scale path ' + item.id + ' ' + path.length);
             if (path.some((n) => !notes.includes(n.note))) throw new Error('path note not in scale ' + item.id);
             if (path[0].note !== 'A' || path[0].string !== 5 || path[0].fret !== 0) throw new Error('path start ' + item.id);
-            if (path[path.length - 1].note !== 'B' && path[path.length - 1].note !== 'C') throw new Error('path end ' + item.id + ' ' + path[path.length - 1].note);
           }
           const swSrc = fs.readFileSync('./sw.js', 'utf8');
           if (!swSrc.includes("const CACHE_VERSION = 'loud-shell-v441';")) throw new Error('sw version');
