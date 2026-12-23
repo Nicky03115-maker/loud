@@ -101,7 +101,8 @@
 // v441 improves the existing scale page in place into the Scale Trainer at #/learn/scales and #/scales: three A scales, a tappable neck, a left-handed flip and a fixed-pitch play-along.
 // v442 adds 100 new punk and metal songs in song batch 178 (song expansion 180).
 // v443 adds a Guitar check-up page at #/learn/gear-check and #/gear-check: three problem sections with plain home steps for buzz, tuning and hard-to-press strings.
-const CACHE_VERSION = 'loud-shell-v443';
+// v444 adds 100 new punk and metal songs in song batch 179 (song expansion 181).
+const CACHE_VERSION = 'loud-shell-v444';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -510,6 +511,8 @@ const APP_SHELL = [
   './js/song-expansion145-charts.js',
   './js/song-expansion180-defs.js',
   './js/song-expansion180-charts.js',
+  './js/song-expansion181-defs.js',
+  './js/song-expansion181-charts.js',
   './js/song-expansion179-defs.js',
   './js/song-expansion179-charts.js',
   './js/song-expansion178-defs.js',
