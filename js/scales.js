@@ -1,4 +1,5 @@
-// Scale Explorer data and fretboard helpers. Standard tuning, no capo.
+// Scale Trainer data and fretboard helpers. Standard tuning, no capo.
+// Keeps the original scale helpers and adds the three A scales used by the trainer.
 // Reuses the same note map and string order as the Fretboard map page.
 
 import { FRETBOARD_STRINGS, NOTE_NAMES, noteAt, stringName } from './fretboard.js';
@@ -7,6 +8,10 @@ export { FRETBOARD_STRINGS, NOTE_NAMES, noteAt, stringName };
 
 export const SCALE_ROOTS = [...NOTE_NAMES];
 export const MAX_SCALE_FRET = 12;
+
+export const SCALE_TRAINER_ROOT = 'A';
+export const SCALE_TRAINER_BPM = Object.freeze({ min: 50, max: 120, step: 5, default: 80 });
+export const SCALE_TRAINER_COUNT_IN = 4;
 
 export const SCALES = [
   {
@@ -53,8 +58,43 @@ export const SCALES = [
   }
 ];
 
+// Three scales for the trainer. All are in A so the open strings help small hands.
+export const SCALE_TRAINER_SCALES = [
+  { id: 'minor-pentatonic', name: 'A minor pentatonic' },
+  { id: 'major-pentatonic', name: 'A major pentatonic' },
+  { id: 'blues', name: 'A blues scale' }
+];
+
+// Twelve-note paths for the play-along. Each path climbs in pitch from the open A
+// string and uses open strings and low frets where it can. [string, fret].
+const SCALE_TRAINER_PATHS = {
+  'minor-pentatonic': [
+    [5, 0], [5, 3], [4, 0], [4, 2], [3, 0], [3, 2],
+    [3, 5], [2, 3], [1, 0], [1, 3], [1, 5], [1, 8]
+  ],
+  'major-pentatonic': [
+    [5, 0], [5, 2], [5, 4], [4, 2], [4, 4], [3, 2],
+    [2, 0], [2, 2], [1, 0], [1, 2], [1, 5], [1, 7]
+  ],
+  blues: [
+    [5, 0], [5, 3], [4, 0], [4, 1], [4, 2], [3, 0],
+    [3, 2], [3, 5], [2, 3], [2, 4], [1, 0], [1, 3]
+  ]
+};
+
+export function clampScaleTrainerBpm(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return SCALE_TRAINER_BPM.default;
+  const stepped = Math.round(number / SCALE_TRAINER_BPM.step) * SCALE_TRAINER_BPM.step;
+  return Math.min(SCALE_TRAINER_BPM.max, Math.max(SCALE_TRAINER_BPM.min, stepped));
+}
+
 export function scaleById(scaleId) {
   return SCALES.find((scale) => scale.id === scaleId) || SCALES[0];
+}
+
+export function scaleTrainerById(scaleId) {
+  return SCALE_TRAINER_SCALES.find((scale) => scale.id === scaleId) || SCALE_TRAINER_SCALES[0];
 }
 
 export function rootNote(root) {
@@ -117,9 +157,27 @@ export function scaleTip(root, scaleId) {
   return `${rootName} ${scale.name.toLowerCase()} starts on the low E string at ${fretWords(box)}.`;
 }
 
+export function scalePath(scaleId) {
+  const scale = scaleById(scaleId);
+  const rootName = rootNote(SCALE_TRAINER_ROOT);
+  const notes = new Set(scaleNoteNames(rootName, scale.id));
+  const coords = SCALE_TRAINER_PATHS[scale.id] || SCALE_TRAINER_PATHS['minor-pentatonic'];
+  return coords.map(([number, fret]) => {
+    const note = noteAt(number, fret);
+    if (!note || !notes.has(note.name)) return null;
+    return {
+      string: number,
+      fret,
+      note: note.name,
+      isRoot: note.name === rootName
+    };
+  }).filter(Boolean);
+}
+
 export function scaleRows(root, scaleId, leftHanded = true) {
   const rootName = rootNote(root);
   const notes = new Set(scaleNoteNames(rootName, scaleId));
+  // Columns run left to right. Left-handed view puts string 6 (low E) on the right.
   const order = leftHanded ? [1, 2, 3, 4, 5, 6] : [6, 5, 4, 3, 2, 1];
 
   return order.map((number) => ({

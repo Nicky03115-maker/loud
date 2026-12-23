@@ -98,7 +98,8 @@
 // v438 adds 100 new rock and metal songs in song batch 176 (song expansion 178).
 // v439 adds a Strum Pattern Trainer at #/learn/strum with four patterns, count-in, fixed-pitch clicks and saved tempo and pattern.
 // v440 adds 100 new rock and metal songs in song batch 177 (song expansion 179).
-const CACHE_VERSION = 'loud-shell-v440';
+// v441 improves the existing scale page in place into the Scale Trainer at #/learn/scales and #/scales: three A scales, a tappable neck, a left-handed flip and a fixed-pitch play-along.
+const CACHE_VERSION = 'loud-shell-v441';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -706,6 +707,12 @@ self.addEventListener('fetch', (event) => {
     const strumAlias = aliasPath.match(/\/learn\/strum$/);
     if (strumAlias || /\/strum$/.test(aliasPath)) {
       const hash = strumAlias ? '#/learn/strum' : '#/strum';
+      event.respondWith(Response.redirect(new URL(hash, self.registration.scope).href, 302));
+      return;
+    }
+    const scalesAlias = aliasPath.match(/\/learn\/scales$/);
+    if (scalesAlias || /\/scales$/.test(aliasPath)) {
+      const hash = scalesAlias ? '#/learn/scales' : '#/scales';
       event.respondWith(Response.redirect(new URL(hash, self.registration.scope).href, 302));
       return;
     }

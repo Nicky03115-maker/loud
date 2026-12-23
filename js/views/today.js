@@ -1085,6 +1085,15 @@ export function renderToday(view) {
       <span class="today-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
     </a>
 
+    <a class="sheet today-finder-card today-scales-card" href="#/learn/scales" data-today-scales-link data-today-scale-trainer-link>
+      <span class="today-finder-icon" aria-hidden="true">${icon('grid')}</span>
+      <span class="today-finder-copy">
+        <strong>Scale Trainer</strong>
+        <small>Three scales in A on the neck. Tap a lit note to see its name, then play up and down with a steady click.</small>
+      </span>
+      <span class="today-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+
     <a class="sheet today-finder-card today-progressions-card" href="#/learn/progressions" data-today-progression-trainer-link>
       <span class="today-finder-icon" aria-hidden="true">${icon('metro')}</span>
       <span class="today-finder-copy">

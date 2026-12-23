@@ -7,7 +7,17 @@
   <script>
     (function () {
       var path = location.pathname;
-      var match = path.match(/^(.*)\/learn\/notes\/?$/);
+      var       match = path.match(/^(.*)\/learn\/scales\/?$/);
+      if (match) {
+        location.replace((match[1] || '') + '/#/learn/scales');
+        return;
+      }
+      match = path.match(/^(.*)\/scales\/?$/);
+      if (match) {
+        location.replace((match[1] || '') + '/#/scales');
+        return;
+      }
+      match = path.match(/^(.*)\/learn\/notes\/?$/);
       if (match) {
         location.replace((match[1] || '') + '/#/learn/notes');
         return;

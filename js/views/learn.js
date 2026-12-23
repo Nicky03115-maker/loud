@@ -449,11 +449,11 @@ export function renderLearn(view) {
       <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
     </a>
 
-    <a class="trainer-tools-link scale-tools-link" href="#/scales" data-learn-scales-link>
+    <a class="trainer-tools-link scale-tools-link" href="#/learn/scales" data-learn-scales-link data-learn-scale-trainer-link>
       <span class="trainer-tools-icon" aria-hidden="true">${icon('grid')}</span>
       <span class="trainer-tools-copy">
-        <strong>Scale Explorer</strong>
-        <span>Pick a root and a scale. See every note on the neck from open strings to fret 12.</span>
+        <strong>Scale Trainer</strong>
+        <span>Three scales in A. Find the notes on the neck, tap to see each name, and play up and down with a steady click.</span>
       </span>
       <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
     </a>

@@ -139,7 +139,7 @@ function parseRoute() {
     return { name: 'laneHub', tab: 'learn' };
   }
   if (section === 'fretboard') return { name: 'fretboard', tab: 'tools' };
-  if (section === 'scales') return { name: 'scales', tab: 'learn' };
+  if (section === 'scales' || (section === 'learn' && parts[1] === 'scales')) return { name: 'scales', tab: 'learn' };
   if (section === 'tools') return { name: 'tools', tool: parts[1] || 'tuner', tab: 'tools' };
   if (section === 'bands' || section === 'band') {
     if (parts[1]) return { name: 'band', id: parts[1], tab: 'songs' };
@@ -339,7 +339,7 @@ async function renderRoute() {
     const [{ renderScales }] = await loadRoute('./views/scales.js');
     if (stale()) return;
     assignedCleanup = renderScales(view);
-    title = 'Scale Explorer';
+    title = 'Scale Trainer';
   } else if (route.name === 'tools') {
     const [{ renderTools }] = await loadRoute('./views/tools.js');
     if (stale()) return;
