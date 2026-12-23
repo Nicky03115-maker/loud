@@ -5,6 +5,7 @@ import { store } from '../store.js';
 import { detailTopbar, esc } from '../ui.js';
 import { icon } from '../icons.js';
 import { bindSetlistPrint, setlistText } from '../song-print.js';
+import { runnerHref, runnerState } from '../setlist-runner.js';
 
 const SONG_BY_ID = new Map(SONGS.map((song) => [song.id, song]));
 const MAX_RESULTS = 20;
@@ -38,7 +39,15 @@ function titleOf(id) {
 
 function startMarkup(items) {
   if (!items.length) return '';
-  return `<a class="btn btn-primary btn-block setlist-start-btn" href="#/songs/${encodeURIComponent(items[0].id)}/set" data-setlist-start>${icon('play')} Start set</a>`;
+  const state = runnerState();
+  const firstId = items[0].id;
+  if (state.status === 'active' && state.current) {
+    return `<div class="setlist-runner-start">
+      <a class="btn btn-primary btn-block setlist-start-btn" href="${runnerHref(state.current.id)}" data-setlist-start data-setlist-continue>${icon('play')} Continue setlist practice, song ${state.index + 1} of ${state.total}</a>
+      <a class="btn btn-secondary btn-block setlist-restart-btn" href="${runnerHref(firstId)}" data-setlist-restart="${esc(firstId)}">Start from song 1</a>
+    </div>`;
+  }
+  return `<a class="btn btn-primary btn-block setlist-start-btn setlist-practice-btn" href="${runnerHref(firstId)}" data-setlist-start data-setlist-practice-start="${esc(firstId)}">${icon('play')} Practice this setlist</a>`;
 }
 
 function emptyMarkup() {
@@ -158,7 +167,7 @@ export function renderSetlist(view) {
     <header class="page-head setlist-head">
       <p class="eyebrow">My setlist</p>
       <h1 class="page-title" data-setlist-title>${esc(initial.name)}</h1>
-      <p class="page-lede">Build a set order for your next practice or gig. Add songs, move them, then start the set.</p>
+      <p class="page-lede">Build a set order for your next practice or gig. Add songs, move them, then practice the set.</p>
     </header>
 
     <section class="sheet setlist-top-card" aria-labelledby="setlist-top-title">
@@ -270,6 +279,12 @@ export function renderSetlist(view) {
       }
       return;
     }
+    const restart = event.target.closest('[data-setlist-restart]');
+    if (restart) {
+      const firstId = restart.dataset.setlistRestart;
+      if (firstId) store.startSetlistPractice(firstId);
+      return;
+    }
     const remove = event.target.closest('[data-setlist-remove]');
     if (remove) {
       const id = remove.dataset.setlistRemove;
@@ -350,4 +365,95 @@ export function renderSetlist(view) {
       nameInput.removeEventListener('keydown', onNameKey);
     }
   };
+}
+
+export function renderSetlistPractice(view) {
+  const setlist = store.getSetlist();
+  const state = runnerState();
+  const top = detailTopbar('#/setlist', 'Setlist', '<span class="tag tag-ghost">Setlist practice</span>');
+
+  if (!state.total) {
+    view.innerHTML = `${top}
+      <header class="page-head setlist-practice-head">
+        <p class="eyebrow">Setlist practice</p>
+        <h1 class="page-title">Setlist practice</h1>
+      </header>
+      <section class="sheet setlist-runner-card" data-setlist-practice-empty>
+        <p>Your setlist is empty. Add songs from the <a class="setlist-empty-link" href="#/songs" data-setlist-practice-add-songs>Songs page</a>.</p>
+      </section>`;
+    return () => {};
+  }
+
+  const firstId = state.items[0].id;
+  const missingNote = state.missing.length
+    ? `<p class="fineprint" data-setlist-missing-note>${state.missing.length} ${state.missing.length === 1 ? 'song is' : 'songs are'} no longer in the library and ${state.missing.length === 1 ? 'is' : 'are'} skipped in practice.</p>`
+    : '';
+
+  if (state.status === 'done') {
+    const left = Math.max(0, state.total - state.doneCount - state.skippedCount);
+    view.innerHTML = `${top}
+      <header class="page-head setlist-practice-head">
+        <p class="eyebrow">Setlist practice</p>
+        <h1 class="page-title">Setlist summary</h1>
+        <p class="page-lede">${esc(setlist.name)}</p>
+      </header>
+      <section class="sheet setlist-runner-summary" data-setlist-runner-summary>
+        <p class="setlist-runner-summary-line" data-setlist-summary-line>Done: <strong data-setlist-done-count>${state.doneCount}</strong>. Skipped: <strong data-setlist-skipped-count>${state.skippedCount}</strong>. Left: <strong data-setlist-left-count>${left}</strong>.</p>
+        ${missingNote}
+        <div class="setlist-runner-action-stack">
+          <a class="btn btn-primary btn-block" href="${runnerHref(firstId)}" data-setlist-start-again="${esc(firstId)}">Start again</a>
+          <a class="btn btn-secondary btn-block" href="#/setlist" data-setlist-exit>Exit setlist</a>
+        </div>
+      </section>`;
+  } else if (state.status === 'active' && state.current) {
+    const position = state.index + 1;
+    const percent = Math.round((position / state.total) * 100);
+    view.innerHTML = `${top}
+      <header class="page-head setlist-practice-head">
+        <p class="eyebrow">Setlist practice</p>
+        <h1 class="page-title">${esc(setlist.name)}</h1>
+      </header>
+      <section class="sheet setlist-runner-card" data-setlist-runner-hub data-setlist-runner-state="active">
+        <div class="setlist-runner-hub-song">
+          <strong>${esc(state.current.title)}</strong>
+          <span>${esc(state.current.artist)}</span>
+        </div>
+        <div class="setlist-runner-progress" role="progressbar" aria-label="Setlist progress" aria-valuemin="0" aria-valuemax="${state.total}" aria-valuenow="${position}">
+          <span style="width:${percent}%"></span>
+        </div>
+        ${missingNote}
+        <div class="setlist-runner-action-stack">
+          <a class="btn btn-primary btn-block" href="${runnerHref(state.current.id)}" data-setlist-continue>Continue setlist practice, song ${position} of ${state.total}</a>
+          <a class="btn btn-secondary btn-block" href="${runnerHref(firstId)}" data-setlist-start-again="${esc(firstId)}">Start again</a>
+          <a class="setlist-runner-back-link" href="#/setlist">Back to setlist</a>
+        </div>
+      </section>`;
+  } else {
+    view.innerHTML = `${top}
+      <header class="page-head setlist-practice-head">
+        <p class="eyebrow">Setlist practice</p>
+        <h1 class="page-title">${esc(setlist.name)}</h1>
+        <p class="page-lede">${state.total} ${state.total === 1 ? 'song' : 'songs'} ready in set order.</p>
+      </header>
+      <section class="sheet setlist-runner-card" data-setlist-runner-hub data-setlist-runner-state="idle">
+        ${missingNote}
+        <div class="setlist-runner-action-stack">
+          <a class="btn btn-primary btn-block" href="${runnerHref(firstId)}" data-setlist-start data-setlist-practice-start="${esc(firstId)}">Practice this setlist</a>
+          <a class="setlist-runner-back-link" href="#/setlist">Back to setlist</a>
+        </div>
+      </section>`;
+  }
+
+  const onClick = (event) => {
+    const restart = event.target.closest('[data-setlist-start-again]');
+    if (restart) {
+      const id = restart.dataset.setlistStartAgain;
+      if (id) store.startSetlistPractice(id);
+      return;
+    }
+    const exit = event.target.closest('[data-setlist-exit]');
+    if (exit) store.clearSetlistPractice();
+  };
+  view.addEventListener('click', onClick);
+  return () => view.removeEventListener('click', onClick);
 }

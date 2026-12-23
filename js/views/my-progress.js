@@ -19,6 +19,7 @@ import { bindProgressPrint, progressPrintButtonMarkup } from '../progress-print.
 import { getNotedSongs, getSongStatusCounts } from '../song-notes.js';
 import { artistKey } from '../playlist.js';
 import { prepareSongsStatusFilter } from './songs.js';
+import { runnerEntryHref } from '../setlist-runner.js';
 
 const READY_SONGS = SONGS.filter((song) => song.fullSong);
 const SONG_BY_ID = new Map(SONGS.map((song) => [song.id, song]));
@@ -507,14 +508,17 @@ export function renderMyProgress(view) {
       ${progressPrintButtonMarkup()}
     </header>
 
-    <a class="sheet songs-finder-card mp-setlist-card" href="#/setlist" data-mp-setlist-link>
-      <span class="songs-finder-icon" aria-hidden="true">${icon('pick')}</span>
-      <span class="songs-finder-copy">
-        <strong>${esc(setlist.name)}</strong>
-        <small>${setlistCount ? `${setlistCount} ${setlistCount === 1 ? 'song' : 'songs'} in your setlist. Pick the order and start.` : 'Build a set for your next practice or gig.'}</small>
-      </span>
-      <span class="songs-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
-    </a>
+    <div class="mp-setlist-links">
+      <a class="sheet songs-finder-card mp-setlist-card" href="#/setlist" data-mp-setlist-link>
+        <span class="songs-finder-icon" aria-hidden="true">${icon('pick')}</span>
+        <span class="songs-finder-copy">
+          <strong>${esc(setlist.name)}</strong>
+          <small>${setlistCount ? `${setlistCount} ${setlistCount === 1 ? 'song' : 'songs'} in your setlist. Pick the order and start.` : 'Build a set for your next practice or gig.'}</small>
+        </span>
+        <span class="songs-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+      </a>
+      <a class="btn btn-primary btn-block mp-setlist-practice-link" href="${runnerEntryHref()}" data-mp-setlist-practice-link>Practice setlist</a>
+    </div>
 
     ${nextChordLine}
 

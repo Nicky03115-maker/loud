@@ -1,0 +1,238 @@
+/* Setlist practice runner: top strip, plain summary and entry cards. */
+
+.setlist-runner-strip {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow-card, none);
+}
+
+.setlist-runner-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.setlist-runner-count {
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.setlist-runner-back {
+  min-width: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: right;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.setlist-runner-song {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin: 4px 0 8px;
+  min-width: 0;
+}
+
+.setlist-runner-song strong {
+  min-width: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.setlist-runner-song span {
+  min-width: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.setlist-runner-progress {
+  height: 4px;
+  margin: 0 0 10px;
+  border-radius: 999px;
+  background: var(--card-3);
+  overflow: hidden;
+}
+
+.setlist-runner-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.setlist-runner-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.setlist-runner-btn {
+  flex: 1 1 0;
+  min-width: 44px;
+  min-height: 48px;
+  padding: 10px 12px;
+  font-size: 15px;
+  line-height: 1.1;
+  white-space: normal;
+}
+
+.setlist-runner-btn[data-setlist-done] {
+  flex: 1.45 1 0;
+}
+
+.setlist-runner-card,
+.setlist-runner-summary {
+  margin: 0 0 16px;
+  padding: 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow-card, none);
+}
+
+.setlist-runner-card p,
+.setlist-runner-summary p {
+  color: var(--ink-soft);
+}
+
+.setlist-runner-hub-song {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin: 4px 0 10px;
+}
+
+.setlist-runner-hub-song strong {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.setlist-runner-hub-song span {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.setlist-runner-summary-line {
+  margin: 12px 0 16px;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.setlist-runner-summary-line strong {
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.setlist-runner-action-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.setlist-runner-action-stack .btn,
+.setlist-runner-start .btn {
+  min-height: 46px;
+}
+
+.setlist-runner-start {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.setlist-runner-back-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.setlist-runner-empty p,
+[data-setlist-practice-empty] p {
+  margin: 0;
+}
+
+.setlist-empty-link {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.me-setlist-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.me-setlist-links .btn {
+  min-height: 44px;
+  margin-top: 0;
+  padding: 10px 8px;
+  font-size: 14px;
+  line-height: 1.15;
+}
+
+.mp-setlist-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.mp-setlist-links .mp-setlist-practice-link {
+  min-height: 44px;
+}
+
+@media (max-width: 340px) {
+  .setlist-runner-strip {
+    padding: 10px 12px;
+  }
+
+  .setlist-runner-btn {
+    padding: 10px 8px;
+    font-size: 14px;
+  }
+}

@@ -71,7 +71,10 @@ function parseRoute() {
   if (section === 'goals') return { name: 'goals', tab: 'me' };
   if (section === 'beginner-path') return { name: 'beginnerPath', tab: 'learn' };
   if (section === 'shop') return { name: 'shop', tab: 'me' };
-  if (section === 'setlist') return { name: 'setlist', tab: 'songs' };
+  if (section === 'setlist') {
+    if (parts[1] === 'practice') return { name: 'setlistPractice', tab: 'songs' };
+    return { name: 'setlist', tab: 'songs' };
+  }
   if (section === 'lesson') return { name: 'lesson', id: parts[1] || '', tab: 'learn' };
   if (section === 'riff') return { name: 'riff', id: parts[1] || '', tab: 'learn' };
   if (section === 'chordchanges' || (section === 'learn' && parts[1] === 'chordchanges')) {
@@ -356,6 +359,11 @@ async function renderRoute() {
     if (stale()) return;
     assignedCleanup = renderSetlist(view);
     title = 'My setlist';
+  } else if (route.name === 'setlistPractice') {
+    const [{ renderSetlistPractice }] = await loadRoute('./views/setlist.js');
+    if (stale()) return;
+    assignedCleanup = renderSetlistPractice(view);
+    title = 'Setlist practice';
   } else if (route.name === 'song') {
     const [{ getSong }, { renderSong }] = await loadRoute('./song-data.js', './views/songs.js');
     if (stale()) return;

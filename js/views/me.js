@@ -9,6 +9,7 @@ import { playShred, playStep } from '../sound.js';
 import { getExtras, getPracticeCalendar } from '../extras.js';
 import { themePreviewMarkup, themeSwatchMarkup } from '../shop.js';
 import { getWakeLockInfo, refreshWakeLock, subscribeWakeLock } from '../wake-lock.js';
+import { runnerEntryHref } from '../setlist-runner.js';
 
 const SHRED_MOVES = [
   { riff: 'CHUGGA CHUGGA!', move: 'Palm-mute chug', tip: 'Chug four times like a tiny angry train. Then stop.' },
@@ -403,6 +404,10 @@ export function renderMe(view) {
       <p class="gear-mini-lede">Songs learned, lessons done, streaks, goals and practice minutes in one place.</p>
       <a class="btn btn-primary btn-block" href="#/my-progress" data-my-progress-link>Open my progress ${icon('arrowRight')}</a>
       <a class="btn btn-secondary btn-block me-history-link" href="#/practice-history" data-me-history-link>Practice history ${icon('arrowRight')}</a>
+      <div class="me-setlist-links">
+        <a class="btn btn-secondary" href="#/setlist" data-me-setlist-link>My setlist</a>
+        <a class="btn btn-secondary" href="${runnerEntryHref()}" data-me-setlist-practice-link>Practice setlist</a>
+      </div>
     </section>
 
     ${lookMarkup(look)}

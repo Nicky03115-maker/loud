@@ -826,13 +826,50 @@ function cleanSetlistSongs(value) {
   return out;
 }
 
+function cleanSetlistPractice(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const done = cleanSetlistSongs(value.done);
+  const skipped = cleanSetlistSongs(value.skipped).filter((id) => !done.includes(id));
+  const currentId = typeof value.currentId === 'string' ? value.currentId.trim() : '';
+  if (currentId.length > 160) return null;
+  const status = value.status === 'done' ? 'done' : 'active';
+  if (!currentId && status !== 'done') return null;
+  return { status, currentId, done, skipped };
+}
+
+function copySetlistPractice(practice) {
+  if (!practice) return null;
+  return {
+    status: practice.status,
+    currentId: practice.currentId,
+    done: practice.done.slice(),
+    skipped: practice.skipped.slice()
+  };
+}
+
+function setlistPayload() {
+  const out = { name: setlist.name, songs: setlist.songs.slice() };
+  const practice = copySetlistPractice(setlist.practice);
+  if (practice) out.practice = practice;
+  return out;
+}
+
+function saveSetlist() {
+  return write(SETLIST_KEY, setlistPayload());
+}
+
 function readSetlist() {
   const saved = read(SETLIST_KEY);
-  if (Array.isArray(saved)) return { name: DEFAULT_SETLIST_NAME, songs: cleanSetlistSongs(saved) };
-  if (typeof saved === 'string') return { name: cleanSetlistName(saved), songs: [] };
+  if (Array.isArray(saved)) return { name: DEFAULT_SETLIST_NAME, songs: cleanSetlistSongs(saved), practice: null };
+  if (typeof saved === 'string') return { name: cleanSetlistName(saved), songs: [], practice: null };
+  const songs = cleanSetlistSongs(saved && saved.songs);
+  let practice = cleanSetlistPractice(saved && saved.practice);
+  if (!songs.length) practice = null;
+  else if (practice && practice.status === 'active' && !songs.includes(practice.currentId)) practice.currentId = songs[0];
   return {
     name: cleanSetlistName(saved && saved.name),
-    songs: cleanSetlistSongs(saved && saved.songs)
+    songs,
+    practice
   };
 }
 
@@ -1247,9 +1284,13 @@ export const store = {
     return { name: setlist.name, songs: setlist.songs.slice() };
   },
 
+  getSetlistPractice() {
+    return copySetlistPractice(setlist.practice);
+  },
+
   setSetlistName(name) {
-    setlist = { name: cleanSetlistName(name), songs: setlist.songs.slice() };
-    return write(SETLIST_KEY, { name: setlist.name, songs: setlist.songs });
+    setlist = { name: cleanSetlistName(name), songs: setlist.songs.slice(), practice: copySetlistPractice(setlist.practice) };
+    return saveSetlist();
   },
 
   isInSetlist(id) {
@@ -1260,22 +1301,39 @@ export const store = {
     const name = String(id || '').trim();
     if (!name || name.length > 160) return false;
     if (!setlist.songs.includes(name)) {
-      setlist = { name: setlist.name, songs: setlist.songs.concat(name).slice(0, 200) };
+      setlist = {
+        name: setlist.name,
+        songs: setlist.songs.concat(name).slice(0, 200),
+        practice: copySetlistPractice(setlist.practice)
+      };
     }
-    return write(SETLIST_KEY, { name: setlist.name, songs: setlist.songs });
+    return saveSetlist();
   },
 
   removeFromSetlist(id) {
     const name = String(id || '');
+    const index = setlist.songs.indexOf(name);
+    if (index < 0) return true;
     const songs = setlist.songs.filter((item) => item !== name);
-    if (songs.length === setlist.songs.length) return true;
-    setlist = { name: setlist.name, songs };
-    return write(SETLIST_KEY, { name: setlist.name, songs: setlist.songs });
+    let practice = copySetlistPractice(setlist.practice);
+    if (practice) {
+      const done = practice.done.filter((item) => item !== name);
+      const skipped = practice.skipped.filter((item) => item !== name);
+      let currentId = practice.currentId;
+      if (!songs.length) practice = null;
+      else {
+        if (currentId === name) currentId = songs[index] || songs[index - 1] || '';
+        if (practice.status === 'active' && !currentId) currentId = songs[0];
+        practice = { status: practice.status, currentId, done, skipped };
+      }
+    }
+    setlist = { name: setlist.name, songs, practice };
+    return saveSetlist();
   },
 
   clearSetlist() {
-    setlist = { name: setlist.name, songs: [] };
-    return write(SETLIST_KEY, { name: setlist.name, songs: [] });
+    setlist = { name: setlist.name, songs: [], practice: null };
+    return saveSetlist();
   },
 
   moveSetlistSong(id, delta) {
@@ -1287,8 +1345,72 @@ export const store = {
     if (target < 0 || target >= setlist.songs.length) return false;
     const songs = setlist.songs.slice();
     [songs[index], songs[target]] = [songs[target], songs[index]];
-    setlist = { name: setlist.name, songs };
-    return write(SETLIST_KEY, { name: setlist.name, songs: setlist.songs });
+    setlist = { name: setlist.name, songs, practice: copySetlistPractice(setlist.practice) };
+    return saveSetlist();
+  },
+
+  startSetlistPractice(songId) {
+    const id = String(songId || '').trim();
+    if (!id || id.length > 160 || !setlist.songs.includes(id)) return false;
+    setlist = {
+      name: setlist.name,
+      songs: setlist.songs.slice(),
+      practice: { status: 'active', currentId: id, done: [], skipped: [] }
+    };
+    return saveSetlist();
+  },
+
+  ensureSetlistPractice(songId) {
+    const id = String(songId || '').trim();
+    if (!id || id.length > 160 || !setlist.songs.includes(id)) return false;
+    const current = copySetlistPractice(setlist.practice);
+    if (!current || current.status !== 'active') {
+      setlist = {
+        name: setlist.name,
+        songs: setlist.songs.slice(),
+        practice: { status: 'active', currentId: id, done: [], skipped: [] }
+      };
+      return saveSetlist();
+    }
+    if (current.currentId === id) return true;
+    setlist = {
+      name: setlist.name,
+      songs: setlist.songs.slice(),
+      practice: { ...current, currentId: id }
+    };
+    return saveSetlist();
+  },
+
+  advanceSetlistPractice(songId, outcome, nextId) {
+    const id = String(songId || '').trim();
+    if (!id || id.length > 160) return false;
+    const current = setlist.practice && setlist.practice.status === 'active'
+      ? copySetlistPractice(setlist.practice)
+      : { done: [], skipped: [] };
+    const done = current.done.filter((item) => item !== id);
+    const skipped = current.skipped.filter((item) => item !== id);
+    if (outcome === 'done') done.push(id);
+    else skipped.push(id);
+    const cleanDone = cleanSetlistSongs(done);
+    const cleanSkipped = cleanSetlistSongs(skipped).filter((item) => !cleanDone.includes(item));
+    const next = typeof nextId === 'string' ? nextId.trim() : '';
+    setlist = {
+      name: setlist.name,
+      songs: setlist.songs.slice(),
+      practice: {
+        status: next ? 'active' : 'done',
+        currentId: next,
+        done: cleanDone,
+        skipped: cleanSkipped
+      }
+    };
+    return saveSetlist();
+  },
+
+  clearSetlistPractice() {
+    if (!setlist.practice) return true;
+    setlist = { name: setlist.name, songs: setlist.songs.slice(), practice: null };
+    return saveSetlist();
   },
 
   isSongOpened(id) {

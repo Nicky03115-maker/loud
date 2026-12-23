@@ -10,6 +10,7 @@ import { prepareSongsSearch } from './songs.js';
 import { getGoalsSummary } from '../goals.js';
 import { GUITAR_TIPS, getTipOfDay } from '../tip-of-day.js';
 import { store } from '../store.js';
+import { runnerEntryHref } from '../setlist-runner.js';
 import { getSongOfDay, shuffleSongOfDay, songOfDayMeta } from '../song-of-the-day.js';
 import { getRecentSongs } from '../recent-songs.js';
 import { getComeBackSongs } from '../come-back.js';
@@ -865,6 +866,7 @@ function todaySetlistBodyHTML(items, index) {
       <div class="today-setlist-actions">
         <a class="btn btn-secondary today-setlist-btn" href="#/songs" data-today-setlist-add-songs>Add songs</a>
         <a class="today-setlist-open" href="#/setlist" data-today-setlist-open>My setlist</a>
+        <a class="today-setlist-open" href="${runnerEntryHref()}" data-today-setlist-practice>Practice setlist</a>
       </div>
     </div>`;
   }
@@ -878,6 +880,7 @@ function todaySetlistBodyHTML(items, index) {
     <div class="today-setlist-actions">
       <button type="button" class="btn btn-primary today-setlist-next-btn" data-today-setlist-next${count <= 1 ? ' disabled aria-disabled="true" title="Only one song in your setlist"' : ''}><span>Next song</span>${icon('arrowRight')}</button>
       <a class="today-setlist-open" href="#/setlist" data-today-setlist-open>My setlist</a>
+      <a class="today-setlist-open" href="${runnerEntryHref()}" data-today-setlist-practice>Practice setlist</a>
     </div>`;
 }
 

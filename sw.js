@@ -88,7 +88,8 @@
 // v429 adds a Fretboard Note Map at #/learn/notes for small hands: six strings, frets 0 to 12, a 216-chord picker, open-string names and a left-handed flip.
 // v430 adds 100 real songs from 50 acts across Okinawan rock, slowcore, pirate metal, Zeuhl and Rock in Opposition, and Tasmanian rock (song batch 172).
 // v425 adds a Barre Chord Helper at #/barre-help for small hands: F, Bm, Bb, F#m and C#m one at a time, with tips, buzz fixes, a ring check, easy versions and linked songs.
-const CACHE_VERSION = 'loud-shell-v430';
+// v431 adds a setlist practice runner: top strip with Skip and Done, next song, plain summary, continue point and links from setlist, Today and Me.
+const CACHE_VERSION = 'loud-shell-v431';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -112,6 +113,7 @@ const APP_SHELL = [
   './css/warmups.css',
   './css/theme-packs.css',
   './css/song-print.css',
+  './css/setlist-runner.css',
   './css/song-notes.css',
   './css/chord-text.css',
   './css/scales.css',
@@ -557,6 +559,7 @@ const APP_SHELL = [
   './js/recent-songs.js',
   './js/come-back.js',
   './js/store.js',
+  './js/setlist-runner.js',
   './js/strumming-patterns.js',
   './js/tap-tempo.js',
   './js/tip-of-day.js',

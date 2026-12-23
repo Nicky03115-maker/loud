@@ -6,6 +6,7 @@ import { RIFF_NOTE, SONGS } from '../song-data.js';
 import { V396_DEFS } from '../song-catalog.js';
 import { artistKey, normalizeName, songKey } from '../playlist.js';
 import { store } from '../store.js';
+import { bindRunnerStrip, prepareRunnerForSong, runnerStripMarkup } from '../setlist-runner.js';
 import { chordGrid, detailTopbar, difficultyPips, esc, topbar } from '../ui.js';
 import { CHORD_LIBRARY } from '../chord-library.js';
 import { chordDiagram } from '../diagrams.js';
@@ -2153,29 +2154,6 @@ function createSongUndo(view) {
   };
 }
 
-function setlistStripMarkup(song) {
-  const setlist = store.getSetlist();
-  const items = setlist.songs.map((id) => SONGS.find((item) => item.id === id)).filter(Boolean);
-  const index = items.findIndex((item) => item.id === song.id);
-  if (index < 0) return '';
-  const prev = items[index - 1];
-  const next = items[index + 1];
-  return `<nav class="setlist-strip" aria-label="Setlist navigation" data-setlist-strip>
-    <div class="setlist-strip-head">
-      <span class="setlist-strip-label" data-setlist-strip-label>Set ${index + 1} of ${items.length}</span>
-      <a class="setlist-strip-back" href="#/setlist">${esc(setlist.name)}</a>
-    </div>
-    <div class="setlist-strip-actions">
-      ${prev
-        ? `<a class="btn btn-ghost setlist-strip-btn" href="#/songs/${encodeURIComponent(prev.id)}/set" data-setlist-prev>${icon('arrowLeft')} Previous song</a>`
-        : `<button type="button" class="btn btn-ghost setlist-strip-btn" disabled>${icon('arrowLeft')} Previous song</button>`}
-      ${next
-        ? `<a class="btn btn-primary setlist-strip-btn" href="#/songs/${encodeURIComponent(next.id)}/set" data-setlist-next>Next song ${icon('arrowRight')}</a>`
-        : `<button type="button" class="btn btn-primary setlist-strip-btn" disabled>Next song ${icon('arrowRight')}</button>`}
-    </div>
-  </nav>`;
-}
-
 function songMarksMarkup(song) {
   const favourite = store.isSongMarked(song.id, 'favourite');
   const learned = store.isSongMarked(song.id, 'learned');
@@ -3991,7 +3969,7 @@ export function renderSong(view, song, options = {}) {
   const practiceSections = buildPracticeSections(song);
   const practiceDone = practiceSections.filter((section) => store.isSectionPracticeDone(song.id, section.name)).length;
   const setMode = Boolean(options && options.setMode);
-  const setStrip = setMode ? setlistStripMarkup(song) : '';
+  const setStrip = setMode ? prepareRunnerForSong(song) : '';
   const inSetAtTop = setStrip !== '';
   const practiceOrder = learnStepsMarkup(song, practiceSections);
 
@@ -4234,8 +4212,9 @@ export function renderSong(view, song, options = {}) {
   const cleanupSongMarks = bindSongMarks(view, song, undo, () => {
     if (!setMode) return;
     const slot = view.querySelector('[data-setlist-strip-slot]');
-    if (slot) slot.innerHTML = setlistStripMarkup(song);
+    if (slot) slot.innerHTML = runnerStripMarkup(song);
   });
+  const cleanupRunnerStrip = setMode ? bindRunnerStrip(view, song) : () => {};
   const cleanupBigChords = bindBigChords(view);
   const playAlongBtn = view.querySelector('[data-song-play-along-open]');
   const playAlongPanel = view.querySelector('[data-song-play-along-panel]');
@@ -4417,6 +4396,7 @@ export function renderSong(view, song, options = {}) {
     cleanupSongNotes();
     cleanupSongToolkit();
     cleanupSongMarks();
+    cleanupRunnerStrip();
     cleanupBigChords();
     undo.destroy();
   };
