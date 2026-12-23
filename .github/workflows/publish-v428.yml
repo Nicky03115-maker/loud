@@ -1,0 +1,74 @@
+name: Publish LOUD pages v428
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v428 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/whA84g3fEe2p/loud-v428.tar.gz" -o /tmp/page.html
+          grep -q "loud-v428.tar.gz" /tmp/page.html
+          DIRECT=$(grep -oE 'https://tmpfiles\.org/dl/[^"]*loud-v428\.tar\.gz' /tmp/page.html | head -n 1)
+          test -n "$DIRECT"
+          curl -L --fail -s "$DIRECT" -o /tmp/loud-v428.tar.gz
+          echo "d166a85b8c92d34e45fc629e3be4bebf  /tmp/loud-v428.tar.gz" | md5sum -c -
+          test "$(stat -c%s /tmp/loud-v428.tar.gz)" -eq 2157408
+          test "$(tar -tzf /tmp/loud-v428.tar.gz | grep -v '/$' | wc -l)" -eq 522
+          ! tar -tzf /tmp/loud-v428.tar.gz | grep -q '\.github'
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v428.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f index.html
+          test -f js/store.js
+          test -f js/song-play-along.js
+          test -f js/song-loop.js
+          test -f js/views/songs.js
+          test -f js/song-expansion173-defs.js
+          test -f js/song-expansion173-charts.js
+          test -f css/learn.css
+          test -f css/tools-songs.css
+          test -f js/song-print.js
+          test -f js/views/barre-help.js
+          grep -qF "loud-shell-v428" sw.js
+          ! grep -qF "loud-shell-v427" sw.js
+          test "$(grep -c "^  '\./" sw.js)" -eq 520
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 522
+          grep -qF "followChords" js/store.js
+          grep -qF "data-play-along-follow-toggle" js/song-play-along.js
+          grep -qF "data-wc-follow-line" js/views/songs.js
+          grep -qF "is-follow-current" css/learn.css
+          grep -qF "followChart" js/views/songs.js
+          grep -qF "mode: 'loop'" js/song-loop.js
+          grep -qF "mode: 'song'" js/song-play-along.js
+          grep -qF "data-song-print-close" js/song-print.js
+          grep -qF "EXPANSION173_DEFS" js/song-catalog.js
+          grep -qF "EXPANSION173_CHARTS" js/song-full-charts.js
+          grep -qF "EXPANSION173_DEFS" js/views/songs.js
+          ! test -e .github
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v428"
+          git push origin HEAD:main
