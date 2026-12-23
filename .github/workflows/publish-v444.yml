@@ -17,7 +17,7 @@ jobs:
       - name: Download v444 build
         run: |
           set -euo pipefail
-          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798061179.677d560a33f1e0f2/wZA7mDex8gsg/loud-v444.tar.gz" -o /tmp/loud-v444.tar.gz
+          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798061299.910c0257050a4763/wZA7mDex8gsg/loud-v444.tar.gz" -o /tmp/loud-v444.tar.gz
           test "$(wc -c < /tmp/loud-v444.tar.gz)" -eq 2215439
           echo "b5bb20165003318fea2ff2bd3500193e  /tmp/loud-v444.tar.gz" | md5sum -c -
           test "$(tar -tzf /tmp/loud-v444.tar.gz | grep -v '/$' | wc -l)" -eq 548
@@ -41,7 +41,7 @@ jobs:
           grep -qF "EXPANSION181_DEFS" js/song-catalog.js
           grep -qF "EXPANSION181_CHARTS" js/song-full-charts.js
           grep -qF "EXPANSION181_DEFS" js/views/songs.js
-          grep -qF "incantation-devoured-death" js/song-expansion181-defs.js
+          grep -qF "Devoured Death" js/song-expansion181-defs.js
           echo "65d585c1260b5a58d521701686af3eea  js/chord-library.js" | md5sum -c -
           test "$(find . -path ./.git -prune -o -path ./.github -prune -o -name README.md -prune -o -type f -print | wc -l)" -eq 548
 
