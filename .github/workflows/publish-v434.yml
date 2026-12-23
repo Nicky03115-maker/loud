@@ -1,0 +1,72 @@
+name: Publish LOUD v434
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v434 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/dl/1798032572.aa507feaf74ea94a/wUAW4IOjmzpi/loud-v434.tar.gz" -o /tmp/loud-v434.tar.gz
+          test "$(wc -c < /tmp/loud-v434.tar.gz)" -eq 2179948
+          echo "039726ad9efe4aeaaa832540fdf3a7ca  /tmp/loud-v434.tar.gz" | md5sum -c -
+          test "$(tar -tzf /tmp/loud-v434.tar.gz | grep -v '/$' | wc -l)" -eq 533
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v434.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f index.html
+          test -f 404.html
+          test -f js/song-expansion176-defs.js
+          test -f js/song-expansion176-charts.js
+          grep -qF "loud-shell-v434" sw.js
+          ! grep -qF "loud-shell-v433" sw.js
+          grep -qF "// v434 adds 100 new rock songs in song batch 174" sw.js
+          grep -qF "EXPANSION176_DEFS" js/song-catalog.js
+          grep -qF "EXPANSION176_CHARTS" js/song-full-charts.js
+          grep -qF "EXPANSION176_DEFS" js/views/songs.js
+          grep -qF "song-expansion176-defs.js" sw.js
+          test "$(grep -c "^  '\./" sw.js)" -eq 531
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 533
+
+      - name: Check page data
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import { SONGS } from './js/song-data.js';
+          import { FULL_CHARTS } from './js/song-full-charts.js';
+          import { CHORD_LIBRARY } from './js/chord-library.js';
+          import { artistKey } from './js/playlist.js';
+          if (SONGS.length !== 17686) throw new Error('songs ' + SONGS.length);
+          if (Object.keys(FULL_CHARTS).length !== 17686) throw new Error('full charts ' + Object.keys(FULL_CHARTS).length);
+          if (CHORD_LIBRARY.length !== 216) throw new Error('chord library ' + CHORD_LIBRARY.length);
+          const bands = new Set(SONGS.map((s) => artistKey(s.artist))).size;
+          if (bands !== 7183) throw new Error('bands ' + bands);
+          const swSrc = fs.readFileSync('./sw.js', 'utf8');
+          if (!swSrc.includes("const CACHE_VERSION = 'loud-shell-v434';")) throw new Error('sw version');
+          if (swSrc.includes("const CACHE_VERSION = 'loud-shell-v433';")) throw new Error('old sw version');
+          JS
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v434"
+          git push origin HEAD:main
