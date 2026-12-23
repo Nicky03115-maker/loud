@@ -76,7 +76,8 @@
 // v416 adds 100 real songs from 50 acts across Somalia, South Sudan, Gabon, Central African Republic and Sao Tome and Principe (song batch 165).
 // v417 adds small-hand finger filters to the Chords page at #/tools/chords.
 // v418 adds 100 real songs from 50 acts across Haiti, Reunion, French Guiana, Dominica and Grenada (song batch 166).
-const CACHE_VERSION = 'loud-shell-v418';
+// v419 adds a per-song speed slider from 50 to 100 percent, minus and plus buttons, a count-in toggle and saved speed in play along and section loop.
+const CACHE_VERSION = 'loud-shell-v419';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

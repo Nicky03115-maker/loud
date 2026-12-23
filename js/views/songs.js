@@ -4045,11 +4045,18 @@ export function renderSong(view, song, options = {}) {
   let sectionLoopCleanup = null;
   let sectionLoopLoading = false;
   let sectionLoopChordMap = (name) => name;
+  let playAlongCleanup = null;
+  let playAlongLoading = false;
+  let playAlongChordMap = (name) => name;
   const sectionLoopBridge = {
     setChords(map) {
       sectionLoopChordMap = typeof map === 'function' ? map : (name) => name;
+      playAlongChordMap = sectionLoopChordMap;
       if (sectionLoopCleanup && typeof sectionLoopCleanup.setChords === 'function') {
         sectionLoopCleanup.setChords(sectionLoopChordMap);
+      }
+      if (playAlongCleanup && typeof playAlongCleanup.setChords === 'function') {
+        playAlongCleanup.setChords(playAlongChordMap);
       }
     }
   };
@@ -4065,8 +4072,6 @@ export function renderSong(view, song, options = {}) {
   const cleanupBigChords = bindBigChords(view);
   const playAlongBtn = view.querySelector('[data-song-play-along-open]');
   const playAlongPanel = view.querySelector('[data-song-play-along-panel]');
-  let playAlongCleanup = null;
-  let playAlongLoading = false;
   let songDisposed = false;
   const onPlayAlongClick = async () => {
     if (!playAlongBtn || !playAlongPanel || songDisposed) return;
@@ -4082,7 +4087,7 @@ export function renderSong(view, song, options = {}) {
       const { mountSongPlayAlong } = await import('../song-play-along.js');
       if (songDisposed || !view.isConnected || !view.contains(playAlongPanel)) return;
       playAlongPanel.hidden = false;
-      playAlongCleanup = mountSongPlayAlong(playAlongPanel, song);
+      playAlongCleanup = mountSongPlayAlong(playAlongPanel, song, { mapChord: playAlongChordMap });
       playAlongBtn.setAttribute('aria-expanded', 'true');
       playAlongBtn.setAttribute('aria-busy', 'false');
       const motion = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
@@ -4196,14 +4201,13 @@ export function renderSong(view, song, options = {}) {
       await waitFor(() => playAlongCleanup || !playAlongLoading);
     }
     if (songDisposed || !playAlongCleanup) return false;
-    const speedInput = playAlongPanel.querySelector('[data-play-along-speed]');
-    if (speedInput) {
-      const base = Number(song.bpm);
-      const songBpm = Number.isFinite(base) && base > 0 ? Math.round(base) : 90;
-      const target = Math.max(40, Math.min(220, Math.round((songBpm * Number(percent)) / 100)));
-      speedInput.value = String(target);
-      speedInput.dispatchEvent(new Event('input', { bubbles: true }));
-      speedInput.dispatchEvent(new Event('change', { bubbles: true }));
+    const percentInput = playAlongPanel.querySelector('[data-play-along-percent]');
+    if (percentInput) {
+      const rawPercent = Number(percent);
+      const pct = Math.max(50, Math.min(100, Math.round((Number.isFinite(rawPercent) ? rawPercent : 70) / 5) * 5));
+      percentInput.value = String(pct);
+      percentInput.dispatchEvent(new Event('input', { bubbles: true }));
+      percentInput.dispatchEvent(new Event('change', { bubbles: true }));
     }
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
     playAlongPanel.scrollIntoView({ block: 'start', behavior: motion });

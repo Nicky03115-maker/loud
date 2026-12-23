@@ -310,8 +310,28 @@ function readSectionMarks() {
   return cleanMarkMap(read(SECTION_MARKS_KEY), 160);
 }
 
+function cleanPlayAlongSpeed(value, fallback = 100) {
+  const number = Math.round(Number(value));
+  if (!Number.isFinite(number)) return fallback;
+  return Math.min(100, Math.max(50, Math.round(number / 5) * 5));
+}
+
+function cleanSongPlayAlong(value) {
+  const out = {};
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return out;
+  for (const [songId, raw] of Object.entries(value)) {
+    if (typeof songId !== 'string' || !songId || songId.length > 120) continue;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) continue;
+    out[songId] = {
+      speed: cleanPlayAlongSpeed(raw.speed, 100),
+      countIn: raw.countIn !== false
+    };
+  }
+  return out;
+}
+
 function cleanSongPractice(value) {
-  const out = { songs: {}, steps: {}, updatedAt: 0 };
+  const out = { songs: {}, steps: {}, playAlong: {}, updatedAt: 0 };
   if (!value || typeof value !== 'object') return out;
   const wrapped = value.songs && typeof value.songs === 'object' && !Array.isArray(value.songs);
   const source = wrapped ? value.songs : value;
@@ -339,6 +359,7 @@ function cleanSongPractice(value) {
     }
     if (Object.keys(done).length) out.steps[songId] = done;
   }
+  out.playAlong = cleanSongPlayAlong(wrapped ? value.playAlong : null);
   const updated = Number(value.updatedAt);
   out.updatedAt = Number.isFinite(updated) ? updated : 0;
   return out;
@@ -1669,6 +1690,25 @@ export const store = {
   getSongPracticeSteps(songId) {
     const done = songPractice.steps[String(songId || '')] || {};
     return { 1: Boolean(done['1']), 2: Boolean(done['2']), 3: Boolean(done['3']) };
+  },
+
+  getSongPlayAlong(songId) {
+    const saved = songPractice.playAlong[String(songId || '')];
+    if (!saved) return { speed: 100, countIn: true };
+    return { speed: saved.speed, countIn: saved.countIn };
+  },
+
+  setSongPlayAlong(songId, patch = {}) {
+    const id = String(songId || '');
+    if (!id || id.length > 120) return false;
+    const saved = songPractice.playAlong[id];
+    const current = saved ? { ...saved } : { speed: 100, countIn: true };
+    const source = patch && typeof patch === 'object' ? patch : {};
+    const speed = source.speed === undefined ? current.speed : cleanPlayAlongSpeed(source.speed, current.speed);
+    const countIn = source.countIn === undefined ? current.countIn : source.countIn !== false;
+    if (speed === 100 && countIn === true) delete songPractice.playAlong[id];
+    else songPractice.playAlong[id] = { speed, countIn };
+    return write(SONG_PRACTICE_KEY, songPractice);
   },
 
   setSongPracticeStepDone(songId, step, done = true) {

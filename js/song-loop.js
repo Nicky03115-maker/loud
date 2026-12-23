@@ -1,6 +1,7 @@
-// Section loop for song pages (v383).
+// Section loop for song pages (v383, v419).
 // Loaded only when "Loop a section" is pressed.
-// In-memory only: no storage keys and no saved progress. Chords only.
+// Uses the per-song speed saved in loud.songPractice.v1 and saves a speed change
+// there too. Count and passes stay in memory for this visit only. Chords only.
 
 import { store } from './store.js';
 import { icon } from './icons.js';
@@ -25,6 +26,12 @@ function esc(value) {
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
+}
+
+function snapSpeed(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return MAX_SPEED;
+  return clamp(Math.round(number / 5) * 5, MIN_SPEED, MAX_SPEED);
 }
 
 function cleanChords(raw) {
@@ -152,6 +159,7 @@ export function mountSectionLoop(container, song, options = {}) {
   }
 
   const songBpm = clamp(Number(song?.bpm) || 100, 40, 220);
+  const savedSettings = store.getSongPlayAlong(song && song.id);
   const onClose = typeof options.onClose === 'function' ? options.onClose : noop;
   let mapChord = typeof options.mapChord === 'function' ? options.mapChord : (name) => name;
 
@@ -165,7 +173,8 @@ export function mountSectionLoop(container, song, options = {}) {
   let currentBeat = 0;
   let countInBeat = 0;
   let passes = 0;
-  let speedPercent = MAX_SPEED;
+  let savedSpeedPercent = snapSpeed(savedSettings && savedSettings.speed);
+  let speedPercent = savedSpeedPercent;
   let beatTimer = 0;
   let nextBeatAt = 0;
   let runToken = 0;
@@ -262,8 +271,8 @@ export function mountSectionLoop(container, song, options = {}) {
             <span class="eyebrow">Speed</span>
             <strong class="section-loop-speed-value" data-loop-speed-label>100% · ${Math.round(songBpm)} BPM</strong>
           </span>
-          <input id="section-loop-speed" class="range section-loop-speed-range" type="range" min="${MIN_SPEED}" max="${MAX_SPEED}" step="1" value="100"
-            data-loop-speed data-section-loop-speed aria-label="Loop speed, 50 to 100 percent of song tempo">
+          <input id="section-loop-speed" class="range section-loop-speed-range" type="range" min="${MIN_SPEED}" max="${MAX_SPEED}" step="5" value="${savedSpeedPercent}"
+            data-loop-speed data-section-loop-speed aria-label="Loop speed, 50 to 100 percent of song tempo in 5 percent steps">
           <span class="section-loop-speed-ends"><span>50% · Slow</span><span>100% · Song tempo</span></span>
         </label>
         <p class="section-loop-status fineprint" data-loop-status role="status" aria-live="polite"></p>
@@ -630,9 +639,11 @@ export function mountSectionLoop(container, song, options = {}) {
   }
 
   function setSpeed(rawValue) {
-    const next = clamp(Math.round(Number(rawValue) || MAX_SPEED), MIN_SPEED, MAX_SPEED);
+    const next = snapSpeed(rawValue);
     if (next === speedPercent) return;
     speedPercent = next;
+    savedSpeedPercent = next;
+    if (song && song.id) store.setSongPlayAlong(song.id, { speed: speedPercent });
     paintSpeed();
     if (!disposed && beatTimer && (phase === 'countin' || phase === 'playing')) {
       clearBeatTimer();
@@ -655,7 +666,8 @@ export function mountSectionLoop(container, song, options = {}) {
     currentBeat = 0;
     countInBeat = 0;
     pausedFrom = '';
-    speedPercent = MAX_SPEED;
+    savedSpeedPercent = snapSpeed(store.getSongPlayAlong(song && song.id).speed);
+    speedPercent = savedSpeedPercent;
     shapeCache.clear();
     picker.hidden = true;
     player.hidden = false;
