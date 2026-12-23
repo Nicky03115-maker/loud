@@ -1,0 +1,94 @@
+name: Publish LOUD v436
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v436 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/dl/1798037881.421fcb3e78e20534/wyAI46287wIL/loud-v436.tar.gz" -o /tmp/loud-v436.tar.gz
+          test "$(wc -c < /tmp/loud-v436.tar.gz)" -eq 2186190
+          echo "fd17d02372f468ecb9a98bf02dc901cd  /tmp/loud-v436.tar.gz" | md5sum -c -
+          test "$(tar -tzf /tmp/loud-v436.tar.gz | grep -v '/$' | wc -l)" -eq 535
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v436.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f index.html
+          test -f 404.html
+          test -f js/song-expansion177-defs.js
+          test -f js/song-expansion177-charts.js
+          grep -qF "loud-shell-v436" sw.js
+          ! grep -qF "loud-shell-v435" sw.js
+          grep -qF "// v436 adds 100 new rock and metal songs in song batch 175 (song expansion 177)." sw.js
+          grep -qF "EXPANSION177_DEFS" js/song-catalog.js
+          grep -qF "EXPANSION177_DEFS" js/views/songs.js
+          grep -qF "EXPANSION177_CHARTS" js/song-full-charts.js
+          grep -qF "data-wc-chord" js/views/songs.js
+          grep -qF "data-chord-panel" js/views/songs.js
+          grep -qF "Pick the one that fits your hand." js/views/songs.js
+          grep -qF ".chord-panel-backdrop" css/tools-songs.css
+          echo "65d585c1260b5a58d521701686af3eea  js/chord-library.js" | md5sum -c -
+          test "$(grep -c "^  '\./" sw.js)" -eq 533
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 535
+
+      - name: Check page data
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import { SONGS } from './js/song-data.js';
+          import { FULL_CHARTS } from './js/song-full-charts.js';
+          import { CHORD_LIBRARY, CHORD_LIBRARY_STATS } from './js/chord-library.js';
+          import { artistKey } from './js/playlist.js';
+          import { EXPANSION177_DEFS } from './js/song-expansion177-defs.js';
+          import { EXPANSION177_CHARTS } from './js/song-expansion177-charts.js';
+          if (SONGS.length !== 17786) throw new Error('songs ' + SONGS.length);
+          if (Object.keys(FULL_CHARTS).length !== 17786) throw new Error('full charts ' + Object.keys(FULL_CHARTS).length);
+          if (CHORD_LIBRARY.length !== 216) throw new Error('chord library ' + CHORD_LIBRARY.length);
+          if (CHORD_LIBRARY_STATS.shapes !== 779) throw new Error('chord shapes ' + CHORD_LIBRARY_STATS.shapes);
+          const bands = new Set(SONGS.map((s) => artistKey(s.artist))).size;
+          if (bands !== 7233) throw new Error('bands ' + bands);
+          if (EXPANSION177_DEFS.length !== 100) throw new Error('defs ' + EXPANSION177_DEFS.length);
+          if (Object.keys(EXPANSION177_CHARTS).length !== 100) throw new Error('charts ' + Object.keys(EXPANSION177_CHARTS).length);
+          const acts = new Set(EXPANSION177_DEFS.map((d) => d[2]));
+          if (acts.size !== 50) throw new Error('acts ' + acts.size);
+          const lanes = {};
+          for (const d of EXPANSION177_DEFS) {
+            const code = String(d[10].pattern).split('_')[0];
+            lanes[code] = lanes[code] || { acts: new Set(), songs: 0 };
+            lanes[code].acts.add(d[2]);
+            lanes[code].songs += 1;
+          }
+          if (Object.keys(lanes).length !== 5) throw new Error('lanes ' + Object.keys(lanes).length);
+          for (const [code, lane] of Object.entries(lanes)) {
+            if (lane.acts.size !== 10 || lane.songs !== 20) throw new Error('lane ' + code + ' ' + lane.acts.size + '/' + lane.songs);
+          }
+          const swSrc = fs.readFileSync('./sw.js', 'utf8');
+          if (!swSrc.includes("const CACHE_VERSION = 'loud-shell-v436';")) throw new Error('sw version');
+          if (swSrc.includes("const CACHE_VERSION = 'loud-shell-v435';")) throw new Error('old sw version');
+          JS
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v436"
+          git push origin HEAD:main
