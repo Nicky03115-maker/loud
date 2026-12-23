@@ -89,7 +89,8 @@
 // v430 adds 100 real songs from 50 acts across Okinawan rock, slowcore, pirate metal, Zeuhl and Rock in Opposition, and Tasmanian rock (song batch 172).
 // v425 adds a Barre Chord Helper at #/barre-help for small hands: F, Bm, Bb, F#m and C#m one at a time, with tips, buzz fixes, a ring check, easy versions and linked songs.
 // v431 adds a setlist practice runner: top strip with Skip and Done, next song, plain summary, continue point and links from setlist, Today and Me.
-const CACHE_VERSION = 'loud-shell-v431';
+// v432 adds 100 new rock songs in song batch 173 (song expansion 175).
+const CACHE_VERSION = 'loud-shell-v432';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -494,6 +495,8 @@ const APP_SHELL = [
   './js/song-expansion144-charts.js',
   './js/song-expansion145-defs.js',
   './js/song-expansion145-charts.js',
+  './js/song-expansion175-defs.js',
+  './js/song-expansion175-charts.js',
   './js/song-expansion174-defs.js',
   './js/song-expansion174-charts.js',
   './js/song-expansion173-defs.js',
