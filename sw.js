@@ -102,7 +102,8 @@
 // v442 adds 100 new punk and metal songs in song batch 178 (song expansion 180).
 // v443 adds a Guitar check-up page at #/learn/gear-check and #/gear-check: three problem sections with plain home steps for buzz, tuning and hard-to-press strings.
 // v444 adds 100 new punk and metal songs in song batch 179 (song expansion 181).
-const CACHE_VERSION = 'loud-shell-v444';
+// v445 adds a Hear the chords button on song pages: plays the chart chords in order with the saved Play along speed, lights the current chord, and stops with one tap.
+const CACHE_VERSION = 'loud-shell-v445';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -210,6 +211,7 @@ const APP_SHELL = [
   './js/next-chord.js',
   './js/song-tools.js',
   './js/song-toolkit.js',
+  './js/song-hear-chords.js',
   './js/song-play-along.js',
   './js/song-print.js',
   './js/progress-print.js',

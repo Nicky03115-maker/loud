@@ -88,9 +88,9 @@ function createHearMaster(audio) {
   return { master, filter };
 }
 
-function pluck(audio, destination, frequency, start) {
+function pluck(audio, destination, frequency, start, noteSeconds = HEAR_NOTE_SECONDS) {
   const nodes = [];
-  const end = start + HEAR_NOTE_SECONDS;
+  const end = start + noteSeconds;
   const make = (type, gainValue) => {
     const osc = audio.createOscillator();
     const gain = audio.createGain();
@@ -98,7 +98,7 @@ function pluck(audio, destination, frequency, start) {
     osc.frequency.setValueAtTime(frequency, start);
     gain.gain.setValueAtTime(0.0001, start);
     gain.gain.exponentialRampToValueAtTime(gainValue, start + HEAR_ATTACK_SECONDS);
-    gain.gain.exponentialRampToValueAtTime(gainValue * 0.34, start + Math.min(0.58, HEAR_NOTE_SECONDS * 0.3));
+    gain.gain.exponentialRampToValueAtTime(gainValue * 0.34, start + Math.min(0.58, noteSeconds * 0.3));
     gain.gain.exponentialRampToValueAtTime(0.0001, end);
     osc.connect(gain);
     gain.connect(destination);
@@ -211,10 +211,10 @@ function playStrumNow(session) {
   session.notes.forEach((note, index) => {
     const frequency = frequencyForMidi(note.midi + session.capo);
     const start = base + index * HEAR_STRUM_GAP;
-    session.nodes.push(...pluck(audio, session.master, frequency, start));
+    session.nodes.push(...pluck(audio, session.master, frequency, start, session.noteSeconds));
   });
   const lastStart = base + Math.max(0, session.notes.length - 1) * HEAR_STRUM_GAP;
-  session.lastEnd = Math.max(session.lastEnd, lastStart + HEAR_NOTE_SECONDS + 0.03);
+  session.lastEnd = Math.max(session.lastEnd, lastStart + session.noteSeconds + 0.03);
   session.strumsPlayed = Math.min(session.maxStrums, session.strumsPlayed + 1);
 }
 
@@ -265,12 +265,17 @@ function startChordSession(diagram, options = {}) {
     const kind = options.kind === 'strum' ? 'strum' : 'single';
     const maxStrums = kind === 'strum' ? HEAR_MAX_STRUMS : 1;
     const intervalMs = kind === 'strum' ? HEAR_STRUM_INTERVAL_MS : 0;
+    const rawHold = Number(options.holdSeconds);
+    const noteSeconds = Number.isFinite(rawHold) && rawHold > 0
+      ? Math.min(12, Math.max(0.2, rawHold))
+      : HEAR_NOTE_SECONDS;
     session = {
       audio,
       master,
       filter,
       kind,
       notes,
+      noteSeconds,
       capo: diagramCapoFret(diagram),
       maxStrums,
       intervalMs,
@@ -354,6 +359,7 @@ export function playChordShape(diagram) {
 export function playHearChord(diagram, options = {}) {
   return beginChord(diagram, {
     kind: options.strum ? 'strum' : 'single',
+    holdSeconds: options.holdSeconds,
     onDone: options.onDone,
     onBlocked: options.onBlocked
   });

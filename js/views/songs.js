@@ -19,6 +19,7 @@ import { bindSetlistPrint, bindSongPrint, songExportMarkup } from '../song-print
 import { bindSongNotes, getAllSongNotes, getSongStatusCounts, songNotesMarkup } from '../song-notes.js';
 import { chordChangeTipsMarkup } from '../song-chord-tips.js';
 import { chordHearControlsMarkup, bindChordHearControls, stopHearChord } from '../chord-preview.js';
+import { mountSongHearChords } from '../song-hear-chords.js';
 import { buildPracticeSections } from '../song-practice.js';
 import { showToast } from '../toast.js';
 import { recordRecentSong } from '../recent-songs.js';
@@ -3738,10 +3739,13 @@ function bindSongPracticeOrder(view, song, actions = {}) {
     if (focusOpen && typeof openBtn.focus === 'function') openBtn.focus({ preventScroll: true });
   };
   const onOpenClick = () => {
-    if (panel.hidden) openPanel();
-    else closePanel(false);
+    if (panel.hidden) {
+      if (typeof actions.stopHear === 'function') actions.stopHear();
+      openPanel();
+    } else closePanel(false);
   };
   const onPanelClick = (event) => {
+    if (typeof actions.stopHear === 'function') actions.stopHear();
     if (closest(event.target, '[data-song-practice-close]')) {
       closePanel(true);
       return;
@@ -4204,6 +4208,11 @@ export function renderSong(view, song, options = {}) {
           ${practiceOrder ? `<button type="button" class="btn btn-primary btn-block song-practice-open" data-song-practice-open aria-expanded="false" aria-controls="song-learn-card">${icon('play')} Practice this song</button>` : ''}
           <button type="button" class="btn btn-secondary btn-block song-play-along-open" data-song-play-along-open aria-expanded="false" aria-controls="song-play-along-panel">${icon('play')} Play along</button>
           <button type="button" class="btn btn-secondary btn-block song-section-loop-open" data-song-section-loop-open aria-expanded="false" aria-controls="song-section-loop-panel">${icon('reset')} Loop a section</button>
+          <div class="song-hear-chords" data-song-hear-chords>
+            <button type="button" class="btn btn-secondary btn-block song-hear-chords-btn" data-hear-chords-btn aria-pressed="false" aria-label="Hear the chords">Hear the chords</button>
+            <p class="song-hear-chords-status" data-hear-chords-status role="status" aria-live="polite">Ready.</p>
+            <p class="song-hear-chords-help">Chords only, in order. Tap Stop any time.</p>
+          </div>
           <p class="song-practice-note" data-song-practice-note>${practiceDone > 0 ? `${icon('check')} ${practiceDone} of ${practiceSections.length} sections practiced.` : 'Pick a section. Use the click at any speed.'}</p>
         </div>
         <div class="song-facts">
@@ -4408,6 +4417,7 @@ export function renderSong(view, song, options = {}) {
   let playAlongCleanup = null;
   let playAlongLoading = false;
   let playAlongChordMap = (name) => name;
+  let hearChordsCleanup = null;
   const sectionLoopBridge = {
     setChords(map) {
       sectionLoopChordMap = typeof map === 'function' ? map : (name) => name;
@@ -4417,6 +4427,9 @@ export function renderSong(view, song, options = {}) {
       }
       if (playAlongCleanup && typeof playAlongCleanup.setChords === 'function') {
         playAlongCleanup.setChords(playAlongChordMap);
+      }
+      if (hearChordsCleanup && typeof hearChordsCleanup.setChords === 'function') {
+        hearChordsCleanup.setChords(sectionLoopChordMap);
       }
     }
   };
@@ -4438,8 +4451,23 @@ export function renderSong(view, song, options = {}) {
   const playAlongBtn = view.querySelector('[data-song-play-along-open]');
   const playAlongPanel = view.querySelector('[data-song-play-along-panel]');
   let songDisposed = false;
+  const stopHearChords = () => {
+    if (hearChordsCleanup && typeof hearChordsCleanup.stop === 'function') {
+      try { hearChordsCleanup.stop(); } catch { /* ignore stop errors */ }
+    }
+  };
+  const pausePlayAlongForHear = () => {
+    if (!playAlongCleanup || !playAlongPanel) return;
+    const stageEl = playAlongPanel.querySelector('[data-play-along-stage]');
+    const phase = stageEl && stageEl.dataset.phase;
+    if (phase === 'playing' || phase === 'countin') {
+      const toggle = playAlongPanel.querySelector('[data-play-along-toggle]');
+      if (toggle) toggle.click();
+    }
+  };
   const onPlayAlongClick = async () => {
     if (!playAlongBtn || !playAlongPanel || songDisposed) return;
+    stopHearChords();
     if (playAlongCleanup) {
       const motion = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
       playAlongPanel.scrollIntoView({ block: 'start', behavior: motion });
@@ -4487,6 +4515,7 @@ export function renderSong(view, song, options = {}) {
   };
   const onSectionLoopClick = async () => {
     if (!sectionLoopBtn || !sectionLoopPanel || songDisposed) return;
+    stopHearChords();
     if (sectionLoopCleanup) {
       const motion = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
       sectionLoopPanel.scrollIntoView({ block: 'start', behavior: motion });
@@ -4532,6 +4561,7 @@ export function renderSong(view, song, options = {}) {
   };
   const openSectionLoopAt = async (sectionIndex, speedPercent) => {
     if (!sectionLoopBtn || !sectionLoopPanel || songDisposed) return false;
+    stopHearChords();
     if (!sectionLoopCleanup) {
       await onSectionLoopClick();
       await waitFor(() => sectionLoopCleanup || !sectionLoopLoading);
@@ -4553,6 +4583,7 @@ export function renderSong(view, song, options = {}) {
   };
   const startPlayAlongAt = async (percent = 70) => {
     if (!playAlongBtn || !playAlongPanel || songDisposed) return false;
+    stopHearChords();
     if (playAlongCleanup) {
       try { playAlongCleanup(); } catch { /* ignore cleanup errors */ }
       playAlongCleanup = null;
@@ -4579,9 +4610,39 @@ export function renderSong(view, song, options = {}) {
     playAlongPanel.scrollIntoView({ block: 'start', behavior: motion });
     return true;
   };
+  const hearChords = mountSongHearChords(view.querySelector('[data-song-hear-chords]'), song, {
+    followChart: cleanupChordsInOrder.follow,
+    mapChord: sectionLoopChordMap,
+    onBeforeStart: () => {
+      pausePlayAlongForHear();
+      closeSectionLoop(false);
+      const chordsInput = view.querySelector('[data-wc-chords]');
+      if (chordsInput && !chordsInput.checked) {
+        chordsInput.checked = true;
+        chordsInput.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
+  });
+  hearChordsCleanup = hearChords;
+  const onViewPointerDown = (event) => {
+    if (!hearChordsCleanup || !hearChordsCleanup.isPlaying()) return;
+    const target = event.target;
+    if (!target || typeof target.closest !== 'function') return;
+    if (target.closest('[data-song-play-along-panel]')
+      || target.closest('[data-song-section-loop-panel]')
+      || target.closest('[data-hear-play]')
+      || target.closest('[data-hear-strum]')
+      || target.closest('[data-song-practice-open]')
+      || target.closest('[data-song-play-along-open]')
+      || target.closest('[data-song-section-loop-open]')) {
+      stopHearChords();
+    }
+  };
+  view.addEventListener('pointerdown', onViewPointerDown, true);
   const cleanupPracticeOrder = bindSongPracticeOrder(view, song, {
     openLoopAt: openSectionLoopAt,
-    openPlayAlongAt: startPlayAlongAt
+    openPlayAlongAt: startPlayAlongAt,
+    stopHear: stopHearChords
   });
   const refreshSongKnown = () => {
     const section = view.querySelector('[data-song-know]');
@@ -4606,6 +4667,11 @@ export function renderSong(view, song, options = {}) {
       playAlongCleanup = null;
     }
     closeSectionLoop(false);
+    view.removeEventListener('pointerdown', onViewPointerDown, true);
+    if (hearChordsCleanup) {
+      try { hearChordsCleanup(); } catch { /* ignore cleanup errors */ }
+      hearChordsCleanup = null;
+    }
     cleanupVideo();
     cleanupSongSections();
     cleanupChordPanel();
