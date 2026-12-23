@@ -1,0 +1,107 @@
+name: Publish LOUD v440
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v440 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/dl/1798051030.ee765b9f4e383078/wTAV4Fx3JjIp/loud-v440.tar.gz" -o /tmp/loud-v440.tar.gz
+          test "$(wc -c < /tmp/loud-v440.tar.gz)" -eq 2056199
+          echo "1a45a00284fff6e5188c110341484de0  /tmp/loud-v440.tar.gz" | md5sum -c -
+          test "$(tar -tzf /tmp/loud-v440.tar.gz | grep -v '/$' | wc -l)" -eq 542
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v440.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f index.html
+          test -f 404.html
+          test -f js/song-expansion179-defs.js
+          test -f js/song-expansion179-charts.js
+          grep -qF "loud-shell-v440" sw.js
+          ! grep -qF "loud-shell-v439" sw.js
+          grep -qF "// v440 adds 100 new rock and metal songs in song batch 177 (song expansion 179)." sw.js
+          grep -qF "EXPANSION179_DEFS" js/song-catalog.js
+          grep -qF "EXPANSION179_DEFS" js/views/songs.js
+          grep -qF "EXPANSION179_CHARTS" js/song-full-charts.js
+          echo "65d585c1260b5a58d521701686af3eea  js/chord-library.js" | md5sum -c -
+          test "$(grep -c "^  '\./" sw.js)" -eq 540
+          test "$(find . -path ./.git -prune -o -path ./.github -prune -o -name README.md -prune -o -type f -print | wc -l)" -eq 542
+
+      - name: Check page data
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import crypto from 'node:crypto';
+          import { SONGS } from './js/song-data.js';
+          import { FULL_CHARTS } from './js/song-full-charts.js';
+          import { CHORD_LIBRARY, CHORD_LIBRARY_STATS } from './js/chord-library.js';
+          import { artistKey } from './js/playlist.js';
+          import { EXPANSION179_DEFS, EXPANSION179_KEYS, EXPANSION179_PATTERNS } from './js/song-expansion179-defs.js';
+          import { EXPANSION179_CHARTS } from './js/song-expansion179-charts.js';
+          if (SONGS.length !== 17986) throw new Error('songs ' + SONGS.length);
+          if (Object.keys(FULL_CHARTS).length !== 17986) throw new Error('full charts ' + Object.keys(FULL_CHARTS).length);
+          if (CHORD_LIBRARY.length !== 216) throw new Error('chord library ' + CHORD_LIBRARY.length);
+          if (CHORD_LIBRARY_STATS.shapes !== 779) throw new Error('chord shapes ' + CHORD_LIBRARY_STATS.shapes);
+          const bands = new Set(SONGS.map((s) => artistKey(s.artist))).size;
+          if (bands !== 7333) throw new Error('bands ' + bands);
+          if (EXPANSION179_DEFS.length !== 100) throw new Error('defs ' + EXPANSION179_DEFS.length);
+          if (Object.keys(EXPANSION179_CHARTS).length !== 100) throw new Error('charts ' + Object.keys(EXPANSION179_CHARTS).length);
+          if (Object.keys(EXPANSION179_KEYS).length !== 100) throw new Error('keys ' + Object.keys(EXPANSION179_KEYS).length);
+          if (Object.keys(EXPANSION179_PATTERNS).length !== 25) throw new Error('patterns ' + Object.keys(EXPANSION179_PATTERNS).length);
+          const acts = new Set(EXPANSION179_DEFS.map((d) => d[2]));
+          if (acts.size !== 50) throw new Error('acts ' + acts.size);
+          const lanes = {};
+          for (const d of EXPANSION179_DEFS) {
+            const code = String(d[10].pattern).split('_')[0];
+            lanes[code] = lanes[code] || { acts: new Set(), songs: 0 };
+            lanes[code].acts.add(d[2]);
+            lanes[code].songs += 1;
+          }
+          const want = ['JNR', 'QCD', 'WRM', 'SLM', 'ELC'];
+          for (const code of want) {
+            if (!lanes[code] || lanes[code].acts.size !== 10 || lanes[code].songs !== 20) throw new Error('lane ' + code + ' ' + JSON.stringify(lanes[code] && { a: lanes[code].acts.size, s: lanes[code].songs }));
+          }
+          if (Object.keys(lanes).length !== 5) throw new Error('extra lanes');
+          const names = ['Intro', 'Verse 1', 'Pre-Chorus 1', 'Chorus 1', 'Verse 2', 'Pre-Chorus 2', 'Chorus 2', 'Bridge', 'Solo', 'Chorus 3', 'Outro'];
+          const chordNames = new Set(CHORD_LIBRARY.map((c) => typeof c === 'string' ? c : c.name));
+          for (const d of EXPANSION179_DEFS) {
+            const chart = FULL_CHARTS[d[0]];
+            if (!chart || chart.sections.length !== 11) throw new Error('sections ' + d[0]);
+            if (chart.sections.some((s, i) => s.name !== names[i])) throw new Error('section names ' + d[0]);
+            for (const s of chart.sections) for (const bar of s.bars) for (const tok of bar) {
+              if (!chordNames.has(tok)) throw new Error('chord ' + tok + ' ' + d[0]);
+            }
+          }
+          const swSrc = fs.readFileSync('./sw.js', 'utf8');
+          if (!swSrc.includes("const CACHE_VERSION = 'loud-shell-v440';")) throw new Error('sw version');
+          if (swSrc.includes("const CACHE_VERSION = 'loud-shell-v439';")) throw new Error('old sw version');
+          const chordMd5 = crypto.createHash('md5').update(fs.readFileSync('./js/chord-library.js')).digest('hex');
+          if (chordMd5 !== '65d585c1260b5a58d521701686af3eea') throw new Error('chord library md5 ' + chordMd5);
+          console.log('PAGE_DATA_OK', SONGS.length, bands, CHORD_LIBRARY.length, CHORD_LIBRARY_STATS.shapes, EXPANSION179_DEFS.length);
+          JS
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v440"
+          git push origin HEAD:main
