@@ -1,0 +1,81 @@
+name: Publish LOUD pages v420
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v420 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/w6A84gVArN8Y/loud-v420.tar.gz" -o /tmp/page.html
+          grep -q "loud-v420.tar.gz" /tmp/page.html
+          DIRECT=$(grep -oE 'https://tmpfiles\.org/dl/[^"]*loud-v420\.tar\.gz' /tmp/page.html | head -n 1)
+          test -n "$DIRECT"
+          curl -L --fail -s "$DIRECT" -o /tmp/loud-v420.tar.gz
+          echo "ced50a71cb423b8fac2b19807f4698fe  /tmp/loud-v420.tar.gz" | md5sum -c -
+          test "$(stat -c%s /tmp/loud-v420.tar.gz)" -eq 2130395
+          test "$(tar -tzf /tmp/loud-v420.tar.gz | grep -v '/$' | wc -l)" -eq 512
+          ! tar -tzf /tmp/loud-v420.tar.gz | grep -q '\.github'
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v420.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f index.html
+          test -f js/song-expansion169-defs.js
+          test -f js/song-expansion169-charts.js
+          test -f js/song-catalog.js
+          test -f js/song-full-charts.js
+          test -f js/views/songs.js
+          test -f js/song-play-along.js
+          test -f js/song-loop.js
+          test -f js/store.js
+          test -f css/tools-songs.css
+          grep -qF "loud-shell-v420" sw.js
+          ! grep -qF "loud-shell-v419" sw.js
+          test "$(grep -c "^  '\./" sw.js)" -eq 510
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 512
+          grep -qF "./js/song-expansion169-defs.js" sw.js
+          grep -qF "./js/song-expansion169-charts.js" sw.js
+          grep -qF "EXPANSION169_DEFS" js/song-catalog.js
+          grep -qF "EXPANSION169_KEYS" js/song-catalog.js
+          grep -qF "EXPANSION169_CHARTS" js/song-full-charts.js
+          grep -qF "EXPANSION169_DEFS" js/views/songs.js
+          grep -qF "Anguilla" js/song-expansion169-defs.js
+          grep -qF "Montserrat" js/song-expansion169-defs.js
+          grep -qF "Saint Kitts and Nevis" js/song-expansion169-defs.js
+          grep -qF "Saint Vincent and the Grenadines" js/song-expansion169-defs.js
+          grep -qF "Cayman Islands" js/song-expansion169-defs.js
+          grep -qF "Bankie Banx" js/song-expansion169-defs.js
+          grep -qF "Arrow" js/song-expansion169-defs.js
+          grep -qF "King Ellie Matt" js/song-expansion169-defs.js
+          grep -qF "Skinny Fabulous" js/song-expansion169-defs.js
+          grep -qF "Skorch Bun It" js/song-expansion169-defs.js
+          grep -qF "data-play-along-percent" js/song-play-along.js
+          grep -qF "setSongPlayAlong" js/store.js
+          ! grep -qF "True Colours" js/song-expansion169-defs.js
+          ! test -e .github
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v420"
+          git push origin HEAD:main
