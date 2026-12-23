@@ -1490,9 +1490,9 @@ function chordsInOrderMarkup(song) {
         <button type="button" class="wc-section-practice-btn" data-section-practice-btn="${line.sectionIndex}" aria-expanded="false" aria-controls="section-practice-${esc(song.id)}-${line.sectionIndex}">Practice this</button>
       </div>` : '';
     return `${heading}
-    <button type="button" class="wc-line${index === 0 ? ' is-active' : ''}" data-wc-line="${index}" aria-current="${index === 0 ? 'true' : 'false'}">
-      <span class="wc-chords">${line.chords.map((name) => `<span class="wc-chord" data-orig-chord="${esc(name)}">${esc(name)}</span>`).join('')}</span>
-    </button>`;
+    <div class="wc-line${index === 0 ? ' is-active' : ''}" data-wc-line="${index}" aria-current="${index === 0 ? 'true' : 'false'}" tabindex="0">
+      <span class="wc-chords">${line.chords.map((name) => `<button type="button" class="wc-chord" data-wc-chord data-orig-chord="${esc(name)}" aria-haspopup="dialog" aria-label="${esc(`Choose a shape for ${name}`)}">${esc(name)}</button>`).join('')}</span>
+    </div>`;
   }).join('');
   const tagText = full ? `Full song · ${sections.length} sections` : `${lines.length} chord bars`;
   const copy = full
@@ -1841,7 +1841,18 @@ function bindChordsInOrder(view, song) {
   });
 
   lineEls.forEach((el, index) => {
-    el.addEventListener('click', () => {
+    el.addEventListener('click', (event) => {
+      const chordBtn = event.target && typeof event.target.closest === 'function'
+        ? event.target.closest('[data-wc-chord]')
+        : null;
+      if (chordBtn) return;
+      setActive(index);
+      if (autoOn) scheduleAuto();
+    });
+    el.addEventListener('keydown', (event) => {
+      if (event.target !== el) return;
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
       setActive(index);
       if (autoOn) scheduleAuto();
     });
@@ -2353,7 +2364,9 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
       const original = el.dataset.origChord;
       if (!original) return;
       const shape = shapeFor(original);
-      el.textContent = shape.name || original;
+      const shown = shape.name || original;
+      el.textContent = shown;
+      if (el.hasAttribute('data-wc-chord')) el.setAttribute('aria-label', `Choose a shape for ${shown}`);
       if (shape.fallback) {
         el.dataset.capoFallback = shape.name;
         addFallback(fallbackMap, shape);
@@ -3802,6 +3815,193 @@ function bindSongPracticeOrder(view, song, actions = {}) {
   };
 }
 
+function chordPanelVersionLabel(shape, index = 0) {
+  if (!shape) return `Shape ${index + 1}`;
+  if (shape.isEasy) return 'Easy version';
+  if (shape.smallHand) return 'Small hand version';
+  if (shape.barre) return 'Barre version';
+  if (shape.isFull) return 'Full version';
+  if (shape.label === 'Open') return 'Open version';
+  if (shape.label === 'First position') return 'First position version';
+  if (shape.label === 'Higher voicing') return 'Higher position version';
+  if (shape.label === 'Voicing') return 'Other version';
+  return `Shape ${index + 1}`;
+}
+
+function chordPanelDiagramFor(shape, name, capo = 0) {
+  const source = shape && (shape.diagram || shape);
+  if (!source || !Array.isArray(source.frets)) return null;
+  const fingers = Array.isArray(source.fingers)
+    ? source.fingers.slice()
+    : (shape && Array.isArray(shape.fingers) ? shape.fingers.slice() : []);
+  const diagram = {
+    ...source,
+    name,
+    frets: source.frets.slice(),
+    fingers,
+    barre: source.barre || (shape && shape.barre) || null,
+    startFret: source.startFret || (shape && shape.startFret) || 1
+  };
+  if (capo > 0) diagram.capo = capo;
+  return diagram;
+}
+
+// The shape the song shows for this chord: your saved shape when there is one,
+// otherwise the easy shape that comes first in the library.
+function chordPanelCurrentIndex(chord) {
+  if (!chord || !Array.isArray(chord.shapes) || !chord.shapes.length) return -1;
+  const saved = store.getChordShapes()[chord.name] || '';
+  if (saved) {
+    const savedIndex = chord.shapes.findIndex((shape) => Array.isArray(shape.frets) && shape.frets.join(',') === saved);
+    if (savedIndex >= 0) return savedIndex;
+  }
+  const easyIndex = chord.shapes.findIndex((shape) => shape.isEasy || shape.isDefault);
+  return easyIndex >= 0 ? easyIndex : 0;
+}
+
+function chordPanelContent(name, chord, capo = 0) {
+  const shapes = chord && Array.isArray(chord.shapes) ? chord.shapes : [];
+  const currentIndex = chordPanelCurrentIndex(chord);
+  const diagrams = shapes.map((shape) => chordPanelDiagramFor(shape, name, capo));
+  const html = shapes.length
+    ? shapes.map((shape, index) => {
+      const diagram = diagrams[index];
+      const label = chordPanelVersionLabel(shape, index);
+      const current = index === currentIndex;
+      const cardLabel = `${label}${current ? ', current shape' : ''}`;
+      return `<article class="chord-panel-shape${current ? ' is-current' : ''}" data-chord-panel-shape="${index}" data-shape-label="${esc(label)}" data-current-shape="${current ? 'true' : 'false'}" aria-label="${esc(cardLabel)}">
+        <div class="chord-panel-shape-head">
+          <h3 class="chord-panel-version">${esc(label)}</h3>
+          ${current ? '<span class="chord-panel-current" data-current-shape-mark>Current shape</span>' : ''}
+        </div>
+        <div class="chord-panel-diagram" data-chord-panel-diagram="${index}">${diagram ? chordDiagram(diagram) : ''}</div>
+        <p class="chord-panel-legend" role="group" aria-label="Finger labels: T thumb, 1 index, 2 middle, 3 ring, 4 pinky"><span><b>T</b> thumb</span><span><b>1</b> index</span><span><b>2</b> middle</span><span><b>3</b> ring</span><span><b>4</b> pinky</span></p>
+        ${diagram ? chordHearControlsMarkup({ name, chordId: chord ? chord.id : '', shapeIndex: index, surface: 'song-panel' }) : ''}
+      </article>`;
+    }).join('')
+    : '<p class="chord-panel-empty" data-chord-panel-empty>No other shapes saved for this chord yet.</p>';
+  return { shapes, currentIndex, diagrams, html };
+}
+
+function bindChordPanel(view, song) {
+  const section = view.querySelector('#chords-in-order');
+  if (!section) return () => {};
+  let backdrop = null;
+  let state = null;
+  let cleanupHear = null;
+  let restoreTrigger = null;
+
+  function closePanel(restoreFocus = true) {
+    if (!backdrop) return;
+    stopHearChord();
+    if (cleanupHear) {
+      const cleanup = cleanupHear;
+      cleanupHear = null;
+      try { cleanup(); } catch { /* ignore cleanup errors */ }
+    }
+    document.removeEventListener('keydown', onDocKeyDown, true);
+    window.removeEventListener('loud:left-handed', onLeftHanded);
+    window.removeEventListener('storage', onStorage);
+    backdrop.remove();
+    backdrop = null;
+    state = null;
+    const trigger = restoreTrigger;
+    restoreTrigger = null;
+    if (restoreFocus && trigger && trigger.isConnected) {
+      try { trigger.focus({ preventScroll: true }); } catch { /* focus stays where it is */ }
+    }
+  }
+
+  function onDocKeyDown(event) {
+    if (event.key !== 'Escape' || !backdrop) return;
+    event.preventDefault();
+    event.stopPropagation();
+    closePanel(true);
+  }
+
+  function onLeftHanded() {
+    if (!backdrop || !state) return;
+    backdrop.querySelectorAll('[data-chord-panel-diagram]').forEach((wrap) => {
+      const index = Number(wrap.dataset.chordPanelDiagram);
+      const diagram = state.diagrams[index];
+      if (diagram) wrap.innerHTML = chordDiagram(diagram);
+    });
+  }
+
+  function onStorage(event) {
+    if (!backdrop) return;
+    if (event.key !== 'loud.leftHanded.v1' && event.key !== null) return;
+    onLeftHanded();
+  }
+
+  function openPanel(rawName, trigger) {
+    const name = String(rawName || '').trim();
+    if (!name) return;
+    if (backdrop) closePanel(false);
+    stopHearChord();
+    const chord = LIB_BY_NAME.get(name) || null;
+    const capo = capoFretForSong(song);
+    const content = chordPanelContent(name, chord, capo);
+    state = { name, chord, capo, diagrams: content.diagrams };
+    restoreTrigger = trigger || null;
+    const node = document.createElement('div');
+    node.className = 'chord-panel-backdrop';
+    node.setAttribute('data-chord-panel-backdrop', '');
+    node.innerHTML = `<section class="chord-panel" role="dialog" aria-modal="true" aria-labelledby="song-chord-panel-title" aria-describedby="song-chord-panel-hint" data-chord-panel data-chord-name="${esc(name)}">
+      <header class="chord-panel-head">
+        <div class="chord-panel-headcopy">
+          <p class="chord-panel-kicker">Chord shapes</p>
+          <h2 class="chord-panel-title" id="song-chord-panel-title" data-chord-panel-title>${esc(name)}</h2>
+          <p class="chord-panel-hint" id="song-chord-panel-hint">Pick the one that fits your hand.</p>
+        </div>
+        <button type="button" class="chord-panel-close" data-chord-panel-close aria-label="Close chord shapes">Close</button>
+      </header>
+      <div class="chord-panel-body" data-chord-panel-body>${content.html}</div>
+    </section>`;
+    document.body.appendChild(node);
+    backdrop = node;
+    const closeBtn = node.querySelector('[data-chord-panel-close]');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        closePanel(true);
+      });
+    }
+    node.addEventListener('click', (event) => {
+      if (event.target === node) closePanel(true);
+    });
+    cleanupHear = bindChordHearControls(node, {
+      getDiagram: (group) => {
+        const index = Number(group && group.dataset ? group.dataset.hearShapeIndex : NaN);
+        if (!state || !Number.isFinite(index)) return null;
+        return state.diagrams[index] || null;
+      }
+    });
+    document.addEventListener('keydown', onDocKeyDown, true);
+    window.addEventListener('loud:left-handed', onLeftHanded);
+    window.addEventListener('storage', onStorage);
+    if (closeBtn && typeof closeBtn.focus === 'function') {
+      try { closeBtn.focus({ preventScroll: true }); } catch { /* focus stays where it is */ }
+    }
+  }
+
+  function onSectionClick(event) {
+    const target = event.target;
+    const chordBtn = target && typeof target.closest === 'function' ? target.closest('[data-wc-chord]') : null;
+    if (!chordBtn || !section.contains(chordBtn)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    openPanel(chordBtn.textContent.trim(), chordBtn);
+  }
+
+  section.addEventListener('click', onSectionClick);
+  return () => {
+    section.removeEventListener('click', onSectionClick);
+    closePanel(false);
+  };
+}
+
 function sharedChordCountFor(song) {
   if (SHARED_CHORD_COUNTS.has(song.id)) return SHARED_CHORD_COUNTS.get(song.id);
   if (!SHARED_CHORD_SETS) {
@@ -4190,6 +4390,7 @@ export function renderSong(view, song, options = {}) {
   const cleanupVideo = bindVideo(view, song);
   const cleanupSongSections = bindSongSections(view);
   const cleanupChordsInOrder = bindChordsInOrder(view, song);
+  const cleanupChordPanel = bindChordPanel(view, song);
   const cleanupSectionPractice = bindSectionPractice(view);
   let sectionLoopCleanup = null;
   let sectionLoopLoading = false;
@@ -4393,6 +4594,7 @@ export function renderSong(view, song, options = {}) {
     closeSectionLoop(false);
     cleanupVideo();
     cleanupSongSections();
+    cleanupChordPanel();
     cleanupChordsInOrder();
     cleanupSectionPractice();
     cleanupSongTools();

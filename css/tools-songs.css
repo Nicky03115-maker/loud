@@ -3376,3 +3376,302 @@ html[data-theme="contrast"] .song-sort-option.is-active {
     font-size: 12px;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* v435 Chord shapes panel over the song page                          */
+/* ------------------------------------------------------------------ */
+
+.wc-chord {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 2px;
+  margin: -3px -2px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  touch-action: manipulation;
+}
+
+.wc-chord:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.chord-panel-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 100%;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.64);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.chord-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  min-width: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 20px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow-float, 0 18px 44px rgba(0, 0, 0, 0.5));
+  overflow: hidden;
+}
+
+.chord-panel-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px 14px 11px;
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+}
+
+.chord-panel-headcopy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.chord-panel-kicker {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.chord-panel-title {
+  margin: 3px 0 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.chord-panel-hint {
+  margin: 6px 0 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.chord-panel-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.chord-panel-close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.chord-panel-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 12px 16px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.chord-panel-shape {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card-2);
+  text-align: center;
+}
+
+.chord-panel-shape.is-current {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.chord-panel-shape-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.chord-panel-version {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.chord-panel-current {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.chord-panel-diagram {
+  width: 100%;
+  max-width: 178px;
+  min-width: 0;
+  margin: 0 auto;
+}
+
+.chord-panel-diagram .chord-svg {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}
+
+.chord-panel-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 8px;
+  margin: 0;
+  padding: 0;
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  line-height: 1.25;
+}
+
+.chord-panel-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+.chord-panel-legend b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.chord-panel-shape .chord-hear {
+  margin-top: 0;
+}
+
+.chord-panel-empty {
+  margin: 2px 0;
+  padding: 16px 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 14px;
+  background: var(--card-2);
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 360px) {
+  .chord-panel-backdrop {
+    padding: 8px;
+  }
+
+  .chord-panel {
+    max-height: calc(100vh - 16px);
+    max-height: calc(100dvh - 16px);
+    border-radius: 16px;
+  }
+
+  .chord-panel-head {
+    gap: 8px;
+    padding: 12px 10px 9px;
+  }
+
+  .chord-panel-title {
+    font-size: 29px;
+  }
+
+  .chord-panel-hint {
+    font-size: 13px;
+  }
+
+  .chord-panel-close {
+    padding: 8px 11px;
+    font-size: 13px;
+  }
+
+  .chord-panel-body {
+    gap: 10px;
+    padding: 10px 8px 12px;
+  }
+
+  .chord-panel-shape {
+    padding: 10px 8px 12px;
+  }
+}

@@ -92,7 +92,8 @@
 // v432 adds 100 new rock songs in song batch 173 (song expansion 175).
 // v433 improves the chord progression trainer at #/learn/progressions: common rock loops, tempo 50 to 120 in 5 BPM steps, four-beat count-in, two beats per chord and saved settings.
 // v434 adds 100 new rock songs in song batch 174 (song expansion 176).
-const CACHE_VERSION = 'loud-shell-v434';
+// v435 adds a chord shapes panel over the song page. Tap a chord name to see every library shape.
+const CACHE_VERSION = 'loud-shell-v435';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
