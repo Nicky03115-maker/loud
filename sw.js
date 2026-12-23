@@ -97,7 +97,8 @@
 // v437 improves the setlist print sheet in place: toolbar, song order lines, date and runner buttons.
 // v438 adds 100 new rock and metal songs in song batch 176 (song expansion 178).
 // v439 adds a Strum Pattern Trainer at #/learn/strum with four patterns, count-in, fixed-pitch clicks and saved tempo and pattern.
-const CACHE_VERSION = 'loud-shell-v439';
+// v440 adds 100 new rock and metal songs in song batch 177 (song expansion 179).
+const CACHE_VERSION = 'loud-shell-v440';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -503,6 +504,8 @@ const APP_SHELL = [
   './js/song-expansion144-charts.js',
   './js/song-expansion145-defs.js',
   './js/song-expansion145-charts.js',
+  './js/song-expansion179-defs.js',
+  './js/song-expansion179-charts.js',
   './js/song-expansion178-defs.js',
   './js/song-expansion178-charts.js',
   './js/song-expansion177-defs.js',
