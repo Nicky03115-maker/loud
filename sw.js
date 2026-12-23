@@ -104,7 +104,8 @@
 // v444 adds 100 new punk and metal songs in song batch 179 (song expansion 181).
 // v445 adds a Hear the chords button on song pages: plays the chart chords in order with the saved Play along speed, lights the current chord, and stops with one tap.
 // v446 adds 100 new songs in song batch 180 (song expansion 182): bossa nova, flamenco, city pop, western swing and rocksteady and roots reggae.
-const CACHE_VERSION = 'loud-shell-v446';
+// v447 adds an Easy version toggle on song pages: swaps hard chart chords to the easiest saved shape for that same chord from the chord library, marks them in the chart and saves per song in loud.songPractice.v1.
+const CACHE_VERSION = 'loud-shell-v447';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

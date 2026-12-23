@@ -377,6 +377,164 @@ SONGS.forEach((song) => { CHART_BY_KEY.set(songKey(song.artist, song.title), son
 const LIB_BY_NAME = new Map(CHORD_LIBRARY.map((chord) => [chord.name, chord]));
 const LIB_BY_ID = new Map(CHORD_LIBRARY.map((chord) => [chord.id, chord]));
 const CHORD_ROOT_ALIASES = { 'D#': 'Eb', 'G#': 'Ab', 'Db': 'C#', 'Gb': 'F#', 'A#': 'Bb' };
+const EASY_STRETCH_LIMIT = 2;
+
+function songUsesStandardTuning(song) {
+  const name = String((song && song.tuning && song.tuning.name) || '').trim().toLowerCase();
+  return !name || name === 'standard';
+}
+
+function libraryChordForEasy(name) {
+  const raw = String(name || '').trim();
+  if (!raw) return null;
+  const exact = LIB_BY_NAME.get(raw);
+  if (exact) return exact;
+  if (raw.includes('/')) return null;
+  const match = raw.match(/^([A-G][#b]?)(.*)$/);
+  if (!match) return null;
+  const alias = CHORD_ROOT_ALIASES[match[1]];
+  if (!alias) return null;
+  return LIB_BY_NAME.get(`${alias}${match[2]}`) || null;
+}
+
+function libraryEasyShapeForName(name) {
+  const lib = libraryChordForEasy(name);
+  if (!lib || !Array.isArray(lib.shapes)) return null;
+  const shape = lib.shapes.find((item) => item && item.isEasy) || null;
+  if (!shape) return null;
+  const source = shape.diagram && Array.isArray(shape.diagram.frets) ? shape.diagram : shape;
+  if (!source || !Array.isArray(source.frets)) return null;
+  return {
+    ...source,
+    name: lib.name,
+    fingers: Array.isArray(source.fingers) ? source.fingers.slice() : (Array.isArray(shape.fingers) ? shape.fingers.slice() : []),
+    barre: source.barre || shape.barre || null,
+    startFret: source.startFret || shape.startFret,
+    variant: 'Easy'
+  };
+}
+
+function savedShapeFretsFor(name) {
+  const raw = String(store.getChordShape(name) || '').trim();
+  if (!raw) return null;
+  const tail = raw.slice(raw.lastIndexOf(':') + 1);
+  const frets = tail.split(',').map((part) => Number(part));
+  if (frets.length !== 6 || !frets.every((fret) => Number.isInteger(fret) && fret >= -1 && fret <= 24)) return null;
+  return frets;
+}
+
+function rawChartChordFor(song, name) {
+  const rawList = Array.isArray(song && song.chords) ? song.chords : [];
+  return rawList.find((chord) => chord && chord.name === name) || resolveChord(name) || null;
+}
+
+function currentChartShapeFor(song, name) {
+  const raw = rawChartChordFor(song, name);
+  if (!raw) return { raw: null, shape: null };
+  const source = raw.diagram && Array.isArray(raw.diagram.frets) ? raw.diagram : raw;
+  if (!source || !Array.isArray(source.frets)) return { raw, shape: null };
+  const savedFrets = savedShapeFretsFor(name);
+  if (savedFrets) {
+    const lib = libraryChordForEasy(name);
+    const savedShape = lib && Array.isArray(lib.shapes)
+      ? lib.shapes.find((shape) => Array.isArray(shape.frets) && shape.frets.join(',') === savedFrets.join(','))
+      : null;
+    return {
+      raw,
+      shape: {
+        frets: savedFrets,
+        barre: savedShape ? (savedShape.barre || null) : (source.barre || null),
+        fingers: savedShape && Array.isArray(savedShape.fingers) ? savedShape.fingers.slice() : (source.fingers || []),
+        name
+      }
+    };
+  }
+  return {
+    raw,
+    shape: {
+      frets: source.frets.slice(),
+      barre: source.barre || null,
+      fingers: Array.isArray(source.fingers) ? source.fingers.slice() : [],
+      name
+    }
+  };
+}
+
+function chartShapeNeedsEasy(shape, raw) {
+  if (!shape || !Array.isArray(shape.frets) || !shape.frets.length) return false;
+  const group = raw && raw.group;
+  if (group === 'power' || /5$/.test(String((raw && raw.name) || ''))) return false;
+  if (shape.barre) return true;
+  const fretted = shape.frets.filter((fret) => Number.isInteger(fret) && fret > 0);
+  if (fretted.length >= 2) {
+    const min = Math.min(...fretted);
+    const max = Math.max(...fretted);
+    if (max - min > EASY_STRETCH_LIMIT) return true;
+  }
+  return false;
+}
+
+function buildEasyVersionPlan(song) {
+  const plan = new Map();
+  if (!song) return plan;
+  const standard = songUsesStandardTuning(song);
+  const seen = new Set();
+  const addPlan = (name) => {
+    if (!name || seen.has(name)) return;
+    seen.add(name);
+    const { raw, shape } = currentChartShapeFor(song, name);
+    if (!raw || !shape) return;
+    if (raw.tuning && raw.tuningLabel) return;
+    if (!chartShapeNeedsEasy(shape, raw)) return;
+    const easyShape = standard ? libraryEasyShapeForName(name) : null;
+    if (!easyShape) {
+      plan.set(name, { status: 'none', name });
+      return;
+    }
+    if (Array.isArray(easyShape.frets) && easyShape.frets.length === shape.frets.length
+      && easyShape.frets.every((fret, index) => fret === shape.frets[index]) && !shape.barre) {
+      return;
+    }
+    plan.set(name, { status: 'changed', name, shape: easyShape });
+  };
+  songChartChordNames(song).forEach(addPlan);
+  if (Array.isArray(song.chords)) song.chords.forEach((chord) => addPlan(chord && chord.name));
+  return plan;
+}
+
+function easyChangedCountFor(plan) {
+  let count = 0;
+  if (plan && typeof plan.values === 'function') {
+    for (const item of plan.values()) if (item && item.status === 'changed') count += 1;
+  }
+  return count;
+}
+
+function easyCountLine(count) {
+  const n = Math.max(0, Math.round(Number(count) || 0));
+  return `${n} ${n === 1 ? 'chord' : 'chords'} changed to easier shapes.`;
+}
+
+function chordForEasyDisplay(chord, plan) {
+  if (!chord) return chord;
+  const info = plan && plan.get(chord.name);
+  if (!info || info.status !== 'changed' || !info.shape) return chord;
+  const shape = info.shape;
+  return {
+    ...chord,
+    id: `${chord.id || chord.name}:easy-swap`,
+    name: chord.name,
+    full: chord.full || chord.name,
+    group: 'open',
+    frets: shape.frets.slice(),
+    fingers: Array.isArray(shape.fingers) ? shape.fingers.slice() : [],
+    barre: shape.barre || null,
+    startFret: shape.startFret,
+    variant: 'Easy',
+    easyShape: null,
+    tip: 'Easy shape from the chord library.'
+  };
+}
 
 function normalizeChordFilter(raw) {
   const value = String(raw || '').trim();
@@ -1481,6 +1639,25 @@ function chordsInOrderMarkup(song) {
   const full = Boolean(song.fullSong && Array.isArray(song.sections) && song.sections.length);
   const sections = full ? song.sections : [];
   const settings = store.getChordsSettings(song.id);
+  const easyOn = store.getSongEasyVersion(song.id);
+  const easyPlan = easyOn ? buildEasyVersionPlan(song) : new Map();
+  const easyChanged = easyChangedCountFor(easyPlan);
+  const easyChordMarkup = (name) => {
+    const info = easyOn ? easyPlan.get(name) : null;
+    const status = info ? info.status : '';
+    const cls = status ? ` is-easy-${status}` : '';
+    const mark = status === 'changed'
+      ? '<span class="wc-chord-mark is-easy" data-wc-easy-mark="changed">Easy</span>'
+      : status === 'none'
+        ? '<span class="wc-chord-mark is-none" data-wc-easy-mark="none">No easier shape</span>'
+        : '';
+    const aria = status === 'changed'
+      ? `Choose a shape for ${name}. Easy shape swapped in.`
+      : status === 'none'
+        ? `Choose a shape for ${name}. No easier shape saved.`
+        : `Choose a shape for ${name}`;
+    return `<button type="button" class="wc-chord${cls}" data-wc-chord data-orig-chord="${esc(name)}"${status ? ` data-easy-status="${status}"` : ''} aria-haspopup="dialog" aria-label="${esc(aria)}"><span class="wc-chord-name">${esc(name)}</span>${mark}</button>`;
+  };
   const practisedSections = new Set(
     sections.filter((section) => store.isSectionPracticeDone(song.id, section.name)).map((section) => section.name)
   );
@@ -1504,7 +1681,7 @@ function chordsInOrderMarkup(song) {
       </div>` : '';
     return `${heading}
     <div class="wc-line${index === 0 ? ' is-active' : ''}" data-wc-line="${index}" aria-current="${index === 0 ? 'true' : 'false'}" tabindex="0">
-      <span class="wc-chords">${line.chords.map((name) => `<button type="button" class="wc-chord" data-wc-chord data-orig-chord="${esc(name)}" aria-haspopup="dialog" aria-label="${esc(`Choose a shape for ${name}`)}">${esc(name)}</button>`).join('')}</span>
+      <span class="wc-chords">${line.chords.map(easyChordMarkup).join('')}</span>
     </div>`;
   }).join('');
   const tagText = full ? `Full song · ${sections.length} sections` : `${lines.length} chord bars`;
@@ -1518,7 +1695,7 @@ function chordsInOrderMarkup(song) {
     ? 'Auto-scroll follows the full chart at each section tempo. It is a guide, not synced to a recording.'
     : 'Auto-scroll is a guide at the song tempo, not synced to a recording.';
   return `
-    <section class="sheet song-section song-wc-section" id="chords-in-order" aria-labelledby="wc-title">
+    <section class="sheet song-section song-wc-section" id="chords-in-order" data-easy-version="${easyOn ? 'on' : 'off'}" data-easy-changed="${easyChanged}" aria-labelledby="wc-title">
       <div class="section-head">
         <div>
           <p class="eyebrow">Chords in order</p>
@@ -1528,8 +1705,9 @@ function chordsInOrderMarkup(song) {
       </div>
               <p class="section-copy">${esc(copy)}</p>
       <p class="chart-key-note" data-chart-key-note hidden></p>
+      <p class="wc-easy-count" data-easy-count-line role="status" aria-live="polite"${easyOn ? '' : ' hidden'}>${easyOn ? esc(easyCountLine(easyChanged)) : ''}</p>
       ${jumpsMarkup}
-      <div class="wc-timeline" data-wc-timeline data-chords="${settings.chords ? 'on' : 'off'}" data-follow="off" tabindex="0" aria-label="Chord changes timeline">
+      <div class="wc-timeline" data-wc-timeline data-chords="${settings.chords ? 'on' : 'off'}" data-follow="off" data-easy-version="${easyOn ? 'on' : 'off'}" data-easy-changed="${easyChanged}" tabindex="0" aria-label="Chord changes timeline">
         <div class="wc-lines" data-wc-lines>${linesMarkup}</div>
         <p class="wc-empty" data-wc-empty hidden>Chords are off. Turn Chords on below.</p>
       </div>
@@ -1539,6 +1717,11 @@ function chordsInOrderMarkup(song) {
         <span class="wc-tempo" data-wc-tempo>${Math.round(Number(song.bpm) || 90)} BPM guide</span>
       </div>
       <div class="wc-controls">
+        <label class="lane-switch wc-switch wc-easy-switch" for="wc-easy-${esc(song.id)}">
+          <input id="wc-easy-${esc(song.id)}" type="checkbox" data-wc-easy ${easyOn ? 'checked' : ''}>
+          <span class="lane-switch-track" aria-hidden="true"><span></span></span>
+          <span class="lane-switch-copy"><strong>Easy version</strong><small>Swap hard chords to the easiest saved shape.</small></span>
+        </label>
         <label class="lane-switch wc-switch" for="wc-chords-${esc(song.id)}">
           <input id="wc-chords-${esc(song.id)}" type="checkbox" data-wc-chords ${settings.chords ? 'checked' : ''}>
           <span class="lane-switch-track" aria-hidden="true"><span></span></span>
@@ -1565,6 +1748,8 @@ function bindChordsInOrder(view, song) {
   const full = Boolean(song.fullSong && Array.isArray(song.sections) && song.sections.length);
   const chordsInput = section.querySelector('[data-wc-chords]');
   const autoInput = section.querySelector('[data-wc-auto]');
+  const easyInput = section.querySelector('[data-wc-easy]');
+  const easyCountEl = section.querySelector('[data-easy-count-line]');
   const saveDefaultBtn = section.querySelector('[data-wc-save-default]');
   const savedEl = section.querySelector('[data-wc-saved]');
   const timeline = section.querySelector('[data-wc-timeline]');
@@ -1681,7 +1866,9 @@ function bindChordsInOrder(view, song) {
       if (!line) return false;
       const status = followStatusFor(info, lineIndex, data.chordIndex);
       if (!status) return false;
-      const chordName = String(data.chordName || chordElsByLine[lineIndex][status.chordIndex]?.textContent || line.chords[status.chordIndex] || '');
+      const chip = chordElsByLine[lineIndex][status.chordIndex];
+      const chipLabel = chip && chip.querySelector ? chip.querySelector('.wc-chord-name') : null;
+      const chordName = String(data.chordName || (chipLabel ? chipLabel.textContent : chip && chip.textContent) || line.chords[status.chordIndex] || '').trim();
       const key = `${lineIndex}:${status.chordIndex}:${chordName}`;
       if (key === followLastKey) return true;
       lineEls.forEach((el, i) => {
@@ -1733,6 +1920,56 @@ function bindChordsInOrder(view, song) {
 
   function setSaved(text) {
     if (savedEl) savedEl.textContent = text;
+  }
+
+  let easyOn = Boolean(easyInput && easyInput.checked);
+  let easyPlan = easyOn ? buildEasyVersionPlan(song) : new Map();
+
+  function paintEasy() {
+    const plan = easyOn ? easyPlan : new Map();
+    const changed = easyChangedCountFor(plan);
+    if (easyCountEl) {
+      easyCountEl.hidden = !easyOn;
+      easyCountEl.textContent = easyOn ? easyCountLine(changed) : '';
+    }
+    if (timeline) {
+      timeline.dataset.easyVersion = easyOn ? 'on' : 'off';
+      timeline.dataset.easyChanged = String(changed);
+    }
+    section.dataset.easyVersion = easyOn ? 'on' : 'off';
+    section.dataset.easyChanged = String(changed);
+    const songView = view.querySelector('.song-view');
+    if (songView) songView.dataset.easyVersion = easyOn ? 'on' : 'off';
+    if (easyInput) easyInput.checked = easyOn;
+    lineEls.forEach((el, lineIndex) => {
+      (chordElsByLine[lineIndex] || []).forEach((chip) => {
+        const orig = chip.dataset.origChord || '';
+        const info = easyOn ? plan.get(orig) : null;
+        const nameNode = chip.querySelector('.wc-chord-name');
+        const shown = (nameNode ? nameNode.textContent : chip.textContent).trim() || orig;
+        let mark = chip.querySelector('[data-wc-easy-mark]');
+        chip.classList.toggle('is-easy-changed', Boolean(info && info.status === 'changed'));
+        chip.classList.toggle('is-easy-none', Boolean(info && info.status === 'none'));
+        if (info) chip.dataset.easyStatus = info.status;
+        else delete chip.dataset.easyStatus;
+        if (info) {
+          if (!mark) {
+            mark = document.createElement('span');
+            chip.appendChild(mark);
+          }
+          mark.className = `wc-chord-mark ${info.status === 'changed' ? 'is-easy' : 'is-none'}`;
+          mark.dataset.wcEasyMark = info.status;
+          mark.textContent = info.status === 'changed' ? 'Easy' : 'No easier shape';
+        } else if (mark) {
+          mark.remove();
+        }
+        chip.setAttribute('aria-label', info && info.status === 'changed'
+          ? `Choose a shape for ${shown}. Easy shape swapped in.`
+          : info && info.status === 'none'
+            ? `Choose a shape for ${shown}. No easier shape saved.`
+            : `Choose a shape for ${shown}`);
+      });
+    });
   }
 
   function applyVisibility() {
@@ -1840,6 +2077,16 @@ function bindChordsInOrder(view, song) {
     setSaved('Saved for this song.');
   });
 
+  const onEasyInputChange = () => {
+    easyOn = easyInput.checked;
+    easyPlan = easyOn ? buildEasyVersionPlan(song) : new Map();
+    store.setSongEasyVersion(song.id, easyOn);
+    paintEasy();
+    try { view.dispatchEvent(new CustomEvent('loud:song-easy-change')); } catch { /* keep the page usable */ }
+    setSaved(easyOn ? 'Easy version on. Saved for this song.' : 'Easy version off. Saved for this song.');
+  };
+  if (easyInput) easyInput.addEventListener('change', onEasyInputChange);
+
   autoInput.addEventListener('change', () => {
     if (autoInput.checked) startAuto();
     else {
@@ -1882,9 +2129,11 @@ function bindChordsInOrder(view, song) {
   });
 
   applyVisibility();
+  paintEasy();
   setActive(0, { scroll: false });
 
   function cleanupChordsInOrder() {
+    if (easyInput) easyInput.removeEventListener('change', onEasyInputChange);
     clearAutoTimer();
     clearFollowVisuals();
     followOwner = null;
@@ -2378,8 +2627,17 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
       if (!original) return;
       const shape = shapeFor(original);
       const shown = shape.name || original;
-      el.textContent = shown;
-      if (el.hasAttribute('data-wc-chord')) el.setAttribute('aria-label', `Choose a shape for ${shown}`);
+      const labelEl = el.querySelector('.wc-chord-name');
+      if (labelEl) labelEl.textContent = shown;
+      else el.textContent = shown;
+      if (el.hasAttribute('data-wc-chord')) {
+        const easyStatus = el.dataset.easyStatus || '';
+        el.setAttribute('aria-label', easyStatus === 'changed'
+          ? `Choose a shape for ${shown}. Easy shape swapped in.`
+          : easyStatus === 'none'
+            ? `Choose a shape for ${shown}. No easier shape saved.`
+            : `Choose a shape for ${shown}`);
+      }
       if (shape.fallback) {
         el.dataset.capoFallback = shape.name;
         addFallback(fallbackMap, shape);
@@ -2398,7 +2656,9 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
         }).filter(Boolean);
         usedGrid.innerHTML = chordGrid(refs, { showTuning: false, savedShapes: store.getChordShapes() });
       } else {
-        usedGrid.innerHTML = chordGrid(transposedChordsForSong(song, offset), {
+        const easyOnNow = store.getSongEasyVersion(song.id);
+        const easyPlanNow = easyOnNow ? buildEasyVersionPlan(song) : null;
+        usedGrid.innerHTML = chordGrid(transposedChordsForSong(song, offset).map((chord) => chordForEasyDisplay(chord, easyPlanNow)), {
           showTuning: Boolean(song.chords.some((chord) => chord.tuning)),
           savedShapes: store.getChordShapes()
         });
@@ -2549,8 +2809,11 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
   downBtn.addEventListener('click', () => changeOffset(offset - 1));
   upBtn.addEventListener('click', () => changeOffset(offset + 1));
   resetBtn.addEventListener('click', () => changeOffset(0));
+  const onEasyChange = () => sync();
+  view.addEventListener('loud:song-easy-change', onEasyChange);
   sync();
   return () => {
+    view.removeEventListener('loud:song-easy-change', onEasyChange);
     if (capoSelect) capoSelect.removeEventListener('change', onCapoSelect);
     if (capoReset) capoReset.removeEventListener('click', onCapoReset);
   };
@@ -3864,20 +4127,21 @@ function chordPanelDiagramFor(shape, name, capo = 0) {
 
 // The shape the song shows for this chord: your saved shape when there is one,
 // otherwise the easy shape that comes first in the library.
-function chordPanelCurrentIndex(chord) {
+function chordPanelCurrentIndex(chord, easyPreferred = false) {
   if (!chord || !Array.isArray(chord.shapes) || !chord.shapes.length) return -1;
+  const easyIndex = chord.shapes.findIndex((shape) => shape.isEasy || shape.isDefault);
+  if (easyPreferred && easyIndex >= 0) return easyIndex;
   const saved = store.getChordShapes()[chord.name] || '';
   if (saved) {
     const savedIndex = chord.shapes.findIndex((shape) => Array.isArray(shape.frets) && shape.frets.join(',') === saved);
     if (savedIndex >= 0) return savedIndex;
   }
-  const easyIndex = chord.shapes.findIndex((shape) => shape.isEasy || shape.isDefault);
   return easyIndex >= 0 ? easyIndex : 0;
 }
 
-function chordPanelContent(name, chord, capo = 0) {
+function chordPanelContent(name, chord, capo = 0, easyPreferred = false) {
   const shapes = chord && Array.isArray(chord.shapes) ? chord.shapes : [];
-  const currentIndex = chordPanelCurrentIndex(chord);
+  const currentIndex = chordPanelCurrentIndex(chord, easyPreferred);
   const diagrams = shapes.map((shape) => chordPanelDiagramFor(shape, name, capo));
   const html = shapes.length
     ? shapes.map((shape, index) => {
@@ -3957,7 +4221,8 @@ function bindChordPanel(view, song) {
     stopHearChord();
     const chord = LIB_BY_NAME.get(name) || null;
     const capo = capoFretForSong(song);
-    const content = chordPanelContent(name, chord, capo);
+    const easyInfo = store.getSongEasyVersion(song.id) ? buildEasyVersionPlan(song).get(name) : null;
+    const content = chordPanelContent(name, chord, capo, Boolean(easyInfo && easyInfo.status === 'changed'));
     state = { name, chord, capo, diagrams: content.diagrams };
     restoreTrigger = trigger || null;
     const node = document.createElement('div');
@@ -4008,7 +4273,9 @@ function bindChordPanel(view, song) {
     if (!chordBtn || !section.contains(chordBtn)) return;
     event.preventDefault();
     event.stopPropagation();
-    openPanel(chordBtn.textContent.trim(), chordBtn);
+    const chordNameEl = chordBtn.querySelector('.wc-chord-name');
+    const panelName = (chordNameEl ? chordNameEl.textContent : chordBtn.textContent).trim();
+    openPanel(panelName, chordBtn);
   }
 
   section.addEventListener('click', onSectionClick);
@@ -4162,6 +4429,9 @@ function bindBigChords(view) {
 
 export function renderSong(view, song, options = {}) {
   const chords = song.chords.map(resolveChord);
+  const easyOn = store.getSongEasyVersion(song.id);
+  const easyPlan = easyOn ? buildEasyVersionPlan(song) : new Map();
+  const displayChords = chords.map((chord) => chordForEasyDisplay(chord, easyPlan));
   const allPower = chords.every((chord) => chord.group === 'power');
   const chordTitle = chords.length === 1
     ? (allPower ? 'Power chord used' : 'Chord used')
@@ -4196,7 +4466,7 @@ export function renderSong(view, song, options = {}) {
   view.innerHTML = `
     ${detailTopbar(inSetAtTop ? '#/setlist' : '#/songs', inSetAtTop ? 'My setlist' : 'Songs', `<span class="tag tag-hero${song.firstWeek ? ' tag-firstweek' : ''}">${esc(topTag)}</span>`)}
     ${setMode ? `<div data-setlist-strip-slot>${setStrip}</div>` : ''}
-    <article class="song-view theme-${song.theme}" data-big-chords="${bigChords ? 'on' : 'off'}">
+    <article class="song-view theme-${song.theme}" data-big-chords="${bigChords ? 'on' : 'off'}" data-easy-version="${easyOn ? 'on' : 'off'}">
       ${songSectionsNavMarkup(song)}
       <header class="song-hero">
         <p class="eyebrow">${esc(song.artist)}</p>
@@ -4320,7 +4590,7 @@ export function renderSong(view, song, options = {}) {
           </div>
         </div>
         ${bigChordsMarkup(bigChords)}
-        <div data-chord-grid="used">${chordGrid(chords, { showTuning: Boolean(song.chords.some((chord) => chord.tuning)), savedShapes })}</div>
+        <div data-chord-grid="used">${chordGrid(displayChords, { showTuning: Boolean(song.chords.some((chord) => chord.tuning)), savedShapes })}</div>
         ${hardestChordMarkup(song)}
         ${songFingeringsMarkup(song, chords)}
       </section>

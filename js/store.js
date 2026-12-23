@@ -362,7 +362,7 @@ function cleanSongPlayAlong(value) {
 }
 
 function cleanSongPractice(value) {
-  const out = { songs: {}, steps: {}, playAlong: {}, updatedAt: 0 };
+  const out = { songs: {}, steps: {}, playAlong: {}, easyVersion: {}, updatedAt: 0 };
   if (!value || typeof value !== 'object') return out;
   const wrapped = value.songs && typeof value.songs === 'object' && !Array.isArray(value.songs);
   const source = wrapped ? value.songs : value;
@@ -391,6 +391,11 @@ function cleanSongPractice(value) {
     if (Object.keys(done).length) out.steps[songId] = done;
   }
   out.playAlong = cleanSongPlayAlong(wrapped ? value.playAlong : null);
+  const easySource = wrapped && value.easyVersion && typeof value.easyVersion === 'object' && !Array.isArray(value.easyVersion) ? value.easyVersion : {};
+  for (const [songId, on] of Object.entries(easySource)) {
+    if (typeof songId !== 'string' || !songId || songId.length > 120) continue;
+    if (on === true) out.easyVersion[songId] = true;
+  }
   const updated = Number(value.updatedAt);
   out.updatedAt = Number.isFinite(updated) ? updated : 0;
   return out;
@@ -1876,6 +1881,19 @@ export const store = {
     const saved = songPractice.playAlong[String(songId || '')];
     if (!saved) return { speed: 100, countIn: true, speedRamp: false, followChords: true };
     return { speed: saved.speed, countIn: saved.countIn, speedRamp: saved.speedRamp === true, followChords: saved.followChords !== false };
+  },
+
+  getSongEasyVersion(songId) {
+    return songPractice.easyVersion[String(songId || '')] === true;
+  },
+
+  setSongEasyVersion(songId, on = true) {
+    const id = String(songId || '');
+    if (!id || id.length > 120) return false;
+    if (on) songPractice.easyVersion[id] = true;
+    else delete songPractice.easyVersion[id];
+    songPractice.updatedAt = Date.now();
+    return write(SONG_PRACTICE_KEY, songPractice);
   },
 
   setSongPlayAlong(songId, patch = {}) {
