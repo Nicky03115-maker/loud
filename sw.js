@@ -77,7 +77,8 @@
 // v417 adds small-hand finger filters to the Chords page at #/tools/chords.
 // v418 adds 100 real songs from 50 acts across Haiti, Reunion, French Guiana, Dominica and Grenada (song batch 166).
 // v419 adds a per-song speed slider from 50 to 100 percent, minus and plus buttons, a count-in toggle and saved speed in play along and section loop.
-const CACHE_VERSION = 'loud-shell-v419';
+// v420 adds 100 real songs from 50 acts across Anguilla, Montserrat, Saint Kitts and Nevis, Saint Vincent and the Grenadines and Cayman Islands (song batch 167).
+const CACHE_VERSION = 'loud-shell-v420';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -478,6 +479,8 @@ const APP_SHELL = [
   './js/song-expansion144-charts.js',
   './js/song-expansion145-defs.js',
   './js/song-expansion145-charts.js',
+  './js/song-expansion169-defs.js',
+  './js/song-expansion169-charts.js',
   './js/song-expansion168-defs.js',
   './js/song-expansion168-charts.js',
   './js/song-expansion167-defs.js',
