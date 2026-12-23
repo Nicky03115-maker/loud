@@ -1,0 +1,109 @@
+name: Publish LOUD v433
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v433 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s "https://tmpfiles.org/dl/1798028834.4368a8627bcd2ef8/wxAr4OIUyHiJ/loud-v433.tar.gz" -o /tmp/loud-v433.tar.gz
+          test "$(wc -c < /tmp/loud-v433.tar.gz)" -eq 2177064
+          echo "1519a637b588a3f78c16b65b244fa7fe  /tmp/loud-v433.tar.gz" | md5sum -c -
+          test "$(tar -tzf /tmp/loud-v433.tar.gz | grep -v '/$' | wc -l)" -eq 531
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v433.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f index.html
+          test -f 404.html
+          test -f js/views/progressions.js
+          test -f js/rock-progressions.js
+          grep -qF "loud-shell-v433" sw.js
+          ! grep -qF "loud-shell-v432" sw.js
+          grep -qF "// v433 improves the chord progression trainer" sw.js
+          grep -qF "renderProgressions" js/app.js
+          grep -qF "renderProgressionBuilder" js/app.js
+          grep -qF "data-prog-play" js/views/progressions.js
+          grep -qF "data-prog-two-beats" js/views/progressions.js
+          grep -qF "loud:left-handed" js/views/progressions.js
+          grep -qF "setProgressionTrainerSettings" js/store.js
+          grep -qF "getProgressionTrainerSettings" js/store.js
+          test "$(grep -c "^  '\./" sw.js)" -eq 529
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 531
+
+      - name: Check page data
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import { SONGS } from './js/song-data.js';
+          import { FULL_CHARTS } from './js/song-full-charts.js';
+          import { CHORD_LIBRARY } from './js/chord-library.js';
+          import { artistKey } from './js/playlist.js';
+          import { PROGRESSIONS, PROG_BPM, PROG_COUNT_IN } from './js/rock-progressions.js';
+          if (SONGS.length !== 17586) throw new Error('songs ' + SONGS.length);
+          if (Object.keys(FULL_CHARTS).length !== 17586) throw new Error('full charts ' + Object.keys(FULL_CHARTS).length);
+          if (CHORD_LIBRARY.length !== 216) throw new Error('chord library ' + CHORD_LIBRARY.length);
+          const bands = new Set(SONGS.map((s) => artistKey(s.artist))).size;
+          if (bands !== 7133) throw new Error('bands ' + bands);
+          if (PROGRESSIONS.length !== 10) throw new Error('progressions ' + PROGRESSIONS.length);
+          if (PROG_BPM.min !== 50 || PROG_BPM.max !== 120 || PROG_BPM.step !== 5) throw new Error('bpm');
+          if (PROG_COUNT_IN !== 4) throw new Error('count-in');
+          const required = [
+            ['G', 'D', 'Em', 'C'], ['Em', 'C', 'G', 'D'], ['G', 'C', 'D'], ['Am', 'F', 'C', 'G'],
+            ['A', 'A', 'A', 'A', 'D', 'D', 'A', 'A', 'E', 'D', 'A', 'E'], ['Em', 'C'], ['Am', 'G']
+          ];
+          for (const seq of required) {
+            if (!PROGRESSIONS.some((p) => JSON.stringify(p.chords) === JSON.stringify(seq))) throw new Error('missing progression ' + seq.join(','));
+          }
+          const chords = new Map(CHORD_LIBRARY.map((c) => [c.name, c]));
+          for (const p of PROGRESSIONS) {
+            for (const name of p.chords) {
+              const c = chords.get(name);
+              if (!c || !(c.shapes || []).some((s) => s.isEasy)) throw new Error('no easy shape ' + name);
+            }
+          }
+          const swSrc = fs.readFileSync('./sw.js', 'utf8');
+          if (!swSrc.includes("const CACHE_VERSION = 'loud-shell-v433';")) throw new Error('sw version');
+          if (swSrc.includes("const CACHE_VERSION = 'loud-shell-v432';")) throw new Error('old sw version');
+          const view = fs.readFileSync('./js/views/progressions.js', 'utf8');
+          if (!view.includes('chordDiagram(') || !view.includes('playClick') || !view.includes('is-dim')) throw new Error('trainer wiring');
+          const app = fs.readFileSync('./js/app.js', 'utf8');
+          if (!app.includes("renderProgressions(view)") || !app.includes("renderProgressionBuilder(view)")) throw new Error('routes');
+          const html404 = fs.readFileSync('./404.html', 'utf8');
+          if (!html404.includes('/#/learn/progressions') || !html404.includes('/learn\\/progressions')) throw new Error('404 alias');
+          const store = fs.readFileSync('./js/store.js', 'utf8');
+          if (!store.includes('loud.metronome.v1') || !store.includes('cleanProgressionTrainer')) throw new Error('store reuse');
+          for (const [file, href] of [
+            ['./js/views/learn.js', '#/learn/progressions'],
+            ['./js/views/today.js', '#/learn/progressions'],
+            ['./js/views/chord-changes.js', '#/learn/progressions'],
+            ['./js/views/trainer.js', '#/learn/progressions']
+          ]) {
+            if (!fs.readFileSync(file, 'utf8').includes(href)) throw new Error('missing link ' + file);
+          }
+          JS
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v433"
+          git push origin HEAD:main
