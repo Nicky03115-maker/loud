@@ -2939,6 +2939,20 @@ html[data-theme="light"] .wc-line.is-active .wc-chord {
 color: #111827;
   text-shadow: none;
 }
+html[data-theme="light"] .wc-line.is-follow-current {
+background: #edf0f4;
+  background-image: none;
+  border-color: #1f2937;
+  box-shadow: 0 0 0 2px #1f2937;
+}
+html[data-theme="light"] .wc-line.is-follow-current .wc-chord {
+color: #10151d;
+  text-shadow: none;
+}
+html[data-theme="light"] .wc-line .wc-chord.is-follow-current {
+background: #1f2937;
+  color: #ffffff;
+}
 html[data-theme="light"] .wc-section-head {
 border-top-color: rgba(0, 0, 0, 0.25);
 }

@@ -83,8 +83,9 @@
 // v423 adds a print-friendly chord sheet on every song page: screen preview, Print / Save PDF, Back to song, facts, chord diagrams and Easy version notes.
 // v424 adds 100 real songs from 50 acts across Faroe Islands, Greenland, Gibraltar, Isle of Man and the Channel Islands (Jersey and Guernsey) (song batch 169).
 // v426 adds 88 real songs from 44 acts across Bermuda, Turks and Caicos Islands, Sint Maarten, Saint Barthelemy and Saint Pierre and Miquelon (song batch 170).
+// v427 makes Play along and section loop follow the current chord in the chord chart, with a per-song toggle and a status line under the chart.
 // v425 adds a Barre Chord Helper at #/barre-help for small hands: F, Bm, Bb, F#m and C#m one at a time, with tips, buzz fixes, a ring check, easy versions and linked songs.
-const CACHE_VERSION = 'loud-shell-v426';
+const CACHE_VERSION = 'loud-shell-v427';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

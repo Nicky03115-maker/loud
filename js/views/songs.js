@@ -1507,10 +1507,11 @@ function chordsInOrderMarkup(song) {
               <p class="section-copy">${esc(copy)}</p>
       <p class="chart-key-note" data-chart-key-note hidden></p>
       ${jumpsMarkup}
-      <div class="wc-timeline" data-wc-timeline data-chords="${settings.chords ? 'on' : 'off'}" tabindex="0" aria-label="Chord changes timeline">
+      <div class="wc-timeline" data-wc-timeline data-chords="${settings.chords ? 'on' : 'off'}" data-follow="off" tabindex="0" aria-label="Chord changes timeline">
         <div class="wc-lines" data-wc-lines>${linesMarkup}</div>
         <p class="wc-empty" data-wc-empty hidden>Chords are off. Turn Chords on below.</p>
       </div>
+      <p class="wc-follow-line" data-wc-follow-line role="status" aria-live="polite" hidden></p>
       <div class="wc-foot">
         <span class="wc-now" data-wc-now>Bar 1 of ${lines.length}</span>
         <span class="wc-tempo" data-wc-tempo>${Math.round(Number(song.bpm) || 90)} BPM guide</span>
@@ -1552,12 +1553,161 @@ function bindChordsInOrder(view, song) {
   const jumpBtns = [...section.querySelectorAll('[data-wc-jump]')];
   const sectionHeads = [...section.querySelectorAll('[data-wc-section-head]')];
   const lineEls = [...section.querySelectorAll('[data-wc-line]')];
+  const followLineEl = section.querySelector('[data-wc-follow-line]');
+  const chordElsByLine = lineEls.map((el) => [...el.querySelectorAll('.wc-chord')]);
   const bpm = Math.max(40, Math.min(220, Math.round(Number(song.bpm) || 90)));
   const reduceMotion = typeof window.matchMedia === 'function'
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let activeIndex = 0;
   let autoOn = false;
   let autoTimer = 0;
+  let followOwner = null;
+  let followScope = null;
+  let followLastKey = '';
+  let followLastLine = -1;
+
+  function setTimelineScroll(top) {
+    const prev = timeline.style.scrollBehavior;
+    timeline.style.scrollBehavior = 'auto';
+    timeline.scrollTop = Math.max(0, top);
+    timeline.style.scrollBehavior = prev;
+  }
+
+  function clearFollowVisuals() {
+    lineEls.forEach((el, i) => {
+      el.classList.remove('is-follow-past', 'is-follow-current');
+      for (const chip of chordElsByLine[i] || []) chip.classList.remove('is-follow-past', 'is-follow-current');
+    });
+    if (followLineEl) {
+      followLineEl.hidden = true;
+      followLineEl.textContent = '';
+    }
+    timeline.dataset.follow = 'off';
+    followLastKey = '';
+    followLastLine = -1;
+  }
+
+  function makeFollowScope(scope) {
+    if (!lines.length) return null;
+    const raw = scope && typeof scope === 'object' ? scope : {};
+    const mode = raw.mode === 'loop' ? 'loop' : 'song';
+    const sectionIndex = Number.isInteger(raw.sectionIndex) ? raw.sectionIndex : null;
+    if (mode === 'loop' && sectionIndex !== null) {
+      const indices = [];
+      lines.forEach((line, index) => {
+        if (line.sectionIndex === sectionIndex) indices.push(index);
+      });
+      if (!indices.length) return null;
+      return { mode, sectionIndex, indices, indexSet: new Set(indices) };
+    }
+    const indices = lines.map((_, index) => index);
+    return { mode: 'song', sectionIndex: null, indices, indexSet: new Set(indices) };
+  }
+
+  function followStatusFor(info, lineIndex, chordIndex) {
+    const line = lines[lineIndex];
+    if (!line) return null;
+    const sectionName = line.sectionName || 'Song';
+    let group = info.indices;
+    if (info.mode !== 'loop') {
+      const sameSection = info.indices.filter((index) => lines[index].sectionIndex === line.sectionIndex);
+      if (line.repeatIndex !== undefined && sameSection.length) {
+        const sameRepeat = sameSection.filter((index) => lines[index].repeatIndex === line.repeatIndex);
+        group = sameRepeat.length ? sameRepeat : sameSection;
+      } else if (sameSection.length) {
+        group = sameSection;
+      }
+    }
+    let total = 0;
+    let before = 0;
+    for (const index of group) {
+      const count = lines[index] ? lines[index].chords.length : 0;
+      total += count;
+      if (index < lineIndex) before += count;
+    }
+    const maxChord = Math.max(0, line.chords.length - 1);
+    const clamped = Math.max(0, Math.min(maxChord, Number(chordIndex) || 0));
+    return {
+      sectionName,
+      chordNumber: before + clamped + 1,
+      chordTotal: Math.max(total, clamped + 1),
+      chordIndex: clamped
+    };
+  }
+
+  const follow = {
+    start(scope) {
+      const info = makeFollowScope(scope);
+      const owner = {};
+      followOwner = owner;
+      clearFollowVisuals();
+      followScope = info;
+      return owner;
+    },
+    update(owner, data = {}) {
+      if (!owner || owner !== followOwner || !followScope) return false;
+      const info = followScope;
+      let lineIndex;
+      if (info.mode === 'loop') {
+        const offset = Math.max(0, Math.min(info.indices.length - 1, Number(data.index) || 0));
+        lineIndex = info.indices[offset];
+      } else {
+        lineIndex = Math.max(0, Math.min(lines.length - 1, Number(data.lineIndex !== undefined ? data.lineIndex : data.index) || 0));
+      }
+      if (!info.indexSet.has(lineIndex)) return false;
+      const line = lines[lineIndex];
+      if (!line) return false;
+      const status = followStatusFor(info, lineIndex, data.chordIndex);
+      if (!status) return false;
+      const chordName = String(data.chordName || chordElsByLine[lineIndex][status.chordIndex]?.textContent || line.chords[status.chordIndex] || '');
+      const key = `${lineIndex}:${status.chordIndex}:${chordName}`;
+      if (key === followLastKey) return true;
+      lineEls.forEach((el, i) => {
+        const inScope = info.indexSet.has(i);
+        el.classList.toggle('is-follow-past', inScope && i < lineIndex);
+        el.classList.toggle('is-follow-current', i === lineIndex);
+      });
+      chordElsByLine.forEach((chips, i) => {
+        const inScope = info.indexSet.has(i);
+        chips.forEach((chip, j) => {
+          const past = inScope && (i < lineIndex || (i === lineIndex && j < status.chordIndex));
+          chip.classList.toggle('is-follow-past', past);
+          chip.classList.toggle('is-follow-current', i === lineIndex && j === status.chordIndex);
+        });
+      });
+      timeline.dataset.follow = 'on';
+      if (followLineEl) {
+        followLineEl.textContent = `${status.sectionName}, chord ${status.chordNumber} of ${status.chordTotal}: ${chordName}`;
+        followLineEl.hidden = false;
+      }
+      if (followLastLine !== lineIndex) {
+        const activeEl = lineEls[lineIndex];
+        if (activeEl) {
+          const top = Math.max(0, activeEl.offsetTop - timeline.clientHeight * 0.3);
+          setTimelineScroll(top);
+        }
+        followLastLine = lineIndex;
+      }
+      followLastKey = key;
+      return true;
+    },
+    clear(owner, options = {}) {
+      if (owner && owner !== followOwner) return;
+      clearFollowVisuals();
+      if (options && options.reset) {
+        setTimelineScroll(0);
+        if (lines.length) setActive(0, { scroll: false });
+      }
+    },
+    stop(owner) {
+      if (owner && owner !== followOwner) return;
+      clearFollowVisuals();
+      followOwner = null;
+      followScope = null;
+      setTimelineScroll(0);
+      if (lines.length) setActive(0, { scroll: false });
+    }
+  };
 
   function setSaved(text) {
     if (savedEl) savedEl.textContent = text;
@@ -1701,9 +1851,14 @@ function bindChordsInOrder(view, song) {
   applyVisibility();
   setActive(0, { scroll: false });
 
-  return function cleanupChordsInOrder() {
+  function cleanupChordsInOrder() {
     clearAutoTimer();
-  };
+    clearFollowVisuals();
+    followOwner = null;
+    followScope = null;
+  }
+  cleanupChordsInOrder.follow = follow;
+  return cleanupChordsInOrder;
 }
 
 function bindSongSections(view) {
@@ -4095,7 +4250,7 @@ export function renderSong(view, song, options = {}) {
       const { mountSongPlayAlong } = await import('../song-play-along.js');
       if (songDisposed || !view.isConnected || !view.contains(playAlongPanel)) return;
       playAlongPanel.hidden = false;
-      playAlongCleanup = mountSongPlayAlong(playAlongPanel, song, { mapChord: playAlongChordMap });
+      playAlongCleanup = mountSongPlayAlong(playAlongPanel, song, { mapChord: playAlongChordMap, followChart: cleanupChordsInOrder.follow });
       playAlongBtn.setAttribute('aria-expanded', 'true');
       playAlongBtn.setAttribute('aria-busy', 'false');
       const motion = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
@@ -4148,6 +4303,7 @@ export function renderSong(view, song, options = {}) {
       sectionLoopPanel.hidden = false;
       sectionLoopCleanup = mountSectionLoop(sectionLoopPanel, song, {
         mapChord: sectionLoopChordMap,
+        followChart: cleanupChordsInOrder.follow,
         onClose: () => closeSectionLoop(true)
       });
       sectionLoopBtn.setAttribute('aria-expanded', 'true');

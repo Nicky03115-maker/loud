@@ -1,9 +1,10 @@
-// Section loop for song pages (v383, v419, v421).
+// Section loop for song pages (v383, v419, v421, v427).
 // Loaded only when "Loop a section" is pressed.
 // Uses the per-song speed saved in loud.songPractice.v1 and saves a speed change
 // there too. v421 adds "Speed up each pass": each full pass adds 5 percent up
 // to 100 percent, never below the saved speed. The saved speed does not change
-// because of the ramp. Stopping or leaving resets to saved speed. Chords only.
+// because of the ramp. Stopping or leaving resets to saved speed. v427 follows the
+// current chord in the main chart, inside the looped section only. Chords only.
 
 import { store } from './store.js';
 import { icon } from './icons.js';
@@ -164,6 +165,7 @@ export function mountSectionLoop(container, song, options = {}) {
   const songBpm = clamp(Number(song?.bpm) || 100, 40, 220);
   const savedSettings = store.getSongPlayAlong(song && song.id);
   const onClose = typeof options.onClose === 'function' ? options.onClose : noop;
+  const followChart = options.followChart && typeof options.followChart === 'object' ? options.followChart : null;
   let mapChord = typeof options.mapChord === 'function' ? options.mapChord : (name) => name;
 
   let disposed = false;
@@ -179,11 +181,16 @@ export function mountSectionLoop(container, song, options = {}) {
   let savedSpeedPercent = snapSpeed(savedSettings && savedSettings.speed);
   let speedPercent = savedSpeedPercent;
   let rampOn = Boolean(savedSettings && savedSettings.speedRamp);
+  let followOn = !savedSettings || savedSettings.followChords !== false;
   let beatTimer = 0;
   let nextBeatAt = 0;
   let runToken = 0;
   let audio = null;
   let blockEls = [];
+  let followOwner = null;
+  let followTimer = 0;
+  let beatStartedAt = performance.now();
+  let lastFollowKey = '';
   const shapeCache = new Map();
 
   container.innerHTML = `
@@ -329,6 +336,90 @@ export function mountSectionLoop(container, song, options = {}) {
   function mappedName(raw) {
     const mapped = mapChord(raw);
     return String(mapped || raw || '').trim() || 'C';
+  }
+
+  function clearFollowTimer() {
+    if (followTimer) {
+      clearTimeout(followTimer);
+      followTimer = 0;
+    }
+  }
+
+  function currentFollowChordIndex(bar) {
+    const count = bar && Array.isArray(bar.chords) ? bar.chords.length : 0;
+    if (count <= 1) return 0;
+    const elapsed = Math.max(0, Math.min(1, (performance.now() - beatStartedAt) / Math.max(1, beatDuration())));
+    const progress = Math.max(0, currentBeat) + elapsed;
+    return Math.min(count - 1, Math.max(0, Math.floor((progress * count) / BEATS_PER_BAR)));
+  }
+
+  function updateFollowChart() {
+    if (!followChart || !followOwner || !followOn || phase !== 'playing' || disposed || !section || activeBar < 0) return;
+    const bar = bars[activeBar];
+    if (!bar || !Array.isArray(bar.chords) || !bar.chords.length) return;
+    const chordIndex = currentFollowChordIndex(bar);
+    const chordName = mappedName(bar.chords[chordIndex]);
+    const key = `${activeBar}:${chordIndex}:${chordName}`;
+    if (key === lastFollowKey) return;
+    lastFollowKey = key;
+    followChart.update(followOwner, { index: activeBar, chordIndex, chordName });
+  }
+
+  function scheduleFollowChord() {
+    clearFollowTimer();
+    if (!followChart || !followOwner || !followOn || phase !== 'playing' || disposed || !section || activeBar < 0) return;
+    const bar = bars[activeBar];
+    const count = bar && Array.isArray(bar.chords) ? bar.chords.length : 0;
+    if (!bar || count <= 1) return;
+    const ms = Math.max(1, beatDuration());
+    const elapsed = Math.max(0, Math.min(1, (performance.now() - beatStartedAt) / ms));
+    const progress = Math.max(0, currentBeat) + elapsed;
+    const chordBeats = BEATS_PER_BAR / count;
+    const nextBoundary = (Math.floor((progress / chordBeats) + 1e-6) + 1) * chordBeats;
+    let remaining = nextBoundary - progress;
+    if (remaining <= 0.001) remaining = chordBeats;
+    const delay = Math.max(12, remaining * ms);
+    const token = runToken;
+    followTimer = setTimeout(() => {
+      followTimer = 0;
+      if (disposed || phase !== 'playing' || token !== runToken) return;
+      updateFollowChart();
+      scheduleFollowChord();
+    }, delay);
+  }
+
+  function startFollowChart() {
+    if (!followChart || !followOn || disposed || phase !== 'playing' || !section || activeBar < 0) return;
+    followOwner = followChart.start({
+      mode: 'loop',
+      sectionIndex: section.sourceIndex !== undefined ? section.sourceIndex : section.index
+    });
+    lastFollowKey = '';
+    updateFollowChart();
+    scheduleFollowChord();
+  }
+
+  function clearFollow(reset = false, stopOwner = false) {
+    clearFollowTimer();
+    const owner = followOwner;
+    if (followChart && owner) {
+      if (stopOwner) followChart.stop(owner);
+      else followChart.clear(owner, { reset });
+    }
+    followOwner = null;
+    lastFollowKey = '';
+  }
+
+  function pulseFollowClock() {
+    beatStartedAt = performance.now();
+    lastFollowKey = '';
+    if (!followOn || !followChart || phase !== 'playing') return;
+    if (!followOwner) {
+      startFollowChart();
+      return;
+    }
+    updateFollowChart();
+    scheduleFollowChord();
   }
 
   function shapeForMapped(name) {
@@ -562,6 +653,7 @@ export function mountSectionLoop(container, song, options = {}) {
     runToken += 1;
     const token = runToken;
     clearBeatTimer();
+    clearFollow(false, true);
     closeAudio();
     phase = 'countin';
     pausedFrom = '';
@@ -623,6 +715,7 @@ export function mountSectionLoop(container, song, options = {}) {
         } else {
           paintRamp();
         }
+        clearFollow(false, true);
         phase = 'countin';
         pausedFrom = '';
         countInBeat = 1;
@@ -636,6 +729,7 @@ export function mountSectionLoop(container, song, options = {}) {
     } else {
       return;
     }
+    if (phase === 'playing') pulseFollowClock();
     nextBeatAt = Math.max(nextBeatAt + beatDuration(), performance.now() + 4);
     scheduleNextBeat();
   }
@@ -646,6 +740,7 @@ export function mountSectionLoop(container, song, options = {}) {
     phase = 'paused';
     runToken += 1;
     clearBeatTimer();
+    clearFollow(true, false);
     closeAudio();
     setPhase(phase);
     paintBeat();
@@ -664,6 +759,10 @@ export function mountSectionLoop(container, song, options = {}) {
     paintActive();
     ensureAudio().then(() => {
       if (disposed || token !== runToken || phase === 'paused' || phase === 'pick') return;
+      if (phase === 'playing') {
+        beatStartedAt = performance.now();
+        startFollowChart();
+      }
       if (phase === 'countin') clickBeat(countInBeat === 1, false);
       else clickBeat(currentBeat === 0, currentBeat === 2);
       nextBeatAt = performance.now() + beatDuration();
@@ -687,6 +786,7 @@ export function mountSectionLoop(container, song, options = {}) {
       clearBeatTimer();
       nextBeatAt = performance.now() + beatDuration();
       scheduleNextBeat();
+      if (phase === 'playing') pulseFollowClock();
     }
   }
 
@@ -713,6 +813,7 @@ export function mountSectionLoop(container, song, options = {}) {
       clearBeatTimer();
       nextBeatAt = performance.now() + beatDuration();
       scheduleNextBeat();
+      if (phase === 'playing') pulseFollowClock();
     }
   }
 
@@ -733,6 +834,7 @@ export function mountSectionLoop(container, song, options = {}) {
     const sectionSettings = store.getSongPlayAlong(song && song.id);
     savedSpeedPercent = snapSpeed(sectionSettings && sectionSettings.speed);
     rampOn = Boolean(sectionSettings && sectionSettings.speedRamp);
+    followOn = sectionSettings.followChords !== false;
     speedPercent = savedSpeedPercent;
     shapeCache.clear();
     picker.hidden = true;
@@ -762,6 +864,7 @@ export function mountSectionLoop(container, song, options = {}) {
   function onDoneClick() {
     if (disposed) return;
     resetRampSpeed();
+    clearFollow(false, true);
     onClose();
   }
 
@@ -801,6 +904,7 @@ export function mountSectionLoop(container, song, options = {}) {
     speedPercent = savedSpeedPercent;
     runToken += 1;
     clearBeatTimer();
+    clearFollow(false, true);
     closeAudio();
     pickBtns.forEach((btn) => btn.removeEventListener('click', onPickClick));
     doneBtn.removeEventListener('click', onDoneClick);
@@ -818,6 +922,10 @@ export function mountSectionLoop(container, song, options = {}) {
     if (disposed || !section) return;
     renderBars();
     paintActive();
+    if (phase === 'playing' && followOwner && followOn) {
+      lastFollowKey = '';
+      updateFollowChart();
+    }
   };
   return cleanup;
 }

@@ -141,10 +141,12 @@ export function mountSongPlayAlong(container, song, options = {}) {
   const songBpm = clampBpm(song && song.bpm);
   const savedSettings = store.getSongPlayAlong(song && song.id);
   const chordCache = new Map();
+  const followChart = options.followChart && typeof options.followChart === 'object' ? options.followChart : null;
 
   let mapChord = typeof options.mapChord === 'function' ? options.mapChord : (name) => name;
   let speedPercent = snapSpeed(savedSettings && savedSettings.speed);
   let countInOn = !savedSettings || savedSettings.countIn !== false;
+  let followOn = !savedSettings || savedSettings.followChords !== false;
   let bpm = clampBpm(Math.round((songBpm * speedPercent) / 100));
   let phase = 'idle';
   let pausedFrom = 'playing';
@@ -154,6 +156,10 @@ export function mountSongPlayAlong(container, song, options = {}) {
   let runToken = 0;
   let beatTimer = 0;
   let nextBeatAt = 0;
+  let followOwner = null;
+  let followTimer = 0;
+  let beatStartedAt = performance.now();
+  let lastFollowKey = '';
   let audio = null;
   let disposed = false;
 
@@ -191,7 +197,7 @@ export function mountSongPlayAlong(container, song, options = {}) {
   const firstNextChords = firstNext ? mappedChords(firstNext) : [];
 
   container.innerHTML = `
-    <section class="sheet song-section song-play-along" data-play-along-stage data-phase="idle" data-active-index="0" data-bpm="${bpm}" data-song-bpm="${songBpm}" data-speed="${speedPercent}" data-countin-on="${countInOn ? 'true' : 'false'}" data-total-bars="${bars.length}" data-beat="1" data-countin="0" aria-labelledby="song-play-along-title">
+    <section class="sheet song-section song-play-along" data-play-along-stage data-phase="idle" data-active-index="0" data-bpm="${bpm}" data-song-bpm="${songBpm}" data-speed="${speedPercent}" data-countin-on="${countInOn ? 'true' : 'false'}" data-follow-chords="${followOn ? 'on' : 'off'}" data-total-bars="${bars.length}" data-beat="1" data-countin="0" aria-labelledby="song-play-along-title">
       <div class="section-head">
         <div>
           <p class="eyebrow">Play along</p>
@@ -252,6 +258,7 @@ export function mountSongPlayAlong(container, song, options = {}) {
         <button type="button" class="btn btn-primary play-along-toggle" data-play-along-toggle aria-label="Pause play along">Pause</button>
         <button type="button" class="btn btn-secondary play-along-step" data-play-along-prev aria-label="Previous chord">Previous chord</button>
         <button type="button" class="btn btn-secondary play-along-step" data-play-along-next aria-label="Next chord">Next chord</button>
+        <button type="button" class="btn btn-secondary play-along-step play-along-follow-toggle" data-play-along-follow-toggle aria-pressed="${followOn ? 'true' : 'false'}">Follow the chords: ${followOn ? 'on' : 'off'}</button>
       </div>
 
       <div class="play-along-speed-box" data-play-along-speed-control>
@@ -329,6 +336,7 @@ export function mountSongPlayAlong(container, song, options = {}) {
   const speedDownBtn = container.querySelector('[data-play-along-speed-down]');
   const speedUpBtn = container.querySelector('[data-play-along-speed-up]');
   const countInToggleBtn = container.querySelector('[data-play-along-countin-toggle]');
+  const followToggleBtn = container.querySelector('[data-play-along-follow-toggle]');
 
   function beatMs() {
     return (60 / bpm) * 1000;
@@ -343,6 +351,87 @@ export function mountSongPlayAlong(container, song, options = {}) {
       window.clearTimeout(beatTimer);
       beatTimer = 0;
     }
+  }
+
+  function clearFollowTimer() {
+    if (followTimer) {
+      window.clearTimeout(followTimer);
+      followTimer = 0;
+    }
+  }
+
+  function currentChordIndexFor(bar) {
+    const count = bar && Array.isArray(bar.chords) ? bar.chords.length : 0;
+    if (count <= 1) return 0;
+    const elapsed = Math.max(0, Math.min(1, (performance.now() - beatStartedAt) / Math.max(1, beatMs())));
+    const progress = Math.max(0, currentBeat) + elapsed;
+    return Math.min(count - 1, Math.max(0, Math.floor((progress * count) / BEATS_PER_BAR)));
+  }
+
+  function updateFollowNow() {
+    if (!followChart || !followOwner || !followOn || phase !== 'playing' || disposed) return;
+    const bar = currentBar();
+    if (!bar || !Array.isArray(bar.chords) || !bar.chords.length) return;
+    const chordIndex = currentChordIndexFor(bar);
+    const chordName = mapName(bar.chords[chordIndex]);
+    const key = `${activeIndex}:${chordIndex}:${chordName}`;
+    if (key === lastFollowKey) return;
+    lastFollowKey = key;
+    followChart.update(followOwner, { lineIndex: activeIndex, chordIndex, chordName });
+  }
+
+  function scheduleFollowChord() {
+    clearFollowTimer();
+    if (!followChart || !followOwner || !followOn || phase !== 'playing' || disposed) return;
+    const bar = currentBar();
+    const count = bar && Array.isArray(bar.chords) ? bar.chords.length : 0;
+    if (!bar || count <= 1) return;
+    const ms = Math.max(1, beatMs());
+    const elapsed = Math.max(0, Math.min(1, (performance.now() - beatStartedAt) / ms));
+    const progress = Math.max(0, currentBeat) + elapsed;
+    const chordBeats = BEATS_PER_BAR / count;
+    const nextBoundary = (Math.floor((progress / chordBeats) + 1e-6) + 1) * chordBeats;
+    let remaining = nextBoundary - progress;
+    if (remaining <= 0.001) remaining = chordBeats;
+    const delay = Math.max(12, remaining * ms);
+    const token = runToken;
+    followTimer = window.setTimeout(() => {
+      followTimer = 0;
+      if (disposed || phase !== 'playing' || token !== runToken) return;
+      updateFollowNow();
+      scheduleFollowChord();
+    }, delay);
+  }
+
+  function startFollowChart() {
+    if (!followChart || !followOn || disposed || phase !== 'playing') return;
+    followOwner = followChart.start({ mode: 'song' });
+    lastFollowKey = '';
+    updateFollowNow();
+    scheduleFollowChord();
+  }
+
+  function clearFollowChart(reset = false, stopOwner = false) {
+    clearFollowTimer();
+    const owner = followOwner;
+    if (followChart && owner) {
+      if (stopOwner) followChart.stop(owner);
+      else followChart.clear(owner, { reset });
+    }
+    followOwner = null;
+    lastFollowKey = '';
+  }
+
+  function pulseFollowClock() {
+    beatStartedAt = performance.now();
+    lastFollowKey = '';
+    if (!followOn || !followChart || phase !== 'playing') return;
+    if (!followOwner) {
+      startFollowChart();
+      return;
+    }
+    updateFollowNow();
+    scheduleFollowChord();
   }
 
   function closeAudio() {
@@ -447,6 +536,27 @@ export function mountSongPlayAlong(container, song, options = {}) {
       countInToggleBtn.setAttribute('aria-pressed', countInOn ? 'true' : 'false');
     }
     if (stage) stage.dataset.countinOn = countInOn ? 'true' : 'false';
+  }
+
+  function paintFollowToggle() {
+    if (followToggleBtn) {
+      followToggleBtn.textContent = `Follow the chords: ${followOn ? 'on' : 'off'}`;
+      followToggleBtn.setAttribute('aria-pressed', followOn ? 'true' : 'false');
+    }
+    if (stage) stage.dataset.followChords = followOn ? 'on' : 'off';
+  }
+
+  function setFollow(next, persist = true) {
+    const value = next !== false;
+    if (value === followOn) {
+      paintFollowToggle();
+      return;
+    }
+    followOn = value;
+    paintFollowToggle();
+    if (persist && song && song.id) store.setSongPlayAlong(song.id, { followChords: followOn });
+    clearFollowChart(false, true);
+    if (followOn && phase === 'playing') startFollowChart();
   }
 
   function renderBlocks() {
@@ -556,6 +666,7 @@ export function mountSongPlayAlong(container, song, options = {}) {
       clearBeatTimer();
       nextBeatAt = performance.now() + beatMs();
       scheduleNextBeat();
+      if (phase === 'playing') pulseFollowClock();
     }
   }
 
@@ -573,6 +684,7 @@ export function mountSongPlayAlong(container, song, options = {}) {
       clearBeatTimer();
       nextBeatAt = performance.now() + beatMs();
       scheduleNextBeat();
+      if (phase === 'playing') pulseFollowClock();
     }
   }
 
@@ -619,6 +731,7 @@ export function mountSongPlayAlong(container, song, options = {}) {
     phase = 'ended';
     runToken += 1;
     clearBeatTimer();
+    clearFollowChart(false, true);
     closeAudio();
     currentBeat = BEATS_PER_BAR - 1;
     paintActive();
@@ -660,6 +773,7 @@ export function mountSongPlayAlong(container, song, options = {}) {
     } else {
       return;
     }
+    if (phase === 'playing') pulseFollowClock();
     const now = performance.now();
     let nextDue = nextBeatAt + beatMs();
     if (nextDue < now - 50) nextDue = now + beatMs();
@@ -686,6 +800,10 @@ export function mountSongPlayAlong(container, song, options = {}) {
     paintBeat();
     await ensureAudio();
     if (disposed || token !== runToken || phase === 'paused' || phase === 'ended') return;
+    if (phase === 'playing') {
+      beatStartedAt = performance.now();
+      startFollowChart();
+    }
     if (phase === 'countin') clickBeat(countInBeat === 1, countInBeat === 3);
     else clickBeat(currentBeat === 0, currentBeat === 2);
     nextBeatAt = performance.now() + beatMs();
@@ -696,6 +814,7 @@ export function mountSongPlayAlong(container, song, options = {}) {
     runToken += 1;
     const token = runToken;
     clearBeatTimer();
+    clearFollowChart(false, true);
     closeAudio();
     phase = 'countin';
     countInBeat = 1;
@@ -717,6 +836,7 @@ export function mountSongPlayAlong(container, song, options = {}) {
     phase = 'paused';
     runToken += 1;
     clearBeatTimer();
+    clearFollowChart(true, false);
     closeAudio();
     paintPhase();
     paintBeat();
@@ -726,11 +846,14 @@ export function mountSongPlayAlong(container, song, options = {}) {
     runToken += 1;
     const token = runToken;
     clearBeatTimer();
+    clearFollowChart(false, false);
     paintActive();
     paintPhase();
     paintBeat();
     ensureAudio().then(() => {
       if (disposed || token !== runToken || phase !== 'playing') return;
+      beatStartedAt = performance.now();
+      startFollowChart();
       clickBeat(true, false);
       nextBeatAt = performance.now() + beatMs();
       scheduleNextBeat();
@@ -814,6 +937,10 @@ export function mountSongPlayAlong(container, song, options = {}) {
     setCountIn(!countInOn, true);
   }
 
+  function onFollowToggle() {
+    setFollow(!followOn, true);
+  }
+
   function onLeftHandedChange() {
     if (disposed) return;
     paintActive();
@@ -825,6 +952,10 @@ export function mountSongPlayAlong(container, song, options = {}) {
     if (disposed) return;
     renderBlocks();
     paintActive();
+    if (phase === 'playing' && followOwner && followOn) {
+      lastFollowKey = '';
+      updateFollowNow();
+    }
   }
 
   const cleanupTap = setupTapTempo(stage, {
@@ -843,11 +974,13 @@ export function mountSongPlayAlong(container, song, options = {}) {
   speedDownBtn.addEventListener('click', onSpeedDown);
   speedUpBtn.addEventListener('click', onSpeedUp);
   countInToggleBtn.addEventListener('click', onCountInToggle);
+  followToggleBtn.addEventListener('click', onFollowToggle);
   window.addEventListener('loud:left-handed', onLeftHandedChange);
 
   paintTempoControls();
   paintSpeedControls();
   paintCountInToggle();
+  paintFollowToggle();
   paintActive();
   paintPhase();
   paintBeat();
@@ -860,6 +993,7 @@ export function mountSongPlayAlong(container, song, options = {}) {
     disposed = true;
     runToken += 1;
     clearBeatTimer();
+    clearFollowChart(false, true);
     closeAudio();
     cleanupTap();
     toggleBtn.removeEventListener('click', onToggle);
@@ -872,6 +1006,7 @@ export function mountSongPlayAlong(container, song, options = {}) {
     speedDownBtn.removeEventListener('click', onSpeedDown);
     speedUpBtn.removeEventListener('click', onSpeedUp);
     countInToggleBtn.removeEventListener('click', onCountInToggle);
+    followToggleBtn.removeEventListener('click', onFollowToggle);
     window.removeEventListener('loud:left-handed', onLeftHandedChange);
   }
   cleanupSongPlayAlong.setChords = applyChordMap;
