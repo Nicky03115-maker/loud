@@ -86,8 +86,9 @@
 // v427 makes Play along and section loop follow the current chord in the chord chart, with a per-song toggle and a status line under the chart.
 // v428 adds 100 real songs from 50 acts across Finnish metal, Swedish metal, German thrash, Brazilian metal and Japanese metal (song batch 171).
 // v429 adds a Fretboard Note Map at #/learn/notes for small hands: six strings, frets 0 to 12, a 216-chord picker, open-string names and a left-handed flip.
+// v430 adds 100 real songs from 50 acts across Okinawan rock, slowcore, pirate metal, Zeuhl and Rock in Opposition, and Tasmanian rock (song batch 172).
 // v425 adds a Barre Chord Helper at #/barre-help for small hands: F, Bm, Bb, F#m and C#m one at a time, with tips, buzz fixes, a ring check, easy versions and linked songs.
-const CACHE_VERSION = 'loud-shell-v429';
+const CACHE_VERSION = 'loud-shell-v430';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -491,6 +492,8 @@ const APP_SHELL = [
   './js/song-expansion144-charts.js',
   './js/song-expansion145-defs.js',
   './js/song-expansion145-charts.js',
+  './js/song-expansion174-defs.js',
+  './js/song-expansion174-charts.js',
   './js/song-expansion173-defs.js',
   './js/song-expansion173-charts.js',
   './js/song-expansion172-defs.js',
