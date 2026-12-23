@@ -1,4 +1,5 @@
-/* Print and Save as text on song pages, plus Print setlist. */
+/* Print this song: screen preview sheet and print-only chord sheet.
+   Black text on white, no theme colors, no app chrome. */
 
 .song-export-row {
   position: relative;
@@ -15,8 +16,8 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 38px;
-  padding: 7px 12px;
+  min-height: 44px;
+  padding: 9px 14px;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
   background: var(--card-2);
@@ -55,9 +56,115 @@
   width: 100%;
 }
 
-/* Print-only sheet. Hidden on screen. */
+/* Screen preview sheet. Hidden until Print this song opens it. */
 .song-print-view {
   display: none;
+}
+
+.song-print-view.is-open {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  overflow: hidden;
+  background: #fff;
+  color: #000;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body.song-print-open {
+  overflow: hidden;
+}
+
+.song-print-toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: calc(8px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+  border-bottom: 1.5px solid #000;
+  background: #fff;
+  color: #000;
+}
+
+.song-print-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1.5px solid #000;
+  border-radius: 10px;
+  background: #fff;
+  color: #000;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.song-print-tool-btn:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 2px;
+}
+
+.song-print-tool-btn:active {
+  transform: translateY(1px);
+}
+
+.song-print-toolbar-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: #000;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.song-print-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  background: #fff;
+  color: #000;
+  -webkit-overflow-scrolling: touch;
+}
+
+.song-print-paper {
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+  box-sizing: border-box;
+  background: #fff;
+  color: #000;
+}
+
+@media (max-width: 420px) {
+  .song-print-toolbar-title {
+    display: none;
+  }
+
+  .song-print-tool-btn {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  .song-print-paper {
+    padding: 18px 14px 36px;
+  }
 }
 
 @media (hover: hover) {
@@ -65,29 +172,358 @@
     border-color: var(--accent);
     color: var(--ink);
   }
+
+  .song-print-tool-btn:hover {
+    background: #000;
+    color: #fff;
+  }
 }
 
 @media (max-width: 360px) {
   .song-export-row {
     gap: 5px;
   }
+
   .song-export-btn {
     gap: 5px;
-    min-height: 36px;
-    padding: 7px 9px;
+    min-height: 44px;
+    padding: 8px 10px;
     font-size: 12px;
   }
 }
 
-@media print {
-  @page {
-    margin: 12mm 11mm;
-  }
+/* Shared sheet layout and black-and-white diagram styling. */
+.song-print-view,
+.song-print-view * {
+  box-sizing: border-box;
+}
 
+.song-print-view .song-print-song {
+  display: block;
+}
+
+.song-print-view .song-print-song + .song-print-song {
+  break-before: page;
+  page-break-before: always;
+}
+
+.song-print-view .song-print-setlist-head {
+  margin: 0 0 6mm;
+  padding: 0 0 4mm;
+  border-bottom: 2px solid #000;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+.song-print-view .song-print-setlist-label {
+  margin: 0 0 1mm;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 9pt;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.song-print-view .song-print-setlist-title {
+  margin: 0 0 1mm;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 20pt;
+  font-weight: 800;
+  line-height: 1.05;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.song-print-view .song-print-setlist-count {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 10pt;
+  font-weight: 600;
+}
+
+.song-print-view .song-print-head {
+  margin: 0 0 3.5mm;
+  padding: 0 0 3mm;
+  border-bottom: 2px solid #000;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+.song-print-view .song-print-title {
+  margin: 0 0 1.5mm;
+  color: #000;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 20pt;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.song-print-view .song-print-artist {
+  margin: 0;
+  color: #000;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12pt;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.song-print-view .song-print-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1mm 5mm;
+  margin: 2.5mm 0 0;
+  padding: 0;
+}
+
+.song-print-view .song-print-facts > div {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5mm;
+  min-width: 0;
+}
+
+.song-print-view .song-print-facts dt {
+  flex: 0 0 auto;
+  margin: 0;
+  color: #000;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 8pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.song-print-view .song-print-facts dt::after {
+  content: ':';
+}
+
+.song-print-view .song-print-facts dd {
+  margin: 0;
+  color: #000;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 9.5pt;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.song-print-view .song-print-chords {
+  margin: 0 0 3.5mm;
+  padding: 0 0 2.5mm;
+  border-bottom: 1px solid #000;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.song-print-view .song-print-chords-title {
+  margin: 0 0 1.8mm;
+  color: #000;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 9pt;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+.song-print-view .song-print-chord-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(35mm, 1fr));
+  align-items: start;
+  gap: 1.8mm;
+}
+
+.song-print-view .song-print-chord-card {
+  min-width: 0;
+  margin: 0;
+  padding: 1.2mm 1mm;
+  border: 0.5pt solid #000;
+  border-radius: 1.2mm;
+  background: transparent;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.song-print-view .song-print-chord-name {
+  margin: 0 0 0.6mm;
+  color: #000;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 9pt;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.song-print-view .song-print-chord-card .chord-diagram {
+  width: 100%;
+  max-width: 21mm;
+  margin: 0 auto;
+  padding: 0;
+}
+
+.song-print-view .song-print-chord-card .chord-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.song-print-view .song-print-chord-easy {
+  margin: 0.8mm 0 0;
+  overflow: hidden;
+  color: #000;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.song-print-view .song-print-legend {
+  margin: 1.6mm 0 0;
+  color: #000;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 7.5pt;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.song-print-view .song-print-legend strong {
+  font-weight: 700;
+}
+
+#song-print-view .chord-svg .fret-line,
+#song-print-view .chord-svg .fret-string {
+  fill: none !important;
+  stroke: #000 !important;
+  stroke-linecap: round;
+}
+
+#song-print-view .chord-svg .nut {
+  stroke: #000 !important;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+#song-print-view .chord-svg .fret-number {
+  fill: #000 !important;
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 700;
+}
+
+#song-print-view .chord-svg .open-mark,
+#song-print-view .chord-svg .mute-mark {
+  fill: none !important;
+  stroke: #000 !important;
+  stroke-width: 2.2;
+}
+
+#song-print-view .chord-svg .fret-dot,
+#song-print-view .chord-svg .fret-barre {
+  fill: #000 !important;
+}
+
+#song-print-view .chord-svg .fret-finger {
+  fill: #fff !important;
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 700;
+}
+
+#song-print-view .chord-svg .fret-string-name {
+  fill: #000 !important;
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 700;
+}
+
+.song-print-view .song-print-section {
+  margin: 0 0 2.8mm;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.song-print-view .song-print-section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 2mm;
+  margin: 0 0 1mm;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+.song-print-view .song-print-section-head h2 {
+  margin: 0;
+  color: #000;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 9.5pt;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.song-print-view .song-print-repeat {
+  color: #000;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 8.5pt;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.song-print-view .song-print-bar-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid #000;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.song-print-view .song-print-section .song-print-bar-row:first-of-type {
+  border-top: 1px solid #000;
+}
+
+.song-print-view .song-print-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.8mm 1.8mm;
+  min-width: 0;
+  min-height: 7mm;
+  padding: 1.2mm 1.5mm;
+  border-right: 1px solid #000;
+  color: #000;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 10.5pt;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.song-print-view .song-print-bar:last-child {
+  border-right: 0;
+}
+
+@page {
+  margin: 10mm;
+}
+
+@media print {
   html,
   body {
     background: #fff !important;
     color: #000 !important;
+  }
+
+  html body.song-print-open {
+    overflow: visible !important;
   }
 
   html body .app {
@@ -97,8 +533,10 @@
   html body #song-print-view.song-print-view {
     display: block !important;
     position: static !important;
+    inset: auto !important;
     width: auto !important;
     max-width: none !important;
+    height: auto !important;
     margin: 0 !important;
     padding: 0 !important;
     overflow: visible !important;
@@ -107,289 +545,67 @@
     font-family: Arial, Helvetica, sans-serif !important;
     font-size: 10.5pt;
     line-height: 1.35;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
-  #song-print-view * {
+  html body #song-print-view .song-print-toolbar {
+    display: none !important;
+  }
+
+  html body #song-print-view .song-print-scroll {
+    display: block !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  html body #song-print-view .song-print-paper {
+    display: block !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  html body #song-print-view * {
     color: #000 !important;
     background: transparent !important;
     box-shadow: none !important;
     text-shadow: none !important;
   }
 
-  .song-print-song {
+  html body #song-print-view .song-print-chord-easy {
+    font-size: 6.4pt;
+  }
+
+  html body #song-print-view .song-print-bar {
+    font-size: 10.5pt;
+  }
+
+  html body #song-print-view .song-print-song {
     display: block;
   }
 
-  .song-print-song + .song-print-song {
+  html body #song-print-view .song-print-song + .song-print-song {
     break-before: page;
     page-break-before: always;
   }
 
-  .song-print-setlist-head {
-    margin: 0 0 6mm;
-    padding: 0 0 4mm;
-    border-bottom: 2px solid #000;
+  html body #song-print-view .song-print-section-head {
+    break-inside: avoid;
+    page-break-inside: avoid;
     break-after: avoid;
     page-break-after: avoid;
   }
+}
 
-  .song-print-setlist-label {
-    margin: 0 0 1mm;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 9pt;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-
-  .song-print-setlist-title {
-    margin: 0 0 1mm;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 20pt;
-    font-weight: 800;
-    line-height: 1.05;
-    text-transform: uppercase;
-    overflow-wrap: anywhere;
-  }
-
-  .song-print-setlist-count {
-    margin: 0;
-    font-family: Arial, Helvetica, sans-serif;
+@media print {
+  html[data-chord-text='small'] #song-print-view .song-print-bar {
     font-size: 10pt;
-    font-weight: 600;
   }
 
-  .song-print-head {
-    margin: 0 0 5mm;
-    padding: 0 0 4mm;
-    border-bottom: 2px solid #000;
-    break-after: avoid;
-    page-break-after: avoid;
-  }
-
-  .song-print-title {
-    margin: 0 0 1.5mm;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 22pt;
-    font-weight: 800;
-    line-height: 1.05;
-    letter-spacing: 0;
-    text-transform: uppercase;
-    overflow-wrap: anywhere;
-  }
-
-  .song-print-artist {
-    margin: 0;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 12.5pt;
-    font-weight: 700;
-    line-height: 1.2;
-  }
-
-  .song-print-facts {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5mm 6mm;
-    margin: 3.5mm 0 0;
-    padding: 0;
-  }
-
-  .song-print-facts > div {
-    display: flex;
-    align-items: baseline;
-    gap: 1.5mm;
-    min-width: 0;
-  }
-
-  .song-print-facts dt {
-    flex: 0 0 auto;
-    margin: 0;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 8pt;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .song-print-facts dt::after {
-    content: ':';
-  }
-
-  .song-print-facts dd {
-    margin: 0;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 9.5pt;
-    font-weight: 600;
-    line-height: 1.3;
-    overflow-wrap: anywhere;
-  }
-
-  .song-print-chords {
-    margin: 0 0 4mm;
-    padding: 0 0 3.5mm;
-    border-bottom: 1px solid #000;
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-
-  .song-print-chords-title {
-    margin: 0 0 2mm;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 9pt;
-    font-weight: 800;
-    line-height: 1.1;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    break-after: avoid;
-    page-break-after: avoid;
-  }
-
-  .song-print-chord-strip {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    align-items: start;
-    gap: 2mm;
-  }
-
-  .song-print-chord-card {
-    min-width: 0;
-    margin: 0;
-    padding: 1.5mm 1.2mm;
-    border: 0.5pt solid #000;
-    border-radius: 1.2mm;
-    background: transparent;
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-
-  .song-print-chord-name {
-    margin: 0 0 0.8mm;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 9.5pt;
-    font-weight: 800;
-    line-height: 1.1;
-    text-align: center;
-    overflow-wrap: anywhere;
-  }
-
-  .song-print-chord-card .chord-diagram {
-    width: 100%;
-    max-width: 23mm;
-    margin: 0 auto;
-    padding: 0;
-  }
-
-  .song-print-chord-card .chord-svg {
-    display: block;
-    width: 100%;
-    height: auto;
-    overflow: visible;
-  }
-
-  #song-print-view .chord-svg .fret-line,
-  #song-print-view .chord-svg .fret-string {
-    fill: none !important;
-    stroke: #444 !important;
-    stroke-linecap: round;
-  }
-
-  #song-print-view .chord-svg .nut {
-    stroke: #000 !important;
-    stroke-width: 4;
-    stroke-linecap: round;
-  }
-
-  #song-print-view .chord-svg .fret-number {
-    fill: #000 !important;
-    font-family: Arial, Helvetica, sans-serif;
-    font-weight: 700;
-  }
-
-  #song-print-view .chord-svg .open-mark,
-  #song-print-view .chord-svg .mute-mark {
-    fill: none !important;
-    stroke: #000 !important;
-    stroke-width: 2.2;
-  }
-
-  #song-print-view .chord-svg .fret-dot,
-  #song-print-view .chord-svg .fret-barre {
-    fill: #000 !important;
-  }
-
-  #song-print-view .chord-svg .fret-finger {
-    fill: #fff !important;
-    font-family: Arial, Helvetica, sans-serif;
-    font-weight: 700;
-  }
-
-  #song-print-view .chord-svg .fret-string-name {
-    fill: #000 !important;
-    font-family: Arial, Helvetica, sans-serif;
-    font-weight: 700;
-  }
-
-  .song-print-section {
-    margin: 0 0 4mm;
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-
-  .song-print-section-head {
-    display: flex;
-    align-items: baseline;
-    gap: 2mm;
-    margin: 0 0 1.2mm;
-    break-after: avoid;
-    page-break-after: avoid;
-  }
-
-  .song-print-section-head h2 {
-    margin: 0;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 10.5pt;
-    font-weight: 800;
-    line-height: 1.1;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-  }
-
-  .song-print-repeat {
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 9pt;
-    font-weight: 700;
-    line-height: 1.1;
-  }
-
-  .song-print-bar-row {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    border-bottom: 1px solid #000;
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-
-  .song-print-section .song-print-bar-row:first-of-type {
-    border-top: 1px solid #000;
-  }
-
-  .song-print-bar {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 1mm 2mm;
-    min-width: 0;
-    min-height: 8.5mm;
-    padding: 1.6mm 2mm;
-    border-right: 1px solid #000;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 12pt;
-    font-weight: 700;
-    line-height: 1.15;
-  }
-
-  .song-print-bar:last-child {
-    border-right: 0;
+  html[data-chord-text='large'] #song-print-view .song-print-bar {
+    font-size: 14pt;
   }
 }
 

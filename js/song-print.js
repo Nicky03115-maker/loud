@@ -1,12 +1,23 @@
-// Print and Save as text for song chord charts.
-// Builds a clean print-only view and a plain .txt file. Chords only.
+// Print this song and save as text for song chord charts.
+// Opens the existing print-only sheet as a clean screen preview with Print /
+// Save PDF and Back to song. Black text on white. Chords only.
 // No lyrics, no rewards, no microphone, no coins.
 
+import { CHORD_LIBRARY } from './chord-library.js';
 import { easyChordFor } from './core-data.js';
 import { chordDiagram } from './diagrams.js';
 import { esc } from './ui.js';
 import { icon } from './icons.js';
-import { difficultyInfo, keyInfo, transposeChordName, transposedChordsForSong } from './song-tools.js';
+import {
+  difficultyInfo,
+  isStandardTuning,
+  keyInfo,
+  normalizeChordName,
+  transposeChordName,
+  transposedChordsForSong
+} from './song-tools.js';
+
+const LIB_BY_NAME = new Map(CHORD_LIBRARY.map((chord) => [chord.name, chord]));
 
 function cleanBars(bars) {
   return (Array.isArray(bars) ? bars : [])
@@ -44,10 +55,18 @@ function transposeBars(bars, offset) {
   return bars.map((bar) => bar.map((name) => transposeChordName(name, semitones)));
 }
 
+// Show a capo only when this chart really uses one. Notes that mention a capo
+// on the original recording or another version do not count.
 function capoLabel(song) {
   const raw = String((song && song.capo) || '').trim();
-  if (!raw || /no capo/i.test(raw)) return 'No capo';
-  return raw;
+  if (!raw) return '';
+  const match = raw.match(/capo\s+(?:on\s+)?fret\s*(\d+)/i);
+  const chartCapo = /play the same chord shapes below the capo/i.test(raw)
+    || /^\s*\d+\s*$/.test(raw);
+  if (!chartCapo) return '';
+  if (match) return `Capo on fret ${match[1]}`;
+  const fret = Number(raw);
+  return Number.isFinite(fret) && fret > 0 ? `Capo on fret ${Math.round(fret)}` : '';
 }
 
 function tuningLabel(song) {
@@ -84,6 +103,77 @@ function printChord(refs, sections) {
   const byName = new Map();
   refs.forEach((chord) => { if (chord && chord.name && !byName.has(chord.name)) byName.set(chord.name, chord); });
   return chartNames.map((name) => byName.get(name)).filter(Boolean);
+}
+
+function libraryChordForName(rawName) {
+  const name = String(rawName || '').trim();
+  if (!name) return null;
+  const candidates = [];
+  const add = (value) => {
+    const text = String(value || '').trim();
+    if (text && !candidates.includes(text)) candidates.push(text);
+  };
+  add(name);
+  const normalized = normalizeChordName(name);
+  add(normalized);
+  const base = normalized.split('/')[0].trim();
+  add(base);
+  add(normalizeChordName(base));
+  for (const candidate of candidates) {
+    const lib = LIB_BY_NAME.get(candidate);
+    if (lib) return lib;
+  }
+  return null;
+}
+
+function easyShapeFromLibrary(lib, name) {
+  const easy = (lib && Array.isArray(lib.shapes) ? lib.shapes : []).find((shape) => shape && shape.isEasy);
+  if (!easy) return null;
+  const source = easy.diagram && Array.isArray(easy.diagram.frets) ? easy.diagram : easy;
+  if (!source || !Array.isArray(source.frets)) return null;
+  return {
+    ...source,
+    name,
+    fingers: source.fingers || easy.fingers || [],
+    barre: source.barre || easy.barre || null,
+    startFret: source.startFret || easy.startFret,
+    variant: 'Easy'
+  };
+}
+
+function easyVersionNoteFromShape(shape) {
+  if (!shape) return '';
+  const fingers = new Set((shape.fingers || [])
+    .map((finger) => String(finger))
+    .filter((finger) => /^[T1-4]$/.test(finger)));
+  const count = fingers.size;
+  const frets = Array.isArray(shape.frets) ? shape.frets : [];
+  const hasOpen = frets.includes(0);
+  const hasBarre = Boolean(shape.barre);
+  if (hasBarre) return count ? `Easy version: ${count}-finger small barre` : 'Easy version: small barre';
+  if (hasOpen) return count ? `Easy version: ${count}-finger open` : 'Easy version: open shape';
+  return count ? `Easy version: ${count}-finger` : 'Easy version: shape';
+}
+
+function printChordShape(song, chord) {
+  const name = chord && chord.name ? chord.name : '';
+  // Standard tuning songs use the same checked Easy shape from the chord
+  // library that the rest of the app shows. Other tunings keep the chart's
+  // own tuning-aware shape so the diagram stays correct.
+  if (isStandardTuning(song)) {
+    const lib = libraryChordForName(name);
+    const easyShape = lib ? easyShapeFromLibrary(lib, name) : null;
+    if (easyShape) {
+      return { shape: easyShape, easyNote: easyVersionNoteFromShape(easyShape), easy: true };
+    }
+  }
+  const legacyEasy = easyChordFor(chord);
+  const shape = legacyEasy || chord;
+  return {
+    shape: { ...shape, name },
+    easyNote: legacyEasy ? easyVersionNoteFromShape(shape) : '',
+    easy: Boolean(legacyEasy)
+  };
 }
 
 export function printDataForSong(song, offset = 0) {
@@ -134,7 +224,7 @@ export function setlistText(title, songs) {
     const chordNames = data.chords.map((chord) => chord.name);
     lines.push(`Chords: ${chordNames.length ? chordNames.join(' ') : 'None noted'}`);
     lines.push(`Key: ${data.key}`);
-    lines.push(`Capo: ${data.capo}`);
+    lines.push(`Capo: ${data.capo || 'No capo'}`);
     lines.push(`Tuning: ${data.tuning}`);
     lines.push('');
     data.sections.forEach((section, sectionIndex) => {
@@ -156,10 +246,11 @@ export function songChartText(song, offset = 0) {
     data.title,
     `Artist: ${data.artist}`,
     `Key: ${data.key}`,
-    `Capo: ${data.capo}`,
-    `Tuning: ${data.tuning}`,
-    ''
+    `Tempo: ${data.bpm}`,
+    `Tuning: ${data.tuning}`
   ];
+  if (data.capo) lines.push(`Capo: ${data.capo}`);
+  lines.push('');
   data.sections.forEach((section) => {
     lines.push(section.repeat > 1 ? `${section.name} (x${section.repeat})` : section.name);
     for (let index = 0; index < section.bars.length; index += 4) {
@@ -185,7 +276,7 @@ function printBarsMarkup(bars) {
   return rows.join('');
 }
 
-function printChordsMarkup(chords) {
+function printChordsMarkup(song, chords) {
   if (!chords.length) return '';
   const names = chords.map((chord) => chord.name);
   return `
@@ -193,14 +284,16 @@ function printChordsMarkup(chords) {
         <h2 class="song-print-chords-title">Chord diagrams</h2>
         <div class="song-print-chord-strip" aria-label="Chord diagrams for ${esc(names.join(', '))}">
           ${chords.map((chord) => {
-            const shape = easyChordFor(chord) || chord;
+            const data = printChordShape(song, chord);
             return `
-            <figure class="song-print-chord-card" data-print-chord="${esc(chord.name)}">
+            <figure class="song-print-chord-card" data-print-chord="${esc(chord.name)}" data-print-easy="${data.easy ? 'true' : 'false'}">
               <figcaption class="song-print-chord-name">${esc(chord.name)}</figcaption>
-              <div class="chord-diagram">${chordDiagram(shape)}</div>
+              <div class="chord-diagram">${chordDiagram(data.shape)}</div>
+              ${data.easyNote ? `<p class="song-print-chord-easy" data-print-easy-note>${esc(data.easyNote)}</p>` : ''}
             </figure>`;
           }).join('')}
         </div>
+        <p class="song-print-legend" data-print-legend><strong>Finger labels:</strong> T thumb · 1 index · 2 middle · 3 ring · 4 pinky · O open · X muted</p>
       </section>`;
 }
 
@@ -210,20 +303,19 @@ function printSongMarkup(song, offset) {
   return `
     <article class="song-print-song"${idAttr}>
       <header class="song-print-head">
-        <h1 class="song-print-title">${esc(data.title)}</h1>
-        <p class="song-print-artist">${esc(data.artist)}</p>
+        <h1 class="song-print-title" data-print-title>${esc(data.title)}</h1>
+        <p class="song-print-artist" data-print-artist>${esc(data.artist)}</p>
         <dl class="song-print-facts">
-          <div><dt>Key</dt><dd>${esc(data.key)}</dd></div>
-          <div><dt>BPM</dt><dd>${esc(data.bpm)}</dd></div>
-          <div><dt>Capo</dt><dd>${esc(data.capo)}</dd></div>
-          <div><dt>Tuning</dt><dd>${esc(data.tuning)}</dd></div>
-          <div><dt>Difficulty</dt><dd>${esc(data.difficulty)}</dd></div>
+          <div data-print-fact="key"><dt>Key</dt><dd>${esc(data.key)}</dd></div>
+          <div data-print-fact="tuning"><dt>Tuning</dt><dd>${esc(data.tuning)}</dd></div>
+          ${data.capo ? `<div data-print-fact="capo"><dt>Capo</dt><dd>${esc(data.capo)}</dd></div>` : ''}
+          <div data-print-fact="tempo"><dt>Tempo</dt><dd>${esc(data.bpm)}</dd></div>
         </dl>
       </header>
-      ${printChordsMarkup(data.chords)}
+      ${printChordsMarkup(song, data.chords)}
       <div class="song-print-sections">
         ${data.sections.map((section) => `
-          <section class="song-print-section">
+          <section class="song-print-section" data-print-section>
             <div class="song-print-section-head">
               <h2>${esc(section.name)}</h2>
               ${section.repeat > 1 ? `<span class="song-print-repeat">x${section.repeat}</span>` : ''}
@@ -234,13 +326,20 @@ function printSongMarkup(song, offset) {
     </article>`;
 }
 
-function printView() {
-  const oldLessonPrint = document.getElementById('lesson-print-view');
-  if (oldLessonPrint) oldLessonPrint.remove();
-  const oldProgressPrint = document.getElementById('progress-print-view');
-  if (oldProgressPrint) oldProgressPrint.remove();
-  const oldPracticeLogPrint = document.getElementById('practice-log-print-view');
-  if (oldPracticeLogPrint) oldPracticeLogPrint.remove();
+function songPrintToolbarMarkup() {
+  return `
+    <div class="song-print-toolbar" data-song-print-toolbar>
+      <button type="button" class="song-print-tool-btn song-print-back" data-song-print-close>Back to song</button>
+      <span class="song-print-toolbar-title">Print sheet</span>
+      <button type="button" class="song-print-tool-btn song-print-run" data-song-print-run>Print / Save PDF</button>
+    </div>`;
+}
+
+function printRoot() {
+  for (const id of ['progress-print-view', 'practice-log-print-view', 'lesson-print-view', 'chord-print-view']) {
+    const old = document.getElementById(id);
+    if (old) old.remove();
+  }
   let el = document.getElementById('song-print-view');
   if (!el) {
     el = document.createElement('div');
@@ -252,9 +351,88 @@ function printView() {
   return el;
 }
 
+function printView() {
+  const existing = document.getElementById('song-print-view');
+  if (existing && existing.classList.contains('is-open')) hideSongPrint(false);
+  const el = printRoot();
+  el.className = 'song-print-view';
+  el.setAttribute('aria-hidden', 'true');
+  el.removeAttribute('role');
+  el.removeAttribute('aria-modal');
+  el.removeAttribute('aria-label');
+  el.removeAttribute('tabindex');
+  return el;
+}
+
+let printReturnFocus = null;
+let printKeyHandler = null;
+
+export function hideSongPrint(restoreFocus = true) {
+  const el = document.getElementById('song-print-view');
+  if (el) {
+    el.classList.remove('is-open');
+    el.setAttribute('aria-hidden', 'true');
+  }
+  if (printKeyHandler) {
+    document.removeEventListener('keydown', printKeyHandler);
+    printKeyHandler = null;
+  }
+  document.body.classList.remove('song-print-open');
+  const app = document.querySelector('.app');
+  if (app && 'inert' in app) app.inert = false;
+  const focusTarget = printReturnFocus;
+  printReturnFocus = null;
+  if (restoreFocus && focusTarget && focusTarget.isConnected && typeof focusTarget.focus === 'function') {
+    try { focusTarget.focus({ preventScroll: true }); } catch { /* keep the song page unchanged */ }
+  }
+}
+
 export function showSongPrint(song, offset = 0) {
-  const el = printView();
-  el.innerHTML = printSongMarkup(song, offset);
+  const data = printDataForSong(song, offset);
+  const existing = document.getElementById('song-print-view');
+  if (!existing || !existing.classList.contains('is-open')) {
+    const active = document.activeElement;
+    printReturnFocus = active && active !== document.body ? active : null;
+  }
+  const el = printRoot();
+  el.className = 'song-print-view is-open';
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  el.setAttribute('aria-label', `Print sheet for ${data.title}`);
+  el.setAttribute('aria-hidden', 'false');
+  el.setAttribute('tabindex', '-1');
+  el.innerHTML = `${songPrintToolbarMarkup()}
+    <div class="song-print-scroll">
+      <div class="song-print-paper">${printSongMarkup(song, offset)}</div>
+    </div>`;
+  document.body.classList.add('song-print-open');
+  const app = document.querySelector('.app');
+  if (app && 'inert' in app) app.inert = true;
+  if (printKeyHandler) document.removeEventListener('keydown', printKeyHandler);
+  printKeyHandler = (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      hideSongPrint();
+    }
+  };
+  document.addEventListener('keydown', printKeyHandler);
+  const closeBtn = el.querySelector('[data-song-print-close]');
+  const runBtn = el.querySelector('[data-song-print-run]');
+  if (closeBtn) {
+    closeBtn.onclick = (event) => {
+      event.preventDefault();
+      hideSongPrint();
+    };
+  }
+  if (runBtn) {
+    runBtn.onclick = (event) => {
+      event.preventDefault();
+      window.print();
+    };
+  }
+  if (closeBtn) {
+    try { closeBtn.focus({ preventScroll: true }); } catch { closeBtn.focus(); }
+  }
   return el;
 }
 
@@ -307,7 +485,6 @@ export function bindSongPrint(view, song) {
 
   const onPrint = () => {
     showSongPrint(song, currentOffset(view));
-    window.print();
   };
   const onSave = () => {
     downloadTextFile(songTextFilename(song), songChartText(song, currentOffset(view)));
@@ -318,6 +495,8 @@ export function bindSongPrint(view, song) {
   return () => {
     printBtn?.removeEventListener('click', onPrint);
     saveBtn?.removeEventListener('click', onSave);
+    const el = document.getElementById('song-print-view');
+    if (el && el.classList.contains('is-open')) hideSongPrint(false);
   };
 }
 

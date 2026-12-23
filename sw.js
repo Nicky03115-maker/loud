@@ -80,7 +80,8 @@
 // v420 adds 100 real songs from 50 acts across Anguilla, Montserrat, Saint Kitts and Nevis, Saint Vincent and the Grenadines and Cayman Islands (song batch 167).
 // v421 adds a "Speed up each pass" ramp toggle inside Loop a section, with saved per-song toggle and reset on stop.
 // v422 adds 100 real songs from 50 acts across Andorra, Monaco, Liechtenstein, San Marino and Luxembourg (song batch 168).
-const CACHE_VERSION = 'loud-shell-v422';
+// v423 adds a print-friendly chord sheet on every song page: screen preview, Print / Save PDF, Back to song, facts, chord diagrams and Easy version notes.
+const CACHE_VERSION = 'loud-shell-v423';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
