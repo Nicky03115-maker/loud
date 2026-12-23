@@ -1,0 +1,87 @@
+name: Publish LOUD v443
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v443 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798058600.9fef7c22a2a56fe2/wMAAm1AUmikj/loud-v443.tar.gz" -o /tmp/loud-v443.tar.gz
+          test "$(wc -c < /tmp/loud-v443.tar.gz)" -eq 2212146
+          echo "b967d977ec7c8bfec6aa9a83f2cc3cda  /tmp/loud-v443.tar.gz" | md5sum -c -
+          test "$(tar -tzf /tmp/loud-v443.tar.gz | grep -v '/$' | wc -l)" -eq 546
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v443.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f index.html
+          test -f 404.html
+          test -f js/views/gear-check.js
+          test -f css/gear-check.css
+          test -f js/views/gear.js
+          grep -qF "loud-shell-v443" sw.js
+          ! grep -qF "loud-shell-v442" sw.js
+          grep -qF "'./js/views/gear-check.js'" sw.js
+          grep -qF "'./css/gear-check.css'" sw.js
+          grep -qF "./css/gear-check.css" index.html
+          grep -qF "gear-check" 404.html
+          grep -qF "Guitar check-up" js/views/gear-check.js
+          grep -qF "Small problems are normal. Most of them have an easy fix." js/views/gear-check.js
+          grep -qF "data-learn-gear-check-link" js/views/learn.js
+          grep -qF "data-today-gear-check-link" js/views/today.js
+          grep -qF "gearCheck" js/app.js
+          echo "65d585c1260b5a58d521701686af3eea  js/chord-library.js" | md5sum -c -
+          test "$(find . -path ./.git -prune -o -path ./.github -prune -o -name README.md -prune -o -type f -print | wc -l)" -eq 546
+
+      - name: Check page data
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import crypto from 'node:crypto';
+          import { SONGS } from './js/song-data.js';
+          import { FULL_CHARTS } from './js/song-full-charts.js';
+          import { CHORD_LIBRARY, CHORD_LIBRARY_STATS } from './js/chord-library.js';
+          import { artistKey } from './js/playlist.js';
+          if (SONGS.length !== 18086) throw new Error('songs ' + SONGS.length);
+          if (Object.keys(FULL_CHARTS).length !== 18086) throw new Error('full charts ' + Object.keys(FULL_CHARTS).length);
+          if (CHORD_LIBRARY.length !== 216) throw new Error('chord library ' + CHORD_LIBRARY.length);
+          if (CHORD_LIBRARY_STATS.shapes !== 779) throw new Error('chord shapes ' + CHORD_LIBRARY_STATS.shapes);
+          const bands = new Set(SONGS.map((s) => artistKey(s.artist))).size;
+          if (bands !== 7383) throw new Error('bands ' + bands);
+          const swSrc = fs.readFileSync('./sw.js', 'utf8');
+          if (!swSrc.includes("const CACHE_VERSION = 'loud-shell-v443';")) throw new Error('sw version');
+          if (swSrc.includes('loud-shell-v442')) throw new Error('old sw version');
+          const shellStart = swSrc.indexOf('const APP_SHELL = [');
+          const shellBlock = swSrc.slice(shellStart, swSrc.indexOf('];', shellStart));
+          const shell = [...shellBlock.matchAll(/'([^']+)'/g)].map((m) => m[1]);
+          if (shell.length !== 544) throw new Error('APP_SHELL entries ' + shell.length);
+          if (!shell.includes('./js/views/gear-check.js') || !shell.includes('./css/gear-check.css')) throw new Error('new files not in APP_SHELL');
+          const chordMd5 = crypto.createHash('md5').update(fs.readFileSync('./js/chord-library.js')).digest('hex');
+          if (chordMd5 !== '65d585c1260b5a58d521701686af3eea') throw new Error('chord library md5 ' + chordMd5);
+          console.log('PAGE_DATA_OK', SONGS.length, bands, CHORD_LIBRARY.length, CHORD_LIBRARY_STATS.shapes, shell.length);
+          JS
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v443"
+          git push origin HEAD:main
