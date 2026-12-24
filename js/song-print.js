@@ -80,7 +80,7 @@ function keyLabel(song, offset) {
   const steps = Math.round(Number(offset) || 0);
   const info = keyInfo(song, steps);
   if (song && song.key) return steps === 0 ? String(song.key).trim() : (info.compact || info.words || String(song.key).trim());
-  return info.compact || info.words || 'Key not noted';
+  return info.words || info.compact || 'Key not noted';
 }
 
 function diffLabel(song) {
@@ -285,10 +285,11 @@ function printChordsMarkup(song, chords) {
         <div class="song-print-chord-strip" aria-label="Chord diagrams for ${esc(names.join(', '))}">
           ${chords.map((chord) => {
             const data = printChordShape(song, chord);
+            const hasShape = Boolean(data && data.shape && Array.isArray(data.shape.frets) && data.shape.frets.length);
             return `
             <figure class="song-print-chord-card" data-print-chord="${esc(chord.name)}" data-print-easy="${data.easy ? 'true' : 'false'}">
               <figcaption class="song-print-chord-name">${esc(chord.name)}</figcaption>
-              <div class="chord-diagram">${chordDiagram(data.shape)}</div>
+              ${hasShape ? `<div class="chord-diagram">${chordDiagram(data.shape)}</div>` : '<p class="song-print-chord-empty" data-print-chord-empty>No other shapes saved for this chord yet.</p>'}
               ${data.easyNote ? `<p class="song-print-chord-easy" data-print-easy-note>${esc(data.easyNote)}</p>` : ''}
             </figure>`;
           }).join('')}

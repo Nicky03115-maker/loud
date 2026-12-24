@@ -38,11 +38,14 @@ function capoFretForSong(song) {
   return Number.isFinite(fret) && fret > 0 ? Math.min(12, Math.round(fret)) : 0;
 }
 
-function chordDiagramFor(song, name) {
+function chordDiagramFor(song, name, runtimeCapo = 0) {
   const lib = LIB_BY_NAME.get(name);
   const rawList = song && Array.isArray(song.chords) ? song.chords : [];
   const raw = rawList.find((chord) => chord && chord.name === name) || resolveChord(name) || null;
-  const capo = capoFretForSong(song);
+  const liveCapo = Number(runtimeCapo);
+  const capo = Number.isFinite(liveCapo) && liveCapo > 0
+    ? Math.min(12, Math.round(liveCapo))
+    : capoFretForSong(song);
   let diagram = null;
 
   if (lib && Array.isArray(lib.shapes) && lib.shapes.length) {
@@ -146,6 +149,7 @@ export function mountSongHearChords(container, song, options = {}) {
   const beforeStart = typeof options.onBeforeStart === 'function' ? options.onBeforeStart : null;
 
   let mapChord = typeof options.mapChord === 'function' ? options.mapChord : (name) => name;
+  let getCapo = typeof options.getCapo === 'function' ? options.getCapo : () => 0;
   const shapeCache = new Map();
   let bars = [];
   try { bars = buildPlayAlongBars(song); } catch { bars = []; }
@@ -255,10 +259,12 @@ export function mountSongHearChords(container, song, options = {}) {
     container.dataset.hearChordsChord = chordName;
     setStatus(`${segment.sectionName}, chord ${segment.chordNumber} of ${segment.chordTotal}: ${chordName} · Bar ${segment.barNumber} of ${segment.barTotal}`);
 
-    let diagram = shapeCache.get(chordName);
+    const runtimeCapo = Number(getCapo()) || 0;
+    const cacheKey = `${chordName}|${runtimeCapo}`;
+    let diagram = shapeCache.get(cacheKey);
     if (diagram === undefined) {
-      diagram = chordDiagramFor(song, chordName);
-      shapeCache.set(chordName, diagram || null);
+      diagram = chordDiagramFor(song, chordName, runtimeCapo);
+      shapeCache.set(cacheKey, diagram || null);
     }
     if (diagram) {
       const holdSeconds = Math.min(12, Math.max(0.2, segment.durationMs / 1000));
@@ -380,6 +386,10 @@ export function mountSongHearChords(container, song, options = {}) {
   cleanup.isPlaying = () => playing;
   cleanup.setChords = (next) => {
     mapChord = typeof next === 'function' ? next : (name) => name;
+    shapeCache.clear();
+  };
+  cleanup.setCapo = (next) => {
+    getCapo = typeof next === 'function' ? next : () => 0;
     shapeCache.clear();
   };
   return cleanup;

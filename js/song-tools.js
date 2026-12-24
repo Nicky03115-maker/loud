@@ -148,6 +148,16 @@ export function chartCapoFor(song) {
   return Number.isFinite(fret) && fret >= 0 && fret <= 12 ? fret : 0;
 }
 
+// Smallest capo from 1 to 7 that lets the player use the chart's own shapes
+// when the key has been moved up. Standard tuning only.
+export function capoForOriginalShapes(song, semitones = 0) {
+  const steps = Math.round(Number(semitones) || 0);
+  if (steps <= 0 || !isStandardTuning(song)) return 0;
+  const fret = chartCapoFor(song) + steps;
+  if (!Number.isInteger(fret) || fret < 1 || fret > 7) return 0;
+  return fret;
+}
+
 export function keyInfo(song, semitones = 0) {
   const steps = Math.round(Number(semitones) || 0);
   const rawKey = String((song && song.key) || '').trim();
@@ -307,7 +317,25 @@ function namedShape(targetName, shapeSource = baseChordName(targetName)) {
 
 function playableStandardChord(targetName) {
   if (CHORDS[targetName] && !CHORDS[targetName].tuning) return CHORDS[targetName];
-  return namedShape(targetName);
+  if (!LIB_BY_NAME.has(targetName)) return null;
+  return namedShape(targetName, targetName);
+}
+
+// A moved chord name that has no exact shape in the library. The chart shows
+// the name plainly and the chord panel uses the existing no-shape message.
+function missingShapeChord(original, targetName) {
+  return {
+    id: original && original.id ? `${original.id}:transposed` : `key:${targetName}`,
+    name: targetName,
+    full: chordFullWords(targetName),
+    group: (original && original.group) || 'open',
+    tuning: original && original.tuning,
+    tuningLabel: original && original.tuningLabel,
+    frets: null,
+    fingers: [],
+    noShape: true,
+    tip: ''
+  };
 }
 
 function dropPowerChord(song, targetName, rootPc) {
@@ -379,10 +407,10 @@ export function transposedChordForSong(song, originalChord, semitones) {
   if (steps === 0) return original;
   const targetName = transposeChordName(original.name, steps);
   if (isStandardTuning(song)) {
-    return playableStandardChord(targetName) || { ...original, name: targetName, full: chordFullWords(targetName) };
+    return playableStandardChord(targetName) || missingShapeChord(original, targetName);
   }
   const drop = uniformDrop(song);
-  if (drop !== null) {
+  if (drop !== null && LIB_BY_NAME.has(targetName)) {
     const shapeName = transposeChordName(targetName, drop);
     const built = namedShape(targetName, baseChordName(shapeName));
     if (built) {
@@ -408,7 +436,7 @@ export function transposedChordForSong(song, originalChord, semitones) {
       tuningLabel: original.tuningLabel || song.tuning.name
     };
   }
-  return { ...original, name: targetName, full: chordFullWords(targetName) };
+  return missingShapeChord(original, targetName);
 }
 
 export function transposedChordsForSong(song, semitones = 0) {

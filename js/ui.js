@@ -47,8 +47,19 @@ export function chordGrid(refs, options = {}) {
 
 export function chordTile(ref, options = {}) {
   const chord = resolveChord(ref);
-  const easy = easyChordFor(chord);
   const compact = options.compact ? ' is-compact' : '';
+  const name = chord && chord.name ? chord.name : String(ref && ref.name ? ref.name : ref || '').trim();
+  if (!chord || !Array.isArray(chord.frets) || !chord.frets.length) {
+    return `
+    <article class="chord-card is-no-shape${compact}" data-chord="${esc((chord && chord.id) || name)}" data-chord-no-shape>
+      <div class="chord-head">
+        <h3>${esc(name)}</h3>
+        <span class="chord-full">${esc((chord && chord.full) || name)}</span>
+      </div>
+      <p class="chord-panel-empty chord-no-shape" data-chord-no-shape-note>No other shapes saved for this chord yet.</p>
+    </article>`;
+  }
+  const easy = easyChordFor(chord);
   const savedShapes = options.savedShapes && typeof options.savedShapes === 'object' ? options.savedShapes : null;
   const savedShape = savedShapes ? (savedShapes[chord.name] || (ref && ref.name ? savedShapes[ref.name] : '')) : '';
   const shapeMark = savedShape

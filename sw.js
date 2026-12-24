@@ -118,7 +118,8 @@
 // v458 adds 100 new acoustic-friendly songs in song batch 186 (song expansion 188): Dutch levenslied and smartlap, German Schlager and volksmusik, Spanish copla and traditional song, British music hall and vaudeville, and Pakistani ghazal and qawwali.
 // v459 adds a Find a Chord by Shape page at #/learn/find-chord and #/find-chord: a tappable neck with frets 0 to 5, exact and closest chord shape matches, example shapes and Hear it / Strum controls.
 // v460 adds 100 new acoustic-friendly songs in song batch 187 (song expansion 189): Korean trot, Vietnamese bolero, Turkish arabesk, Algerian rai and Moroccan chaabi, and Dominican merengue and bachata.
-const CACHE_VERSION = 'loud-shell-v460';
+// v461 improves the song key panel with memory-only transposing, capo shape suggestions and a clearer key line.
+const CACHE_VERSION = 'loud-shell-v461';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

@@ -140,12 +140,15 @@ import { EXPANSION76_DEFS } from '../song-expansion76-defs.js';
 import { EXPANSION75_DEFS } from '../song-expansion75-defs.js';
 import {
   capoFinderFor,
+  capoForOriginalShapes,
   chordFingeringCost,
   difficultyInfo,
+  isStandardTuning,
   keyInfo,
   normalizeChordName,
   simpleKeyLabel,
   songChordNames,
+  transposedChordForSong,
   transposedChordsForSong,
   transposedEasyChordsForSong,
   transposedEasyNames,
@@ -384,7 +387,7 @@ function clearRecentSearches() {
   return saveRecentSearches([]);
 }
 
-const MAX_KEY_STEPS = 6;
+const MAX_KEY_STEPS = 7;
 const BAND_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const CHART_BY_KEY = new Map();
 SONGS.forEach((song) => { CHART_BY_KEY.set(songKey(song.artist, song.title), song); });
@@ -2199,7 +2202,6 @@ function bindSongSections(view) {
   };
 }
 
-const CAPO_STORAGE_KEY = 'loud.capo.v1';
 const CAPO_MAX_FRET = 7;
 const CAPO_ROOT_PCS = { C: 0, 'C#': 1, D: 2, Eb: 3, E: 4, F: 5, 'F#': 6, G: 7, Ab: 8, A: 9, Bb: 10, B: 11 };
 
@@ -2207,33 +2209,6 @@ function clampCapoFret(value) {
   const n = Number(value);
   if (!Number.isFinite(n)) return 0;
   return Math.max(0, Math.min(CAPO_MAX_FRET, Math.round(n)));
-}
-
-function readSavedCapo() {
-  try {
-    const raw = localStorage.getItem(CAPO_STORAGE_KEY);
-    if (raw == null || raw === '') return 0;
-    let value = raw;
-    try {
-      const parsed = JSON.parse(raw);
-      if (typeof parsed === 'number' || typeof parsed === 'string') value = parsed;
-    } catch {
-      // Plain text storage is valid too.
-    }
-    return clampCapoFret(value);
-  } catch {
-    return 0;
-  }
-}
-
-function saveCapo(value) {
-  const fret = clampCapoFret(value);
-  try {
-    localStorage.setItem(CAPO_STORAGE_KEY, String(fret));
-  } catch {
-    // Storage can be blocked in private mode. Keep the capo usable for this page.
-  }
-  return fret;
 }
 
 function libraryChordSuffix(lib) {
@@ -2283,7 +2258,7 @@ function capoShapeForName(name, steps, strict = false) {
 function capoChordObject(name) {
   const legacy = resolveChord(name);
   if (legacy && legacy.frets) return legacy;
-  const lib = LIB_BY_NAME.get(name);
+  const lib = LIB_BY_NAME.get(name) || LIB_BY_NAME.get(normalizeChordName(name));
   if (!lib) return null;
   const shape = lib.shapes[0];
   return {
@@ -2300,7 +2275,7 @@ function capoChordObject(name) {
 }
 
 function manualCapoResult(song, offset, capo) {
-  const steps = offset - capo;
+  const steps = offset + (keyInfo(song, 0).baseCapo || 0) - capo;
   const shapes = [];
   const seen = new Set();
   songChordNames(song).forEach((name) => {
@@ -2321,11 +2296,13 @@ function manualCapoResult(song, offset, capo) {
 }
 
 function capoOptionsMarkup() {
-  return Array.from({ length: CAPO_MAX_FRET + 1 }, (_, fret) => `<option value="${fret}"${fret === 0 ? ' selected' : ''}>${fret}</option>`).join('');
+  return Array.from({ length: CAPO_MAX_FRET + 1 }, (_, fret) => `<option value="${fret}"${fret === 0 ? ' selected' : ''}>${fret === 0 ? 'No capo' : fret}</option>`).join('');
 }
 
 function capoBodyHTML(song, offset = 0, manualCapo = 0) {
-  const result = manualCapo > 0 ? manualCapoResult(song, offset, manualCapo) : capoFinderFor(song, offset);
+  const result = (!isStandardTuning(song) || manualCapo === 0)
+    ? capoFinderFor(song, offset)
+    : manualCapoResult(song, offset, manualCapo);
   if (!result.supported) {
     return `
       <div class="capo-unsupported">
@@ -2365,36 +2342,45 @@ function keyChangerMarkup(song) {
       <div class="section-head">
         <div>
           <p class="eyebrow">Key changer</p>
-          <h2 id="key-changer-title">Move the song up or down</h2>
+          <h2 id="key-changer-title">Change the key</h2>
         </div>
         <span class="tag tag-ghost" data-key-offset-tag>Original key</span>
       </div>
-      <p class="section-copy">A half step is one fret. Move the song to fit your voice. The chord chart changes to the new key. Your original key and tuning stay shown here.</p>
-      <div class="key-capo-helper" data-capo-helper>
-        <div class="key-capo-row">
-          <label class="key-capo-label" for="song-capo-select">Capo</label>
-          <select class="key-capo-select" id="song-capo-select" data-capo-select>
-            ${capoOptionsMarkup()}
-          </select>
-          <button type="button" class="btn btn-ghost key-capo-reset" data-capo-reset>Reset</button>
+      <div class="key-panel" data-key-panel>
+        <div class="key-now-row" data-key-line>
+          <span class="key-now-label">Key:</span>
+          <strong class="key-now-value" data-key-now-value>${esc(info.simple)}</strong>
         </div>
         <p class="capo-helper-line" data-capo-line hidden aria-live="polite"></p>
-        <p class="capo-fallback-note" data-capo-fallback-note hidden></p>
+        <div class="key-shapes-row" data-capo-actions hidden>
+          <button type="button" class="btn btn-secondary key-shapes-btn" data-show-capo-shapes hidden>Show those shapes</button>
+          <button type="button" class="btn btn-ghost key-shapes-btn" data-show-key-shapes hidden>Back to key shapes</button>
+        </div>
+        <div class="key-controls" role="group" aria-label="Change song key">
+          <button type="button" class="btn btn-ghost key-step" data-key-down aria-label="Move down one half step">Down 1 half step</button>
+          <button type="button" class="btn btn-ghost key-step" data-key-up aria-label="Move up one half step">Up 1 half step</button>
+          <button type="button" class="btn btn-secondary key-reset" data-key-reset disabled>Back to original</button>
+        </div>
+        <div class="key-capo-helper" data-capo-helper>
+          <div class="key-capo-row">
+            <label class="key-capo-label" for="song-capo-select">Capo</label>
+            <select class="key-capo-select" id="song-capo-select" data-capo-select aria-label="Capo fret">
+              ${capoOptionsMarkup()}
+            </select>
+            <button type="button" class="btn btn-ghost key-capo-reset" data-capo-reset>No capo</button>
+          </div>
+          <p class="key-capo-note">Pick capo 1 to 7 to play shapes that sound in the song's original key.</p>
+          <p class="capo-fallback-note" data-capo-fallback-note hidden></p>
+        </div>
+        <div class="key-now" data-key-now>
+          <span class="key-now-original" data-key-original>${esc(originalLine)}</span>
+          <span class="key-now-tuning" data-key-tuning>Tuning: ${esc(song.tuning.name)} (${esc(song.tuning.notes)})</span>
+          <span class="key-now-move" data-key-move hidden></span>
+        </div>
+        <p class="key-status" data-key-status role="status" aria-live="polite">Ready. Tap Down or Up to move the song.</p>
+        <p class="key-follow-line" data-key-follow-line>Hear the chords, Play along, Loop a section and Easy version follow the chords shown. Print uses the current key chords, not capo shapes.</p>
+        <p class="fineprint">One tap moves every chord by one half step (one fret). Your original key and tuning stay shown here. You can move up to ${MAX_KEY_STEPS} half steps each way. Leaving this page resets the key and capo.</p>
       </div>
-      <div class="key-now" data-key-now>
-        <span class="key-now-label">Chart key now</span>
-        <strong class="key-now-value" data-key-now-value>${esc(info.words)}</strong>
-        <span class="key-now-original" data-key-original>${esc(originalLine)}</span>
-        <span class="key-now-tuning" data-key-tuning>Tuning: ${esc(song.tuning.name)} (${esc(song.tuning.notes)})</span>
-        <span class="key-now-move" data-key-move hidden></span>
-      </div>
-      <div class="key-controls" role="group" aria-label="Change song key">
-        <button type="button" class="btn btn-ghost key-step" data-key-down>−1 half step</button>
-        <button type="button" class="btn btn-ghost key-step" data-key-up>+1 half step</button>
-        <button type="button" class="btn btn-secondary key-reset" data-key-reset disabled>Reset to original key</button>
-      </div>
-      <p class="key-status" data-key-status role="status" aria-live="polite">Ready. Tap -1 or +1 to move the song.</p>
-      <p class="fineprint">The chords, easy version and loop change together. The practice tab and lane stay in the original key. You can move up to ${MAX_KEY_STEPS} half steps each way.</p>
     </section>`;
 }
 
@@ -2560,6 +2546,9 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
   const capoSelect = root.querySelector('[data-capo-select]');
   const capoReset = root.querySelector('[data-capo-reset]');
   const capoLine = root.querySelector('[data-capo-line]');
+  const capoActions = root.querySelector('[data-capo-actions]');
+  const showCapoBtn = root.querySelector('[data-show-capo-shapes]');
+  const backBtn = root.querySelector('[data-show-key-shapes]');
   const capoFallbackNote = root.querySelector('[data-capo-fallback-note]');
   const capoBody = view.querySelector('[data-capo-body]');
   const hardestEl = view.querySelector('[data-song-hardest-chord]');
@@ -2568,15 +2557,29 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
   const chartNotes = [...view.querySelectorAll('[data-chart-key-note]')];
   const easyPattern = view.querySelector('[data-easy-pattern-text]');
   const baseKey = keyInfo(song, 0);
+  const baseCapo = baseKey.baseCapo || 0;
+  const standardTuning = isStandardTuning(song);
   const originalDetail = baseKey.derived
-    ? `Original key: not noted (first chord ${baseKey.firstChord}${baseKey.baseCapo ? ` with capo ${baseKey.baseCapo}` : ''}).`
+    ? `Original key: not noted (first chord ${baseKey.firstChord}${baseCapo ? ` with capo ${baseCapo}` : ''}).`
     : `Original key: ${baseKey.originalSimple}.`;
   let offset = 0;
-  let capo = readSavedCapo();
+  let manualCapo = 0;
+  let capoShown = false;
   let knownShapesApplied = false;
 
+  function suggestedCapo() {
+    return standardTuning ? capoForOriginalShapes(song, offset) : 0;
+  }
+
+  function activeCapo() {
+    const suggested = suggestedCapo();
+    if (capoShown && suggested > 0) return suggested;
+    return manualCapo > 0 ? manualCapo : 0;
+  }
+
   function shapeFor(name) {
-    if (capo > 0) return capoShapeForName(name, offset - capo, true);
+    const capo = activeCapo();
+    if (capo > 0) return capoShapeForName(name, offset + baseCapo - capo, true);
     return {
       name: offset === 0 ? name : transposeChordName(name, offset),
       fallback: false,
@@ -2589,20 +2592,44 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
     if (!fallbackMap.has(shape.from)) fallbackMap.set(shape.from, { from: shape.from, to: shape.name });
   }
 
+  function easySwapFor(chord, originalName, plan) {
+    if (!chord || !Array.isArray(chord.frets) || !chord.frets.length) return chord;
+    const info = plan && plan.get(originalName);
+    if (!info || info.status !== 'changed') return chord;
+    const shape = libraryEasyShapeForName(chord.name);
+    if (!shape) return chord;
+    return {
+      ...chord,
+      id: `${chord.id || chord.name}:easy-swap`,
+      name: chord.name,
+      full: chord.full || chord.name,
+      group: 'open',
+      frets: shape.frets.slice(),
+      fingers: Array.isArray(shape.fingers) ? shape.fingers.slice() : [],
+      barre: shape.barre || null,
+      startFret: shape.startFret,
+      variant: 'Easy',
+      easyShape: null,
+      tip: 'Easy shape from the chord library.'
+    };
+  }
+
   function sync() {
     const info = keyInfo(song, offset);
+    const suggested = suggestedCapo();
+    const capo = activeCapo();
     const capoActive = capo > 0;
-    const shapeSteps = offset - capo;
+    const shapeSteps = capoActive ? offset + baseCapo - capo : offset;
     if (nowVal) nowVal.textContent = info.simple;
     if (tagEl) {
       const size = Math.abs(offset);
       tagEl.textContent = offset !== 0
-        ? `${size} half ${size === 1 ? 'step' : 'steps'} ${offset > 0 ? 'up' : 'down'}`
+        ? (capoActive ? `Capo ${capo}` : `${size} half ${size === 1 ? 'step' : 'steps'} ${offset > 0 ? 'up' : 'down'}`)
         : (capoActive ? `Capo ${capo}` : 'Original key');
     }
     root.classList.toggle('is-changed', offset !== 0 || capoActive);
     if (moveEl) {
-      if (offset === 0) {
+      if (offset === 0 && !capoActive) {
         moveEl.hidden = true;
         moveEl.textContent = '';
       } else {
@@ -2614,7 +2641,7 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
     }
     if (downBtn) downBtn.disabled = offset <= -MAX_KEY_STEPS;
     if (upBtn) upBtn.disabled = offset >= MAX_KEY_STEPS;
-    if (resetBtn) resetBtn.disabled = offset === 0;
+    if (resetBtn) resetBtn.disabled = offset === 0 && capo === 0;
     if (factValue && song.key) {
       factValue.textContent = offset === 0 ? song.key : info.compact;
       if (factSub) {
@@ -2626,8 +2653,8 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
       }
     }
     chartNotes.forEach((note) => {
-      note.hidden = offset === 0;
-      if (offset === 0) {
+      note.hidden = offset === 0 && !capoActive;
+      if (offset === 0 && !capoActive) {
         note.textContent = '';
       } else {
         note.textContent = capoActive
@@ -2659,27 +2686,42 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
         delete el.dataset.capoFallback;
       }
     });
+    const easyOnNow = store.getSongEasyVersion(song.id);
+    const easyPlanNow = easyOnNow ? buildEasyVersionPlan(song) : null;
     const usedGrid = view.querySelector('[data-chord-grid="used"]');
     if (usedGrid) {
       if (capoActive) {
-        const sourceNames = (song.chords || []).map((chord) => (typeof chord === 'string' ? chord : chord.name));
-        const refs = sourceNames.map((name) => {
-          const shape = capoShapeForName(name, shapeSteps, true);
+        const sourceChords = song.chords || [];
+        const refs = sourceChords.map((chord) => {
+          const origName = typeof chord === 'string' ? chord : chord && chord.name;
+          if (!origName) return null;
+          const shape = capoShapeForName(origName, shapeSteps, true);
           addFallback(fallbackMap, shape);
-          return shape.name ? capoChordObject(shape.name) : null;
+          if (!shape.name) return null;
+          const obj = capoChordObject(shape.name);
+          return obj ? easySwapFor(obj, origName, easyPlanNow) : null;
         }).filter(Boolean);
         usedGrid.innerHTML = chordGrid(refs, { showTuning: false, savedShapes: store.getChordShapes() });
+      } else if (offset === 0) {
+        usedGrid.innerHTML = chordGrid(transposedChordsForSong(song, 0).map((chord) => chordForEasyDisplay(chord, easyPlanNow)), {
+          showTuning: Boolean(song.chords.some((chord) => chord.tuning)),
+          savedShapes: store.getChordShapes()
+        });
       } else {
-        const easyOnNow = store.getSongEasyVersion(song.id);
-        const easyPlanNow = easyOnNow ? buildEasyVersionPlan(song) : null;
-        usedGrid.innerHTML = chordGrid(transposedChordsForSong(song, offset).map((chord) => chordForEasyDisplay(chord, easyPlanNow)), {
+        const refs = (song.chords || []).map((origChord) => {
+          const origName = typeof origChord === 'string' ? origChord : origChord && origChord.name;
+          const chord = transposedChordForSong(song, origChord, offset);
+          if (!chord) return null;
+          return easySwapFor(chord, origName, easyPlanNow);
+        }).filter(Boolean);
+        usedGrid.innerHTML = chordGrid(refs, {
           showTuning: Boolean(song.chords.some((chord) => chord.tuning)),
           savedShapes: store.getChordShapes()
         });
       }
     }
     if (hardestEl) {
-      const names = songChordNames(song).map((name) => shapeFor(name).name);
+      const names = songChordNames(song).map((name) => shapeFor(name).name).filter(Boolean);
       const hardest = hardestChordForNames(names);
       if (hardest) hardestEl.textContent = `Hardest chord here: ${hardest}.`;
     }
@@ -2690,7 +2732,7 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
       if (sectionEl && sectionName) sectionEl.textContent = sectionName;
       const chordEl = learnCard.querySelector('[data-learn-hardest-chord]');
       if (chordEl) {
-        const names = songChordNames(song).map((name) => shapeFor(name).name);
+        const names = songChordNames(song).map((name) => shapeFor(name).name).filter(Boolean);
         const hardest = hardestChordForNames(names);
         if (hardest) chordEl.textContent = hardest;
       }
@@ -2727,11 +2769,27 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
     }
     if (capoBody) capoBody.innerHTML = capoBodyHTML(song, offset, capo);
     if (cleanupSectionLoop && typeof cleanupSectionLoop.setChords === 'function') {
-      cleanupSectionLoop.setChords((name) => shapeFor(name).name);
+      cleanupSectionLoop.setChords((name) => shapeFor(name).name, capo);
     }
-    if (capoSelect) capoSelect.value = String(capo);
+    if (capoSelect) {
+      capoSelect.value = String(capo);
+      capoSelect.disabled = !standardTuning;
+    }
+    if (capoReset) capoReset.disabled = capo === 0;
+    if (showCapoBtn) {
+      showCapoBtn.hidden = !(suggested > 0 && capo !== suggested);
+      showCapoBtn.disabled = !standardTuning;
+    }
+    if (backBtn) backBtn.hidden = !(capo > 0);
+    if (capoActions) capoActions.hidden = !((suggested > 0 && capo !== suggested) || capo > 0);
     if (capoLine) {
-      if (capoActive) {
+      if (!standardTuning) {
+        capoLine.hidden = false;
+        capoLine.textContent = `Capo works in standard tuning only. This song is in ${song.tuning.name}.`;
+      } else if (suggested > 0 && (capo === 0 || capo === suggested)) {
+        capoLine.hidden = false;
+        capoLine.textContent = `Capo ${suggested} and play the shapes shown.`;
+      } else if (capo > 0) {
         const hasKnownKey = Boolean(String(song.key || '').trim());
         capoLine.hidden = false;
         capoLine.textContent = hasKnownKey
@@ -2762,18 +2820,41 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
     if (songView) {
       songView.dataset.keyOffset = String(offset);
       songView.dataset.capo = String(capo);
+      songView.dataset.capoShown = capoShown ? 'on' : 'off';
     }
+  }
+
+  function currentState() {
+    return { offset, manualCapo, capoShown };
+  }
+
+  function applyState(state, message = '') {
+    offset = Math.max(-MAX_KEY_STEPS, Math.min(MAX_KEY_STEPS, Number(state && state.offset) || 0));
+    manualCapo = clampCapoFret(state && state.manualCapo);
+    capoShown = Boolean(state && state.capoShown);
+    sync();
+    if (statusEl && message) statusEl.textContent = message;
   }
 
   function setOffset(next, message = '') {
     const clamped = Math.max(-MAX_KEY_STEPS, Math.min(MAX_KEY_STEPS, next));
     offset = clamped;
+    if (capoShown) {
+      const suggested = suggestedCapo();
+      if (suggested > 0) manualCapo = suggested;
+      else {
+        capoShown = false;
+        manualCapo = 0;
+      }
+    }
     sync();
     if (statusEl) {
       if (message) {
         statusEl.textContent = message;
-      } else if (offset === 0) {
+      } else if (offset === 0 && activeCapo() === 0) {
         statusEl.textContent = 'Back to the original key. The chord chart is reset.';
+      } else if (offset === 0) {
+        statusEl.textContent = `Key is still original. Capo ${activeCapo()} shapes are shown.`;
       } else {
         statusEl.textContent = `Chart changed to ${keyInfo(song, offset).simple}. Moved ${transposeWords(offset)} from the ${baseKey.derived ? 'original chart' : 'original key'}.`;
       }
@@ -2781,48 +2862,85 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
   }
 
   function changeOffset(next) {
-    const previous = offset;
+    const previous = currentState();
     const clamped = Math.max(-MAX_KEY_STEPS, Math.min(MAX_KEY_STEPS, next));
-    if (clamped === previous) return;
+    if (clamped === offset) return;
     setOffset(clamped);
     if (undo) undo.push('key change', () => {
-      setOffset(previous, `Undid key change. Chart is back to ${keyInfo(song, previous).simple}.`);
-      showToast(`Undid key change. Back to ${keyInfo(song, previous).simple}.`);
+      applyState(previous, `Undid key change. Chart is back to ${keyInfo(song, previous.offset).simple}.`);
+      showToast(`Undid key change. Back to ${keyInfo(song, previous.offset).simple}.`);
     });
   }
 
-  function setCapo(next, message = '') {
-    capo = saveCapo(next);
+  function setCapoState(nextManual, nextShown, message = '') {
+    manualCapo = clampCapoFret(nextManual);
+    capoShown = Boolean(nextShown);
     sync();
     if (statusEl) {
-      if (message) {
-        statusEl.textContent = message;
-      } else if (capo === 0) {
-        statusEl.textContent = 'Capo reset to 0. The chord shapes are back as written.';
-      } else {
-        statusEl.textContent = `Capo set to ${capo}. Play these shapes.`;
-      }
+      const capo = activeCapo();
+      if (message) statusEl.textContent = message;
+      else if (capo === 0) statusEl.textContent = 'No capo. The chord shapes are back as written.';
+      else statusEl.textContent = `Capo set to ${capo}.`;
     }
   }
 
   function changeCapo(next) {
-    const previous = capo;
+    const previous = currentState();
     const clamped = clampCapoFret(next);
-    if (clamped === previous) return;
-    setCapo(clamped);
+    if (clamped === manualCapo && !capoShown) return;
+    setCapoState(clamped, false);
     if (undo) undo.push('capo change', () => {
-      setCapo(previous, previous === 0 ? 'Undid capo change. Capo is back to 0.' : `Undid capo change. Capo is back to ${previous}.`);
-      showToast(previous === 0 ? 'Undid capo change. Capo is back to 0.' : `Undid capo change. Capo is back to ${previous}.`);
+      const wasZero = previous.manualCapo === 0 && !previous.capoShown;
+      applyState(previous, wasZero ? 'Undid capo change. Capo is back to 0.' : `Undid capo change. Capo is back to ${previous.manualCapo}.`);
+      showToast(wasZero ? 'Undid capo change. Capo is back to 0.' : `Undid capo change. Capo is back to ${previous.manualCapo}.`);
     });
   }
+
+  const onReset = () => {
+    const previous = currentState();
+    if (offset === 0 && manualCapo === 0 && !capoShown) return;
+    applyState({ offset: 0, manualCapo: 0, capoShown: false }, 'Back to the original key. The chord chart is reset.');
+    if (undo) undo.push('key reset', () => {
+      applyState(previous, 'Undid reset.');
+      showToast('Undid reset.');
+    });
+  };
+
+  const onShowCapoShapes = () => {
+    const suggested = suggestedCapo();
+    if (suggested <= 0) return;
+    const previous = currentState();
+    manualCapo = suggested;
+    capoShown = true;
+    sync();
+    if (statusEl) statusEl.textContent = `Now showing capo ${suggested} shapes. They sound in ${keyInfo(song, offset).simple}.`;
+    if (undo) undo.push('capo shapes', () => {
+      applyState(previous, 'Undid capo shapes.');
+      showToast('Undid capo shapes.');
+    });
+  };
+
+  const onBackToKeyShapes = () => {
+    const previous = currentState();
+    manualCapo = 0;
+    capoShown = false;
+    sync();
+    if (statusEl) statusEl.textContent = `Showing key shapes in ${keyInfo(song, offset).simple}.`;
+    if (undo) undo.push('capo shapes', () => {
+      applyState(previous, 'Undid shape change.');
+      showToast('Undid shape change.');
+    });
+  };
 
   const onCapoSelect = () => changeCapo(Number(capoSelect ? capoSelect.value : 0));
   const onCapoReset = () => changeCapo(0);
   if (capoSelect) capoSelect.addEventListener('change', onCapoSelect);
   if (capoReset) capoReset.addEventListener('click', onCapoReset);
+  if (showCapoBtn) showCapoBtn.addEventListener('click', onShowCapoShapes);
+  if (backBtn) backBtn.addEventListener('click', onBackToKeyShapes);
   downBtn.addEventListener('click', () => changeOffset(offset - 1));
   upBtn.addEventListener('click', () => changeOffset(offset + 1));
-  resetBtn.addEventListener('click', () => changeOffset(0));
+  resetBtn.addEventListener('click', onReset);
   const onEasyChange = () => sync();
   view.addEventListener('loud:song-easy-change', onEasyChange);
   sync();
@@ -2830,6 +2948,8 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
     view.removeEventListener('loud:song-easy-change', onEasyChange);
     if (capoSelect) capoSelect.removeEventListener('change', onCapoSelect);
     if (capoReset) capoReset.removeEventListener('click', onCapoReset);
+    if (showCapoBtn) showCapoBtn.removeEventListener('click', onShowCapoShapes);
+    if (backBtn) backBtn.removeEventListener('click', onBackToKeyShapes);
   };
 }
 
@@ -4233,9 +4353,11 @@ function bindChordPanel(view, song) {
     if (!name) return;
     if (backdrop) closePanel(false);
     stopHearChord();
-    const chord = LIB_BY_NAME.get(name) || null;
-    const capo = capoFretForSong(song);
-    const easyInfo = store.getSongEasyVersion(song.id) ? buildEasyVersionPlan(song).get(name) : null;
+    const chord = LIB_BY_NAME.get(name) || LIB_BY_NAME.get(normalizeChordName(name)) || null;
+    const runtimeCapo = Number(view.querySelector('.song-view')?.dataset.capo);
+    const capo = Number.isFinite(runtimeCapo) && runtimeCapo > 0 ? runtimeCapo : capoFretForSong(song);
+    const origName = trigger && trigger.dataset && trigger.dataset.origChord ? trigger.dataset.origChord : name;
+    const easyInfo = store.getSongEasyVersion(song.id) ? buildEasyVersionPlan(song).get(origName) : null;
     const content = chordPanelContent(name, chord, capo, Boolean(easyInfo && easyInfo.status === 'changed'));
     state = { name, chord, capo, diagrams: content.diagrams };
     restoreTrigger = trigger || null;
@@ -4704,10 +4826,13 @@ export function renderSong(view, song, options = {}) {
   let playAlongLoading = false;
   let playAlongChordMap = (name) => name;
   let hearChordsCleanup = null;
+  let sectionLoopCapo = 0;
   const sectionLoopBridge = {
-    setChords(map) {
+    setChords(map, capoFret = 0) {
       sectionLoopChordMap = typeof map === 'function' ? map : (name) => name;
       playAlongChordMap = sectionLoopChordMap;
+      const nextCapo = Math.round(Number(capoFret) || 0);
+      sectionLoopCapo = Number.isFinite(nextCapo) && nextCapo > 0 ? nextCapo : 0;
       if (sectionLoopCleanup && typeof sectionLoopCleanup.setChords === 'function') {
         sectionLoopCleanup.setChords(sectionLoopChordMap);
       }
@@ -4716,6 +4841,9 @@ export function renderSong(view, song, options = {}) {
       }
       if (hearChordsCleanup && typeof hearChordsCleanup.setChords === 'function') {
         hearChordsCleanup.setChords(sectionLoopChordMap);
+      }
+      if (hearChordsCleanup && typeof hearChordsCleanup.setCapo === 'function') {
+        hearChordsCleanup.setCapo(() => sectionLoopCapo);
       }
     }
   };
@@ -4899,6 +5027,7 @@ export function renderSong(view, song, options = {}) {
   const hearChords = mountSongHearChords(view.querySelector('[data-song-hear-chords]'), song, {
     followChart: cleanupChordsInOrder.follow,
     mapChord: sectionLoopChordMap,
+    getCapo: () => sectionLoopCapo,
     onBeforeStart: () => {
       pausePlayAlongForHear();
       closeSectionLoop(false);

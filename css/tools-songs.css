@@ -3717,3 +3717,215 @@ html[data-theme="contrast"] .song-sort-option.is-active {
   font-weight: 600;
   line-height: 1.35;
 }
+
+/* ------------------------------------------------------------------ */
+/* Song key panel and capo shapes v461                                */
+/* ------------------------------------------------------------------ */
+
+.key-panel {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.key-changer .key-now-row,
+.key-changer .key-now {
+  min-width: 0;
+}
+
+.key-changer .key-now-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 8px;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.key-changer .key-now-label {
+  color: var(--ink-soft);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.key-changer .key-now-value {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 7vw, 32px);
+  font-weight: 800;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.key-changer .capo-helper-line {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card-2);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.key-shapes-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.key-shapes-row[hidden],
+.key-shapes-row [hidden] {
+  display: none !important;
+}
+
+.key-shapes-btn,
+.key-controls .btn,
+.key-capo-row .btn,
+.key-capo-select {
+  min-height: 44px;
+}
+
+.key-shapes-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.key-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  min-width: 0;
+}
+
+.key-controls .btn {
+  flex: 1 1 132px;
+  min-width: 0;
+  padding-left: 10px;
+  padding-right: 10px;
+  white-space: normal;
+}
+
+.key-controls .btn:disabled {
+  opacity: 0.5;
+}
+
+.key-capo-helper {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card-2);
+}
+
+.key-capo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.key-capo-label {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.key-capo-select {
+  min-width: 92px;
+  max-width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.key-capo-row .btn {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding-left: 10px;
+  padding-right: 10px;
+  white-space: normal;
+}
+
+.key-capo-note,
+.key-follow-line {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.key-changer .capo-fallback-note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.key-changer .key-now {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card-2);
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.key-changer .key-now > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.key-status {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.chord-card.is-no-shape {
+  justify-content: flex-start;
+}
+
+.chord-card.is-no-shape .chord-no-shape {
+  margin: 0;
+  font-size: 13px;
+  padding: 10px 8px;
+}
+
+.song-print-chord-empty {
+  margin: 0;
+  color: #333;
+  font-size: 7pt;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 340px) {
+  .key-controls .btn,
+  .key-shapes-btn {
+    flex-basis: 100%;
+  }
+}
