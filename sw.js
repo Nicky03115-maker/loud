@@ -117,7 +117,8 @@
 // v457 adds a Fingerpicking Pattern Trainer at #/learn/fingerpick with three patterns, count-in, fixed-pitch clicks and song links.
 // v458 adds 100 new acoustic-friendly songs in song batch 186 (song expansion 188): Dutch levenslied and smartlap, German Schlager and volksmusik, Spanish copla and traditional song, British music hall and vaudeville, and Pakistani ghazal and qawwali.
 // v459 adds a Find a Chord by Shape page at #/learn/find-chord and #/find-chord: a tappable neck with frets 0 to 5, exact and closest chord shape matches, example shapes and Hear it / Strum controls.
-const CACHE_VERSION = 'loud-shell-v459';
+// v460 adds 100 new acoustic-friendly songs in song batch 187 (song expansion 189): Korean trot, Vietnamese bolero, Turkish arabesk, Algerian rai and Moroccan chaabi, and Dominican merengue and bachata.
+const CACHE_VERSION = 'loud-shell-v460';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -529,6 +530,8 @@ const APP_SHELL = [
   './js/song-expansion144-charts.js',
   './js/song-expansion145-defs.js',
   './js/song-expansion145-charts.js',
+  './js/song-expansion189-defs.js',
+  './js/song-expansion189-charts.js',
   './js/song-expansion188-defs.js',
   './js/song-expansion188-charts.js',
   './js/song-expansion187-defs.js',
