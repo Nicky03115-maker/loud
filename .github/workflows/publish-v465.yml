@@ -17,7 +17,7 @@ jobs:
       - name: Download and publish v465
         run: |
           set -euo pipefail
-          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798106098.3ad6657443f54cba/wzAgmDDhbqHt/v465.tar.gz" -o /tmp/v465.tar.gz
+          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798106531.f41ba83e388dbc3d/wzAgmDDhbqHt/v465.tar.gz" -o /tmp/v465.tar.gz
           test "$(wc -c < /tmp/v465.tar.gz)" -eq 2303296
           echo "7794584ee492e048e3f1ee6128856b24  /tmp/v465.tar.gz" | md5sum -c -
           test "$(tar -tzf /tmp/v465.tar.gz | grep -v '/$' | wc -l)" -eq 581
