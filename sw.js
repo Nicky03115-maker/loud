@@ -141,7 +141,8 @@
 // v481 adds a sticky chord strip under the header on song pages with the current section chords, tappable shapes panel links, key and capo following, and a +N more limit.
 // v482 adds 100 new songs in song batch 198 (song expansion 200): Japanese idol pop, Mandopop and Taiwan pop, Neue Deutsche Welle, Icelandic indie pop and folk, and New York salsa and boogaloo.
 // v483 adds three metronome click sounds (plain click, wood block, low drum) and a Count me in option (Off, 1 bar, 2 bars) in the existing metronome page.
-const CACHE_VERSION = 'loud-shell-v483';
+// v484 adds 100 new songs in song batch 199 (song expansion 201): Washington, D.C. go-go, New Orleans brass band and street funk, Chicago house, Detroit techno, and Cape Breton fiddle and Atlantic Canadian folk.
+const CACHE_VERSION = 'loud-shell-v484';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -559,6 +560,8 @@ const APP_SHELL = [
   './js/song-expansion199-charts.js',
   './js/song-expansion200-defs.js',
   './js/song-expansion200-charts.js',
+  './js/song-expansion201-defs.js',
+  './js/song-expansion201-charts.js',
   './js/song-expansion197-defs.js',
   './js/song-expansion197-charts.js',
   './js/song-expansion145-defs.js',
