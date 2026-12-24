@@ -1,0 +1,123 @@
+name: Publish LOUD v450
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v450 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798075253.1eac025e507ec473/whAhm9MwM63j/loud-v450.tar.gz" -o /tmp/loud-v450.tar.gz
+          test "$(wc -c < /tmp/loud-v450.tar.gz)" -eq 2238694
+          echo "233f8a4888f2e089fa788d0031c4e344  /tmp/loud-v450.tar.gz" | md5sum -c -
+          test "$(tar -tzf /tmp/loud-v450.tar.gz | grep -v '/$' | wc -l)" -eq 557
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v450.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f index.html
+          test -f 404.html
+          test -f js/views/tunings.js
+          test -f js/views/songs.js
+          test -f js/song-expansion184-defs.js
+          test -f js/song-expansion184-charts.js
+          test -f js/song-expansion183-defs.js
+          test -f js/song-expansion183-charts.js
+          grep -qF "loud-shell-v450" sw.js
+          ! grep -qF "loud-shell-v449" sw.js
+          grep -qF "'./js/song-expansion184-defs.js'" sw.js
+          grep -qF "'./js/song-expansion184-charts.js'" sw.js
+          grep -qF "./js/song-expansion184-defs.js" js/song-catalog.js
+          grep -qF "./js/song-expansion184-charts.js" js/song-full-charts.js
+          grep -qF "./js/song-expansion184-defs.js" js/views/songs.js
+          grep -qF "EXPANSION184_DEFS" js/song-catalog.js
+          grep -qF "EXPANSION184_CHARTS" js/song-full-charts.js
+          echo "65d585c1260b5a58d521701686af3eea  js/chord-library.js" | md5sum -c -
+          test "$(find . -path ./.git -prune -o -path ./.github -prune -o -name README.md -prune -o -type f -print | wc -l)" -eq 557
+
+      - name: Check page data
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import crypto from 'node:crypto';
+          import { SONGS } from './js/song-data.js';
+          import { FULL_CHARTS } from './js/song-full-charts.js';
+          import { EXPANSION184_DEFS } from './js/song-expansion184-defs.js';
+          import { CHORD_LIBRARY, CHORD_LIBRARY_STATS } from './js/chord-library.js';
+          import { artistKey } from './js/playlist.js';
+          if (SONGS.length !== 18486) throw new Error('songs ' + SONGS.length);
+          if (Object.keys(FULL_CHARTS).length !== 18486) throw new Error('full charts ' + Object.keys(FULL_CHARTS).length);
+          if (CHORD_LIBRARY.length !== 216) throw new Error('chord library ' + CHORD_LIBRARY.length);
+          if (CHORD_LIBRARY_STATS.shapes !== 779) throw new Error('chord shapes ' + CHORD_LIBRARY_STATS.shapes);
+          const bands = new Set(SONGS.map((s) => artistKey(s.artist))).size;
+          if (bands !== 7583) throw new Error('bands ' + bands);
+          if (EXPANSION184_DEFS.length !== 100) throw new Error('new defs ' + EXPANSION184_DEFS.length);
+          const newIds = new Set(EXPANSION184_DEFS.map((d) => d[0]));
+          if (newIds.size !== 100) throw new Error('new ids unique');
+          const newArtists = new Set(EXPANSION184_DEFS.map((d) => d[2]));
+          if (newArtists.size !== 50) throw new Error('new acts ' + newArtists.size);
+          for (const def of EXPANSION184_DEFS) {
+            const id = def[0];
+            if (!SONGS.some((s) => s.id === id)) throw new Error('new song missing ' + id);
+            const chart = FULL_CHARTS[id];
+            if (!chart || chart.sections.length !== 11) throw new Error('new chart shape ' + id);
+          }
+          const expected = {
+            'Standard': 18331, 'Eb standard': 48, 'Drop D': 30, 'Drop B': 21, 'Drop C': 17,
+            'Drop C#': 13, 'Drop Db': 9, 'Drop A': 5, 'C# standard': 5, 'D standard': 5, 'Drop Bb': 2
+          };
+          const found = {};
+          let total = 0;
+          for (const s of SONGS) {
+            const name = String((s.tuning && s.tuning.name) || 'Standard').trim();
+            const notes = String((s.tuning && s.tuning.notes) || '').trim();
+            if (notes.split(/\s+/).filter(Boolean).length !== 6) throw new Error('bad tuning notes for ' + name);
+            found[name] = (found[name] || 0) + 1;
+            total += 1;
+            if (name === 'DADGAD' || name === 'Open G') throw new Error('open tuning found in library: ' + name);
+          }
+          if (total !== 18486) throw new Error('tuning total ' + total);
+          for (const [name, n] of Object.entries(expected)) if (found[name] !== n) throw new Error('tuning count ' + name + ' ' + found[name]);
+          if (Object.keys(found).length !== Object.keys(expected).length) throw new Error('tuning names ' + Object.keys(found).join(','));
+          const swSrc = fs.readFileSync('./sw.js', 'utf8');
+          if (!swSrc.includes("const CACHE_VERSION = 'loud-shell-v450';")) throw new Error('sw version');
+          if (swSrc.includes('loud-shell-v449')) throw new Error('old sw version');
+          const shellStart = swSrc.indexOf('const APP_SHELL = [');
+          const shellBlock = swSrc.slice(shellStart, swSrc.indexOf('];', shellStart));
+          const shell = [...shellBlock.matchAll(/'([^']+)'/g)].map((m) => m[1]);
+          if (shell.length !== 555) throw new Error('APP_SHELL entries ' + shell.length);
+          if (new Set(shell).size !== 555) throw new Error('APP_SHELL duplicates');
+          if (!shell.includes('./js/song-expansion184-defs.js')) throw new Error('new defs not in APP_SHELL');
+          if (!shell.includes('./js/song-expansion184-charts.js')) throw new Error('new charts not in APP_SHELL');
+          for (const entry of shell) {
+            if (entry === './') continue;
+            if (!fs.existsSync('./' + entry.slice(2))) throw new Error('APP_SHELL missing file ' + entry);
+          }
+          const chordMd5 = crypto.createHash('md5').update(fs.readFileSync('./js/chord-library.js')).digest('hex');
+          if (chordMd5 !== '65d585c1260b5a58d521701686af3eea') throw new Error('chord library md5 ' + chordMd5);
+          console.log('PAGE_DATA_OK', SONGS.length, bands, CHORD_LIBRARY.length, CHORD_LIBRARY_STATS.shapes, shell.length, Object.keys(found).length, newIds.size, newArtists.size);
+          JS
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v450"
+          git push origin HEAD:main
