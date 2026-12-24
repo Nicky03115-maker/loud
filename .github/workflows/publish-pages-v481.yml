@@ -1,0 +1,118 @@
+name: Publish LOUD v481
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v481 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798144612.f7b691fb89fa312f/w6AVP0Lj7FrF/v481.tar.gz" -o /tmp/v481.tar.gz
+          echo "bcbc06adfac08b7476c1e6f4f37ef40b  /tmp/v481.tar.gz" | md5sum -c -
+          test "$(stat -c%s /tmp/v481.tar.gz)" -eq 2358764
+          test "$(tar -tzf /tmp/v481.tar.gz | grep -v '/$' | wc -l)" -eq 600
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/v481.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f index.html
+          test -f 404.html
+          test -f js/views/songs.js
+          test -f css/chord-text.css
+          test -f js/song-catalog.js
+          test -f js/song-full-charts.js
+          test -f js/views/find-progression.js
+          grep -qF "./css/chord-text.css" index.html
+          grep -qF "data-song-chord-strip" js/views/songs.js
+          grep -qF "bindSongChordStrip" js/views/songs.js
+          grep -qF "data-strip-more" js/views/songs.js
+          grep -qF "data-strip-chord" js/views/songs.js
+          grep -qF "CHORD_STRIP_VISIBLE_LIMIT" js/views/songs.js
+          grep -qF "cleanupChordStrip" js/views/songs.js
+          grep -qF "target.closest('[data-wc-chord], [data-strip-chord]')" js/views/songs.js
+          grep -qF "song-chord-strip-anchor" css/chord-text.css
+          grep -qF "position: sticky;" css/chord-text.css
+          grep -qF "flex-wrap: wrap;" css/chord-text.css
+          grep -qF "min-width: 44px;" css/chord-text.css
+          grep -qF "min-height: 44px;" css/chord-text.css
+          grep -qF "background: #0f0f15;" css/chord-text.css
+          grep -qF "color: #fff7e8;" css/chord-text.css
+          node --check js/views/songs.js
+          grep -qF "const CACHE_VERSION = 'loud-shell-v481';" sw.js
+          ! grep -qF "const CACHE_VERSION = 'loud-shell-v480';" sw.js
+          grep -qF "// v481 adds a sticky chord strip under the header on song pages with the current section chords, tappable shapes panel links, key and capo following, and a +N more limit." sw.js
+          grep -qF "// v480 adds 100 new songs in song batch 197 (song expansion 199): Cuban timba, Aboriginal Australian rock and reggae, Shibuya-kei, Bongo flava, and Breton fest-noz and Celtic folk." sw.js
+          echo "65d585c1260b5a58d521701686af3eea  js/chord-library.js" | md5sum -c -
+          test "$(grep -c "^  '\./" sw.js)" -eq 598
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 600
+
+      - name: Check page data
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import crypto from 'node:crypto';
+          import { SONGS } from './js/song-data.js';
+          import { FULL_CHARTS } from './js/song-full-charts.js';
+          import { CHORD_LIBRARY, CHORD_LIBRARY_STATS } from './js/chord-library.js';
+          import { artistKey } from './js/playlist.js';
+          if (SONGS.length !== 19986) throw new Error('songs ' + SONGS.length);
+          if (Object.keys(FULL_CHARTS).length !== 19986) throw new Error('full charts ' + Object.keys(FULL_CHARTS).length);
+          if (CHORD_LIBRARY.length !== 216) throw new Error('chord library ' + CHORD_LIBRARY.length);
+          if (CHORD_LIBRARY_STATS.shapes !== 779) throw new Error('chord shapes ' + CHORD_LIBRARY_STATS.shapes);
+          const bands = new Set(SONGS.map((s) => artistKey(s.artist))).size;
+          if (bands !== 8333) throw new Error('bands ' + bands);
+          const chordMd5 = crypto.createHash('md5').update(fs.readFileSync('./js/chord-library.js')).digest('hex');
+          if (chordMd5 !== '65d585c1260b5a58d521701686af3eea') throw new Error('chord library md5 ' + chordMd5);
+          const byId = Object.fromEntries(SONGS.map((s) => [s.id, s]));
+          const uniq = (section) => {
+            const out = [];
+            for (const bar of section.bars || []) for (const ch of bar || []) if (ch && !out.includes(ch)) out.push(ch);
+            return out;
+          };
+          const hb = FULL_CHARTS['happy-birthday'];
+          if (!hb || hb.sections.length !== 2 || uniq(hb.sections[0]).join(',') !== 'C,G,F') throw new Error('happy birthday chart');
+          const gr = FULL_CHARTS['good-riddance'];
+          if (!gr || gr.sections.length !== 11 || uniq(gr.sections[0]).join(',') !== 'G,C,D' || uniq(gr.sections[1]).join(',') !== 'G,C,D,Em') throw new Error('good riddance chart');
+          const one = FULL_CHARTS.one;
+          if (!one || one.sections.length !== 14) throw new Error('one sections');
+          const intro = uniq(one.sections[0]);
+          if (intro.length !== 10 || intro.slice(0, 8).join(',') !== 'Bm,Gmaj7,D/A,Em,F#m,G5,A5,D') throw new Error('one intro strip');
+          const inst = one.sections.find((s) => s.name === 'Instrumental');
+          const instU = uniq(inst);
+          if (instU.length !== 13 || instU.slice(0, 8).join(',') !== 'A5,B5,G5,F#5,Am,G,B,C') throw new Error('one instrumental strip');
+          const sic = FULL_CHARTS.sic;
+          if (!sic || sic.sections.length !== 9 || byId.sic.tuning.name !== 'Drop B') throw new Error('sic chart/tuning');
+          if (uniq(sic.sections[3]).join(',') !== 'C5,B5,D#5,D5,F5') throw new Error('sic verse strip');
+          const swSrc = fs.readFileSync('./sw.js', 'utf8');
+          if (!swSrc.includes("const CACHE_VERSION = 'loud-shell-v481';")) throw new Error('sw version');
+          if (swSrc.includes("const CACHE_VERSION = 'loud-shell-v480';")) throw new Error('old sw version');
+          const songsView = fs.readFileSync('./js/views/songs.js', 'utf8');
+          if (!songsView.includes('data-song-chord-strip') || !songsView.includes('bindSongChordStrip') || !songsView.includes('cleanupChordStrip')) throw new Error('strip wiring');
+          console.log('PAGE_DATA_OK', SONGS.length, bands, CHORD_LIBRARY.length, CHORD_LIBRARY_STATS.shapes, 'cache', swSrc.match(/loud-shell-v\d+/)?.[0]);
+          JS
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v481"
+          git push origin HEAD:main
