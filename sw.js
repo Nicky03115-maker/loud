@@ -115,7 +115,8 @@
 // v455 adds a Barre chord strength page at #/learn/barre-strength with three short hand holds and a 20-second timer.
 // v456 adds 100 new acoustic-friendly songs in song batch 185 (song expansion 187): British skiffle and tea-chest folk, Mexican mariachi and ranchera, Colombian vallenato and accordion songs, Portuguese fado and Lisbon guitar songs, and Brazilian sertaneja and country duos.
 // v457 adds a Fingerpicking Pattern Trainer at #/learn/fingerpick with three patterns, count-in, fixed-pitch clicks and song links.
-const CACHE_VERSION = 'loud-shell-v457';
+// v458 adds 100 new acoustic-friendly songs in song batch 186 (song expansion 188): Dutch levenslied and smartlap, German Schlager and volksmusik, Spanish copla and traditional song, British music hall and vaudeville, and Pakistani ghazal and qawwali.
+const CACHE_VERSION = 'loud-shell-v458';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -526,6 +527,8 @@ const APP_SHELL = [
   './js/song-expansion144-charts.js',
   './js/song-expansion145-defs.js',
   './js/song-expansion145-charts.js',
+  './js/song-expansion188-defs.js',
+  './js/song-expansion188-charts.js',
   './js/song-expansion187-defs.js',
   './js/song-expansion187-charts.js',
   './js/song-expansion186-defs.js',
