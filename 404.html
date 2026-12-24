@@ -47,6 +47,16 @@
         location.replace((match[1] || '') + '/#/fingerpick');
         return;
       }
+      match = path.match(/^(.*)\/learn\/find-chord\/?$/);
+      if (match) {
+        location.replace((match[1] || '') + '/#/learn/find-chord');
+        return;
+      }
+      match = path.match(/^(.*)\/find-chord\/?$/);
+      if (match) {
+        location.replace((match[1] || '') + '/#/find-chord');
+        return;
+      }
       match = path.match(/^(.*)\/learn\/progressions\/?$/);
       if (match) {
         location.replace((match[1] || '') + '/#/learn/progressions');

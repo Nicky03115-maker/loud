@@ -116,7 +116,8 @@
 // v456 adds 100 new acoustic-friendly songs in song batch 185 (song expansion 187): British skiffle and tea-chest folk, Mexican mariachi and ranchera, Colombian vallenato and accordion songs, Portuguese fado and Lisbon guitar songs, and Brazilian sertaneja and country duos.
 // v457 adds a Fingerpicking Pattern Trainer at #/learn/fingerpick with three patterns, count-in, fixed-pitch clicks and song links.
 // v458 adds 100 new acoustic-friendly songs in song batch 186 (song expansion 188): Dutch levenslied and smartlap, German Schlager and volksmusik, Spanish copla and traditional song, British music hall and vaudeville, and Pakistani ghazal and qawwali.
-const CACHE_VERSION = 'loud-shell-v458';
+// v459 adds a Find a Chord by Shape page at #/learn/find-chord and #/find-chord: a tappable neck with frets 0 to 5, exact and closest chord shape matches, example shapes and Hear it / Strum controls.
+const CACHE_VERSION = 'loud-shell-v459';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -162,6 +163,7 @@ const APP_SHELL = [
   './css/notes-map.css',
   './css/strum-trainer.css',
   './css/fingerpick-trainer.css',
+  './css/find-chord.css',
   './css/progression-builder.css',
   './css/daily-plan.css',
   './js/app.js',
@@ -624,6 +626,7 @@ const APP_SHELL = [
   './js/strumming-patterns.js',
   './js/strum-trainer-patterns.js',
   './js/fingerpick-trainer-patterns.js',
+  './js/chord-finder.js',
   './js/tap-tempo.js',
   './js/tip-of-day.js',
   './js/toast.js',
@@ -661,6 +664,7 @@ const APP_SHELL = [
   './js/views/strumming.js',
   './js/views/strum-trainer.js',
   './js/views/fingerpick-trainer.js',
+  './js/views/find-chord.js',
   './js/views/songs.js',
   './js/views/song-practice.js',
   './js/views/song-finder.js',
@@ -758,6 +762,12 @@ self.addEventListener('fetch', (event) => {
     const fingerpickAlias = aliasPath.match(/\/learn\/fingerpick$/);
     if (fingerpickAlias || /\/fingerpick$/.test(aliasPath)) {
       const hash = fingerpickAlias ? '#/learn/fingerpick' : '#/fingerpick';
+      event.respondWith(Response.redirect(new URL(hash, self.registration.scope).href, 302));
+      return;
+    }
+    const findChordAlias = aliasPath.match(/\/learn\/find-chord$/);
+    if (findChordAlias || /\/find-chord$/.test(aliasPath)) {
+      const hash = findChordAlias ? '#/learn/find-chord' : '#/find-chord';
       event.respondWith(Response.redirect(new URL(hash, self.registration.scope).href, 302));
       return;
     }

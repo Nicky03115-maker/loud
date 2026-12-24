@@ -100,6 +100,9 @@ function parseRoute() {
   if (section === 'fingerpick' || (section === 'learn' && parts[1] === 'fingerpick')) {
     return { name: 'fingerpickTrainer', tab: 'learn' };
   }
+  if (section === 'find-chord' || (section === 'learn' && parts[1] === 'find-chord')) {
+    return { name: 'findChord', tab: 'learn' };
+  }
   if (section === 'rhythm-tap' || (section === 'learn' && parts[1] === 'rhythm-tap')) {
     return { name: 'rhythmTap', tab: 'learn' };
   }
@@ -272,6 +275,11 @@ async function renderRoute() {
     if (stale()) return;
     assignedCleanup = renderFingerpickTrainer(view);
     title = 'Fingerpicking Pattern Trainer';
+  } else if (route.name === 'findChord') {
+    const [{ renderFindChord }] = await loadRoute('./views/find-chord.js');
+    if (stale()) return;
+    assignedCleanup = renderFindChord(view);
+    title = 'Find a chord by shape';
   } else if (route.name === 'rhythmTap') {
     const [{ renderRhythmTap }] = await loadRoute('./views/rhythm-tap.js');
     if (stale()) return;
@@ -515,6 +523,7 @@ async function renderRoute() {
     || route.name === 'barreHelp'
     || route.name === 'tunings'
     || route.name === 'notesMap'
+    || route.name === 'findChord'
     || route.name === 'song'
     || route.name === 'myProgress'
     || (route.name === 'tools' && route.tool === 'chords');

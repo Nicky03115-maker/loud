@@ -449,6 +449,15 @@ export function renderLearn(view) {
       <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
     </a>
 
+    <a class="trainer-tools-link find-chord-link" href="#/learn/find-chord" data-learn-find-chord-link>
+      <span class="trainer-tools-icon" aria-hidden="true">${icon('grid')}</span>
+      <span class="trainer-tools-copy">
+        <strong>Find a Chord by Shape</strong>
+        <span>Tap where your fingers go. See the chord name, a small diagram and the closest shapes that fit.</span>
+      </span>
+      <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+
     <a class="trainer-tools-link prog-trainer-link" href="#/learn/progressions" data-learn-progression-trainer-link>
       <span class="trainer-tools-icon" aria-hidden="true">${icon('metro')}</span>
       <span class="trainer-tools-copy">

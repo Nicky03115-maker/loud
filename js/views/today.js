@@ -1103,6 +1103,15 @@ export function renderToday(view) {
       <span class="today-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
     </a>
 
+    <a class="sheet today-finder-card today-find-chord-card" href="#/learn/find-chord" data-today-find-chord-link>
+      <span class="today-finder-icon" aria-hidden="true">${icon('grid')}</span>
+      <span class="today-finder-copy">
+        <strong>Find a Chord by Shape</strong>
+        <small>Tap where your fingers go. See the chord name, a small diagram and the closest shapes that fit.</small>
+      </span>
+      <span class="today-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+
     <a class="sheet today-finder-card today-scales-card" href="#/learn/scales" data-today-scales-link data-today-scale-trainer-link>
       <span class="today-finder-icon" aria-hidden="true">${icon('grid')}</span>
       <span class="today-finder-copy">
