@@ -694,6 +694,143 @@ function chordSummaryMarkup(song) {
     </section>`;
 }
 
+const CHORD_MATCHES_PAGE_SIZE = 10;
+const CHORD_MATCH_CACHE = new Map();
+let SONG_CHART_MATCH_GROUPS = null;
+
+// Distinct chart chords for any library song, in first-appearance order.
+// This reads the same chart sections, progression and chords as the song page.
+function songChartMatchNames(song) {
+  const names = [];
+  const seen = new Set();
+  const add = (raw) => {
+    const name = typeof raw === 'string' ? raw.trim() : (raw && raw.name ? String(raw.name).trim() : '');
+    if (!name || seen.has(name)) return;
+    seen.add(name);
+    names.push(name);
+  };
+  if (Array.isArray(song.sections) && song.sections.length) {
+    song.sections.forEach((section) => {
+      (section.bars || []).forEach((bar) => (bar || []).forEach(add));
+    });
+  } else if (Array.isArray(song.progression) && song.progression.length) {
+    song.progression.forEach((bar) => (bar || []).forEach(add));
+  } else if (Array.isArray(song.chords)) {
+    song.chords.forEach(add);
+  }
+  return names;
+}
+
+// Group the library by exact chord set. There are only a few hundred groups,
+// so each key change checks the groups instead of all 19,786 songs.
+function songChartMatchGroups() {
+  if (SONG_CHART_MATCH_GROUPS) return SONG_CHART_MATCH_GROUPS;
+  const groups = new Map();
+  for (const item of SONGS) {
+    const chords = songChartMatchNames(item);
+    if (!chords.length) continue;
+    const key = chords.slice().sort().join('\u0001');
+    let group = groups.get(key);
+    if (!group) {
+      group = { chords, chordCount: chords.length, songs: [] };
+      groups.set(key, group);
+    }
+    group.songs.push(item);
+  }
+  SONG_CHART_MATCH_GROUPS = [...groups.values()];
+  return SONG_CHART_MATCH_GROUPS;
+}
+
+function compareChordMatchRows(a, b) {
+  return a.chordCount - b.chordCount
+    || a.song.title.localeCompare(b.song.title, undefined, { sensitivity: 'base' })
+    || a.song.artist.localeCompare(b.song.artist, undefined, { sensitivity: 'base' })
+    || String(a.song.id).localeCompare(String(b.song.id));
+}
+
+// Other songs that use only the current chord set (0 extra), then songs that
+// need exactly one extra chord. Memory only; the cache is cleared as needed.
+function songsWithTheseChords(song, currentNames) {
+  if (!song || !Array.isArray(currentNames) || !currentNames.length) return [];
+  const own = new Set(currentNames);
+  const cacheKey = `${song.id}|${currentNames.slice().sort().join('\u0001')}`;
+  if (CHORD_MATCH_CACHE.has(cacheKey)) return CHORD_MATCH_CACHE.get(cacheKey);
+  const exact = [];
+  const close = [];
+  for (const group of songChartMatchGroups()) {
+    let extra = '';
+    let extraCount = 0;
+    for (const chord of group.chords) {
+      if (own.has(chord)) continue;
+      extraCount += 1;
+      if (extraCount === 1) extra = chord;
+      else break;
+    }
+    if (extraCount > 1) continue;
+    const target = extraCount === 0 ? exact : close;
+    for (const item of group.songs) {
+      if (item.id === song.id) continue;
+      target.push({
+        song: item,
+        chordCount: group.chordCount,
+        needs: extraCount === 1 ? extra : ''
+      });
+    }
+  }
+  exact.sort(compareChordMatchRows);
+  close.sort(compareChordMatchRows);
+  const result = exact.concat(close);
+  if (CHORD_MATCH_CACHE.size >= 24) CHORD_MATCH_CACHE.clear();
+  CHORD_MATCH_CACHE.set(cacheKey, result);
+  return result;
+}
+
+function songChordMatchRowMarkup(entry) {
+  const song = entry.song;
+  const needs = entry.needs || '';
+  const href = `#/songs/${encodeURIComponent(song.id)}`;
+  const needsMarkup = needs
+    ? `<span class="song-chord-match-needs" data-song-chord-match-need="${esc(needs)}"><span class="song-chord-match-needs-label">Needs:</span> ${esc(needs)}</span>`
+    : '';
+  const aria = `${song.title} by ${song.artist}${needs ? `. Needs ${needs}` : ''}. Open song`;
+  return `<li class="song-chord-match-item">
+    <a class="song-chord-match-row" href="${href}" data-song-chord-match-row data-song-chord-match-id="${esc(song.id)}" data-song-chord-match-title="${esc(song.title)}" data-song-chord-match-artist="${esc(song.artist)}" data-song-chord-match-extra="${needs ? '1' : '0'}" data-song-chord-match-needs="${esc(needs)}" aria-label="${esc(aria)}">
+      <span class="song-chord-match-copy">
+        <span class="song-chord-match-title">${esc(song.title)}</span>
+        <span class="song-chord-match-artist">${esc(song.artist)}</span>
+      </span>
+      ${needsMarkup}
+      <span class="song-chord-match-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+  </li>`;
+}
+
+function songsWithChordsMarkup(song) {
+  const matches = songsWithTheseChords(song, chartChordSummaryEntries(song).map((entry) => entry.name));
+  const shown = matches.slice(0, CHORD_MATCHES_PAGE_SIZE);
+  const countText = `${matches.length} ${matches.length === 1 ? 'song' : 'songs'}`;
+  const hasMore = matches.length > shown.length;
+  return `
+    <details class="sheet song-chord-matches" data-song-chord-matches data-song-chord-matches-total="${matches.length}" data-song-chord-matches-shown="${shown.length}" open aria-labelledby="song-chord-matches-title">
+      <summary class="song-chord-matches-summary">
+        <span class="song-chord-matches-head">
+          <span class="eyebrow">Chord match</span>
+          <span class="song-chord-matches-title" id="song-chord-matches-title">Songs with these chords</span>
+        </span>
+        <span class="song-chord-matches-chevron" aria-hidden="true">${icon('arrowRight')}</span>
+      </summary>
+      <div class="song-chord-matches-body">
+        <p class="song-chord-matches-intro">
+          <span>Songs you can play with these chords</span>
+          <span class="song-chord-matches-count" data-song-chord-matches-count>${esc(countText)}</span>
+        </p>
+        <ol class="song-chord-matches-list" data-song-chord-matches-list${matches.length ? '' : ' hidden'}>${shown.map(songChordMatchRowMarkup).join('')}</ol>
+        <p class="song-chord-matches-empty" data-song-chord-matches-empty${matches.length ? ' hidden' : ''}>No other song uses only these chords yet.</p>
+        <button type="button" class="btn btn-secondary song-chord-matches-more" data-song-chord-matches-more${hasMore ? '' : ' hidden'}>Show more</button>
+      </div>
+    </details>`;
+}
+
 // Easiest chord to start on: lowest fingering cost, then fewest fingers.
 function easiestChordForNames(names) {
   let easiest = '';
@@ -2732,10 +2869,17 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
   const summaryListEl = summarySection ? summarySection.querySelector('[data-chord-summary-list]') : null;
   const summaryTotalEl = summarySection ? summarySection.querySelector('[data-chord-summary-total]') : null;
   const summaryToggleEl = summarySection ? summarySection.querySelector('[data-chord-summary-toggle]') : null;
+  const matchSection = view.querySelector('[data-song-chord-matches]');
+  const matchListEl = matchSection ? matchSection.querySelector('[data-song-chord-matches-list]') : null;
+  const matchMoreEl = matchSection ? matchSection.querySelector('[data-song-chord-matches-more]') : null;
+  const matchEmptyEl = matchSection ? matchSection.querySelector('[data-song-chord-matches-empty]') : null;
+  const matchCountEl = matchSection ? matchSection.querySelector('[data-song-chord-matches-count]') : null;
+  let matchLimit = CHORD_MATCHES_PAGE_SIZE;
+  let matchNames = [];
+  let matchSignature = '';
 
-  function paintChordSummary() {
+  function paintChordSummary(entries = chartChordSummaryEntries(song, shapeFor)) {
     if (!summarySection || !summaryListEl) return;
-    const entries = chartChordSummaryEntries(song, shapeFor);
     if (summaryTotalEl) {
       summaryTotalEl.textContent = `${entries.length} ${entries.length === 1 ? 'chord' : 'chords'}`;
     }
@@ -2750,6 +2894,30 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
         : '';
     }
     summarySection.dataset.chordSummaryExpanded = summaryExpanded ? 'true' : 'false';
+  }
+
+  function paintChordMatches(names) {
+    if (!matchSection || !matchListEl) return;
+    matchNames = Array.isArray(names) ? names : [];
+    const signature = matchNames.slice().sort().join('\u0001');
+    if (signature !== matchSignature) {
+      matchSignature = signature;
+      matchLimit = CHORD_MATCHES_PAGE_SIZE;
+    }
+    const matches = songsWithTheseChords(song, matchNames);
+    const visible = matches.slice(0, matchLimit);
+    const total = matches.length;
+    matchListEl.innerHTML = visible.map(songChordMatchRowMarkup).join('');
+    matchListEl.hidden = total === 0;
+    if (matchEmptyEl) matchEmptyEl.hidden = total > 0;
+    if (matchCountEl) matchCountEl.textContent = `${total} ${total === 1 ? 'song' : 'songs'}`;
+    if (matchMoreEl) {
+      const hasMore = total > visible.length;
+      matchMoreEl.hidden = !hasMore;
+      matchMoreEl.disabled = !hasMore;
+    }
+    matchSection.dataset.songChordMatchesTotal = String(total);
+    matchSection.dataset.songChordMatchesShown = String(visible.length);
   }
 
   function suggestedCapo() {
@@ -2995,7 +3163,9 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
         capoFallbackNote.textContent = '';
       }
     }
-    paintChordSummary();
+    const summaryEntries = chartChordSummaryEntries(song, shapeFor);
+    paintChordSummary(summaryEntries);
+    paintChordMatches(summaryEntries.map((entry) => entry.name));
     const knownSection = view.querySelector('[data-song-know]');
     if (knownSection && (capoActive || offset !== 0 || knownShapesApplied)) {
       const knownNames = songChartChordNames(song).map((name) => shapeFor(name).name).filter(Boolean);
@@ -3130,6 +3300,11 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
     paintChordSummary();
   };
   if (summaryToggleEl) summaryToggleEl.addEventListener('click', onSummaryToggle);
+  const onMatchesMore = () => {
+    matchLimit += CHORD_MATCHES_PAGE_SIZE;
+    paintChordMatches(matchNames);
+  };
+  if (matchMoreEl) matchMoreEl.addEventListener('click', onMatchesMore);
   downBtn.addEventListener('click', () => changeOffset(offset - 1));
   upBtn.addEventListener('click', () => changeOffset(offset + 1));
   resetBtn.addEventListener('click', onReset);
@@ -3139,6 +3314,7 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
   return () => {
     view.removeEventListener('loud:song-easy-change', onEasyChange);
     if (summaryToggleEl) summaryToggleEl.removeEventListener('click', onSummaryToggle);
+    if (matchMoreEl) matchMoreEl.removeEventListener('click', onMatchesMore);
     if (capoSelect) capoSelect.removeEventListener('change', onCapoSelect);
     if (capoReset) capoReset.removeEventListener('click', onCapoReset);
     if (showCapoBtn) showCapoBtn.removeEventListener('click', onShowCapoShapes);
@@ -4101,10 +4277,6 @@ export function renderBand(view, band, options = {}) {
   };
 }
 
-let SHARED_CHORD_SETS = null;
-const SHARED_CHORD_COUNTS = new Map();
-
-// Count other songs that share at least 2 chords with this song.
 function hardestChordForNames(names) {
   let hardest = '';
   let bestCost = -Infinity;
@@ -4731,37 +4903,6 @@ function bindReachChordPanel(view) {
   };
 }
 
-function sharedChordCountFor(song) {
-  if (SHARED_CHORD_COUNTS.has(song.id)) return SHARED_CHORD_COUNTS.get(song.id);
-  if (!SHARED_CHORD_SETS) {
-    SHARED_CHORD_SETS = new Map();
-    for (const item of SONGS) {
-      const set = new Set(songChordNames(item));
-      if (set.size >= 2) SHARED_CHORD_SETS.set(item.id, set);
-    }
-  }
-  const own = SHARED_CHORD_SETS.get(song.id);
-  let count = 0;
-  if (own) {
-    for (const [id, other] of SHARED_CHORD_SETS) {
-      if (id === song.id) continue;
-      let shared = 0;
-      for (const chord of own) {
-        if (!other.has(chord)) continue;
-        shared += 1;
-        if (shared >= 2) { count += 1; break; }
-      }
-    }
-  }
-  SHARED_CHORD_COUNTS.set(song.id, count);
-  return count;
-}
-
-function sharedChordLineMarkup(song) {
-  const count = sharedChordCountFor(song);
-  return `<p class="song-more-similar" data-song-more-similar>${count} other ${count === 1 ? 'song shares' : 'songs share'} 2 or more chords with this one.</p>`;
-}
-
 function songMoreMarkup(song) {
   const key = artistKey(song.artist);
   const others = SONGS
@@ -4917,7 +5058,6 @@ export function renderSong(view, song, options = {}) {
       <header class="song-hero">
         <p class="eyebrow">${esc(song.artist)}</p>
         <h1>${esc(song.title)}</h1>
-        ${sharedChordLineMarkup(song)}
         ${songMoreMarkup(song)}
         ${songExportMarkup(song)}
         <p class="song-hero-blurb">${esc(song.blurb)}</p>
@@ -5014,6 +5154,8 @@ export function renderSong(view, song, options = {}) {
       ${chordsInOrderMarkup(song)}
 
       ${chordSummaryMarkup(song)}
+
+      ${songsWithChordsMarkup(song)}
 
       <section class="song-guide" aria-label="Song guide">
         <div class="song-guide-card">

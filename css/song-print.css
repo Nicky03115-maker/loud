@@ -659,6 +659,7 @@ body.song-print-open {
 @media print {
   .song-more,
   .song-more-similar,
+  .song-chord-matches,
   .song-tuner-btn,
   .song-metronome-btn,
   .song-sections-nav,

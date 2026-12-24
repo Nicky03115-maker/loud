@@ -134,7 +134,8 @@
 // v474 adds 100 new acoustic-friendly songs in song batch 194 (song expansion 196): Brazilian pagode and samba, Russian estrada and pop, Bulgarian chalga, Serbian turbo-folk, and corridos tumbados.
 // v475 adds Songs within reach to the Songs page: songs one or two chords away from the saved known chords.
 // v476 adds 100 new songs in song batch 195 (song expansion 197): Hungarian táncház and csárdás, Romanian manele, Israeli Mizrahi pop, Argentine chamamé, and Croatian klapa.
-const CACHE_VERSION = 'loud-shell-v476';
+// v477 adds a Songs with these chords panel on the song page: 0-extra matches first, then 1-extra matches with Needs labels, key-following, memory-only Show more.
+const CACHE_VERSION = 'loud-shell-v477';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
