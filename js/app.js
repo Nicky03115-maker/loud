@@ -97,6 +97,9 @@ function parseRoute() {
   if (section === 'strum' || (section === 'learn' && parts[1] === 'strum')) {
     return { name: 'strumTrainer', tab: 'learn' };
   }
+  if (section === 'fingerpick' || (section === 'learn' && parts[1] === 'fingerpick')) {
+    return { name: 'fingerpickTrainer', tab: 'learn' };
+  }
   if (section === 'rhythm-tap' || (section === 'learn' && parts[1] === 'rhythm-tap')) {
     return { name: 'rhythmTap', tab: 'learn' };
   }
@@ -264,6 +267,11 @@ async function renderRoute() {
     if (stale()) return;
     assignedCleanup = renderStrumTrainer(view);
     title = 'Strum Pattern Trainer';
+  } else if (route.name === 'fingerpickTrainer') {
+    const [{ renderFingerpickTrainer }] = await loadRoute('./views/fingerpick-trainer.js');
+    if (stale()) return;
+    assignedCleanup = renderFingerpickTrainer(view);
+    title = 'Fingerpicking Pattern Trainer';
   } else if (route.name === 'rhythmTap') {
     const [{ renderRhythmTap }] = await loadRoute('./views/rhythm-tap.js');
     if (stale()) return;

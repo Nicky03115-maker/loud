@@ -114,7 +114,8 @@
 // v454 adds 100 new acoustic-friendly songs in song batch 184 (song expansion 186): Hawaiian slack-key and hapa-haole, gypsy jazz and manouche swing, sacred steel and gospel steel guitar, sea shanties and maritime folk, and Bollywood playback and filmi songs.
 // v455 adds a Barre chord strength page at #/learn/barre-strength with three short hand holds and a 20-second timer.
 // v456 adds 100 new acoustic-friendly songs in song batch 185 (song expansion 187): British skiffle and tea-chest folk, Mexican mariachi and ranchera, Colombian vallenato and accordion songs, Portuguese fado and Lisbon guitar songs, and Brazilian sertaneja and country duos.
-const CACHE_VERSION = 'loud-shell-v456';
+// v457 adds a Fingerpicking Pattern Trainer at #/learn/fingerpick with three patterns, count-in, fixed-pitch clicks and song links.
+const CACHE_VERSION = 'loud-shell-v457';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -159,6 +160,7 @@ const APP_SHELL = [
   './css/barre-strength.css',
   './css/notes-map.css',
   './css/strum-trainer.css',
+  './css/fingerpick-trainer.css',
   './css/progression-builder.css',
   './css/daily-plan.css',
   './js/app.js',
@@ -618,6 +620,7 @@ const APP_SHELL = [
   './js/setlist-runner.js',
   './js/strumming-patterns.js',
   './js/strum-trainer-patterns.js',
+  './js/fingerpick-trainer-patterns.js',
   './js/tap-tempo.js',
   './js/tip-of-day.js',
   './js/toast.js',
@@ -654,6 +657,7 @@ const APP_SHELL = [
   './js/views/warmups.js',
   './js/views/strumming.js',
   './js/views/strum-trainer.js',
+  './js/views/fingerpick-trainer.js',
   './js/views/songs.js',
   './js/views/song-practice.js',
   './js/views/song-finder.js',
@@ -745,6 +749,12 @@ self.addEventListener('fetch', (event) => {
     const strumAlias = aliasPath.match(/\/learn\/strum$/);
     if (strumAlias || /\/strum$/.test(aliasPath)) {
       const hash = strumAlias ? '#/learn/strum' : '#/strum';
+      event.respondWith(Response.redirect(new URL(hash, self.registration.scope).href, 302));
+      return;
+    }
+    const fingerpickAlias = aliasPath.match(/\/learn\/fingerpick$/);
+    if (fingerpickAlias || /\/fingerpick$/.test(aliasPath)) {
+      const hash = fingerpickAlias ? '#/learn/fingerpick' : '#/fingerpick';
       event.respondWith(Response.redirect(new URL(hash, self.registration.scope).href, 302));
       return;
     }

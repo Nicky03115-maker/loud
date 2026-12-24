@@ -1094,6 +1094,15 @@ export function renderToday(view) {
       <span class="today-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
     </a>
 
+    <a class="sheet today-finder-card today-fingerpick-trainer-card" href="#/learn/fingerpick" data-today-fingerpick-trainer-link>
+      <span class="today-finder-icon" aria-hidden="true">${icon('pick')}</span>
+      <span class="today-finder-copy">
+        <strong>Fingerpicking Pattern Trainer</strong>
+        <small>Three patterns from easy to Travis style. Watch each finger step light on the beat with a steady click and count-in.</small>
+      </span>
+      <span class="today-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+
     <a class="sheet today-finder-card today-scales-card" href="#/learn/scales" data-today-scales-link data-today-scale-trainer-link>
       <span class="today-finder-icon" aria-hidden="true">${icon('grid')}</span>
       <span class="today-finder-copy">
