@@ -138,7 +138,8 @@
 // v478 adds 100 new songs in song batch 196 (song expansion 198): five new folk and dance scenes with full 11-section charts.
 // v479 adds Find songs by progression at #/find-progression and #/learn/find-progression: up to four chord slots, in-order chart run matches, repeat counts, Only these chords label, paged results and memory-only state.
 // v480 adds 100 new songs in song batch 197 (song expansion 199): Cuban timba, Aboriginal Australian rock and reggae, Shibuya-kei, Bongo flava, and Breton fest-noz and Celtic folk.
-const CACHE_VERSION = 'loud-shell-v480';
+// v481 adds a sticky chord strip under the header on song pages with the current section chords, tappable shapes panel links, key and capo following, and a +N more limit.
+const CACHE_VERSION = 'loud-shell-v481';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

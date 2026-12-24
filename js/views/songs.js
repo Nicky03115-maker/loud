@@ -1953,6 +1953,63 @@ function songSectionsNavMarkup(song) {
     </nav>`;
 }
 
+const CHORD_STRIP_VISIBLE_LIMIT = CHORD_SUMMARY_VISIBLE_LIMIT;
+
+// One chord list per section, with each chord shown once in chart order.
+// Short charts have no sections, so they use one chart-wide list.
+function chordStripSectionsFor(song) {
+  const lines = chordLinesFor(song);
+  const full = Boolean(song.fullSong && Array.isArray(song.sections) && song.sections.length);
+  const groups = new Map();
+  lines.forEach((line) => {
+    const sectionIndex = full && Number.isFinite(Number(line.sectionIndex)) ? Number(line.sectionIndex) : 0;
+    if (!groups.has(sectionIndex)) {
+      groups.set(sectionIndex, {
+        index: sectionIndex,
+        name: full ? (line.sectionName || `Section ${sectionIndex + 1}`) : 'Chart',
+        chords: [],
+        seen: new Set()
+      });
+    }
+    const group = groups.get(sectionIndex);
+    (line.chords || []).forEach((raw) => {
+      const name = typeof raw === 'string' ? raw.trim() : (raw && raw.name ? String(raw.name).trim() : '');
+      if (!name || group.seen.has(name)) return;
+      group.seen.add(name);
+      group.chords.push(name);
+    });
+  });
+  return [...groups.values()].map((group) => ({
+    index: group.index,
+    name: group.name,
+    chords: group.chords
+  }));
+}
+
+function chordStripMarkup(song) {
+  const sections = chordStripSectionsFor(song);
+  if (!sections.length) return '';
+  const inner = sections.map((section, sectionPosition) => {
+    const visible = section.chords.slice(0, CHORD_STRIP_VISIBLE_LIMIT);
+    const more = Math.max(0, section.chords.length - visible.length);
+    const buttons = visible.map((name) => `<button type="button" class="song-chord-strip-chord" data-strip-chord data-orig-chord="${esc(name)}" aria-haspopup="dialog" aria-label="Choose a shape for ${esc(name)}"><span class="wc-chord-name">${esc(name)}</span></button>`).join('');
+    const moreMarkup = more > 0 ? `<span class="song-chord-strip-more" data-strip-more>+${more} more</span>` : '';
+    const hidden = sectionPosition === 0 ? '' : ' hidden';
+    return `<div class="song-chord-strip-section" data-strip-section-index="${section.index}" data-strip-section-name="${esc(section.name)}"${hidden}>
+      <div class="song-chord-strip-head">
+        <span class="song-chord-strip-label" data-strip-label>${esc(section.name)}</span>
+        ${moreMarkup}
+      </div>
+      <div class="song-chord-strip-chords" data-strip-chords>${buttons}</div>
+    </div>`;
+  }).join('');
+  return `<div class="song-chord-strip-anchor" data-song-chord-strip-anchor>
+      <div class="song-chord-strip" data-song-chord-strip role="region" aria-label="Chords in ${esc(sections[0].name)}" hidden>
+        ${inner}
+      </div>
+    </div>`;
+}
+
 function chordsInOrderMarkup(song) {
   const lines = chordLinesFor(song);
   const full = Boolean(song.fullSong && Array.isArray(song.sections) && song.sections.length);
@@ -2026,6 +2083,7 @@ function chordsInOrderMarkup(song) {
       <p class="chart-key-note" data-chart-key-note hidden></p>
       <p class="wc-easy-count" data-easy-count-line role="status" aria-live="polite"${easyOn ? '' : ' hidden'}>${easyOn ? esc(easyCountLine(easyChanged)) : ''}</p>
       ${jumpsMarkup}
+      ${chordStripMarkup(song)}
       <div class="wc-timeline" data-wc-timeline data-chords="${settings.chords ? 'on' : 'off'}" data-follow="off" data-easy-version="${easyOn ? 'on' : 'off'}" data-easy-changed="${easyChanged}" tabindex="0" aria-label="Chord changes timeline">
         <div class="wc-lines" data-wc-lines>${linesMarkup}</div>
         <p class="wc-empty" data-wc-empty hidden>Chords are off. Turn Chords on below.</p>
@@ -2460,6 +2518,144 @@ function bindChordsInOrder(view, song) {
   }
   cleanupChordsInOrder.follow = follow;
   return cleanupChordsInOrder;
+}
+
+function bindSongChordStrip(view, song) {
+  const section = view.querySelector('#chords-in-order');
+  const strip = view.querySelector('[data-song-chord-strip]');
+  const anchor = view.querySelector('[data-song-chord-strip-anchor]');
+  if (!section || !strip || !anchor) return () => {};
+  const timeline = section.querySelector('[data-wc-timeline]');
+  const topline = view.querySelector('.topline');
+  const chordsInput = section.querySelector('[data-wc-chords]');
+  if (!timeline) return () => {};
+  const lines = chordLinesFor(song);
+  const full = Boolean(song.fullSong && Array.isArray(song.sections) && song.sections.length);
+  const lineEls = [...section.querySelectorAll('[data-wc-line]')];
+  const sectionEls = [...strip.querySelectorAll('[data-strip-section-index]')];
+  let currentSection = -1;
+  let lastTop = -1;
+  let visible = false;
+  let raf = 0;
+
+  function topbarHeight() {
+    if (!topline) return 0;
+    const rect = topline.getBoundingClientRect();
+    return Math.max(0, Math.round(rect.height));
+  }
+
+  function sectionIndexForLine(index) {
+    if (!full) return 0;
+    const line = lines[index];
+    const value = line ? Number(line.sectionIndex) : 0;
+    return Number.isFinite(value) ? value : 0;
+  }
+
+  function paintStrip(sectionIndex) {
+    if (sectionIndex === currentSection) return;
+    let chosen = null;
+    sectionEls.forEach((el) => {
+      const on = Number(el.dataset.stripSectionIndex) === sectionIndex;
+      el.hidden = !on;
+      if (on) chosen = el;
+    });
+    if (!chosen && sectionEls.length) {
+      chosen = sectionEls[0];
+      chosen.hidden = false;
+      sectionIndex = Number(chosen.dataset.stripSectionIndex) || 0;
+    }
+    currentSection = sectionIndex;
+    if (!chosen) return;
+    const name = chosen.dataset.stripSectionName || '';
+    strip.setAttribute('aria-label', name ? `Chords in ${name}` : 'Chords in the current section');
+    strip.dataset.stripSection = name;
+    strip.dataset.stripSectionIndex = String(sectionIndex);
+  }
+
+  function sectionAtReadingPoint(headerBottom, stripHeight) {
+    if (!lineEls.length) return 0;
+    const timelineRect = timeline.getBoundingClientRect();
+    const visibleTop = Math.max(timelineRect.top, headerBottom + stripHeight + 4);
+    const visibleBottom = Math.min(timelineRect.bottom, window.innerHeight - 1);
+    const span = Math.max(0, visibleBottom - visibleTop);
+    let probe = visibleTop + Math.min(16, Math.max(0, span * 0.25));
+    if (probe >= visibleBottom) probe = Math.max(timelineRect.top + 1, visibleBottom - 1);
+    if (probe >= timelineRect.bottom) probe = timelineRect.bottom - 1;
+    if (probe <= timelineRect.top) probe = timelineRect.top + 1;
+    const rects = lineEls.map((el) => el.getBoundingClientRect());
+    let targetIndex = -1;
+    let firstBelow = -1;
+    let lastAbove = -1;
+    for (let i = 0; i < rects.length; i += 1) {
+      const rect = rects[i];
+      if (rect.bottom <= timelineRect.top || rect.top >= timelineRect.bottom) continue;
+      if (rect.top <= probe && rect.bottom > probe) {
+        targetIndex = i;
+        break;
+      }
+      if (rect.top > probe && (firstBelow < 0 || rect.top < rects[firstBelow].top)) firstBelow = i;
+      if (rect.bottom <= probe && (lastAbove < 0 || rect.bottom > rects[lastAbove].bottom)) lastAbove = i;
+    }
+    if (targetIndex < 0) targetIndex = firstBelow >= 0 ? firstBelow : (lastAbove >= 0 ? lastAbove : 0);
+    return sectionIndexForLine(targetIndex);
+  }
+
+  function update() {
+    raf = 0;
+    if (!view.isConnected || !section.isConnected) return;
+    const top = topbarHeight();
+    if (top !== lastTop) {
+      lastTop = top;
+      anchor.style.setProperty('--song-strip-top', `${top}px`);
+    }
+    const chordsOn = chordsInput ? Boolean(chordsInput.checked) : true;
+    const timelineRect = timeline.getBoundingClientRect();
+    const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+    const shouldShow = chordsOn && scrollY > 4
+      && timelineRect.top < top - 0.5
+      && timelineRect.bottom > top + 1;
+    if (!shouldShow) {
+      if (!strip.hidden) strip.hidden = true;
+      visible = false;
+      strip.dataset.stripVisible = 'false';
+      return;
+    }
+    if (strip.hidden) strip.hidden = false;
+    visible = true;
+    strip.dataset.stripVisible = 'true';
+    const stripHeight = strip.getBoundingClientRect().height;
+    paintStrip(sectionAtReadingPoint(top, stripHeight));
+  }
+
+  function schedule() {
+    if (raf) return;
+    raf = window.requestAnimationFrame(update);
+  }
+
+  function immediate() {
+    if (raf) {
+      window.cancelAnimationFrame(raf);
+      raf = 0;
+    }
+    update();
+  }
+
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  timeline.addEventListener('scroll', schedule, { passive: true });
+  if (chordsInput) chordsInput.addEventListener('change', schedule);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', schedule);
+  immediate();
+
+  return () => {
+    if (raf) window.cancelAnimationFrame(raf);
+    window.removeEventListener('scroll', schedule);
+    window.removeEventListener('resize', schedule);
+    timeline.removeEventListener('scroll', schedule);
+    if (chordsInput) chordsInput.removeEventListener('change', schedule);
+    if (window.visualViewport) window.visualViewport.removeEventListener('resize', schedule);
+    if (strip) strip.hidden = true;
+  };
 }
 
 function bindSongSections(view) {
@@ -3035,6 +3231,8 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
           : easyStatus === 'none'
             ? `Choose a shape for ${shown}. No easier shape saved.`
             : `Choose a shape for ${shown}`);
+      } else if (el.hasAttribute('data-strip-chord')) {
+        el.setAttribute('aria-label', `Choose a shape for ${shown}`);
       }
       if (shape.fallback) {
         el.dataset.capoFallback = shape.name;
@@ -4863,7 +5061,7 @@ function bindChordPanel(view, song) {
   function onChordOpenClick(event) {
     const target = event.target;
     if (!target || typeof target.closest !== 'function') return;
-    const chordBtn = target.closest('[data-wc-chord]');
+    const chordBtn = target.closest('[data-wc-chord], [data-strip-chord]');
     if (chordBtn && section.contains(chordBtn)) {
       event.preventDefault();
       event.stopPropagation();
@@ -5275,6 +5473,7 @@ export function renderSong(view, song, options = {}) {
   const cleanupVideo = bindVideo(view, song);
   const cleanupSongSections = bindSongSections(view);
   const cleanupChordsInOrder = bindChordsInOrder(view, song);
+  const cleanupChordStrip = bindSongChordStrip(view, song);
   const cleanupChordPanel = bindChordPanel(view, song);
   const cleanupSectionPractice = bindSectionPractice(view);
   let sectionLoopCleanup = null;
@@ -5548,6 +5747,7 @@ export function renderSong(view, song, options = {}) {
     cleanupVideo();
     cleanupSongSections();
     cleanupChordPanel();
+    cleanupChordStrip();
     cleanupChordsInOrder();
     cleanupSectionPractice();
     cleanupSongTools();

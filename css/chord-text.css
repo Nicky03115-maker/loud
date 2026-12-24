@@ -143,3 +143,130 @@ html[data-chord-text='large'] {
     font-size: 13px;
   }
 }
+
+/* v481: sticky chord strip for the section on screen in a song chart. */
+.song-chord-strip-anchor {
+  position: sticky;
+  top: var(--song-strip-top, 64px);
+  z-index: 30;
+  height: 0;
+  pointer-events: none;
+}
+
+.song-chord-strip[hidden],
+.song-chord-strip-section[hidden] {
+  display: none !important;
+}
+
+.song-chord-strip {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 8px;
+  padding: 6px 8px 7px;
+  border: 1px solid #4a485d;
+  border-radius: 14px;
+  background: #0f0f15;
+  color: #fff7e8;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+}
+
+.song-chord-strip-section {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.song-chord-strip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.song-chord-strip-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: #e6dfd2;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.song-chord-strip-chords {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.song-chord-strip-chord {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 6px;
+  border: 1px solid #5e5a73;
+  border-radius: 12px;
+  background: #252432;
+  color: #fff7e8;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.song-chord-strip-chord .wc-chord-name {
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+}
+
+.song-chord-strip-chord:active {
+  background: #313042;
+}
+
+.song-chord-strip-chord:focus-visible {
+  outline: 2px solid #ff8747;
+  outline-offset: 2px;
+}
+
+.song-chord-strip-more {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 0 2px;
+  color: #fff7e8;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .song-chord-strip-chord:hover {
+    border-color: #ff8747;
+    background: #2d2b3b;
+  }
+}
+
