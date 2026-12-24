@@ -127,7 +127,8 @@
 // v467 adds six reference tones to the existing tuner at #/tools/tuner: Hear low E, A, D, G, B and high E with a steady tone, one-at-a-time playback and a status line.
 // v468 adds 100 new acoustic-friendly songs in song batch 191 (song expansion 193): Madchester and baggy, Northern soul, Trip-hop and Bristol sound, Acid jazz and rare groove, and Italo disco and Euro disco.
 // v469 improves the existing setlist page in place: Move up and Move down buttons (44px) on every song, visible step numbers, a Moved to N status line, saved order in loud.setlist.v1, and the runner and print sheet follow the new order.
-const CACHE_VERSION = 'loud-shell-v469';
+// v470 adds 100 new acoustic-friendly songs in song batch 192 (song expansion 194): Amapiano, Punjabi bhangra and pop, K-pop, Reggaeton and Latin urban, and UK grime.
+const CACHE_VERSION = 'loud-shell-v470';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -540,6 +541,8 @@ const APP_SHELL = [
   './js/song-expansion144-charts.js',
   './js/song-expansion145-defs.js',
   './js/song-expansion145-charts.js',
+  './js/song-expansion194-defs.js',
+  './js/song-expansion194-charts.js',
   './js/song-expansion193-defs.js',
   './js/song-expansion193-charts.js',
   './js/song-expansion192-defs.js',
