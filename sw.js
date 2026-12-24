@@ -119,7 +119,8 @@
 // v459 adds a Find a Chord by Shape page at #/learn/find-chord and #/find-chord: a tappable neck with frets 0 to 5, exact and closest chord shape matches, example shapes and Hear it / Strum controls.
 // v460 adds 100 new acoustic-friendly songs in song batch 187 (song expansion 189): Korean trot, Vietnamese bolero, Turkish arabesk, Algerian rai and Moroccan chaabi, and Dominican merengue and bachata.
 // v461 improves the song key panel with memory-only transposing, capo shape suggestions and a clearer key line.
-const CACHE_VERSION = 'loud-shell-v461';
+// v462 adds 100 new acoustic-friendly songs in song batch 188 (song expansion 190): Filipino OPM and Manila sound, Brazilian forró and frevo, Venezuelan joropo and gaita, Finnish tango and humppa, and Indonesian keroncong and langgam.
+const CACHE_VERSION = 'loud-shell-v462';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -531,6 +532,8 @@ const APP_SHELL = [
   './js/song-expansion144-charts.js',
   './js/song-expansion145-defs.js',
   './js/song-expansion145-charts.js',
+  './js/song-expansion190-defs.js',
+  './js/song-expansion190-charts.js',
   './js/song-expansion189-defs.js',
   './js/song-expansion189-charts.js',
   './js/song-expansion188-defs.js',
