@@ -175,6 +175,16 @@ function cleanMetronomeVolume(value) {
   return Math.min(100, Math.max(0, Math.round(number)));
 }
 
+function cleanMetronomeSound(value) {
+  if (value === 'wood' || value === 'drum') return value;
+  return 'plain';
+}
+
+function cleanMetronomeCountInBars(value) {
+  const number = Math.round(Number(value));
+  return number === 1 || number === 2 ? number : 0;
+}
+
 function cleanProgressionTrainer(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const id = typeof value.id === 'string' ? value.id.trim() : '';
@@ -214,7 +224,9 @@ function readMetronomeSettings() {
     accentFirstBeat: cleanMetronomeAccent(rawAccent),
     subdivision: rhythm !== 'quarter',
     rhythm,
-    volume: cleanMetronomeVolume(source.volume)
+    volume: cleanMetronomeVolume(source.volume),
+    sound: cleanMetronomeSound(source.sound),
+    countInBars: cleanMetronomeCountInBars(source.countInBars)
   };
   if (progression) settings.progression = progression;
   if (strumPattern) settings.strumPattern = strumPattern;
@@ -237,7 +249,9 @@ function writeMetronomeSettings(settings) {
     accentFirstBeat: cleanMetronomeAccent(rawAccent),
     subdivision: rhythm !== 'quarter',
     rhythm,
-    volume: cleanMetronomeVolume(source.volume)
+    volume: cleanMetronomeVolume(source.volume),
+    sound: cleanMetronomeSound(source.sound),
+    countInBars: cleanMetronomeCountInBars(source.countInBars)
   };
   if (progression) payload.progression = progression;
   if (strumPattern) payload.strumPattern = strumPattern;
@@ -1125,6 +1139,24 @@ export const store = {
   setMetronomeVolume(volume) {
     const current = readMetronomeSettings();
     return writeMetronomeSettings({ ...current, volume: cleanMetronomeVolume(volume) });
+  },
+
+  getMetronomeSound() {
+    return readMetronomeSettings().sound;
+  },
+
+  setMetronomeSound(sound) {
+    const current = readMetronomeSettings();
+    return writeMetronomeSettings({ ...current, sound: cleanMetronomeSound(sound) });
+  },
+
+  getMetronomeCountInBars() {
+    return readMetronomeSettings().countInBars;
+  },
+
+  setMetronomeCountInBars(bars) {
+    const current = readMetronomeSettings();
+    return writeMetronomeSettings({ ...current, countInBars: cleanMetronomeCountInBars(bars) });
   },
 
   getStrumTrainerSettings() {

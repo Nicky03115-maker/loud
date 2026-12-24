@@ -4,6 +4,8 @@
 export const METRONOME_SIGNATURES = ['4/4', '3/4', '6/8'];
 export const METRONOME_BEATS = [4, 3, 6];
 export const METRONOME_RHYTHMS = ['quarter', 'eighth', 'triplet'];
+export const METRONOME_SOUNDS = ['plain', 'wood', 'drum'];
+export const METRONOME_COUNT_IN_OPTIONS = [0, 1, 2];
 export const METRONOME_DEFAULTS = Object.freeze({
   bpm: 100,
   timeSignature: '4/4',
@@ -11,7 +13,9 @@ export const METRONOME_DEFAULTS = Object.freeze({
   accentFirstBeat: true,
   subdivision: false,
   rhythm: 'quarter',
-  volume: 100
+  volume: 100,
+  sound: 'plain',
+  countInBars: 0
 });
 const BEATS_BY_SIGNATURE = { '4/4': 4, '3/4': 3, '6/8': 6 };
 const SIGNATURE_BY_BEATS = { 4: '4/4', 3: '3/4', 6: '6/8' };
@@ -117,6 +121,60 @@ function cleanVolumePercent(value) {
   return Math.min(100, Math.max(0, Math.round(number)));
 }
 
+function cleanSound(value) {
+  if (value === 'wood' || value === 'drum') return value;
+  return 'plain';
+}
+
+function cleanCountInBars(value) {
+  const number = Math.round(Number(value));
+  return number === 1 || number === 2 ? number : 0;
+}
+
+// Each sound has its own waveform, pitch band and length so the three clicks are
+// clearly different by ear. Volume scales every peak, and accent makes beat 1 higher.
+const CLICK_SPECS = {
+  plain: {
+    type: 'square',
+    accent: 1560,
+    medium: 1240,
+    normal: 1040,
+    accentPeak: 0.26,
+    mediumPeak: 0.215,
+    normalPeak: 0.17,
+    attack: 0.002,
+    decay: 0.05,
+    stop: 0.06,
+    drop: 0
+  },
+  wood: {
+    type: 'triangle',
+    accent: 900,
+    medium: 740,
+    normal: 620,
+    accentPeak: 0.32,
+    mediumPeak: 0.26,
+    normalPeak: 0.21,
+    attack: 0.001,
+    decay: 0.09,
+    stop: 0.11,
+    drop: 0.82
+  },
+  drum: {
+    type: 'sine',
+    accent: 155,
+    medium: 132,
+    normal: 110,
+    accentPeak: 0.48,
+    mediumPeak: 0.4,
+    normalPeak: 0.32,
+    attack: 0.003,
+    decay: 0.22,
+    stop: 0.24,
+    drop: 0.65
+  }
+};
+
 function tempoWord(bpm) {
   if (bpm < 60) return 'Very slow';
   if (bpm < 80) return 'Slow';
@@ -128,25 +186,32 @@ function tempoWord(bpm) {
 
 // One click sound, shared by the metronome, Chord Change Trainer, Strumming Patterns,
 // Play along and Loop a section. The volume argument is optional and defaults to full.
-export function playClick(ctx, time, accent, medium = false, volume = 1) {
+// The sound argument is optional too: plain keeps the original click for every caller.
+export function playClick(ctx, time, accent, medium = false, volume = 1, sound = 'plain') {
   const level = Math.min(1, Math.max(0, Number(volume)));
   if (!Number.isFinite(level) || level <= 0) return;
+  const key = cleanSound(sound);
+  const spec = CLICK_SPECS[key];
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
-  osc.type = 'square';
-  osc.frequency.setValueAtTime(accent ? 1560 : medium ? 1240 : 1040, time);
-  const peak = (accent ? 0.26 : medium ? 0.215 : 0.17) * level;
+  osc.type = spec.type;
+  const frequency = accent ? spec.accent : medium ? spec.medium : spec.normal;
+  osc.frequency.setValueAtTime(frequency, time);
+  if (spec.drop > 0) {
+    osc.frequency.exponentialRampToValueAtTime(frequency * spec.drop, time + spec.decay * 0.65);
+  }
+  const peak = (accent ? spec.accentPeak : medium ? spec.mediumPeak : spec.normalPeak) * level;
   gain.gain.setValueAtTime(0.0001, time);
-  gain.gain.exponentialRampToValueAtTime(peak, time + 0.002);
-  gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.05);
+  gain.gain.exponentialRampToValueAtTime(peak, time + spec.attack);
+  gain.gain.exponentialRampToValueAtTime(0.0001, time + spec.decay);
   osc.connect(gain);
   gain.connect(ctx.destination);
   osc.start(time);
-  osc.stop(time + 0.06);
+  osc.stop(time + spec.stop);
   osc.addEventListener('ended', () => {
     try { gain.disconnect(); } catch { /* already gone */ }
   });
-  return { osc, gain };
+  return { osc, gain, sound: key };
 }
 
 function createAudioContext() {
@@ -164,6 +229,8 @@ export function createMetronome(root, options = {}) {
   const onSubdivisionChange = options.onSubdivisionChange || (() => {});
   const onRhythmChange = options.onRhythmChange || (() => {});
   const onVolumeChange = options.onVolumeChange || (() => {});
+  const onSoundChange = options.onSoundChange || (() => {});
+  const onCountInChange = options.onCountInChange || (() => {});
   let bpm = clampBpm(options.bpm || 100);
   let signature = cleanSignature(options.signature);
   let beats = cleanBeats(options.beatsPerBar, signature);
@@ -171,6 +238,11 @@ export function createMetronome(root, options = {}) {
   let accentFirstBeat = cleanAccent(options.accentFirstBeat !== undefined ? options.accentFirstBeat : options.accent);
   let rhythm = cleanRhythm(options.rhythm, options.subdivision === true);
   let volume = cleanVolumePercent(options.volume);
+  let sound = cleanSound(options.sound);
+  let countInBars = cleanCountInBars(options.countInBars);
+  let countInTotal = countInBars;
+  let countInLeft = 0;
+  let countInDone = false;
   let playing = false;
   let ctx = null;
   let schedulerId = 0;
@@ -198,6 +270,9 @@ export function createMetronome(root, options = {}) {
     accent: root.querySelector('[data-metro-accent]'),
     accentState: root.querySelector('[data-metro-accent-state]'),
     rhythmButtons: Array.from(root.querySelectorAll('[data-metro-rhythm]')),
+    soundButtons: Array.from(root.querySelectorAll('[data-metro-sound]')),
+    countInButtons: Array.from(root.querySelectorAll('[data-metro-countin]')),
+    status: root.querySelector('[data-metro-status]'),
     volume: root.querySelector('[data-metro-volume]'),
     volumeValue: root.querySelector('[data-metro-volume-value]'),
     bigBeats: root.querySelector('[data-metro-big-beats]')
@@ -235,6 +310,8 @@ export function createMetronome(root, options = {}) {
     root.dataset.subdivision = rhythm !== 'quarter' ? 'on' : 'off';
     root.dataset.rhythm = rhythm;
     root.dataset.volume = String(volume);
+    root.dataset.sound = sound;
+    root.dataset.countIn = String(countInBars);
     root.dataset.beats = String(beats);
     if (el.bigBeats) {
       el.bigBeats.dataset.beats = String(beats);
@@ -244,6 +321,16 @@ export function createMetronome(root, options = {}) {
     if (el.accentState) el.accentState.textContent = accentFirstBeat ? 'On' : 'Off';
     el.rhythmButtons.forEach((button) => {
       const selected = button.dataset.metroRhythm === rhythm;
+      button.classList.toggle('is-active', selected);
+      button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    });
+    el.soundButtons.forEach((button) => {
+      const selected = cleanSound(button.dataset.metroSound) === sound;
+      button.classList.toggle('is-active', selected);
+      button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    });
+    el.countInButtons.forEach((button) => {
+      const selected = cleanCountInBars(button.dataset.metroCountin) === countInBars;
       button.classList.toggle('is-active', selected);
       button.setAttribute('aria-pressed', selected ? 'true' : 'false');
     });
@@ -272,6 +359,24 @@ export function createMetronome(root, options = {}) {
       } else {
         el.hint.textContent = '4 beats in a bar. The first click is higher.';
       }
+    }
+  }
+
+  function paintCountInStatus(barNumber = 0, counting = false) {
+    const isCounting = playing && counting && barNumber > 0;
+    root.dataset.countingIn = isCounting ? 'true' : 'false';
+    if (!el.status) return;
+    if (isCounting) {
+      el.status.hidden = false;
+      el.status.textContent = countInTotal > 1
+        ? `Counting in: bar ${barNumber} of ${countInTotal}.`
+        : 'Counting in: 1 bar.';
+    } else if (playing && countInDone && countInTotal > 0) {
+      el.status.hidden = false;
+      el.status.textContent = 'Count-in done.';
+    } else {
+      el.status.hidden = true;
+      el.status.textContent = '';
     }
   }
 
@@ -399,6 +504,29 @@ export function createMetronome(root, options = {}) {
     onVolumeChange(volume);
   }
 
+  function setSound(value) {
+    const next = cleanSound(value);
+    if (next === sound) {
+      paintOptions();
+      return;
+    }
+    sound = next;
+    paintOptions();
+    onSoundChange(sound);
+  }
+
+  function setCountInBars(value) {
+    const next = cleanCountInBars(value);
+    if (next === countInBars) {
+      paintOptions();
+      return;
+    }
+    countInBars = next;
+    paintOptions();
+    onCountInChange(countInBars);
+    if (!playing) paintCountInStatus();
+  }
+
   function setBeatsPerBar(value) {
     setSignature(SIGNATURE_BY_BEATS[cleanBeats(value, signature)]);
   }
@@ -427,13 +555,15 @@ export function createMetronome(root, options = {}) {
       const subStep = beatDuration / subCount;
       const shownBeat = beat;
       const when = nextNoteTime;
+      const inCountIn = countInLeft > 0;
+      const countInBarForBeat = inCountIn ? countInTotal - countInLeft + 1 : 0;
       if (level > 0) {
         for (let sub = 0; sub < subCount; sub += 1) {
           const isMain = sub === 0;
-          const accent = accentFirstBeat && beat === 0 && isMain;
-          const medium = accentFirstBeat && signature === '6/8' && beat === 3 && isMain;
+          const accent = inCountIn ? beat === 0 && isMain : accentFirstBeat && beat === 0 && isMain;
+          const medium = !inCountIn && accentFirstBeat && signature === '6/8' && beat === 3 && isMain;
           try {
-            const click = playClick(ctx, when + sub * subStep, accent, medium, level);
+            const click = playClick(ctx, when + sub * subStep, accent, medium, level, sound);
             if (click) {
               activeClicks.add(click);
               click.osc.addEventListener('ended', () => activeClicks.delete(click), { once: true });
@@ -445,12 +575,23 @@ export function createMetronome(root, options = {}) {
       const delay = Math.max(0, (when - ctx.currentTime) * 1000);
       const visualId = window.setTimeout(() => {
         visualTimers.delete(visualId);
-        if (playing) paintActiveBeat(shownBeat);
+        if (!playing) return;
+        paintActiveBeat(shownBeat);
+        if (inCountIn) paintCountInStatus(countInBarForBeat, true);
+        else if (countInDone) paintCountInStatus();
       }, delay);
       visualTimers.add(visualId);
 
       const lastBeatOfBar = beat === beats - 1;
-      if (lastBeatOfBar && speedRoot && speed.enabled) {
+      if (inCountIn) {
+        if (lastBeatOfBar) {
+          countInLeft -= 1;
+          if (countInLeft <= 0) {
+            countInLeft = 0;
+            countInDone = true;
+          }
+        }
+      } else if (lastBeatOfBar && speedRoot && speed.enabled) {
         speedBarsDone += 1;
         if (speedBarsDone >= speed.bars) {
           speedBarsDone = 0;
@@ -485,6 +626,9 @@ export function createMetronome(root, options = {}) {
     silenceActiveClicks();
     playing = true;
     speedBarsDone = 0;
+    countInTotal = countInBars;
+    countInLeft = countInBars;
+    countInDone = false;
     if (speedRoot && speed.enabled && !keepBpm) {
       bpm = clampBpm(speed.startBpm);
       paintBpm();
@@ -496,12 +640,15 @@ export function createMetronome(root, options = {}) {
     clearActiveBeat();
     paintPlaying();
     paintSpeed();
+    paintCountInStatus(1, countInLeft > 0);
     schedule();
   }
 
   function stop() {
     runToken += 1;
     playing = false;
+    countInLeft = 0;
+    countInDone = false;
     window.clearTimeout(schedulerId);
     schedulerId = 0;
     visualTimers.forEach((id) => window.clearTimeout(id));
@@ -510,6 +657,7 @@ export function createMetronome(root, options = {}) {
     clearActiveBeat();
     paintPlaying();
     paintSpeed();
+    paintCountInStatus();
   }
 
   function toggle() {
@@ -543,6 +691,14 @@ export function createMetronome(root, options = {}) {
 
   function onRhythmClick(event) {
     setRhythm(event.currentTarget.dataset.metroRhythm);
+  }
+
+  function onSoundClick(event) {
+    setSound(event.currentTarget.dataset.metroSound);
+  }
+
+  function onCountInClick(event) {
+    setCountInBars(event.currentTarget.dataset.metroCountin);
   }
 
   function onVisibilityChange() {
@@ -627,6 +783,8 @@ export function createMetronome(root, options = {}) {
   el.sigButtons.forEach((button) => button.addEventListener('click', onSignature));
   if (el.accent) el.accent.addEventListener('change', onAccentToggle);
   el.rhythmButtons.forEach((button) => button.addEventListener('click', onRhythmClick));
+  el.soundButtons.forEach((button) => button.addEventListener('click', onSoundClick));
+  el.countInButtons.forEach((button) => button.addEventListener('click', onCountInClick));
   document.addEventListener('visibilitychange', onVisibilityChange);
   window.addEventListener('pagehide', onPageHide);
   window.addEventListener('beforeunload', onBeforeUnload);
@@ -650,6 +808,7 @@ export function createMetronome(root, options = {}) {
   paintBpm();
   paintSpeed(true);
   paintPlaying();
+  paintCountInStatus();
   clearActiveBeat();
 
   return {
@@ -674,8 +833,14 @@ export function createMetronome(root, options = {}) {
     setVolume(value) {
       setVolume(value);
     },
+    setSound(value) {
+      setSound(value);
+    },
+    setCountInBars(value) {
+      setCountInBars(value);
+    },
     getSettings() {
-      return { bpm, signature, beatsPerBar: beats, accentFirstBeat, subdivision: rhythm !== 'quarter', rhythm, volume };
+      return { bpm, signature, beatsPerBar: beats, accentFirstBeat, subdivision: rhythm !== 'quarter', rhythm, volume, sound, countInBars };
     },
     start(startOptions) {
       return start(startOptions);
@@ -693,6 +858,8 @@ export function createMetronome(root, options = {}) {
       el.sigButtons.forEach((button) => button.removeEventListener('click', onSignature));
       if (el.accent) el.accent.removeEventListener('change', onAccentToggle);
       el.rhythmButtons.forEach((button) => button.removeEventListener('click', onRhythmClick));
+      el.soundButtons.forEach((button) => button.removeEventListener('click', onSoundClick));
+      el.countInButtons.forEach((button) => button.removeEventListener('click', onCountInClick));
       document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('pagehide', onPageHide);
       window.removeEventListener('beforeunload', onBeforeUnload);

@@ -241,6 +241,16 @@ function metronomeMarkup(settings = {}) {
     ['eighth', 'Eighth notes'],
     ['triplet', 'Eighth-note triplets']
   ];
+  const soundChoices = [
+    ['plain', 'Plain click'],
+    ['wood', 'Wood block'],
+    ['drum', 'Low drum']
+  ];
+  const countInChoices = [
+    [0, 'Off'],
+    [1, '1 bar'],
+    [2, '2 bars']
+  ];
   const rawBpm = Number(saved.bpm);
   const bpm = Number.isFinite(rawBpm) ? Math.min(220, Math.max(40, Math.round(rawBpm))) : 100;
   const safeSignature = beatChoices.some(([, sig]) => sig === saved.timeSignature) ? saved.timeSignature : '4/4';
@@ -254,6 +264,8 @@ function metronomeMarkup(settings = {}) {
     : saved.subdivision === true ? 'eighth' : 'quarter';
   const rawVolume = Number(saved.volume);
   const volume = Number.isFinite(rawVolume) ? Math.min(100, Math.max(0, Math.round(rawVolume))) : 100;
+  const sound = saved.sound === 'wood' || saved.sound === 'drum' ? saved.sound : 'plain';
+  const countInBars = Number(saved.countInBars) === 1 || Number(saved.countInBars) === 2 ? Number(saved.countInBars) : 0;
   const dots = Array.from({ length: beatCount }, (_, index) => (
     `<span class="beat-dot${accentOn && index === 0 ? ' is-accent' : ''}" data-beat-dot data-beat-index="${index}"><span>${index + 1}</span></span>`
   )).join('');
@@ -312,6 +324,18 @@ function metronomeMarkup(settings = {}) {
             ${beatChoices.map(([count, sig]) => `<button type="button" class="metro-sig-btn${count === beatCount ? ' is-active' : ''}" data-metro-sig="${sig}" data-metro-beats="${count}" aria-pressed="${count === beatCount ? 'true' : 'false'}" aria-label="${count} beats per bar">${count}</button>`).join('')}
           </div>
         </div>
+        <div class="metro-sound-row">
+          <span class="eyebrow" id="metro-sound-label">Click sound</span>
+          <div class="metro-sound-group" role="group" aria-labelledby="metro-sound-label" data-metro-sound-group>
+            ${soundChoices.map(([id, label]) => `<button type="button" class="metro-sound-btn${id === sound ? ' is-active' : ''}" data-metro-sound="${id}" aria-pressed="${id === sound ? 'true' : 'false'}">${label}</button>`).join('')}
+          </div>
+        </div>
+        <div class="metro-countin-row">
+          <span class="eyebrow" id="metro-countin-label">Count me in</span>
+          <div class="metro-countin-group" role="group" aria-labelledby="metro-countin-label" data-metro-countin-group>
+            ${countInChoices.map(([bars, label]) => `<button type="button" class="metro-countin-btn${bars === countInBars ? ' is-active' : ''}" data-metro-countin="${bars}" aria-pressed="${bars === countInBars ? 'true' : 'false'}">${label}</button>`).join('')}
+          </div>
+        </div>
         <div class="metro-options" data-metro-options>
           <label class="switch-row metro-option-row">
             <span class="metro-option-copy">
@@ -335,6 +359,7 @@ function metronomeMarkup(settings = {}) {
           <span class="toggle-icon toggle-play" aria-hidden="true"></span> Start click
         </button>
         <p class="metro-hint" data-metro-hint>${hint}</p>
+        <p class="metro-countin-status" data-metro-status role="status" aria-live="polite" hidden></p>
       </div>
 
       <section class="sheet speed-builder-card" data-speed-builder data-enabled="${speed.enabled ? 'true' : 'false'}" data-running="false" data-at-target="false" aria-labelledby="speed-builder-title">
@@ -2372,6 +2397,8 @@ export function renderTools(view, tool) {
       rhythm: metroSettings.rhythm,
       subdivision: metroSettings.subdivision,
       volume: metroSettings.volume,
+      sound: metroSettings.sound,
+      countInBars: metroSettings.countInBars,
       onChange: (bpm) => {
         store.setMetronomeBpm(bpm);
         paintLastTempo();
@@ -2388,6 +2415,12 @@ export function renderTools(view, tool) {
       },
       onVolumeChange: (volume) => {
         store.setMetronomeVolume(volume);
+      },
+      onSoundChange: (sound) => {
+        store.setMetronomeSound(sound);
+      },
+      onCountInChange: (countInBars) => {
+        store.setMetronomeCountInBars(countInBars);
       }
     });
     function onLastLoad() {

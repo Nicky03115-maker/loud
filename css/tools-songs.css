@@ -1451,7 +1451,9 @@
   cursor: pointer;
 }
 
-.tool-panel .metro-card .metro-rhythm-row {
+.tool-panel .metro-card .metro-rhythm-row,
+.tool-panel .metro-card .metro-sound-row,
+.tool-panel .metro-card .metro-countin-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1460,7 +1462,9 @@
   min-width: 0;
 }
 
-.tool-panel .metro-card .metro-rhythm-group {
+.tool-panel .metro-card .metro-rhythm-group,
+.tool-panel .metro-card .metro-sound-group,
+.tool-panel .metro-card .metro-countin-group {
   display: flex;
   flex: 1 1 auto;
   flex-wrap: wrap;
@@ -1468,7 +1472,9 @@
   min-width: 0;
 }
 
-.tool-panel .metro-card .metro-rhythm-btn {
+.tool-panel .metro-card .metro-rhythm-btn,
+.tool-panel .metro-card .metro-sound-btn,
+.tool-panel .metro-card .metro-countin-btn {
   min-width: 44px;
   min-height: 44px;
   max-width: 100%;
@@ -1485,7 +1491,9 @@
   cursor: pointer;
 }
 
-.tool-panel .metro-card .metro-rhythm-btn.is-active {
+.tool-panel .metro-card .metro-rhythm-btn.is-active,
+.tool-panel .metro-card .metro-sound-btn.is-active,
+.tool-panel .metro-card .metro-countin-btn.is-active {
   background: var(--orange);
   border-color: transparent;
   color: var(--accent-ink, #1b0a02);
@@ -1527,6 +1535,8 @@
 
 .tool-panel .metro-card .metro-sig-btn:focus-visible,
 .tool-panel .metro-card .metro-rhythm-btn:focus-visible,
+.tool-panel .metro-card .metro-sound-btn:focus-visible,
+.tool-panel .metro-card .metro-countin-btn:focus-visible,
 .tool-panel .metro-card .tap-pad:focus-visible,
 .tool-panel .metro-card .tap-reset:focus-visible,
 .tool-panel .metro-card .round-btn:focus-visible {
@@ -1684,6 +1694,18 @@
   color: var(--muted);
   font-size: 13px;
   line-height: 1.45;
+}
+
+.tool-panel .metro-card .metro-countin-status {
+  margin: 0;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.tool-panel .metro-card .metro-countin-status[hidden] {
+  display: none;
 }
 
 .tool-panel .quick-grid {

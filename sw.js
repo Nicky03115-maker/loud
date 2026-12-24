@@ -140,7 +140,8 @@
 // v480 adds 100 new songs in song batch 197 (song expansion 199): Cuban timba, Aboriginal Australian rock and reggae, Shibuya-kei, Bongo flava, and Breton fest-noz and Celtic folk.
 // v481 adds a sticky chord strip under the header on song pages with the current section chords, tappable shapes panel links, key and capo following, and a +N more limit.
 // v482 adds 100 new songs in song batch 198 (song expansion 200): Japanese idol pop, Mandopop and Taiwan pop, Neue Deutsche Welle, Icelandic indie pop and folk, and New York salsa and boogaloo.
-const CACHE_VERSION = 'loud-shell-v482';
+// v483 adds three metronome click sounds (plain click, wood block, low drum) and a Count me in option (Off, 1 bar, 2 bars) in the existing metronome page.
+const CACHE_VERSION = 'loud-shell-v483';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
