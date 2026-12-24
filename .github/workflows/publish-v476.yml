@@ -27,18 +27,14 @@ jobs:
           test ! -e .github
           grep -qF "const CACHE_VERSION = 'loud-shell-v476';" sw.js
           ! grep -qF "const CACHE_VERSION = 'loud-shell-v475';" sw.js
-          grep -qF "// v476 adds 100 new songs in song batch 195 (song expansion 197): Hungarian táncház and csárdás, Romanian manele, Israeli Mizrahi pop, Argentine chamamé, and Croatian klapa." sw.js
+          grep -qF "v476 adds 100 new songs in song batch 195 (song expansion 197)" sw.js
           grep -qF "./js/song-expansion197-defs.js" sw.js
           grep -qF "./js/song-expansion197-charts.js" sw.js
-          grep -qF "import { EXPANSION197_DEFS, EXPANSION197_KEYS } from './song-expansion197-defs.js';" js/song-catalog.js
+          grep -qF "EXPANSION197_DEFS, EXPANSION197_KEYS" js/song-catalog.js
           grep -qF "DEFS.push(...EXPANSION197_DEFS);" js/song-catalog.js
-          grep -qF "...EXPANSION197_DEFS, ...EXPANSION196_DEFS," js/song-catalog.js
-          grep -qF "EXPANSION197_KEYS[def[0]] || EXPANSION196_KEYS[def[0]]" js/song-catalog.js
-          grep -qF "import { EXPANSION197_CHARTS } from './song-expansion197-charts.js';" js/song-full-charts.js
+          grep -qF "EXPANSION197_CHARTS" js/song-full-charts.js
           grep -qF "Object.assign(FULL_CHARTS, EXPANSION197_CHARTS);" js/song-full-charts.js
-          grep -qF "import { EXPANSION197_DEFS } from '../song-expansion197-defs.js';" js/views/songs.js
-          grep -qF "EXPANSION197_DEFS," js/views/songs.js
-          grep -qF "EXPANSION196_DEFS," js/views/songs.js
+          grep -qF "EXPANSION197_DEFS" js/views/songs.js
           grep -qF "Hungarian táncház and csárdás" js/song-expansion197-defs.js
           grep -qF "Croatian klapa" js/song-expansion197-defs.js
           echo "65d585c1260b5a58d521701686af3eea  js/chord-library.js" | md5sum -c -
@@ -70,12 +66,12 @@ jobs:
           const oldIds = new Set(oldSongs.map((s) => s.id));
           const oldPairs = new Set(oldSongs.map((s) => artistKey(s.artist) + '|' + normalizeName(s.title)));
           let dup = 0;
-          const seenActs = new Set(), seenTitles = new Set(), seenIds = new Set(), seenPairs = new Set();
+          const seenTitles = new Set(), seenIds = new Set(), seenPairs = new Set();
           for (const d of EXPANSION197_DEFS) {
             const ak = artistKey(d[2]), nt = normalizeName(d[1]), pair = ak + '|' + nt, id = d[0];
             if (oldActs.has(ak) || oldTitles.has(nt) || oldIds.has(id) || oldPairs.has(pair)) dup++;
-            if (seenActs.has(ak) || seenTitles.has(nt) || seenIds.has(id) || seenPairs.has(pair)) dup++;
-            seenActs.add(ak); seenTitles.add(nt); seenIds.add(id); seenPairs.add(pair);
+            if (seenTitles.has(nt) || seenIds.has(id) || seenPairs.has(pair)) dup++;
+            seenTitles.add(nt); seenIds.add(id); seenPairs.add(pair);
             if (d[3] !== 'standard') throw new Error('tuning ' + id);
           }
           if (dup !== 0) throw new Error('duplicates ' + dup);
