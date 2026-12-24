@@ -110,7 +110,8 @@
 // v450 adds 100 new acoustic-friendly songs in song batch 182 (song expansion 184): Appalachian old-time and string band, American primitive and solo fingerstyle guitar, Cuban son and nueva trova, Andean folk and nueva canción, and Tex-Mex conjunto and tejano guitar.
 // v451 improves the chord change drill at #/chordchanges in place with a saved best clean speed, a next target line, a short "Work on these next" list of the three slowest drill pairs, and one plain goal line. All data stays inside loud.chordChanges.v1.
 // v452 adds 100 new acoustic-friendly songs in song batch 183 (song expansion 185): doo-wop and early R&B vocal groups, klezmer and Yiddish dance music, rebetiko and Greek urban blues, dangdut and Indonesian dance music, and enka and Japanese ballads.
-const CACHE_VERSION = 'loud-shell-v452';
+// v453 improves the Practice history totals view in place: a This week block with total minutes and days practiced, a day-by-day list with songs, and the five most practiced songs, all read only from loud.practiceLog.v1.
+const CACHE_VERSION = 'loud-shell-v453';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

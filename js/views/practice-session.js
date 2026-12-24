@@ -529,9 +529,16 @@ export function renderPracticeSession(view) {
     const timeText = `You practiced ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}.`;
     const summaryStore = `Guided session · ${minutes} min · ${didParts.length ? joinWords(didParts) : 'all blocks skipped'}.`;
     const now = new Date();
+    const songBlock = blocks.find((block) => block.id === 'song' && block.songTitle);
+    const completedIds = new Set(completed);
+    const didSong = completedIds.has('song') || completedIds.has('quiet');
+    const savedSongs = songBlock && didSong
+      ? [{ id: songBlock.songId, title: songBlock.songTitle, artist: songBlock.songArtist || '' }]
+      : [];
     const savedResult = addPracticeSession(minutes, now, {
       kind: 'guided-session',
-      summary: summaryStore
+      summary: summaryStore,
+      songs: savedSongs
     });
     let daySaved = false;
     if (savedResult.saved) {
@@ -541,7 +548,6 @@ export function renderPracticeSession(view) {
       } catch { daySaved = false; }
     }
 
-    const songBlock = blocks.find((block) => block.id === 'song' && block.songTitle);
     const songLine = songBlock
       ? `Song: "${songBlock.songTitle}"${songBlock.songArtist ? ` by ${songBlock.songArtist}` : ''}. Chords: ${songBlock.songChords.join(', ')}.`
       : '';

@@ -49,15 +49,95 @@ function historyRowMarkup(entry, todayKey) {
     </li>`;
 }
 
-function totalsMarkup(data) {
+function shortDateLabel(key) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key || ''));
+  if (!match) return key;
+  return `${MONTHS[Number(match[2]) - 1] || match[2]} ${Number(match[3])}`;
+}
+
+function weekRangeLabel(data) {
+  if (!data.weekStart || !data.weekEnd) return '';
+  return `${shortDateLabel(data.weekStart)} to ${shortDateLabel(data.weekEnd)}`;
+}
+
+function weekDayMarkup(day) {
+  const hasPractice = day.minutes > 0;
+  let detail = '';
+  if (hasPractice) {
+    if (day.songs.length) {
+      const songsText = day.songs.map((song) => (song.artist ? `${song.title} by ${song.artist}` : song.title)).join('; ');
+      detail = `<span class="ph-week-day-songs" data-history-week-songs>Songs: ${esc(songsText)}</span>`;
+    } else {
+      detail = `<span class="ph-week-day-songs" data-history-week-songs>No songs logged</span>`;
+    }
+  } else {
+    detail = `<span class="ph-week-day-none" data-history-week-none>No practice</span>`;
+  }
   return `
-    <section class="sheet ph-totals-card" aria-labelledby="ph-totals-title" data-history-totals>
+    <li class="ph-week-day${day.isToday ? ' is-today' : ''}${hasPractice ? '' : ' is-none'}" data-history-week-day="${esc(day.key)}" data-history-week-day-name="${esc(day.weekdayLong)}" data-history-week-minutes="${day.minutes}" data-history-week-today="${day.isToday ? 'true' : 'false'}">
+      <div class="ph-week-day-head">
+        <span class="ph-week-day-name">${esc(day.weekdayLong)}</span>
+        ${hasPractice ? `<span class="ph-week-day-min" data-history-week-day-min>${day.minutes}<small> min</small></span>` : ''}
+      </div>
+      ${detail}
+    </li>`;
+}
+
+function mostSongsMarkup(songs) {
+  if (!songs.length) return '<p class="ph-most-empty" data-history-most-empty>No songs logged yet.</p>';
+  return `
+    <ol class="ph-most-list" data-history-most-list>
+      ${songs.map((song) => `
+        <li class="ph-most-row" data-history-most-song data-history-most-minutes="${song.minutes}">
+          <span class="ph-most-copy">
+            <span class="ph-most-title" data-history-most-title>${esc(song.title)}</span>
+            ${song.artist ? `<span class="ph-most-artist" data-history-most-artist>${esc(song.artist)}</span>` : ''}
+          </span>
+          <strong class="ph-most-min">${song.minutes}<small> min</small></strong>
+        </li>`).join('')}
+    </ol>`;
+}
+
+function totalsMarkup(data) {
+  const hasHistory = data.entries.length > 0;
+  const summaryBody = hasHistory
+    ? `
+      <div class="ph-week" data-history-this-week>
+        <div class="ph-week-head">
+          <h3>This week</h3>
+          <span class="ph-week-range" data-history-week-range>${esc(weekRangeLabel(data))}</span>
+        </div>
+        <div class="ph-week-stats">
+          <div class="ph-week-stat">
+            <span class="ph-week-stat-label">Total minutes</span>
+            <strong><span data-history-week-total>${data.weekMinutes}</span><small> min</small></strong>
+          </div>
+          <div class="ph-week-stat">
+            <span class="ph-week-stat-label">Days practiced</span>
+            <strong data-history-week-days>${data.weekDaysPracticed}</strong>
+          </div>
+        </div>
+        <ul class="ph-week-days" data-history-week-list>
+          ${data.weekDays.map(weekDayMarkup).join('')}
+        </ul>
+      </div>
+      <div class="ph-most" data-history-most-songs>
+        <h3>Most practiced songs</h3>
+        ${mostSongsMarkup(data.mostPracticedSongs)}
+      </div>`
+    : `
+      <div class="ph-summary-empty" data-history-summary-empty>
+        <p>No practice yet. Practice one song, then come back to see your summary.</p>
+      </div>`;
+  return `
+    <section class="sheet ph-totals-card" aria-labelledby="ph-totals-title" data-history-totals data-history-summary>
       <div class="section-head">
         <div>
-          <p class="eyebrow">Totals</p>
-          <h2 id="ph-totals-title">Your practice totals</h2>
+          <p class="eyebrow">Practice summary</p>
+          <h2 id="ph-totals-title">Your practice summary</h2>
         </div>
       </div>
+      ${summaryBody}
       <div class="ph-totals-grid">
         <div class="ph-total">
           <span class="ph-total-label">Sessions this week</span>
@@ -131,7 +211,7 @@ function pageMarkup(now) {
       <header class="page-head ph-head">
         <p class="eyebrow">Practice history</p>
         <h1 class="page-title">Your practice <span class="hero-hot">history.</span></h1>
-        <p class="page-lede">Every saved session from this phone. Newest sessions show first. No account. No cloud.</p>
+        <p class="page-lede">Your week at a glance, most practiced songs and every saved session from this phone. No account. No cloud.</p>
       </header>
 
       ${totalsMarkup(data)}
