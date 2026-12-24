@@ -106,6 +106,9 @@ function parseRoute() {
   if (section === 'find-chord' || (section === 'learn' && parts[1] === 'find-chord')) {
     return { name: 'findChord', tab: 'learn' };
   }
+  if (section === 'find-progression' || (section === 'learn' && parts[1] === 'find-progression')) {
+    return { name: 'findProgression', tab: 'learn' };
+  }
   if (section === 'rhythm-tap' || (section === 'learn' && parts[1] === 'rhythm-tap')) {
     return { name: 'rhythmTap', tab: 'learn' };
   }
@@ -288,6 +291,11 @@ async function renderRoute() {
     if (stale()) return;
     assignedCleanup = renderFindChord(view);
     title = 'Find a chord by shape';
+  } else if (route.name === 'findProgression') {
+    const [{ renderFindProgression }] = await loadRoute('./views/find-progression.js');
+    if (stale()) return;
+    assignedCleanup = renderFindProgression(view);
+    title = 'Find songs by progression';
   } else if (route.name === 'rhythmTap') {
     const [{ renderRhythmTap }] = await loadRoute('./views/rhythm-tap.js');
     if (stale()) return;
@@ -532,6 +540,7 @@ async function renderRoute() {
     || route.name === 'tunings'
     || route.name === 'notesMap'
     || route.name === 'findChord'
+    || route.name === 'findProgression'
     || route.name === 'song'
     || route.name === 'myProgress'
     || (route.name === 'tools' && route.tool === 'chords');

@@ -1,0 +1,377 @@
+/* Find Songs by Progression (#/find-progression, #/learn/find-progression). Theme-aware: colors come from app vars. */
+
+.fp-page {
+  min-width: 0;
+}
+
+.fp-head {
+  margin-bottom: 14px;
+}
+
+.fp-head .page-title {
+  font-size: clamp(40px, 12vw, 60px);
+  line-height: 0.92;
+  overflow-wrap: anywhere;
+}
+
+.fp-picker-card,
+.fp-results-card {
+  min-width: 0;
+  margin-bottom: 14px;
+  padding: 14px 12px;
+  overflow-wrap: anywhere;
+}
+
+.fp-section-head {
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.fp-section-head > div:first-child {
+  min-width: 0;
+}
+
+.fp-section-head h2 {
+  overflow-wrap: anywhere;
+}
+
+.fp-example-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 8px;
+}
+
+.fp-topline {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.fp-example-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 1 auto;
+  min-width: 44px;
+  min-height: 48px;
+  padding: 9px 14px;
+  border: 2px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card-2);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fp-example-btn:focus-visible,
+.fp-clear-btn:focus-visible,
+.fp-select:focus-visible,
+.fp-row:focus-visible,
+.fp-more:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.fp-example-btn:active,
+.fp-clear-btn:not(:disabled):active,
+.fp-row:active,
+.fp-more:active {
+  transform: translateY(1px);
+}
+
+.fp-slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 8px;
+  margin-top: 12px;
+  min-width: 0;
+}
+
+.fp-slot {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.fp-slot-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.fp-slot-tag {
+  padding: 2px 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card-2);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.fp-slot-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fp-select {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 10px;
+  border: 2px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card-2);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fp-select option,
+.fp-select optgroup {
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.fp-clear-btn {
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 48px;
+  padding: 8px 8px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fp-clear-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* Left-handed layout: optional Clear buttons move to the left of their picker. */
+.fp-page[data-handed="left"] .fp-slot-row .fp-clear-btn {
+  order: -1;
+}
+
+.fp-memory-note {
+  margin: 10px 0 0;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.fp-status {
+  min-height: 44px;
+  margin: 2px 0 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.fp-status[data-kind="idle"],
+.fp-status[data-kind="empty"],
+.fp-status[data-kind="error"] {
+  border-left-color: var(--line-strong);
+}
+
+.fp-empty {
+  margin: 0 0 4px;
+  padding: 2px;
+  color: var(--ink-soft);
+  font-size: 14.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.fp-results {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fp-results:empty {
+  display: none;
+}
+
+.fp-result-item {
+  min-width: 0;
+}
+
+.fp-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card-2);
+  color: var(--ink);
+  text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fp-row-copy {
+  display: grid;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.fp-row-title {
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.fp-row-artist {
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.fp-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: 2px;
+  min-width: 0;
+}
+
+.fp-row-chords,
+.fp-row-times {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.fp-only-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: normal;
+}
+
+.fp-row-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  margin-left: auto;
+  color: var(--ink-soft);
+}
+
+.fp-row-arrow .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.fp-more {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 10px;
+}
+
+@media (hover: hover) {
+  .fp-example-btn:hover,
+  .fp-row:hover {
+    border-color: var(--accent);
+  }
+
+  .fp-clear-btn:not(:disabled):hover {
+    border-color: var(--accent);
+  }
+}
+
+@media (max-width: 359px) {
+  .fp-picker-card,
+  .fp-results-card {
+    padding: 12px 10px;
+  }
+
+  .fp-slots {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fp-row {
+    padding: 9px 10px;
+  }
+}

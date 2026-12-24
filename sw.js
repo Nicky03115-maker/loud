@@ -136,7 +136,8 @@
 // v476 adds 100 new songs in song batch 195 (song expansion 197): Hungarian táncház and csárdás, Romanian manele, Israeli Mizrahi pop, Argentine chamamé, and Croatian klapa.
 // v477 adds a Songs with these chords panel on the song page: 0-extra matches first, then 1-extra matches with Needs labels, key-following, memory-only Show more.
 // v478 adds 100 new songs in song batch 196 (song expansion 198): five new folk and dance scenes with full 11-section charts.
-const CACHE_VERSION = 'loud-shell-v478';
+// v479 adds Find songs by progression at #/find-progression and #/learn/find-progression: up to four chord slots, in-order chart run matches, repeat counts, Only these chords label, paged results and memory-only state.
+const CACHE_VERSION = 'loud-shell-v479';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -183,6 +184,7 @@ const APP_SHELL = [
   './css/strum-trainer.css',
   './css/fingerpick-trainer.css',
   './css/find-chord.css',
+  './css/find-progression.css',
   './css/finger-independence.css',
   './css/progression-builder.css',
   './css/daily-plan.css',
@@ -667,6 +669,7 @@ const APP_SHELL = [
   './js/strum-trainer-patterns.js',
   './js/fingerpick-trainer-patterns.js',
   './js/chord-finder.js',
+  './js/find-progression.js',
   './js/tap-tempo.js',
   './js/tip-of-day.js',
   './js/toast.js',
@@ -705,6 +708,7 @@ const APP_SHELL = [
   './js/views/strum-trainer.js',
   './js/views/fingerpick-trainer.js',
   './js/views/find-chord.js',
+  './js/views/find-progression.js',
   './js/views/finger-independence.js',
   './js/views/songs.js',
   './js/views/song-practice.js',
@@ -815,6 +819,12 @@ self.addEventListener('fetch', (event) => {
     const findChordAlias = aliasPath.match(/\/learn\/find-chord$/);
     if (findChordAlias || /\/find-chord$/.test(aliasPath)) {
       const hash = findChordAlias ? '#/learn/find-chord' : '#/find-chord';
+      event.respondWith(Response.redirect(new URL(hash, self.registration.scope).href, 302));
+      return;
+    }
+    const findProgressionAlias = aliasPath.match(/\/learn\/find-progression$/);
+    if (findProgressionAlias || /\/find-progression$/.test(aliasPath)) {
+      const hash = findProgressionAlias ? '#/learn/find-progression' : '#/find-progression';
       event.respondWith(Response.redirect(new URL(hash, self.registration.scope).href, 302));
       return;
     }

@@ -467,6 +467,15 @@ export function renderLearn(view) {
       <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
     </a>
 
+    <a class="trainer-tools-link find-progression-link" href="#/learn/find-progression" data-learn-find-progression-link>
+      <span class="trainer-tools-icon" aria-hidden="true">${icon('pick')}</span>
+      <span class="trainer-tools-copy">
+        <strong>Find songs by progression</strong>
+        <span>Pick up to 4 chords in order. Find library songs that use that run anywhere in their chart.</span>
+      </span>
+      <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+
     <a class="trainer-tools-link prog-trainer-link" href="#/learn/progressions" data-learn-progression-trainer-link>
       <span class="trainer-tools-icon" aria-hidden="true">${icon('metro')}</span>
       <span class="trainer-tools-copy">

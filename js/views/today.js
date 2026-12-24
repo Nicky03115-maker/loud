@@ -1121,6 +1121,15 @@ export function renderToday(view) {
       <span class="today-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
     </a>
 
+    <a class="sheet today-finder-card today-find-progression-card" href="#/learn/find-progression" data-today-find-progression-link>
+      <span class="today-finder-icon" aria-hidden="true">${icon('pick')}</span>
+      <span class="today-finder-copy">
+        <strong>Find songs by progression</strong>
+        <small>Pick up to 4 chords in order. See library songs that use that run anywhere in their chart.</small>
+      </span>
+      <span class="today-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+
     <a class="sheet today-finder-card today-scales-card" href="#/learn/scales" data-today-scales-link data-today-scale-trainer-link>
       <span class="today-finder-icon" aria-hidden="true">${icon('grid')}</span>
       <span class="today-finder-copy">

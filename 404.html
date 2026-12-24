@@ -57,6 +57,16 @@
         location.replace((match[1] || '') + '/#/find-chord');
         return;
       }
+      match = path.match(/^(.*)\/learn\/find-progression\/?$/);
+      if (match) {
+        location.replace((match[1] || '') + '/#/learn/find-progression');
+        return;
+      }
+      match = path.match(/^(.*)\/find-progression\/?$/);
+      if (match) {
+        location.replace((match[1] || '') + '/#/find-progression');
+        return;
+      }
       match = path.match(/^(.*)\/learn\/progressions\/?$/);
       if (match) {
         location.replace((match[1] || '') + '/#/learn/progressions');
