@@ -1,0 +1,191 @@
+name: Publish LOUD v480
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v480 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798141766.5af5af22f1d9e5b5/wQAgPBMyPx3g/v480.tar.gz" -o /tmp/v480.tar.gz
+          echo "5219798dcfe43c051d054753f0f20c5a  /tmp/v480.tar.gz" | md5sum -c -
+          test "$(stat -c%s /tmp/v480.tar.gz)" -eq 2356048
+          test "$(tar -tzf /tmp/v480.tar.gz | grep -v '/$' | wc -l)" -eq 600
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/v480.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f index.html
+          test -f 404.html
+          test -f js/find-progression.js
+          test -f js/views/find-progression.js
+          test -f css/find-progression.css
+          test -f js/views/songs.js
+          test -f js/song-expansion199-defs.js
+          test -f js/song-expansion199-charts.js
+          test -f js/song-catalog.js
+          test -f js/song-full-charts.js
+          test -f css/tools-songs.css
+          test -f css/song-print.css
+          grep -qF "./css/find-progression.css" index.html
+          grep -qF "findProgression" js/app.js
+          grep -qF "./views/find-progression.js" js/app.js
+          grep -qF "renderFindProgression" js/app.js
+          grep -qF "data-learn-find-progression-link" js/views/learn.js
+          grep -qF "Find songs by progression" js/views/learn.js
+          grep -qF "data-today-find-progression-link" js/views/today.js
+          grep -qF "Find songs by progression" js/views/today.js
+          grep -qF "/learn/find-progression" 404.html
+          grep -qF "/find-progression" 404.html
+          grep -qF "./css/find-progression.css" sw.js
+          grep -qF "./js/find-progression.js" sw.js
+          grep -qF "./js/views/find-progression.js" sw.js
+          grep -qF "findProgressionAlias" sw.js
+          grep -qF "const CACHE_VERSION = 'loud-shell-v480';" sw.js
+          ! grep -qF "const CACHE_VERSION = 'loud-shell-v479';" sw.js
+          grep -qF "// v480 adds 100 new songs in song batch 197 (song expansion 199): Cuban timba, Aboriginal Australian rock and reggae, Shibuya-kei, Bongo flava, and Breton fest-noz and Celtic folk." sw.js
+          grep -qF "./js/song-expansion199-defs.js" sw.js
+          grep -qF "./js/song-expansion199-charts.js" sw.js
+          grep -qF "song-expansion199-defs.js" js/song-catalog.js
+          grep -qF "EXPANSION199_DEFS" js/song-catalog.js
+          grep -qF "EXPANSION199_KEYS" js/song-catalog.js
+          grep -qF "song-expansion199-charts.js" js/song-full-charts.js
+          grep -qF "EXPANSION199_CHARTS" js/song-full-charts.js
+          grep -qF "song-expansion199-defs.js" js/views/songs.js
+          grep -qF "EXPANSION199_DEFS" js/views/songs.js
+          echo "65d585c1260b5a58d521701686af3eea  js/chord-library.js" | md5sum -c -
+          test "$(grep -c "^  '\./" sw.js)" -eq 598
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 600
+
+      - name: Check page data
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import crypto from 'node:crypto';
+          import { SONGS } from './js/song-data.js';
+          import { FULL_CHARTS } from './js/song-full-charts.js';
+          import { CHORD_LIBRARY, CHORD_LIBRARY_STATS } from './js/chord-library.js';
+          import { artistKey } from './js/playlist.js';
+          import { EXPANSION199_DEFS, EXPANSION199_KEYS, EXPANSION199_LANES } from './js/song-expansion199-defs.js';
+          import { EXPANSION199_CHARTS } from './js/song-expansion199-charts.js';
+          import {
+            PROGRESSION_CHORD_GROUPS,
+            PROGRESSION_EMPTY_MESSAGE,
+            PROGRESSION_EXAMPLE,
+            PROGRESSION_MAX_SLOTS,
+            PROGRESSION_PAGE_SIZE,
+            canonicalLibraryChordName,
+            chartProgressionInfo,
+            countChordRun,
+            findSongsByProgression,
+            findSongsByProgressionAsync,
+            normalizeProgressionRun
+          } from './js/find-progression.js';
+          if (SONGS.length !== 19986) throw new Error('songs ' + SONGS.length);
+          if (Object.keys(FULL_CHARTS).length !== 19986) throw new Error('full charts ' + Object.keys(FULL_CHARTS).length);
+          if (CHORD_LIBRARY.length !== 216) throw new Error('chord library ' + CHORD_LIBRARY.length);
+          if (CHORD_LIBRARY_STATS.shapes !== 779) throw new Error('chord shapes ' + CHORD_LIBRARY_STATS.shapes);
+          const bands = new Set(SONGS.map((s) => artistKey(s.artist))).size;
+          if (bands !== 8333) throw new Error('bands ' + bands);
+          const chordMd5 = crypto.createHash('md5').update(fs.readFileSync('./js/chord-library.js')).digest('hex');
+          if (chordMd5 !== '65d585c1260b5a58d521701686af3eea') throw new Error('chord library md5 ' + chordMd5);
+          if (JSON.stringify(PROGRESSION_EXAMPLE) !== JSON.stringify(['G', 'D', 'Em', 'C'])) throw new Error('example run');
+          if (PROGRESSION_MAX_SLOTS !== 4 || PROGRESSION_PAGE_SIZE !== 10) throw new Error('slot/page constants');
+          if (PROGRESSION_EMPTY_MESSAGE !== 'No song in the library has that chord run yet.') throw new Error('empty message');
+          if (PROGRESSION_CHORD_GROUPS.length !== 12) throw new Error('picker root groups ' + PROGRESSION_CHORD_GROUPS.length);
+          if (PROGRESSION_CHORD_GROUPS.reduce((n, g) => n + g.chords.length, 0) !== 216) throw new Error('picker chords');
+          if (new Set(PROGRESSION_CHORD_GROUPS.flatMap((g) => g.chords)).size !== 216) throw new Error('picker duplicate chords');
+          if (canonicalLibraryChordName('D#5') !== 'Eb5' || canonicalLibraryChordName('A/C#') !== 'A') throw new Error('chart spelling mapping');
+          if (normalizeProgressionRun(['', 'G']).length !== 0) throw new Error('slot 1 required');
+          if (normalizeProgressionRun(['G', '', 'Em', '']).join(',') !== 'G,Em') throw new Error('optional slot compaction');
+          const expanded = chartProgressionInfo({ sections: [{ bars: [['G', 'D']], repeat: 2 }] }).sequence.join(' ');
+          if (expanded !== 'G D G D') throw new Error('repeat expansion ' + expanded);
+          const overlap = countChordRun(['G', 'G', 'G'], ['G', 'G']);
+          if (overlap.occurrences !== 2 || overlap.firstIndex !== 0) throw new Error('overlap count');
+          const example = findSongsByProgression(SONGS, FULL_CHARTS, ['G', 'D', 'Em', 'C']);
+          if (example.total !== 3458) throw new Error('G D Em C total ' + example.total);
+          const onlyCount = example.matches.filter((m) => m.onlyRunChords).length;
+          if (onlyCount !== 1551) throw new Error('G D Em C only count ' + onlyCount);
+          const first = example.matches[0];
+          if (first.song.title !== '¿Qué ves?' || first.song.artist !== 'Divididos' || first.chordCount !== 4 || first.occurrences !== 8 || first.firstIndex !== 2 || !first.onlyRunChords) throw new Error('example first row');
+          if (example.matches.slice(0, onlyCount).some((m) => !m.onlyRunChords)) throw new Error('only-run block order');
+          if (example.matches.slice(onlyCount).some((m) => m.onlyRunChords)) throw new Error('non-only block order');
+          for (let i = 1; i < example.matches.length; i += 1) {
+            const prev = example.matches[i - 1];
+            const cur = example.matches[i];
+            if (cur.onlyRunChords && !prev.onlyRunChords) throw new Error('only-run after other at ' + i);
+            if (cur.onlyRunChords === prev.onlyRunChords && cur.chordCount < prev.chordCount) throw new Error('chord count order at ' + i);
+          }
+          const am = findSongsByProgression(SONGS, FULL_CHARTS, ['Am', 'F', 'C', 'G']);
+          if (am.total !== 2727) throw new Error('Am F C G total ' + am.total);
+          const amOnly = am.matches.filter((m) => m.onlyRunChords).length;
+          if (amOnly !== 20) throw new Error('Am F C G only count ' + amOnly);
+          if (am.matches[0].song.title !== "Adam's Song" || am.matches[0].song.artist !== 'blink-182' || am.matches[0].firstIndex !== 2 || am.matches[0].occurrences !== 29) throw new Error('Am F C G first row');
+          const none = findSongsByProgression(SONGS, FULL_CHARTS, ['C#aug', 'F#m9', 'Bdim7']);
+          if (none.total !== 0) throw new Error('no-match total ' + none.total);
+          const asyncExample = await findSongsByProgressionAsync({ songs: SONGS, fullCharts: FULL_CHARTS, slots: ['G', 'D', 'Em', 'C'], chunkSize: 2000 });
+          if (asyncExample.total !== 3458 || asyncExample.scanned !== 19986 || asyncExample.canceled) throw new Error('async search');
+          if (asyncExample.matches[0].song.title !== '¿Qué ves?' || asyncExample.matches[0].firstIndex !== 2) throw new Error('async first row');
+          if (EXPANSION199_DEFS.length !== 100 || Object.keys(EXPANSION199_KEYS).length !== 100 || Object.keys(EXPANSION199_CHARTS).length !== 100) throw new Error('expansion 199 counts');
+          if (EXPANSION199_LANES.length !== 5) throw new Error('expansion 199 lanes');
+          if (new Set(EXPANSION199_DEFS.map((d) => d[2])).size !== 50) throw new Error('expansion 199 acts');
+          const newIds = new Set(EXPANSION199_DEFS.map((d) => d[0]));
+          if (newIds.size !== 100) throw new Error('expansion 199 ids');
+          const norm = (v) => String(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2019']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+          if (new Set(EXPANSION199_DEFS.map((d) => norm(d[1]))).size !== 100) throw new Error('new titles unique');
+          if (new Set(EXPANSION199_DEFS.map((d) => norm(d[2]) + '|' + norm(d[1]))).size !== 100) throw new Error('new pairs unique');
+          const oldSongs = SONGS.filter((s) => !newIds.has(s.id));
+          const oldActs = new Set(oldSongs.map((s) => norm(s.artist)));
+          const oldTitles = new Set(oldSongs.map((s) => norm(s.title)));
+          const oldIdSet = new Set(oldSongs.map((s) => s.id));
+          const oldPairs = new Set(oldSongs.map((s) => norm(s.artist) + '|' + norm(s.title)));
+          if (EXPANSION199_DEFS.some((d) => oldActs.has(norm(d[2])))) throw new Error('existing act collision');
+          if (EXPANSION199_DEFS.some((d) => oldTitles.has(norm(d[1])))) throw new Error('existing title collision');
+          if (EXPANSION199_DEFS.some((d) => oldIdSet.has(d[0]))) throw new Error('existing id collision');
+          if (EXPANSION199_DEFS.some((d) => oldPairs.has(norm(d[2]) + '|' + norm(d[1])))) throw new Error('existing pair collision');
+          const libNames = new Set(CHORD_LIBRARY.map((c) => c.name));
+          for (const d of EXPANSION199_DEFS) {
+            const id = d[0];
+            if (!SONGS.some((s) => s.id === id)) throw new Error('new song missing ' + id);
+            const chart = FULL_CHARTS[id];
+            if (!chart || chart.sections.length !== 11) throw new Error('new chart sections ' + id);
+            if (!/standard/i.test(JSON.stringify(d))) throw new Error('new song standard tuning ' + id);
+            for (const sec of chart.sections) for (const bar of sec.bars || []) for (const ch of bar) {
+              if (!libNames.has(ch)) throw new Error('new chart chord not in library ' + id + ':' + ch);
+            }
+          }
+          const swSrc = fs.readFileSync('./sw.js', 'utf8');
+          if (!swSrc.includes("const CACHE_VERSION = 'loud-shell-v480';")) throw new Error('sw version');
+          if (swSrc.includes("const CACHE_VERSION = 'loud-shell-v479';")) throw new Error('old sw version');
+          if (!swSrc.includes('// v480 adds 100 new songs in song batch 197 (song expansion 199): Cuban timba, Aboriginal Australian rock and reggae, Shibuya-kei, Bongo flava, and Breton fest-noz and Celtic folk.')) throw new Error('sw v480 comment');
+          const view = fs.readFileSync('./js/views/find-progression.js', 'utf8');
+          if (!view.includes('renderFindProgression') || !view.includes('findSongsByProgressionAsync') || !view.includes('No chord')) throw new Error('view wiring');
+          if (view.includes('localStorage') || view.includes('sessionStorage')) throw new Error('view storage use');
+          console.log('PAGE_DATA_OK', SONGS.length, bands, CHORD_LIBRARY.length, CHORD_LIBRARY_STATS.shapes, example.total, onlyCount, am.total, amOnly, 'midIndex', first.firstIndex, 'newSongs', newIds.size, 'lanes', EXPANSION199_LANES.length);
+          JS
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v480"
+          git push origin HEAD:main
