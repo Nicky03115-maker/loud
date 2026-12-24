@@ -768,6 +768,74 @@ function songKnownChordsMarkup(song, chartNames = null) {
 const KNOWN_MATCHER = createKnownChordsMatcher(SONGS);
 let KNOWN_FILTER_STATE = { list: [], allowed: new Set(), ids: new Set() };
 
+// Songs within reach: songs with one or two chart chords left to learn.
+// Uses the same loose chord matching as the Songs I can play now filter.
+const REACH_PAGE_SIZE = 10;
+const REACH_SONG_CHORDS_CACHE = new WeakMap();
+
+function reachSongChordList(song) {
+  if (!song) return [];
+  if (REACH_SONG_CHORDS_CACHE.has(song)) return REACH_SONG_CHORDS_CACHE.get(song);
+  const out = [];
+  const seen = new Set();
+  const add = (raw) => {
+    const name = typeof raw === 'string' ? raw.trim() : (raw && raw.name ? String(raw.name).trim() : '');
+    if (!name) return;
+    const key = looseChordName(name);
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+    out.push({ key, name });
+  };
+  if (Array.isArray(song.sections) && song.sections.length) {
+    song.sections.forEach((section) => {
+      (section.bars || []).forEach((bar) => (bar || []).forEach(add));
+    });
+  } else if (Array.isArray(song.progression) && song.progression.length) {
+    song.progression.forEach((bar) => (bar || []).forEach(add));
+  } else if (Array.isArray(song.chords)) {
+    song.chords.forEach(add);
+  }
+  REACH_SONG_CHORDS_CACHE.set(song, out);
+  return out;
+}
+
+function reachSongsFor(savedList) {
+  if (!Array.isArray(savedList) || !savedList.length) return [];
+  const allowed = KNOWN_MATCHER.prepare(savedList, { easy: false }).allowed;
+  const entries = [];
+  SONGS.forEach((song) => {
+    if (!song || !song.id || !song.title) return;
+    const chords = reachSongChordList(song);
+    if (!chords.length) return;
+    const missing = [];
+    for (const chord of chords) {
+      if (allowed.has(chord.key)) continue;
+      missing.push(chord.name);
+      if (missing.length > 2) break;
+    }
+    if (missing.length === 1 || missing.length === 2) entries.push({ song, missing });
+  });
+  entries.sort((a, b) => a.missing.length - b.missing.length
+    || a.song.artist.localeCompare(b.song.artist)
+    || a.song.title.localeCompare(b.song.title)
+    || a.song.id.localeCompare(b.song.id));
+  return entries;
+}
+
+function reachRowMarkup(entry) {
+  const song = entry.song;
+  const id = String(song.id);
+  const href = `#/songs/${encodeURIComponent(id)}`;
+  const missing = entry.missing.map((name) => `<button type="button" class="songs-reach-chord" data-reach-chord="${esc(name)}" aria-label="Open ${esc(name)} chord shapes">${esc(name)}</button>`).join('');
+  return `<li class="songs-reach-row" data-songs-reach-row data-reach-song-id="${esc(id)}" data-reach-missing="${entry.missing.length}">
+    <a class="songs-reach-song-link" href="${href}" data-reach-song-link="${esc(id)}">
+      <span class="songs-reach-song-title">${esc(song.title)}</span>
+      <span class="songs-reach-song-artist">${esc(song.artist)}</span>
+    </a>
+    <p class="songs-reach-needs"><span class="songs-reach-needs-label">You need:</span> ${missing}</p>
+  </li>`;
+}
+
 function bucketFor(song) {
   if (song.difficulty.bucket) return song.difficulty.bucket;
   const level = song.difficulty.level;
@@ -3146,6 +3214,8 @@ export function renderSongs(view, options = {}) {
       <span class="songs-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
     </a>
 
+    <div data-songs-reach-slot></div>
+
     <a class="sheet songs-finder-card songs-setlist-card" href="#/setlist" data-songs-setlist-link>
       <span class="songs-finder-icon" aria-hidden="true">${icon('pick')}</span>
       <span class="songs-finder-copy">
@@ -3316,6 +3386,65 @@ export function renderSongs(view, options = {}) {
   const bandSearchCount = view.querySelector('[data-band-search-count]');
   const bandPlayToggle = view.querySelector('[data-band-play-toggle]');
   const bandPlayCount = view.querySelector('[data-band-play-count]');
+  const reachSlot = view.querySelector('[data-songs-reach-slot]');
+  let reachShown = REACH_PAGE_SIZE;
+  let reachKey = '';
+  let reachEntries = [];
+
+  const paintReach = () => {
+    if (!reachSlot) return;
+    const saved = readSavedKnownChordList();
+    if (!saved.length) {
+      reachKey = '';
+      reachEntries = [];
+      reachSlot.innerHTML = '';
+      return;
+    }
+    const key = saved.join('\u0001');
+    if (key !== reachKey) {
+      reachKey = key;
+      reachEntries = reachSongsFor(saved);
+    }
+    const total = reachEntries.length;
+    const shown = Math.min(reachShown, total);
+    const rows = reachEntries.slice(0, shown).map(reachRowMarkup).join('');
+    const more = shown < total
+      ? '<button type="button" class="btn btn-secondary songs-reach-more" data-reach-show-more>Show more</button>'
+      : '';
+    const body = total === 0
+      ? '<p class="songs-reach-empty" data-songs-reach-empty>No songs yet. Mark the chords you know and more songs will show up here.</p>'
+      : `<ol class="songs-reach-list" data-songs-reach-list>${rows}</ol>${more}`;
+    reachSlot.innerHTML = `<section class="sheet songs-reach" data-songs-reach data-songs-reach-total="${total}" data-songs-reach-shown="${shown}" aria-labelledby="songs-reach-title">
+      <h2 class="songs-reach-heading" id="songs-reach-title">Songs within reach</h2>
+      <p class="songs-reach-intro" data-songs-reach-intro>You know every chord in these songs but one or two.</p>
+      ${body}
+    </section>`;
+  };
+
+  const onReachSlotClick = (event) => {
+    const target = event.target;
+    if (!target || typeof target.closest !== 'function' || !reachSlot) return;
+    const moreBtn = target.closest('[data-reach-show-more]');
+    if (moreBtn && reachSlot.contains(moreBtn)) {
+      event.preventDefault();
+      reachShown = Math.min(reachShown + REACH_PAGE_SIZE, Math.max(reachEntries.length, REACH_PAGE_SIZE));
+      paintReach();
+      const nextMore = reachSlot.querySelector('[data-reach-show-more]');
+      if (nextMore) {
+        try { nextMore.focus({ preventScroll: true }); } catch { /* focus stays where it is */ }
+      }
+      return;
+    }
+    if (target.closest('[data-reach-chord]') || target.closest('[data-reach-song-link]')) return;
+    const row = target.closest('[data-songs-reach-row]');
+    if (!row || !reachSlot.contains(row)) return;
+    const id = row.dataset.reachSongId || '';
+    if (!id) return;
+    event.preventDefault();
+    window.location.hash = `#/songs/${encodeURIComponent(id)}`;
+  };
+  if (reachSlot) reachSlot.addEventListener('click', onReachSlotClick);
+  const cleanupReachChordPanel = bindReachChordPanel(view);
   if (randomBtn) randomBtn.addEventListener('click', pickRandomSong);
   bandRandomBtns.forEach((button) => button.addEventListener('click', pickRandomBand));
   if (topLink) {
@@ -3435,6 +3564,9 @@ export function renderSongs(view, options = {}) {
 
   const onKnownChange = () => {
     if (!view.isConnected) return;
+    reachShown = REACH_PAGE_SIZE;
+    reachKey = '';
+    paintReach();
     if (BROWSER.filters.known || BROWSER.view === 'bands') refresh();
     else {
       prepareKnownFilter();
@@ -3794,11 +3926,14 @@ export function renderSongs(view, options = {}) {
   syncChordNote(initial.matchCount);
   syncBandSearch(initial);
   renderRecentSearches();
+  paintReach();
   startBandChunks(initial.bandPlan);
 
   return () => {
     ALL_SONGS_PAGE_STATE = null;
     cancelBandChunks();
+    cleanupReachChordPanel();
+    if (reachSlot) reachSlot.removeEventListener('click', onReachSlotClick);
     listEl.removeEventListener('toggle', onBandToggle, true);
     listEl.removeEventListener('click', onBandSummaryClick);
     window.removeEventListener('storage', onKnownStorage);
@@ -4420,9 +4555,18 @@ function chordPanelContent(name, chord, capo = 0, easyPreferred = false) {
   return { shapes, currentIndex, diagrams, html };
 }
 
-function bindChordPanel(view, song) {
-  const section = view.querySelector('#chords-in-order');
-  if (!section) return () => {};
+function resolveChordPanelChord(rawName) {
+  const name = String(rawName || '').trim();
+  if (!name) return null;
+  const exact = LIB_BY_NAME.get(name) || LIB_BY_NAME.get(normalizeChordName(name));
+  if (exact) return exact;
+  const loose = looseChordName(name);
+  return loose ? (LIB_BY_NAME.get(loose) || null) : null;
+}
+
+// Shared chord shapes panel for song pages and the Songs within reach list.
+function createChordPanelModal(view, options = {}) {
+  const getSong = typeof options.getSong === 'function' ? options.getSong : () => null;
   let backdrop = null;
   let state = null;
   let cleanupHear = null;
@@ -4476,11 +4620,16 @@ function bindChordPanel(view, song) {
     if (!name) return;
     if (backdrop) closePanel(false);
     stopHearChord();
-    const chord = LIB_BY_NAME.get(name) || LIB_BY_NAME.get(normalizeChordName(name)) || null;
-    const runtimeCapo = Number(view.querySelector('.song-view')?.dataset.capo);
-    const capo = Number.isFinite(runtimeCapo) && runtimeCapo > 0 ? runtimeCapo : capoFretForSong(song);
+    const chord = options.looseFallback
+      ? resolveChordPanelChord(name)
+      : (LIB_BY_NAME.get(name) || LIB_BY_NAME.get(normalizeChordName(name)) || null);
+    const song = getSong();
+    const runtimeCapo = song ? Number(view.querySelector('.song-view')?.dataset.capo) : NaN;
+    const capo = song
+      ? (Number.isFinite(runtimeCapo) && runtimeCapo > 0 ? runtimeCapo : capoFretForSong(song))
+      : 0;
     const origName = trigger && trigger.dataset && trigger.dataset.origChord ? trigger.dataset.origChord : name;
-    const easyInfo = store.getSongEasyVersion(song.id) ? buildEasyVersionPlan(song).get(origName) : null;
+    const easyInfo = song && store.getSongEasyVersion(song.id) ? buildEasyVersionPlan(song).get(origName) : null;
     const content = chordPanelContent(name, chord, capo, Boolean(easyInfo && easyInfo.status === 'changed'));
     state = { name, chord, capo, diagrams: content.diagrams };
     restoreTrigger = trigger || null;
@@ -4526,6 +4675,13 @@ function bindChordPanel(view, song) {
     }
   }
 
+  return { openPanel, closePanel };
+}
+
+function bindChordPanel(view, song) {
+  const section = view.querySelector('#chords-in-order');
+  if (!section) return () => {};
+  const modal = createChordPanelModal(view, { getSong: () => song });
   function onChordOpenClick(event) {
     const target = event.target;
     if (!target || typeof target.closest !== 'function') return;
@@ -4535,7 +4691,7 @@ function bindChordPanel(view, song) {
       event.stopPropagation();
       const chordNameEl = chordBtn.querySelector('.wc-chord-name');
       const panelName = (chordNameEl ? chordNameEl.textContent : chordBtn.textContent).trim();
-      openPanel(panelName, chordBtn);
+      modal.openPanel(panelName, chordBtn);
       return;
     }
     const summaryBtn = target.closest('[data-chord-summary-open]');
@@ -4543,13 +4699,33 @@ function bindChordPanel(view, song) {
     event.preventDefault();
     event.stopPropagation();
     const summaryName = String(summaryBtn.dataset.chordSummaryOpen || '').trim();
-    if (summaryName) openPanel(summaryName, summaryBtn);
+    if (summaryName) modal.openPanel(summaryName, summaryBtn);
   }
-
   view.addEventListener('click', onChordOpenClick);
   return () => {
     view.removeEventListener('click', onChordOpenClick);
-    closePanel(false);
+    modal.closePanel(false);
+  };
+}
+
+function bindReachChordPanel(view) {
+  const slot = view.querySelector('[data-songs-reach-slot]');
+  if (!slot) return () => {};
+  const modal = createChordPanelModal(view, { looseFallback: true });
+  function onReachChordClick(event) {
+    const target = event.target;
+    if (!target || typeof target.closest !== 'function') return;
+    const chordBtn = target.closest('[data-reach-chord]');
+    if (!chordBtn || !slot.contains(chordBtn)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const name = String(chordBtn.dataset.reachChord || '').trim();
+    if (name) modal.openPanel(name, chordBtn);
+  }
+  slot.addEventListener('click', onReachChordClick);
+  return () => {
+    slot.removeEventListener('click', onReachChordClick);
+    modal.closePanel(false);
   };
 }
 

@@ -132,7 +132,8 @@
 // v472 adds 100 new acoustic-friendly songs in song batch 193 (song expansion 195): 1990s Eurodance, Latin freestyle, New jack swing, Yé-yé, and Sophisti-pop.
 // v473 adds a Chords in this song summary panel on the song page with chart order, play counts, library shape counts, tuning note, Show all and key-following chord names.
 // v474 adds 100 new acoustic-friendly songs in song batch 194 (song expansion 196): Brazilian pagode and samba, Russian estrada and pop, Bulgarian chalga, Serbian turbo-folk, and corridos tumbados.
-const CACHE_VERSION = 'loud-shell-v474';
+// v475 adds Songs within reach to the Songs page: songs one or two chords away from the saved known chords.
+const CACHE_VERSION = 'loud-shell-v475';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
