@@ -113,7 +113,8 @@
 // v453 improves the Practice history totals view in place: a This week block with total minutes and days practiced, a day-by-day list with songs, and the five most practiced songs, all read only from loud.practiceLog.v1.
 // v454 adds 100 new acoustic-friendly songs in song batch 184 (song expansion 186): Hawaiian slack-key and hapa-haole, gypsy jazz and manouche swing, sacred steel and gospel steel guitar, sea shanties and maritime folk, and Bollywood playback and filmi songs.
 // v455 adds a Barre chord strength page at #/learn/barre-strength with three short hand holds and a 20-second timer.
-const CACHE_VERSION = 'loud-shell-v455';
+// v456 adds 100 new acoustic-friendly songs in song batch 185 (song expansion 187): British skiffle and tea-chest folk, Mexican mariachi and ranchera, Colombian vallenato and accordion songs, Portuguese fado and Lisbon guitar songs, and Brazilian sertaneja and country duos.
+const CACHE_VERSION = 'loud-shell-v456';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -523,6 +524,8 @@ const APP_SHELL = [
   './js/song-expansion144-charts.js',
   './js/song-expansion145-defs.js',
   './js/song-expansion145-charts.js',
+  './js/song-expansion187-defs.js',
+  './js/song-expansion187-charts.js',
   './js/song-expansion186-defs.js',
   './js/song-expansion186-charts.js',
   './js/song-expansion185-defs.js',
