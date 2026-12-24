@@ -1,0 +1,113 @@
+name: Publish LOUD v459
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download and unpack v459
+        run: |
+          set -euo pipefail
+          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798093557.c2c1414bdf7c8e43/wfAqmrj3veiS/loud-v459.tar.gz" -o /tmp/loud-v459.tar.gz
+          test "$(wc -c < /tmp/loud-v459.tar.gz)" -eq 2278793
+          echo "5cd9136f1e3c1ac3f29a87e0b813ad25  /tmp/loud-v459.tar.gz" | md5sum -c -
+          test "$(tar -tzf /tmp/loud-v459.tar.gz | grep -v '/$' | wc -l)" -eq 573
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v459.tar.gz -C .
+          test ! -e .github
+          grep -qF "loud-shell-v459" sw.js
+          ! grep -qE "loud-shell-v45[0-8]" sw.js
+          grep -qF "./css/find-chord.css" sw.js
+          grep -qF "./js/chord-finder.js" sw.js
+          grep -qF "./js/views/find-chord.js" sw.js
+          grep -qF "find-chord.css" index.html
+          grep -qF "section === 'find-chord' || (section === 'learn' && parts[1] === 'find-chord')" js/app.js
+          grep -qF "renderFindChord(view)" js/app.js
+          grep -qF "data-learn-find-chord-link" js/views/learn.js
+          grep -qF "data-today-find-chord-link" js/views/today.js
+          grep -qF "Find a Chord by Shape" js/views/learn.js
+          grep -qF "Find a Chord by Shape" js/views/today.js
+          grep -qF 'href="#/learn/find-chord"' js/views/learn.js js/views/today.js
+          grep -qF '\/learn\/find-chord' 404.html
+          grep -qF '\/find-chord\/?$' 404.html
+          grep -qF "#/learn/find-chord" 404.html
+          grep -qF "#/find-chord" 404.html
+          grep -qF "findChordAlias" sw.js
+          grep -qF "No exact match. These fit the notes you tapped." js/chord-finder.js
+          grep -qF "No chord found. Try moving one finger or tapping Clear." js/chord-finder.js
+          ! grep -qE "localStorage|sessionStorage|setLeftHanded" js/chord-finder.js js/views/find-chord.js
+          ! grep -qiF "lyric" css/find-chord.css js/chord-finder.js js/views/find-chord.js
+          ! grep -qiE "\b(coins?|badges?|games?)\b" css/find-chord.css js/chord-finder.js js/views/find-chord.js
+          echo "65d585c1260b5a58d521701686af3eea  js/chord-library.js" | md5sum -c -
+          test "$(find . -path ./.git -prune -o -name README.md -prune -o -type f -print | wc -l)" -eq 573
+
+      - name: Check data and new page helpers
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import crypto from 'node:crypto';
+          import { SONGS } from './js/song-data.js';
+          import { FULL_CHARTS } from './js/song-full-charts.js';
+          import { CHORD_LIBRARY, CHORD_LIBRARY_STATS } from './js/chord-library.js';
+          import { artistKey } from './js/playlist.js';
+          import { FIND_CHORD_EXAMPLES, chordPageHref, chordStateFromFrets, emptyChordState, findChordMatches, stringOrderForHanded, toggleStringSetting } from './js/chord-finder.js';
+          if (SONGS.length !== 18886) throw new Error('songs ' + SONGS.length);
+          if (Object.keys(FULL_CHARTS).length !== 18886) throw new Error('charts ' + Object.keys(FULL_CHARTS).length);
+          const bands = new Set(SONGS.map((s) => artistKey(s.artist))).size;
+          if (bands !== 7783) throw new Error('bands ' + bands);
+          if (CHORD_LIBRARY.length !== 216 || CHORD_LIBRARY_STATS.shapes !== 779) throw new Error('chord library');
+          const chordMd5 = crypto.createHash('md5').update(fs.readFileSync('./js/chord-library.js')).digest('hex');
+          if (chordMd5 !== '65d585c1260b5a58d521701686af3eea') throw new Error('chord md5 ' + chordMd5);
+          const swSrc = fs.readFileSync('./sw.js', 'utf8');
+          if (!swSrc.includes("const CACHE_VERSION = 'loud-shell-v459';")) throw new Error('sw version');
+          if (/loud-shell-v45[0-8]/.test(swSrc)) throw new Error('old sw version');
+          const shellStart = swSrc.indexOf('const APP_SHELL = [');
+          const shellBlock = swSrc.slice(shellStart, swSrc.indexOf('];', shellStart));
+          const shell = [...shellBlock.matchAll(/'([^']+)'/g)].map((m) => m[1]);
+          if (shell.length !== 571 || new Set(shell).size !== 571) throw new Error('APP_SHELL ' + shell.length);
+          for (const entry of ['./css/find-chord.css', './js/chord-finder.js', './js/views/find-chord.js']) if (!shell.includes(entry)) throw new Error('APP_SHELL missing ' + entry);
+          for (const entry of shell) if (entry !== './' && !fs.existsSync('./' + entry.slice(2))) throw new Error('APP_SHELL missing ' + entry);
+          if (FIND_CHORD_EXAMPLES.length !== 4) throw new Error('example count');
+          for (const ex of FIND_CHORD_EXAMPLES) {
+            const res = findChordMatches(chordStateFromFrets(ex.frets));
+            if (res.status !== 'exact' || res.exact.length !== 1 || res.exact[0].chordId !== ex.chordId) throw new Error('example ' + ex.id);
+          }
+          if (findChordMatches(emptyChordState()).message !== 'Set at least 2 strings to find a chord.') throw new Error('empty hint');
+          let one = emptyChordState();
+          one = toggleStringSetting(one, 6, 2);
+          if (JSON.stringify(one) !== JSON.stringify([2, null, null, null, null, null])) throw new Error('toggle on');
+          if (JSON.stringify(toggleStringSetting(one, 6, 2)) !== JSON.stringify(emptyChordState())) throw new Error('toggle off');
+          const cRes = findChordMatches(chordStateFromFrets([-1, 3, 2, 0, 1, 0]));
+          if (cRes.status !== 'exact' || cRes.exact.length !== 1 || cRes.exact[0].chordId !== 'C:major' || cRes.exact[0].label !== 'Open') throw new Error('C exact');
+          const pg = findChordMatches(chordStateFromFrets([3, 2, 0, 0, null, null]));
+          if (pg.status !== 'closest' || pg.message !== 'No exact match. These fit the notes you tapped.' || pg.closestTotal !== 5) throw new Error('partial G closest ' + JSON.stringify({ status: pg.status, total: pg.closestTotal }));
+          if (!pg.closest.every((e) => e.missing === 1 || e.missing === 2)) throw new Error('closest missing range');
+          const pgb = findChordMatches(chordStateFromFrets([3, 2, 0, 0, null, 3]));
+          if (pgb.status !== 'closest' || pgb.closest.length !== 1 || pgb.closest[0].chordId !== 'G:major' || pgb.closest[0].missing !== 1) throw new Error('G missing B');
+          const none = findChordMatches(chordStateFromFrets([1, 1, null, null, null, null]));
+          if (none.status !== 'none' || none.message !== 'No chord found. Try moving one finger or tapping Clear.') throw new Error('no match');
+          if (chordPageHref({ id: 'Z:fake' }) !== '') throw new Error('missing chord page fallback');
+          if (JSON.stringify(stringOrderForHanded(false)) !== JSON.stringify([6, 5, 4, 3, 2, 1]) || JSON.stringify(stringOrderForHanded(true)) !== JSON.stringify([1, 2, 3, 4, 5, 6])) throw new Error('handed order');
+          if (fs.readFileSync('./js/views/find-chord.js', 'utf8').includes('stateForString')) throw new Error('stale view import');
+          if (!fs.readFileSync('./js/views/find-chord.js', 'utf8').includes('store.getLeftHanded()')) throw new Error('view left-handed read');
+          console.log('PAGE_DATA_OK', SONGS.length, bands, CHORD_LIBRARY.length, CHORD_LIBRARY_STATS.shapes, shell.length, FIND_CHORD_EXAMPLES.length, pg.closestTotal);
+          JS
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v459"
+          git push origin HEAD:main
