@@ -135,7 +135,8 @@
 // v475 adds Songs within reach to the Songs page: songs one or two chords away from the saved known chords.
 // v476 adds 100 new songs in song batch 195 (song expansion 197): Hungarian táncház and csárdás, Romanian manele, Israeli Mizrahi pop, Argentine chamamé, and Croatian klapa.
 // v477 adds a Songs with these chords panel on the song page: 0-extra matches first, then 1-extra matches with Needs labels, key-following, memory-only Show more.
-const CACHE_VERSION = 'loud-shell-v477';
+// v478 adds 100 new songs in song batch 196 (song expansion 198): five new folk and dance scenes with full 11-section charts.
+const CACHE_VERSION = 'loud-shell-v478';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -546,6 +547,8 @@ const APP_SHELL = [
   './js/song-expansion143-charts.js',
   './js/song-expansion144-defs.js',
   './js/song-expansion144-charts.js',
+  './js/song-expansion198-defs.js',
+  './js/song-expansion198-charts.js',
   './js/song-expansion197-defs.js',
   './js/song-expansion197-charts.js',
   './js/song-expansion145-defs.js',
