@@ -1,0 +1,100 @@
+name: Publish LOUD v448
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v448 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798071462.7ef828d0f595412f/wbAnmscv6AL4/loud-v448.tar.gz" -o /tmp/loud-v448.tar.gz
+          test "$(wc -c < /tmp/loud-v448.tar.gz)" -eq 2230714
+          echo "3a841cd0884b56f3546aec95897f4b7b  /tmp/loud-v448.tar.gz" | md5sum -c -
+          test "$(tar -tzf /tmp/loud-v448.tar.gz | grep -v '/$' | wc -l)" -eq 553
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/loud-v448.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f index.html
+          test -f 404.html
+          test -f js/song-expansion183-defs.js
+          test -f js/song-expansion183-charts.js
+          test -f js/song-catalog.js
+          test -f js/song-full-charts.js
+          test -f js/views/songs.js
+          grep -qF "loud-shell-v448" sw.js
+          ! grep -qF "loud-shell-v447" sw.js
+          grep -qF "'./js/song-expansion183-defs.js'" sw.js
+          grep -qF "'./js/song-expansion183-charts.js'" sw.js
+          grep -qF "EXPANSION183_DEFS" js/song-expansion183-defs.js
+          grep -qF "EXPANSION183_CHARTS" js/song-expansion183-charts.js
+          grep -qF "song-expansion183-defs.js" js/song-catalog.js
+          grep -qF "EXPANSION183_CHARTS" js/song-full-charts.js
+          grep -qF "EXPANSION183_DEFS" js/views/songs.js
+          grep -qF "Piedmont blues and acoustic fingerstyle blues" js/song-expansion183-defs.js
+          grep -qF "Memphis blues and jug band music" js/song-expansion183-defs.js
+          grep -qF "Bakersfield sound and California country" js/song-expansion183-defs.js
+          grep -qF "Easycore and melodic pop punk" js/song-expansion183-defs.js
+          grep -qF "Baroque pop and chamber pop" js/song-expansion183-defs.js
+          echo "65d585c1260b5a58d521701686af3eea  js/chord-library.js" | md5sum -c -
+          test "$(find . -path ./.git -prune -o -path ./.github -prune -o -name README.md -prune -o -type f -print | wc -l)" -eq 553
+
+      - name: Check page data
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import crypto from 'node:crypto';
+          import { SONGS } from './js/song-data.js';
+          import { FULL_CHARTS } from './js/song-full-charts.js';
+          import { CHORD_LIBRARY, CHORD_LIBRARY_STATS } from './js/chord-library.js';
+          import { artistKey } from './js/playlist.js';
+          import { EXPANSION183_DEFS } from './js/song-expansion183-defs.js';
+          if (SONGS.length !== 18386) throw new Error('songs ' + SONGS.length);
+          if (Object.keys(FULL_CHARTS).length !== 18386) throw new Error('full charts ' + Object.keys(FULL_CHARTS).length);
+          if (EXPANSION183_DEFS.length !== 100) throw new Error('new defs ' + EXPANSION183_DEFS.length);
+          if (CHORD_LIBRARY.length !== 216) throw new Error('chord library ' + CHORD_LIBRARY.length);
+          if (CHORD_LIBRARY_STATS.shapes !== 779) throw new Error('chord shapes ' + CHORD_LIBRARY_STATS.shapes);
+          const bands = new Set(SONGS.map((s) => artistKey(s.artist))).size;
+          if (bands !== 7533) throw new Error('bands ' + bands);
+          for (const def of EXPANSION183_DEFS) {
+            if (!SONGS.some((s) => s.id === def[0])) throw new Error('missing song ' + def[0]);
+            const chart = FULL_CHARTS[def[0]];
+            if (!chart || chart.sections.length !== 11) throw new Error('bad chart ' + def[0]);
+          }
+          const swSrc = fs.readFileSync('./sw.js', 'utf8');
+          if (!swSrc.includes("const CACHE_VERSION = 'loud-shell-v448';")) throw new Error('sw version');
+          if (swSrc.includes('loud-shell-v447')) throw new Error('old sw version');
+          const shellStart = swSrc.indexOf('const APP_SHELL = [');
+          const shellBlock = swSrc.slice(shellStart, swSrc.indexOf('];', shellStart));
+          const shell = [...shellBlock.matchAll(/'([^']+)'/g)].map((m) => m[1]);
+          if (shell.length !== 551) throw new Error('APP_SHELL entries ' + shell.length);
+          if (!shell.includes('./js/song-expansion183-defs.js')) throw new Error('new defs not in APP_SHELL');
+          if (!shell.includes('./js/song-expansion183-charts.js')) throw new Error('new charts not in APP_SHELL');
+          const chordMd5 = crypto.createHash('md5').update(fs.readFileSync('./js/chord-library.js')).digest('hex');
+          if (chordMd5 !== '65d585c1260b5a58d521701686af3eea') throw new Error('chord library md5 ' + chordMd5);
+          console.log('PAGE_DATA_OK', SONGS.length, bands, CHORD_LIBRARY.length, CHORD_LIBRARY_STATS.shapes, shell.length);
+          JS
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v448"
+          git push origin HEAD:main
