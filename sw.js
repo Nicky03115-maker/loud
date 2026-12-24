@@ -131,7 +131,8 @@
 // v471 improves the existing metronome page with a rhythm picker (quarter notes, eighth notes, eighth-note triplets) and a beat-1 accent toggle, saved in loud.metronome.v1.
 // v472 adds 100 new acoustic-friendly songs in song batch 193 (song expansion 195): 1990s Eurodance, Latin freestyle, New jack swing, Yé-yé, and Sophisti-pop.
 // v473 adds a Chords in this song summary panel on the song page with chart order, play counts, library shape counts, tuning note, Show all and key-following chord names.
-const CACHE_VERSION = 'loud-shell-v473';
+// v474 adds 100 new acoustic-friendly songs in song batch 194 (song expansion 196): Brazilian pagode and samba, Russian estrada and pop, Bulgarian chalga, Serbian turbo-folk, and corridos tumbados.
+const CACHE_VERSION = 'loud-shell-v474';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -544,6 +545,8 @@ const APP_SHELL = [
   './js/song-expansion144-charts.js',
   './js/song-expansion145-defs.js',
   './js/song-expansion145-charts.js',
+  './js/song-expansion196-defs.js',
+  './js/song-expansion196-charts.js',
   './js/song-expansion195-defs.js',
   './js/song-expansion195-charts.js',
   './js/song-expansion194-defs.js',
