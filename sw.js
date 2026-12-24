@@ -107,7 +107,8 @@
 // v447 adds an Easy version toggle on song pages: swaps hard chart chords to the easiest saved shape for that same chord from the chord library, marks them in the chart and saves per song in loud.songPractice.v1.
 // v448 adds 100 new acoustic-friendly songs in song batch 181 (song expansion 183): Piedmont blues, Memphis blues and jug band, Bakersfield sound, easycore and baroque pop.
 // v449 adds an Other tunings helper page at #/learn/tunings and #/tunings: one card per tuning in the song library, six string notes, change markers, safe tuning steps and song links.
-const CACHE_VERSION = 'loud-shell-v449';
+// v450 adds 100 new acoustic-friendly songs in song batch 182 (song expansion 184): Appalachian old-time and string band, American primitive and solo fingerstyle guitar, Cuban son and nueva trova, Andean folk and nueva canción, and Tex-Mex conjunto and tejano guitar.
+const CACHE_VERSION = 'loud-shell-v450';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -516,6 +517,8 @@ const APP_SHELL = [
   './js/song-expansion144-charts.js',
   './js/song-expansion145-defs.js',
   './js/song-expansion145-charts.js',
+  './js/song-expansion184-defs.js',
+  './js/song-expansion184-charts.js',
   './js/song-expansion183-defs.js',
   './js/song-expansion183-charts.js',
   './js/song-expansion180-defs.js',
