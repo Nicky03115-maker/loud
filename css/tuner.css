@@ -457,3 +457,192 @@ html[data-theme='contrast'] .tuner-card::before {
 html[data-theme='toxic'] .trainer-tools-copy span {
   color: var(--ink-soft);
 }
+
+/* Reference tones on the existing tuner: six buttons in one row. */
+.reference-notes-card {
+  padding: 16px 12px 14px;
+}
+
+.reference-notes-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.reference-notes-head > div {
+  min-width: 0;
+}
+
+.reference-notes-head .eyebrow {
+  margin: 0 0 3px;
+  color: var(--orange-hot);
+  font-size: 11px;
+}
+
+.reference-notes-head h2 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.reference-note-status {
+  flex: 0 1 auto;
+  margin: 2px 0 0;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card-2);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.reference-note-status.is-playing {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--orange-hot);
+}
+
+.reference-notes-line {
+  margin: 0 0 10px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.reference-notes-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(44px, 1fr));
+  gap: 4px;
+}
+
+.reference-note-btn {
+  min-width: 0;
+  min-height: 54px;
+  padding: 5px 2px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--card-2), var(--card));
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  line-height: 1.1;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.reference-note-hear {
+  color: var(--ink-soft);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.reference-note-label {
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.reference-note-name {
+  color: var(--ink-soft);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.reference-note-btn.is-playing {
+  border-color: var(--orange-hot);
+  background: linear-gradient(180deg, var(--accent-soft), var(--bg));
+  box-shadow: 0 0 0 2px var(--accent-line), 0 6px 16px var(--accent-glow);
+}
+
+.reference-note-btn.is-playing .reference-note-hear,
+.reference-note-btn.is-playing .reference-note-label,
+.reference-note-btn.is-playing .reference-note-name {
+  color: var(--orange-hot);
+}
+
+.reference-note-btn:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+html[data-theme='contrast'] .reference-note-btn {
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme='contrast'] .reference-note-btn.is-playing {
+  border-color: var(--orange);
+  background: #fdece7;
+  box-shadow: 0 0 0 2px var(--orange);
+}
+
+html[data-theme='contrast'] .reference-note-btn.is-playing .reference-note-hear,
+html[data-theme='contrast'] .reference-note-btn.is-playing .reference-note-label,
+html[data-theme='contrast'] .reference-note-btn.is-playing .reference-note-name {
+  color: var(--orange);
+}
+
+html[data-theme='contrast'] .reference-note-status {
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme='contrast'] .reference-note-status.is-playing {
+  border-color: var(--orange);
+  background: #fdece7;
+  color: var(--orange);
+}
+
+@media (max-width: 360px) {
+  .reference-notes-card {
+    padding: 14px 8px 12px;
+  }
+  .reference-notes-head {
+    gap: 6px;
+  }
+  .reference-notes-head h2 {
+    font-size: 21px;
+  }
+  .reference-note-status {
+    padding: 4px 7px;
+    font-size: 11px;
+  }
+  .reference-notes-line {
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+  .reference-notes-grid {
+    gap: 2px;
+  }
+  .reference-note-btn {
+    min-height: 52px;
+    padding: 4px 1px;
+    border-radius: 10px;
+  }
+  .reference-note-hear {
+    font-size: 7.5px;
+    letter-spacing: 0;
+  }
+  .reference-note-label {
+    font-size: 10px;
+  }
+  .reference-note-name {
+    font-size: 9px;
+  }
+}

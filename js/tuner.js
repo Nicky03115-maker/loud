@@ -3,7 +3,7 @@
 // A note must hold in tune for about 1.5 seconds to count. Then the reading
 // freezes for about 3 seconds so Nicky can see where it settled.
 
-import { detectPitch, getTuning, guidedStringsForTuning, createPitchTracker, createAutoTracker, nearestOpenString, frequencyToNote } from './tuner-engine.js';
+import { detectPitch, getTuning, guidedStringsForTuning, createPitchTracker, createAutoTracker, nearestOpenString, frequencyToNote, STANDARD_STRINGS } from './tuner-engine.js';
 import { store } from './store.js';
 import { icon } from './icons.js';
 import { playSuccess } from './sound.js';
@@ -125,31 +125,35 @@ export function tuningNotesHTML(tuning) {
   )).join('');
 }
 
-// Open strings in the order the tuner shows them for a left-handed player:
-// string 1 (thin high e) on the left, string 6 (low E) on the right.
-const REFERENCE_NOTES = [
-  { id: 'high-e', label: 'high e', number: 1, hz: 329.63, text: '329.63' },
-  { id: 'b', label: 'B', number: 2, hz: 246.94, text: '246.94' },
-  { id: 'g', label: 'G', number: 3, hz: 196, text: '196' },
-  { id: 'd', label: 'D', number: 4, hz: 146.83, text: '146.83' },
-  { id: 'a', label: 'A', number: 5, hz: 110, text: '110' },
-  { id: 'low-e', label: 'low E', number: 6, hz: 82.41, text: '82.41' }
-];
+// Standard open strings in the order the reference buttons show them:
+// low E, A, D, G, B, high E.
+const REFERENCE_NOTES = STANDARD_STRINGS.map((item) => ({
+  id: item.string === 6 ? 'low-e' : item.string === 1 ? 'high-e' : item.name.toLowerCase(),
+  label: item.string === 6 ? 'low E' : item.string === 1 ? 'high E' : item.name,
+  note: `${item.name}${item.octave}`,
+  number: item.string,
+  hz: item.frequency
+}));
 
 export function referenceNotesMarkup() {
   const buttons = REFERENCE_NOTES.map((note) => `
-    <button type="button" class="reference-note-btn" data-reference-note="${note.id}" data-ref-string="${note.number}" data-note="${esc(note.label)}" data-frequency="${note.hz}" aria-label="Play ${esc(note.label)}, ${note.text} hertz" aria-pressed="false">
-      <strong>${esc(note.label)}</strong>
-      <span>${note.text} Hz</span>
+    <button type="button" class="reference-note-btn" data-reference-note="${note.id}" data-ref-string="${note.number}" data-note="${esc(note.label)}" data-note-name="${esc(note.note)}" data-frequency="${note.hz}" aria-label="Hear the string: ${esc(note.label)}, ${esc(note.note)}" aria-pressed="false">
+      <span class="reference-note-hear" aria-hidden="true">Hear</span>
+      <strong class="reference-note-label">${esc(note.label)}</strong>
+      <span class="reference-note-name">${esc(note.note)}</span>
     </button>`).join('');
 
   return `
       <section class="sheet reference-notes-card" data-reference-notes aria-labelledby="reference-notes-title">
         <div class="section-head reference-notes-head">
-          <h2 id="reference-notes-title">Reference notes</h2>
+          <div>
+            <p class="eyebrow">Tune by ear</p>
+            <h2 id="reference-notes-title">Hear the string</h2>
+          </div>
+          <p class="reference-note-status" data-reference-status role="status" aria-live="polite">Ready</p>
         </div>
-        <p class="reference-notes-line">Tap a string to hear it, then match it with your tuner.</p>
-        <div class="reference-notes-grid" role="group" aria-label="Open string reference notes">${buttons}
+        <p class="reference-notes-line">Tune the string until it matches the tone.</p>
+        <div class="reference-notes-grid" role="group" aria-label="Hear the string">${buttons}
         </div>
       </section>`;
 }
@@ -157,7 +161,13 @@ export function referenceNotesMarkup() {
 export function createReferenceNotes(root) {
   if (!root) return { destroy() {} };
   const buttons = Array.from(root.querySelectorAll('[data-reference-note]'));
+  const statusEl = root.querySelector('[data-reference-status]');
   let active = null;
+
+  function setStatus(text) {
+    if (statusEl) statusEl.textContent = text;
+    if (statusEl) statusEl.classList.toggle('is-playing', text !== 'Ready');
+  }
 
   function clearButton(button) {
     if (!button) return;
@@ -174,36 +184,44 @@ export function createReferenceNotes(root) {
     }
   }
 
-  // Fade the current note out before stopping it so there is no click or pop.
-  function stopActive(fade = 0.05) {
+  // Stop the one active tone before any other tone can start.
+  function stopActive() {
     if (!active) return;
     const entry = active;
     active = null;
     clearButton(entry.button);
+    setStatus('Ready');
     const now = typeof entry.ctx.currentTime === 'number' ? entry.ctx.currentTime : 0;
     try {
       const gainParam = entry.gain.gain;
-      if (typeof gainParam.cancelAndHoldAtTime === 'function') gainParam.cancelAndHoldAtTime(now);
-      else gainParam.cancelScheduledValues(now);
-      const level = Math.max(Number(gainParam.value) || 0, 0.0001);
-      gainParam.setValueAtTime(level, now);
-      gainParam.exponentialRampToValueAtTime(0.0001, now + fade);
+      if (typeof gainParam.cancelScheduledValues === 'function') gainParam.cancelScheduledValues(now);
+      gainParam.setValueAtTime(0.0001, now);
     } catch { /* stop below is enough */ }
-    try { entry.osc.stop(now + fade + 0.02); } catch { try { entry.osc.stop(); } catch { /* already stopped */ } }
-    entry.osc.addEventListener('ended', () => disconnect(entry), { once: true });
+    try { entry.osc.stop(now); } catch { try { entry.osc.stop(); } catch { /* already stopped */ } }
+    disconnect(entry);
   }
 
   function play(button) {
-    const frequency = Number(button.dataset.frequency);
-    if (!Number.isFinite(frequency) || frequency <= 0) return;
+    // Tapping the same button again stops it.
+    if (active && active.button === button) {
+      stopActive();
+      return;
+    }
 
-    // Always stop the last reference note before starting the new one.
-    stopActive(0.05);
+    // Only one tone plays at a time.
+    if (active) stopActive();
+
+    const frequency = Number(button.dataset.frequency);
+    const label = button.dataset.note || 'string';
+    if (!Number.isFinite(frequency) || frequency <= 0) return;
 
     // Called inside the tap so iPhone Safari unlocks audio on the first press.
     const ctx = primeAudio();
     if (!ctx || typeof ctx.createOscillator !== 'function' || typeof ctx.createGain !== 'function') return;
 
+    let osc = null;
+    let gain = null;
+    let filter = null;
     try {
       if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
         const resumed = ctx.resume();
@@ -211,27 +229,24 @@ export function createReferenceNotes(root) {
       }
 
       const now = typeof ctx.currentTime === 'number' ? ctx.currentTime : 0;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      let filter = null;
+      osc = ctx.createOscillator();
+      gain = ctx.createGain();
       if (typeof ctx.createBiquadFilter === 'function') {
         filter = ctx.createBiquadFilter();
         filter.type = 'lowpass';
         filter.frequency.setValueAtTime(Math.max(900, Math.min(3200, frequency * 8)), now);
-        filter.Q.setValueAtTime(0.7, now);
+        if (filter.Q && typeof filter.Q.setValueAtTime === 'function') filter.Q.setValueAtTime(0.7, now);
       }
 
       osc.type = 'triangle';
       osc.frequency.value = frequency;
       osc.frequency.setValueAtTime(frequency, now);
 
-      const attack = 0.025;
-      const duration = 2.5;
+      // Short fade in, then a steady level until the tone is stopped.
+      const attack = 0.03;
       gain.gain.cancelScheduledValues(now);
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.24, now + attack);
-      gain.gain.exponentialRampToValueAtTime(0.16, now + attack + 0.18);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      gain.gain.exponentialRampToValueAtTime(0.18, now + attack);
 
       osc.connect(gain);
       if (filter) {
@@ -242,20 +257,26 @@ export function createReferenceNotes(root) {
       }
 
       osc.start(now);
-      osc.stop(now + duration + 0.08);
 
       const entry = { ctx, osc, gain, filter, button };
       active = entry;
       button.classList.add('is-playing');
       button.setAttribute('aria-pressed', 'true');
+      setStatus(`Playing ${label}`);
       osc.addEventListener('ended', () => {
         if (active === entry) {
           active = null;
           clearButton(button);
+          setStatus('Ready');
         }
         disconnect(entry);
       }, { once: true });
-    } catch { /* no audio available; leave the tuner untouched */ }
+    } catch {
+      if (osc) { try { osc.disconnect(); } catch { /* already gone */ } }
+      if (gain) { try { gain.disconnect(); } catch { /* already gone */ } }
+      if (filter) { try { filter.disconnect(); } catch { /* already gone */ } }
+      setStatus('Ready');
+    }
   }
 
   function onClick(event) {
@@ -264,13 +285,28 @@ export function createReferenceNotes(root) {
     play(button);
   }
 
+  function stopOnHide() {
+    if (document.hidden) stopActive();
+  }
+
+  function stopOnLeave() {
+    stopActive();
+  }
+
   root.addEventListener('click', onClick);
+  document.addEventListener('visibilitychange', stopOnHide);
+  window.addEventListener('pagehide', stopOnLeave);
+  window.addEventListener('beforeunload', stopOnLeave);
 
   return {
     destroy() {
+      stopActive();
       root.removeEventListener('click', onClick);
-      stopActive(0.03);
+      document.removeEventListener('visibilitychange', stopOnHide);
+      window.removeEventListener('pagehide', stopOnLeave);
+      window.removeEventListener('beforeunload', stopOnLeave);
       buttons.forEach(clearButton);
+      setStatus('Ready');
     }
   };
 }

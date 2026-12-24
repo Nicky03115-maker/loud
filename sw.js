@@ -124,7 +124,8 @@
 // v464 adds 100 new acoustic-friendly songs in song batch 189 (song expansion 191): Persian pop, Thai mor lam and luk thung, Turkish pop, Greek pop, and Egyptian pop.
 // v465 adds a quiet note-name quiz to the Fretboard Note Map at #/learn/notes: one lit spot on frets 0 to 5, twelve answer buttons, a score line, a Stop button and memory-only state.
 // v466 adds 100 new acoustic-friendly songs in song batch 190 (song expansion 192): 1960s girl groups, Philadelphia soul, Nashville Sound and countrypolitan, Polish disco polo, and Swedish dansband.
-const CACHE_VERSION = 'loud-shell-v466';
+// v467 adds six reference tones to the existing tuner at #/tools/tuner: Hear low E, A, D, G, B and high E with a steady tone, one-at-a-time playback and a status line.
+const CACHE_VERSION = 'loud-shell-v467';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
