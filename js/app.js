@@ -127,6 +127,9 @@ function parseRoute() {
   if (section === 'capo' || (section === 'learn' && parts[1] === 'capo')) {
     return { name: 'capo', tab: 'learn' };
   }
+  if (section === 'barre-strength' || (section === 'learn' && parts[1] === 'barre-strength')) {
+    return { name: 'barreStrength', tab: 'learn' };
+  }
   if (section === 'barre-help' || (section === 'learn' && parts[1] === 'barre-help')) {
     return { name: 'barreHelp', tab: 'learn' };
   }
@@ -311,6 +314,11 @@ async function renderRoute() {
     if (stale()) return;
     renderCapo(view);
     title = 'Capo Helper';
+  } else if (route.name === 'barreStrength') {
+    const [{ renderBarreStrength }] = await loadRoute('./views/barre-strength.js');
+    if (stale()) return;
+    assignedCleanup = renderBarreStrength(view);
+    title = 'Barre chord strength';
   } else if (route.name === 'barreHelp') {
     const [{ renderBarreHelp }] = await loadRoute('./views/barre-help.js');
     if (stale()) return;
@@ -495,6 +503,7 @@ async function renderRoute() {
     || route.name === 'band'
     || route.name === 'learn'
     || route.name === 'beginnerPath'
+    || route.name === 'barreStrength'
     || route.name === 'barreHelp'
     || route.name === 'tunings'
     || route.name === 'notesMap'

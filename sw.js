@@ -112,7 +112,8 @@
 // v452 adds 100 new acoustic-friendly songs in song batch 183 (song expansion 185): doo-wop and early R&B vocal groups, klezmer and Yiddish dance music, rebetiko and Greek urban blues, dangdut and Indonesian dance music, and enka and Japanese ballads.
 // v453 improves the Practice history totals view in place: a This week block with total minutes and days practiced, a day-by-day list with songs, and the five most practiced songs, all read only from loud.practiceLog.v1.
 // v454 adds 100 new acoustic-friendly songs in song batch 184 (song expansion 186): Hawaiian slack-key and hapa-haole, gypsy jazz and manouche swing, sacred steel and gospel steel guitar, sea shanties and maritime folk, and Bollywood playback and filmi songs.
-const CACHE_VERSION = 'loud-shell-v454';
+// v455 adds a Barre chord strength page at #/learn/barre-strength with three short hand holds and a 20-second timer.
+const CACHE_VERSION = 'loud-shell-v455';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -154,6 +155,7 @@ const APP_SHELL = [
   './css/common-chord-changes.css',
   './css/capo-helper.css',
   './css/barre-helper.css',
+  './css/barre-strength.css',
   './css/notes-map.css',
   './css/strum-trainer.css',
   './css/progression-builder.css',
@@ -632,6 +634,7 @@ const APP_SHELL = [
   './js/views/common-chord-changes.js',
   './js/views/capo.js',
   './js/views/barre-help.js',
+  './js/views/barre-strength.js',
   './js/views/notes-map.js',
   './js/views/chord-quiz.js',
   './js/views/fretboard.js',

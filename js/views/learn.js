@@ -413,6 +413,15 @@ export function renderLearn(view) {
       <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
     </a>
 
+    <a class="trainer-tools-link barre-strength-link" href="#/learn/barre-strength" data-learn-barre-strength-link>
+      <span class="trainer-tools-icon" aria-hidden="true">${icon('clock')}</span>
+      <span class="trainer-tools-copy">
+        <strong>Barre Chord Strength</strong>
+        <span>Three short holds with a 20-second timer. Build hand strength for a barre chord.</span>
+      </span>
+      <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+
     <a class="trainer-tools-link notes-map-link" href="#/learn/notes" data-learn-notes-link>
       <span class="trainer-tools-icon" aria-hidden="true">${icon('grid')}</span>
       <span class="trainer-tools-copy">

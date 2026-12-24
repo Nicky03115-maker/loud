@@ -67,6 +67,16 @@
         location.replace((match[1] || '') + '/#/tunings');
         return;
       }
+      match = path.match(/^(.*)\/learn\/barre-strength\/?$/);
+      if (match) {
+        location.replace((match[1] || '') + '/#/learn/barre-strength');
+        return;
+      }
+      match = path.match(/^(.*)\/barre-strength\/?$/);
+      if (match) {
+        location.replace((match[1] || '') + '/#/barre-strength');
+        return;
+      }
       var base = /^\/loud(\/|$)/.test(path) ? '/loud/' : '/';
       location.replace(base + '#/learn');
     })();

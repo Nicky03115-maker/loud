@@ -1067,6 +1067,15 @@ export function renderToday(view) {
       <span class="today-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
     </a>
 
+    <a class="sheet today-finder-card today-barre-strength-card" href="#/learn/barre-strength" data-today-barre-strength-link>
+      <span class="today-finder-icon" aria-hidden="true">${icon('clock')}</span>
+      <span class="today-finder-copy">
+        <strong>Barre Chord Strength</strong>
+        <small>Three short hand holds with a 20-second timer. Build strength for a barre chord.</small>
+      </span>
+      <span class="today-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+
     <a class="sheet today-finder-card today-notes-card" href="#/learn/notes" data-today-notes-link>
       <span class="today-finder-icon" aria-hidden="true">${icon('grid')}</span>
       <span class="today-finder-copy">
