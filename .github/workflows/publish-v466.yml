@@ -1,0 +1,118 @@
+name: Publish LOUD v466
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download and publish v466
+        run: |
+          set -euo pipefail
+          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798108506.4e2b86415bf2e0ea/wlAxmWrIuIOF/v466.tar.gz" -o /tmp/v466.tar.gz
+          test "$(wc -c < /tmp/v466.tar.gz)" -eq 2307779
+          echo "44aa853e17f800b0c704d50ae097c887  /tmp/v466.tar.gz" | md5sum -c -
+          test "$(tar -tzf /tmp/v466.tar.gz | grep -v '/$' | wc -l)" -eq 583
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/v466.tar.gz -C .
+          test ! -e .github
+          grep -qF "const CACHE_VERSION = 'loud-shell-v466';" sw.js
+          ! grep -qF "loud-shell-v465" sw.js
+          grep -qF "./js/song-expansion192-defs.js" sw.js
+          grep -qF "./js/song-expansion192-charts.js" sw.js
+          grep -qF "./js/song-expansion191-defs.js" sw.js
+          grep -qF "./css/notes-map.css" sw.js
+          grep -qF "./js/views/notes-map.js" sw.js
+          grep -qF "import { EXPANSION192_DEFS, EXPANSION192_KEYS } from './song-expansion192-defs.js';" js/song-catalog.js
+          grep -qF "DEFS.push(...EXPANSION192_DEFS);" js/song-catalog.js
+          grep -qF "EXPANSION192_KEYS[def[0]] || EXPANSION191_KEYS[def[0]]" js/song-catalog.js
+          grep -qF "import { EXPANSION192_CHARTS } from './song-expansion192-charts.js';" js/song-full-charts.js
+          grep -qF "Object.assign(FULL_CHARTS, EXPANSION192_CHARTS);" js/song-full-charts.js
+          grep -qF "import { EXPANSION192_DEFS } from '../song-expansion192-defs.js';" js/views/songs.js
+          grep -qF "EXPANSION192_DEFS," js/views/songs.js
+          ! grep -qiF "lyric" js/song-expansion192-defs.js js/song-expansion192-charts.js
+          ! grep -qiE "\b(coins?|badges?|games?)\b" js/song-expansion192-defs.js js/song-expansion192-charts.js
+          ! grep -qE "localStorage|sessionStorage" js/song-expansion192-defs.js js/song-expansion192-charts.js
+          echo "65d585c1260b5a58d521701686af3eea  js/chord-library.js" | md5sum -c -
+          test "$(find . -path ./.git -prune -o -name README.md -prune -o -type f -print | wc -l)" -eq 583
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import { SONGS } from './js/song-data.js';
+          import { FULL_CHARTS } from './js/song-full-charts.js';
+          import { CHORD_LIBRARY, CHORD_LIBRARY_STATS } from './js/chord-library.js';
+          import { EXPANSION192_DEFS, EXPANSION192_KEYS, EXPANSION192_LANES, EXPANSION192_PATTERNS } from './js/song-expansion192-defs.js';
+          import { EXPANSION192_CHARTS } from './js/song-expansion192-charts.js';
+          import { artistKey } from './js/playlist.js';
+          if (SONGS.length !== 19286 || Object.keys(FULL_CHARTS).length !== 19286) throw new Error('songs/charts');
+          const bands = new Set(SONGS.map((s) => artistKey(s.artist))).size;
+          if (bands !== 7983) throw new Error('bands');
+          if (CHORD_LIBRARY.length !== 216 || CHORD_LIBRARY_STATS.shapes !== 779) throw new Error('chords');
+          if (EXPANSION192_DEFS.length !== 100 || Object.keys(EXPANSION192_KEYS).length !== 100 || Object.keys(EXPANSION192_CHARTS).length !== 100) throw new Error('new counts');
+          if (EXPANSION192_LANES.length !== 5 || Object.keys(EXPANSION192_PATTERNS).length !== 25) throw new Error('lanes/patterns');
+          const wantNames = ['1960s girl groups', 'Philadelphia soul', 'Nashville Sound and countrypolitan', 'Polish disco polo', 'Swedish dansband'];
+          if (JSON.stringify(EXPANSION192_LANES.map((l) => l.name)) !== JSON.stringify(wantNames)) throw new Error('lane names');
+          if (JSON.stringify(EXPANSION192_LANES.map((l) => l.code)) !== JSON.stringify(['GGR', 'PSL', 'NSC', 'DPL', 'SWD'])) throw new Error('lane codes');
+          const lib = new Set(CHORD_LIBRARY.map((c) => c.name));
+          const per = Object.fromEntries(EXPANSION192_LANES.map((l) => [l.code, { acts: new Set(), songs: 0 }]));
+          const actCounts = new Map();
+          for (const d of EXPANSION192_DEFS) {
+            const id = d[0];
+            if (d[3] !== 'standard') throw new Error('tuning ' + id);
+            const code = String(d[10].pattern).split('_')[0];
+            per[code].acts.add(d[2]); per[code].songs += 1;
+            actCounts.set(artistKey(d[2]), (actCounts.get(artistKey(d[2])) || 0) + 1);
+            const chart = EXPANSION192_CHARTS[id];
+            if (!chart || chart.sections.length !== 11) throw new Error('sections ' + id);
+            if (chart.lyrics || chart.lyric) throw new Error('lyric field ' + id);
+            if (!chart.note || !/Standard tuning/i.test(chart.note)) throw new Error('note ' + id);
+            for (const sec of chart.sections) for (const bar of sec.bars) for (const chord of bar) if (!lib.has(chord)) throw new Error('bad chord ' + id + ' ' + chord);
+          }
+          for (const [code, info] of Object.entries(per)) if (info.acts.size !== 10 || info.songs !== 20) throw new Error('lane size ' + code);
+          if (actCounts.size !== 50 || [...actCounts.values()].some((n) => n !== 2)) throw new Error('acts');
+          const normTitle = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ' ').trim();
+          const normAct = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/^the\s+/, '').replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ' ').trim();
+          const newIds = new Set(EXPANSION192_DEFS.map((d) => d[0]));
+          const oldSongs = SONGS.filter((s) => !newIds.has(s.id));
+          if (oldSongs.length !== 19186) throw new Error('old songs');
+          const oldActs = new Set(oldSongs.map((s) => normAct(s.artist)));
+          const oldActKeys = new Set(oldSongs.map((s) => artistKey(s.artist)));
+          const oldTitles = new Set(oldSongs.map((s) => normTitle(s.title)));
+          const oldPairs = new Set(oldSongs.map((s) => normAct(s.artist) + '::' + normTitle(s.title)));
+          const oldIds = new Set(oldSongs.map((s) => s.id));
+          const rows = EXPANSION192_DEFS.map((d) => ({ id: d[0], title: d[1], artist: d[2] }));
+          const dup = {
+            existingActs: rows.filter((r) => oldActs.has(normAct(r.artist)) || oldActKeys.has(artistKey(r.artist))).length,
+            existingTitleArtistPairs: rows.filter((r) => oldPairs.has(normAct(r.artist) + '::' + normTitle(r.title))).length,
+            existingTitles: rows.filter((r) => oldTitles.has(normTitle(r.title))).length,
+            existingIds: rows.filter((r) => oldIds.has(r.id)).length,
+            dupTitles: rows.filter((r, i) => rows.findIndex((x) => normTitle(x.title) === normTitle(r.title)) !== i).length,
+            dupPairs: rows.filter((r, i) => rows.findIndex((x) => normAct(x.artist) + '::' + normTitle(x.title) === normAct(r.artist) + '::' + normTitle(r.title)) !== i).length,
+            dupIds: rows.filter((r, i) => rows.findIndex((x) => x.id === r.id) !== i).length
+          };
+          for (const [k, v] of Object.entries(dup)) if (v !== 0) throw new Error(k + ' = ' + v);
+          const sw = fs.readFileSync('./sw.js', 'utf8');
+          if (!sw.includes("const CACHE_VERSION = 'loud-shell-v466';") || sw.includes('loud-shell-v465')) throw new Error('sw version');
+          const start = sw.indexOf('const APP_SHELL = [');
+          const shell = [...sw.slice(start, sw.indexOf('];', start)).matchAll(/'([^']+)'/g)].map((m) => m[1]);
+          if (shell.length !== 581 || new Set(shell).size !== 581) throw new Error('shell ' + shell.length);
+          for (const entry of ['./js/song-expansion192-defs.js', './js/song-expansion192-charts.js', './js/views/notes-map.js', './css/notes-map.css']) if (!shell.includes(entry)) throw new Error('shell missing ' + entry);
+          if (!fs.existsSync('./js/views/notes-map.js') || !fs.existsSync('./css/notes-map.css')) throw new Error('notes files');
+          console.log('V466_OK', SONGS.length, bands, CHORD_LIBRARY.length, CHORD_LIBRARY_STATS.shapes, shell.length, EXPANSION192_DEFS.length, EXPANSION192_LANES.map((l) => l.code).join(','));
+          JS
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v466"
+          git push origin HEAD:main
