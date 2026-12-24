@@ -102,7 +102,8 @@ function rowMarkup(song, index, total) {
   const keyLabel = song.key || 'Key not noted';
   const title = esc(song.title);
   const chordCount = chordCountFor(song);
-  return `<li class="setlist-row" data-setlist-row="${esc(song.id)}">
+  return `<li class="setlist-row" data-setlist-row="${esc(song.id)}" data-setlist-position="${index + 1}">
+    <span class="setlist-number" data-setlist-number="${index + 1}" aria-hidden="true">${index + 1}</span>
     <div class="setlist-copy">
       <a class="setlist-title" href="#/songs/${encodeURIComponent(song.id)}">${title}</a>
       <span class="setlist-artist">${esc(song.artist)}</span>
@@ -113,8 +114,8 @@ function rowMarkup(song, index, total) {
       </span>
     </div>
     <div class="setlist-row-actions">
-      <button type="button" class="setlist-icon-btn" data-setlist-up="${esc(song.id)}" aria-label="Move ${title} up" title="Move up"${index === 0 ? ' disabled' : ''}><span aria-hidden="true">&#8593;</span><span>Up</span></button>
-      <button type="button" class="setlist-icon-btn" data-setlist-down="${esc(song.id)}" aria-label="Move ${title} down" title="Move down"${index === total - 1 ? ' disabled' : ''}><span aria-hidden="true">&#8595;</span><span>Down</span></button>
+      <button type="button" class="setlist-icon-btn" data-setlist-up="${esc(song.id)}" aria-label="Move ${title} up" title="Move up"${index === 0 ? ' disabled' : ''}>Move up</button>
+      <button type="button" class="setlist-icon-btn" data-setlist-down="${esc(song.id)}" aria-label="Move ${title} down" title="Move down"${index === total - 1 ? ' disabled' : ''}>Move down</button>
       <button type="button" class="setlist-remove-btn" data-setlist-remove="${esc(song.id)}" aria-label="Remove ${title} from your setlist">Remove</button>
     </div>
   </li>`;
@@ -271,19 +272,23 @@ export function renderSetlist(view) {
     }
     const up = event.target.closest('[data-setlist-up]');
     if (up) {
+      if (up.disabled) return;
       const id = up.dataset.setlistUp;
       if (store.moveSetlistSong(id, -1)) {
-        setMessage(`Moved ${titleOf(id)} up.`);
+        const position = store.getSetlist().songs.indexOf(id) + 1;
         refresh();
+        setMessage(`Moved to ${position}`);
       }
       return;
     }
     const down = event.target.closest('[data-setlist-down]');
     if (down) {
+      if (down.disabled) return;
       const id = down.dataset.setlistDown;
       if (store.moveSetlistSong(id, 1)) {
-        setMessage(`Moved ${titleOf(id)} down.`);
+        const position = store.getSetlist().songs.indexOf(id) + 1;
         refresh();
+        setMessage(`Moved to ${position}`);
       }
       return;
     }
@@ -365,6 +370,7 @@ export function renderSetlist(view) {
 
   return () => {
     cleanupSetlistPrint();
+    if (statusEl) statusEl.textContent = '';
     view.removeEventListener('click', onClick);
     if (searchInput) searchInput.removeEventListener('input', onSearch);
     if (nameInput) {

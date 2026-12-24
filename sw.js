@@ -126,7 +126,8 @@
 // v466 adds 100 new acoustic-friendly songs in song batch 190 (song expansion 192): 1960s girl groups, Philadelphia soul, Nashville Sound and countrypolitan, Polish disco polo, and Swedish dansband.
 // v467 adds six reference tones to the existing tuner at #/tools/tuner: Hear low E, A, D, G, B and high E with a steady tone, one-at-a-time playback and a status line.
 // v468 adds 100 new acoustic-friendly songs in song batch 191 (song expansion 193): Madchester and baggy, Northern soul, Trip-hop and Bristol sound, Acid jazz and rare groove, and Italo disco and Euro disco.
-const CACHE_VERSION = 'loud-shell-v468';
+// v469 improves the existing setlist page in place: Move up and Move down buttons (44px) on every song, visible step numbers, a Moved to N status line, saved order in loud.setlist.v1, and the runner and print sheet follow the new order.
+const CACHE_VERSION = 'loud-shell-v469';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
