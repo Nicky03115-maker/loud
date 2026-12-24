@@ -1451,6 +1451,46 @@
   cursor: pointer;
 }
 
+.tool-panel .metro-card .metro-rhythm-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+.tool-panel .metro-card .metro-rhythm-group {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tool-panel .metro-card .metro-rhythm-btn {
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card-2);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.tool-panel .metro-card .metro-rhythm-btn.is-active {
+  background: var(--orange);
+  border-color: transparent;
+  color: var(--accent-ink, #1b0a02);
+}
+
 .tool-panel .metro-card .metro-sig-row {
   display: flex;
   flex-wrap: wrap;
@@ -1486,6 +1526,7 @@
 }
 
 .tool-panel .metro-card .metro-sig-btn:focus-visible,
+.tool-panel .metro-card .metro-rhythm-btn:focus-visible,
 .tool-panel .metro-card .tap-pad:focus-visible,
 .tool-panel .metro-card .tap-reset:focus-visible,
 .tool-panel .metro-card .round-btn:focus-visible {

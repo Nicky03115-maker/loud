@@ -236,6 +236,11 @@ function metronomeMarkup(settings = {}) {
     [3, '3/4'],
     [6, '6/8']
   ];
+  const rhythmChoices = [
+    ['quarter', 'Quarter notes'],
+    ['eighth', 'Eighth notes'],
+    ['triplet', 'Eighth-note triplets']
+  ];
   const rawBpm = Number(saved.bpm);
   const bpm = Number.isFinite(rawBpm) ? Math.min(220, Math.max(40, Math.round(rawBpm))) : 100;
   const safeSignature = beatChoices.some(([, sig]) => sig === saved.timeSignature) ? saved.timeSignature : '4/4';
@@ -244,7 +249,9 @@ function metronomeMarkup(settings = {}) {
     ? savedBeats
     : safeSignature === '6/8' ? 6 : safeSignature === '3/4' ? 3 : 4;
   const accentOn = saved.accentFirstBeat !== false;
-  const subdivisionOn = saved.subdivision === true;
+  const rhythm = saved.rhythm === 'quarter' || saved.rhythm === 'eighth' || saved.rhythm === 'triplet'
+    ? saved.rhythm
+    : saved.subdivision === true ? 'eighth' : 'quarter';
   const rawVolume = Number(saved.volume);
   const volume = Number.isFinite(rawVolume) ? Math.min(100, Math.max(0, Math.round(rawVolume))) : 100;
   const dots = Array.from({ length: beatCount }, (_, index) => (
@@ -293,6 +300,12 @@ function metronomeMarkup(settings = {}) {
             <button type="button" class="tap-reset" data-tap-reset>Reset taps</button>
           </div>
         </div>
+        <div class="metro-rhythm-row">
+          <span class="eyebrow" id="metro-rhythm-label">Rhythm</span>
+          <div class="metro-rhythm-group" role="group" aria-labelledby="metro-rhythm-label" data-metro-rhythm-group>
+            ${rhythmChoices.map(([id, label]) => `<button type="button" class="metro-rhythm-btn${id === rhythm ? ' is-active' : ''}" data-metro-rhythm="${id}" aria-pressed="${id === rhythm ? 'true' : 'false'}">${label}</button>`).join('')}
+          </div>
+        </div>
         <div class="metro-sig-row">
           <span class="eyebrow" id="metro-sig-label">Beats per bar</span>
           <div class="metro-sig-group" role="group" aria-labelledby="metro-sig-label" data-metro-sig-group>
@@ -303,19 +316,10 @@ function metronomeMarkup(settings = {}) {
           <label class="switch-row metro-option-row">
             <span class="metro-option-copy">
               <span class="metro-option-title">Accent the first beat</span>
-              <span class="metro-option-note">Beat 1 plays a higher click.</span>
+              <span class="metro-option-note">Beat 1 is louder and higher. Other clicks stay even.</span>
             </span>
             <span class="metro-option-state" data-metro-accent-state>${accentOn ? 'On' : 'Off'}</span>
             <input type="checkbox" data-metro-accent aria-label="Accent the first beat"${accentOn ? ' checked' : ''}>
-            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
-          </label>
-          <label class="switch-row metro-option-row">
-            <span class="metro-option-copy">
-              <span class="metro-option-title">Eighth notes</span>
-              <span class="metro-option-note">A quieter click between the beats.</span>
-            </span>
-            <span class="metro-option-state" data-metro-subdivision-state>${subdivisionOn ? 'On' : 'Off'}</span>
-            <input type="checkbox" data-metro-subdivision aria-label="Eighth notes"${subdivisionOn ? ' checked' : ''}>
             <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
           </label>
           <label class="metro-volume-row">
@@ -2365,6 +2369,7 @@ export function renderTools(view, tool) {
       signature: metroSettings.timeSignature,
       beatsPerBar: metroSettings.beatsPerBar,
       accentFirstBeat: metroSettings.accentFirstBeat,
+      rhythm: metroSettings.rhythm,
       subdivision: metroSettings.subdivision,
       volume: metroSettings.volume,
       onChange: (bpm) => {
@@ -2378,8 +2383,8 @@ export function renderTools(view, tool) {
       onAccentChange: (on) => {
         store.setMetronomeAccent(on);
       },
-      onSubdivisionChange: (on) => {
-        store.setMetronomeSubdivision(on);
+      onRhythmChange: (rhythm) => {
+        store.setMetronomeRhythm(rhythm);
       },
       onVolumeChange: (volume) => {
         store.setMetronomeVolume(volume);

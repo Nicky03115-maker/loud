@@ -161,6 +161,13 @@ function cleanMetronomeSubdivision(value) {
   return value === true;
 }
 
+function cleanMetronomeRhythm(value, legacySubdivision = false) {
+  if (value === 'quarter' || value === 'eighth' || value === 'triplet') return value;
+  if (value === 'eighth-notes') return 'eighth';
+  if (value === 'eighth-note-triplets' || value === 'triplets') return 'triplet';
+  return legacySubdivision === true ? 'eighth' : 'quarter';
+}
+
 function cleanMetronomeVolume(value) {
   if (value === null || value === undefined || value === '') return 100;
   const number = Number(value);
@@ -199,12 +206,14 @@ function readMetronomeSettings() {
   const rawAccent = source.accentFirstBeat !== undefined ? source.accentFirstBeat : source.accent;
   const progression = cleanProgressionTrainer(source.progression);
   const strumPattern = cleanStrumPattern(source.strumPattern);
+  const rhythm = cleanMetronomeRhythm(source.rhythm, source.subdivision === true);
   const settings = {
     bpm,
     timeSignature: metronomeSignatureForBeats(beatsPerBar),
     beatsPerBar,
     accentFirstBeat: cleanMetronomeAccent(rawAccent),
-    subdivision: cleanMetronomeSubdivision(source.subdivision),
+    subdivision: rhythm !== 'quarter',
+    rhythm,
     volume: cleanMetronomeVolume(source.volume)
   };
   if (progression) settings.progression = progression;
@@ -220,12 +229,14 @@ function writeMetronomeSettings(settings) {
   const rawAccent = source.accentFirstBeat !== undefined ? source.accentFirstBeat : source.accent;
   const progression = cleanProgressionTrainer(source.progression);
   const strumPattern = cleanStrumPattern(source.strumPattern);
+  const rhythm = cleanMetronomeRhythm(source.rhythm, source.subdivision === true);
   const payload = {
     bpm,
     timeSignature: metronomeSignatureForBeats(beatsPerBar),
     beatsPerBar,
     accentFirstBeat: cleanMetronomeAccent(rawAccent),
-    subdivision: cleanMetronomeSubdivision(source.subdivision),
+    subdivision: rhythm !== 'quarter',
+    rhythm,
     volume: cleanMetronomeVolume(source.volume)
   };
   if (progression) payload.progression = progression;
@@ -1046,6 +1057,13 @@ export const store = {
     if (incoming.beatsPerBar !== undefined) {
       merged.beatsPerBar = cleanMetronomeBeats(incoming.beatsPerBar, incoming.timeSignature);
     }
+    if (incoming.rhythm !== undefined) {
+      merged.rhythm = cleanMetronomeRhythm(incoming.rhythm, incoming.subdivision === true);
+      merged.subdivision = merged.rhythm !== 'quarter';
+    } else if (incoming.subdivision !== undefined) {
+      merged.rhythm = cleanMetronomeRhythm(undefined, incoming.subdivision === true);
+      merged.subdivision = merged.rhythm !== 'quarter';
+    }
     merged.timeSignature = metronomeSignatureForBeats(merged.beatsPerBar);
     return writeMetronomeSettings(merged);
   },
@@ -1090,7 +1108,18 @@ export const store = {
 
   setMetronomeSubdivision(on) {
     const current = readMetronomeSettings();
-    return writeMetronomeSettings({ ...current, subdivision: cleanMetronomeSubdivision(on) });
+    const rhythm = cleanMetronomeSubdivision(on) ? 'eighth' : 'quarter';
+    return writeMetronomeSettings({ ...current, rhythm, subdivision: rhythm !== 'quarter' });
+  },
+
+  getMetronomeRhythm() {
+    return readMetronomeSettings().rhythm;
+  },
+
+  setMetronomeRhythm(rhythm) {
+    const current = readMetronomeSettings();
+    const nextRhythm = cleanMetronomeRhythm(rhythm, false);
+    return writeMetronomeSettings({ ...current, rhythm: nextRhythm, subdivision: nextRhythm !== 'quarter' });
   },
 
   setMetronomeVolume(volume) {

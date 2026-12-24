@@ -128,7 +128,8 @@
 // v468 adds 100 new acoustic-friendly songs in song batch 191 (song expansion 193): Madchester and baggy, Northern soul, Trip-hop and Bristol sound, Acid jazz and rare groove, and Italo disco and Euro disco.
 // v469 improves the existing setlist page in place: Move up and Move down buttons (44px) on every song, visible step numbers, a Moved to N status line, saved order in loud.setlist.v1, and the runner and print sheet follow the new order.
 // v470 adds 100 new acoustic-friendly songs in song batch 192 (song expansion 194): Amapiano, Punjabi bhangra and pop, K-pop, Reggaeton and Latin urban, and UK grime.
-const CACHE_VERSION = 'loud-shell-v470';
+// v471 improves the existing metronome page with a rhythm picker (quarter notes, eighth notes, eighth-note triplets) and a beat-1 accent toggle, saved in loud.metronome.v1.
+const CACHE_VERSION = 'loud-shell-v471';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
