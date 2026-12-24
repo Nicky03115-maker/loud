@@ -121,7 +121,8 @@
 // v461 improves the song key panel with memory-only transposing, capo shape suggestions and a clearer key line.
 // v462 adds 100 new acoustic-friendly songs in song batch 188 (song expansion 190): Filipino OPM and Manila sound, Brazilian forró and frevo, Venezuelan joropo and gaita, Finnish tango and humppa, and Indonesian keroncong and langgam.
 // v463 adds a Finger independence page at #/learn/finger-independence and #/finger-independence: three short low E drills, a left-handed flip and a slow click from 40 to 80 BPM.
-const CACHE_VERSION = 'loud-shell-v463';
+// v464 adds 100 new acoustic-friendly songs in song batch 189 (song expansion 191): Persian pop, Thai mor lam and luk thung, Turkish pop, Greek pop, and Egyptian pop.
+const CACHE_VERSION = 'loud-shell-v464';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -534,6 +535,8 @@ const APP_SHELL = [
   './js/song-expansion144-charts.js',
   './js/song-expansion145-defs.js',
   './js/song-expansion145-charts.js',
+  './js/song-expansion191-defs.js',
+  './js/song-expansion191-charts.js',
   './js/song-expansion190-defs.js',
   './js/song-expansion190-charts.js',
   './js/song-expansion189-defs.js',
