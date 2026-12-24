@@ -1,0 +1,64 @@
+name: Publish LOUD v472
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download and publish v472
+        run: |
+          set -euo pipefail
+          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798119963.ff73639a63535eaf/w1AXmcmBkCeo/v472.tar.gz" -o /tmp/v472.tar.gz
+          test "$(wc -c < /tmp/v472.tar.gz)" -eq 2323503
+          echo "a122a3c31f185e2d17313931a5e8fb8a  /tmp/v472.tar.gz" | md5sum -c -
+          test "$(tar -tzf /tmp/v472.tar.gz | grep -v '/$' | wc -l)" -eq 589
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/v472.tar.gz -C .
+          test ! -e .github
+          grep -qF "const CACHE_VERSION = 'loud-shell-v472';" sw.js
+          ! grep -qF "loud-shell-v471" sw.js
+          grep -qF "./js/song-expansion195-defs.js" sw.js
+          grep -qF "./js/song-expansion195-charts.js" sw.js
+          grep -qF "1990s Eurodance, Latin freestyle, New jack swing" sw.js
+          grep -qF "import { EXPANSION195_DEFS, EXPANSION195_KEYS } from './song-expansion195-defs.js';" js/song-catalog.js
+          grep -qF "DEFS.push(...EXPANSION195_DEFS);" js/song-catalog.js
+          grep -qF "...EXPANSION195_DEFS," js/song-catalog.js
+          grep -qF "import { EXPANSION195_CHARTS } from './song-expansion195-charts.js';" js/song-full-charts.js
+          grep -qF "Object.assign(FULL_CHARTS, EXPANSION195_CHARTS);" js/song-full-charts.js
+          grep -qF "import { EXPANSION195_DEFS } from '../song-expansion195-defs.js';" js/views/songs.js
+          echo "65d585c1260b5a58d521701686af3eea  js/chord-library.js" | md5sum -c -
+          test "$(find . -path ./.git -prune -o -name README.md -prune -o -type f -print | wc -l)" -eq 589
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import { SONGS } from './js/song-data.js';
+          import { FULL_CHARTS } from './js/song-full-charts.js';
+          import { CHORD_LIBRARY, CHORD_LIBRARY_STATS } from './js/chord-library.js';
+          import { artistKey } from './js/playlist.js';
+          if (SONGS.length !== 19586) throw new Error('songs ' + SONGS.length);
+          if (Object.keys(FULL_CHARTS).length !== 19586) throw new Error('charts ' + Object.keys(FULL_CHARTS).length);
+          if (new Set(SONGS.map((s) => artistKey(s.artist))).size !== 8133) throw new Error('bands');
+          if (CHORD_LIBRARY.length !== 216 || CHORD_LIBRARY_STATS.shapes !== 779) throw new Error('chords');
+          const sw = fs.readFileSync('./sw.js', 'utf8');
+          const start = sw.indexOf('const APP_SHELL = [');
+          const shell = [...sw.slice(start, sw.indexOf('];', start)).matchAll(/'([^']+)'/g)].map((m) => m[1]);
+          if (shell.length !== 587 || new Set(shell).size !== 587) throw new Error('shell ' + shell.length);
+          console.log('V472_OK');
+          JS
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v472"
+          git push origin HEAD:main
