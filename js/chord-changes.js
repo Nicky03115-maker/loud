@@ -2,7 +2,8 @@
 // Eight practice pairs Nicky is learning, six quick pairs, and any two chords
 // from the chord library. Tap only.
 // Only the best clean-change score for each pair, the last pair used, and the
-// last 10 drills are saved inside loud.chordChanges.v1.
+// last 10 drills are saved inside loud.chordChanges.v1. Best speed and the next
+// target are read from that saved best. No other key is used.
 
 import { CHORD_LIBRARY } from './chord-library.js';
 
@@ -10,6 +11,9 @@ export const CHORD_CHANGES_ROUND_MS = 60000;
 export const CHORD_CHANGES_COUNTDOWN_MS = 700;
 export const CHORD_CHANGES_HISTORY_LIMIT = 10;
 export const CHORD_CHANGES_TARGET_LINE = 'A good goal for a beginner is about 40 to 60 clean changes in one minute.';
+export const CHORD_CHANGES_GOAL_LINE = 'The goal is changing chords cleanly, not fast and sloppy.';
+export const CHORD_CHANGES_NEXT_TARGET_STEP = 5;
+export const CHORD_CHANGES_WORK_LIMIT = 3;
 
 export const CHORD_CHANGES_PAIRS = Object.freeze([
   { id: 'em-c', a: 'Em', b: 'C', label: 'Em → C', difficulty: 'Easy', difficultyClass: 'easy' },
@@ -118,6 +122,61 @@ export function hardestChordChangePair(history) {
     changesPerMinute: slowest.changesPerMinute,
     rounds: slowest.rounds
   };
+}
+
+// Best speed is stored as clean changes in one minute, which is changes per
+// minute. The next target is always 5 above the saved best.
+export function chordChangesBestSpeed(value) {
+  const number = Number(value);
+  return Number.isFinite(number) ? Math.max(0, Math.min(999, Math.floor(number))) : 0;
+}
+
+export function chordChangesNextTarget(best) {
+  return chordChangesBestSpeed(best) + CHORD_CHANGES_NEXT_TARGET_STEP;
+}
+
+// Plain pair name in the form "Em to C".
+export function chordChangesPairName(pair) {
+  if (!pair || !pair.a || !pair.b) return '';
+  return `${pair.a} to ${pair.b}`;
+}
+
+// Plain best line, for example "Em to C: best 48".
+export function chordChangesBestLine(pair, best) {
+  const name = chordChangesPairName(pair);
+  if (!name) return '';
+  return `${name}: best ${chordChangesBestSpeed(best)}`;
+}
+
+// Plain target line, for example "Next target: 53".
+export function chordChangesTargetLine(best) {
+  return `Next target: ${chordChangesNextTarget(best)}`;
+}
+
+// Up to three drilled pairs with the lowest saved best speed, so slow pairs
+// come first. Pairs with no saved best are left out.
+export function slowestChordChangePairs(best, records = [], limit = CHORD_CHANGES_WORK_LIMIT) {
+  const scores = best && typeof best === 'object' && !Array.isArray(best) ? best : {};
+  const order = [];
+  const seen = new Set();
+  const add = (pair) => {
+    if (!pair || seen.has(pair.id)) return;
+    seen.add(pair.id);
+    order.push(pair);
+  };
+  CHORD_CHANGE_PRACTICE_PAIRS.forEach(add);
+  CHORD_CHANGES_QUICK_PAIRS.forEach((pair) => add(chordChangesPairForId(pair.id, records)));
+  Object.keys(scores).forEach((id) => add(chordChangesPairForId(id, records)));
+  const max = Math.max(0, Math.floor(Number(limit) || 0));
+  return order
+    .map((pair, index) => {
+      const speed = chordChangesBestSpeed(scores[pair.id]);
+      return { ...pair, best: speed, target: chordChangesNextTarget(speed), index };
+    })
+    .filter((row) => row.best > 0)
+    .sort((x, y) => x.best - y.best || x.index - y.index)
+    .slice(0, max)
+    .map(({ index, ...row }) => row);
 }
 
 export function chordChangesPair(id) {

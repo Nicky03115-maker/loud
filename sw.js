@@ -108,7 +108,8 @@
 // v448 adds 100 new acoustic-friendly songs in song batch 181 (song expansion 183): Piedmont blues, Memphis blues and jug band, Bakersfield sound, easycore and baroque pop.
 // v449 adds an Other tunings helper page at #/learn/tunings and #/tunings: one card per tuning in the song library, six string notes, change markers, safe tuning steps and song links.
 // v450 adds 100 new acoustic-friendly songs in song batch 182 (song expansion 184): Appalachian old-time and string band, American primitive and solo fingerstyle guitar, Cuban son and nueva trova, Andean folk and nueva canción, and Tex-Mex conjunto and tejano guitar.
-const CACHE_VERSION = 'loud-shell-v450';
+// v451 improves the chord change drill at #/chordchanges in place with a saved best clean speed, a next target line, a short "Work on these next" list of the three slowest drill pairs, and one plain goal line. All data stays inside loud.chordChanges.v1.
+const CACHE_VERSION = 'loud-shell-v451';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

@@ -942,6 +942,134 @@ html[data-theme='contrast'] .cc-diff-mixed {
   color: #9a3000;
 }
 
+/* Work on these next, goal line, best speed and next target (v451). */
+
+.cc-next-card {
+  margin: 0 0 16px;
+  padding: 16px;
+}
+
+.cc-next-card .section-head {
+  margin-bottom: 10px;
+}
+
+.cc-goal-line {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--orange);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.cc-next-empty {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.cc-next-empty[hidden],
+.cc-next-list[hidden] {
+  display: none;
+}
+
+.cc-next-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cc-next-item {
+  min-width: 0;
+}
+
+.cc-next-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  padding: 9px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card-2);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cc-next-btn:disabled {
+  cursor: default;
+  opacity: 0.58;
+}
+
+.cc-next-pair {
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.cc-next-target {
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.cc-pair-goal {
+  margin: 0 0 10px;
+  text-align: center;
+}
+
+.cc-pair-goal .cc-pair-best-line {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.cc-target-next {
+  margin: 3px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.cc-best-row {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cc-best-row .cc-best-pair {
+  color: var(--ink);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.cc-best-row .cc-best-target {
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: normal;
+}
+
 @media (max-width: 360px) {
   .cc-quick {
     grid-template-columns: 64px minmax(0, 1fr);
@@ -965,8 +1093,13 @@ html[data-theme='contrast'] .cc-diff-mixed {
   .cc-picker-card,
   .cc-challenge-card,
   .cc-best-card,
-  .cc-history-card {
+  .cc-history-card,
+  .cc-next-card {
     padding: 12px;
+  }
+
+  .cc-next-btn {
+    padding: 8px 10px;
   }
 
   .cc-confirm-actions {
