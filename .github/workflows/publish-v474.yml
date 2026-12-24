@@ -1,0 +1,80 @@
+name: Publish LOUD v474
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download and publish v474
+        run: |
+          set -euo pipefail
+          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798124162.aabdb229ca1f7d54/wnAHm8xWbVRd/v474.tar.gz" -o /tmp/v474.tar.gz
+          test "$(wc -c < /tmp/v474.tar.gz)" -eq 2329709
+          echo "1d0b4fd4fa31959dfb67e68d008b2353  /tmp/v474.tar.gz" | md5sum -c -
+          test "$(tar -tzf /tmp/v474.tar.gz | grep -v '/$' | wc -l)" -eq 591
+          ! tar -tzf /tmp/v474.tar.gz | grep -q '\.github'
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/v474.tar.gz -C .
+          test ! -e .github
+          grep -qF "const CACHE_VERSION = 'loud-shell-v474';" sw.js
+          ! grep -qF "const CACHE_VERSION = 'loud-shell-v473';" sw.js
+          grep -qF "// v474 adds 100 new acoustic-friendly songs in song batch 194 (song expansion 196): Brazilian pagode and samba, Russian estrada and pop, Bulgarian chalga, Serbian turbo-folk, and corridos tumbados." sw.js
+          grep -qF "./js/song-expansion196-defs.js" sw.js
+          grep -qF "./js/song-expansion196-charts.js" sw.js
+          grep -qF "./js/song-expansion195-defs.js" sw.js
+          grep -qF "import { EXPANSION196_DEFS, EXPANSION196_KEYS } from './song-expansion196-defs.js';" js/song-catalog.js
+          grep -qF "DEFS.push(...EXPANSION196_DEFS);" js/song-catalog.js
+          grep -qF "...EXPANSION196_DEFS, ...EXPANSION195_DEFS," js/song-catalog.js
+          grep -qF "EXPANSION196_KEYS[def[0]] || EXPANSION195_KEYS[def[0]]" js/song-catalog.js
+          grep -qF "import { EXPANSION196_CHARTS } from './song-expansion196-charts.js';" js/song-full-charts.js
+          grep -qF "Object.assign(FULL_CHARTS, EXPANSION196_CHARTS);" js/song-full-charts.js
+          grep -qF "import { EXPANSION196_DEFS } from '../song-expansion196-defs.js';" js/views/songs.js
+          grep -qF "EXPANSION196_DEFS," js/views/songs.js
+          grep -qF "EXPANSION195_DEFS," js/views/songs.js
+          grep -qF "Brazilian pagode and samba" js/song-expansion196-defs.js
+          grep -qF "Corridos tumbados" js/song-expansion196-defs.js
+          grep -qF "data-chord-summary" js/views/songs.js
+          grep -qF "chartChordSummaryEntries" js/views/songs.js
+          grep -qF "CHORD_SUMMARY_VISIBLE_LIMIT = 8" js/views/songs.js
+          grep -qF ".song-chord-summary" css/tools-songs.css
+          echo "65d585c1260b5a58d521701686af3eea  js/chord-library.js" | md5sum -c -
+          test "$(find . -path ./.git -prune -o -name README.md -prune -o -type f -print | wc -l)" -eq 591
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import { SONGS } from './js/song-data.js';
+          import { FULL_CHARTS } from './js/song-full-charts.js';
+          import { CHORD_LIBRARY, CHORD_LIBRARY_STATS } from './js/chord-library.js';
+          import { artistKey } from './js/playlist.js';
+          import { EXPANSION196_DEFS, EXPANSION196_KEYS, EXPANSION196_LANES } from './js/song-expansion196-defs.js';
+          import { EXPANSION196_CHARTS } from './js/song-expansion196-charts.js';
+          if (SONGS.length !== 19686) throw new Error('songs ' + SONGS.length);
+          if (Object.keys(FULL_CHARTS).length !== 19686) throw new Error('charts ' + Object.keys(FULL_CHARTS).length);
+          if (new Set(SONGS.map((s) => artistKey(s.artist))).size !== 8183) throw new Error('bands');
+          if (CHORD_LIBRARY.length !== 216 || CHORD_LIBRARY_STATS.shapes !== 779) throw new Error('chords');
+          if (EXPANSION196_DEFS.length !== 100 || Object.keys(EXPANSION196_KEYS).length !== 100) throw new Error('defs');
+          if (EXPANSION196_LANES.length !== 5 || Object.keys(EXPANSION196_CHARTS).length !== 100) throw new Error('lanes/charts');
+          if (EXPANSION196_DEFS.some((d) => Object.keys(EXPANSION196_CHARTS[d[0]].sections).length !== 11)) throw new Error('sections');
+          const sw = fs.readFileSync('./sw.js', 'utf8');
+          const start = sw.indexOf('const APP_SHELL = [');
+          const shell = [...sw.slice(start, sw.indexOf('];', start)).matchAll(/'([^']+)'/g)].map((m) => m[1]);
+          if (shell.length !== 589 || new Set(shell).size !== 589) throw new Error('shell ' + shell.length);
+          console.log('V474_OK');
+          JS
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v474"
+          git push origin HEAD:main
