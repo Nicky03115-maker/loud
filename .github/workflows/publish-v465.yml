@@ -1,0 +1,58 @@
+name: Publish LOUD v465
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download and publish v465
+        run: |
+          set -euo pipefail
+          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798106098.3ad6657443f54cba/wzAgmDDhbqHt/v465.tar.gz" -o /tmp/v465.tar.gz
+          test "$(wc -c < /tmp/v465.tar.gz)" -eq 2303296
+          echo "7794584ee492e048e3f1ee6128856b24  /tmp/v465.tar.gz" | md5sum -c -
+          test "$(tar -tzf /tmp/v465.tar.gz | grep -v '/$' | wc -l)" -eq 581
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/v465.tar.gz -C .
+          test ! -e .github
+          grep -qF "const CACHE_VERSION = 'loud-shell-v465';" sw.js
+          ! grep -qF "loud-shell-v464" sw.js
+          grep -qF "./css/notes-map.css" sw.js
+          grep -qF "./js/views/notes-map.js" sw.js
+          grep -qF "data-notes-quiz-start>Quiz me</button>" js/views/notes-map.js
+          grep -qF "data-notes-quiz-stop hidden>Stop</button>" js/views/notes-map.js
+          grep -qF '`Correct, that is ${spotNote}`' js/views/notes-map.js
+          grep -qF '`Not quite. That spot is ${spotNote}.`' js/views/notes-map.js
+          grep -qF '`${quizCorrect} of ${quizTotal} right`' js/views/notes-map.js
+          ! grep -qE "localStorage|sessionStorage|setLeftHanded\(|setTimeout|setInterval" js/views/notes-map.js
+          echo "65d585c1260b5a58d521701686af3eea  js/chord-library.js" | md5sum -c -
+          test "$(find . -path ./.git -prune -o -name README.md -prune -o -type f -print | wc -l)" -eq 581
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import { SONGS } from './js/song-data.js';
+          import { CHORD_LIBRARY, CHORD_LIBRARY_STATS } from './js/chord-library.js';
+          if (SONGS.length !== 19186 || CHORD_LIBRARY.length !== 216 || CHORD_LIBRARY_STATS.shapes !== 779) throw new Error('counts');
+          const sw = fs.readFileSync('./sw.js', 'utf8');
+          const start = sw.indexOf('const APP_SHELL = [');
+          const shell = [...sw.slice(start, sw.indexOf('];', start)).matchAll(/'([^']+)'/g)].map((m) => m[1]);
+          if (shell.length !== 579) throw new Error('shell ' + shell.length);
+          console.log('V465_OK');
+          JS
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v465"
+          git push origin HEAD:main
