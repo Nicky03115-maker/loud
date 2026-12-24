@@ -139,7 +139,8 @@
 // v479 adds Find songs by progression at #/find-progression and #/learn/find-progression: up to four chord slots, in-order chart run matches, repeat counts, Only these chords label, paged results and memory-only state.
 // v480 adds 100 new songs in song batch 197 (song expansion 199): Cuban timba, Aboriginal Australian rock and reggae, Shibuya-kei, Bongo flava, and Breton fest-noz and Celtic folk.
 // v481 adds a sticky chord strip under the header on song pages with the current section chords, tappable shapes panel links, key and capo following, and a +N more limit.
-const CACHE_VERSION = 'loud-shell-v481';
+// v482 adds 100 new songs in song batch 198 (song expansion 200): Japanese idol pop, Mandopop and Taiwan pop, Neue Deutsche Welle, Icelandic indie pop and folk, and New York salsa and boogaloo.
+const CACHE_VERSION = 'loud-shell-v482';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -555,6 +556,8 @@ const APP_SHELL = [
   './js/song-expansion198-charts.js',
   './js/song-expansion199-defs.js',
   './js/song-expansion199-charts.js',
+  './js/song-expansion200-defs.js',
+  './js/song-expansion200-charts.js',
   './js/song-expansion197-defs.js',
   './js/song-expansion197-charts.js',
   './js/song-expansion145-defs.js',
