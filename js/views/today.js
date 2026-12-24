@@ -1103,6 +1103,15 @@ export function renderToday(view) {
       <span class="today-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
     </a>
 
+    <a class="sheet today-finder-card today-finger-independence-card" href="#/learn/finger-independence" data-today-finger-independence-link>
+      <span class="today-finder-icon" aria-hidden="true">${icon('pick')}</span>
+      <span class="today-finder-copy">
+        <strong>Finger independence</strong>
+        <small>Three short drills for the fretting hand. Watch each finger light on a slow click from 40 to 80 BPM.</small>
+      </span>
+      <span class="today-finder-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+
     <a class="sheet today-finder-card today-find-chord-card" href="#/learn/find-chord" data-today-find-chord-link>
       <span class="today-finder-icon" aria-hidden="true">${icon('grid')}</span>
       <span class="today-finder-copy">

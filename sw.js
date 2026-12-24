@@ -120,7 +120,8 @@
 // v460 adds 100 new acoustic-friendly songs in song batch 187 (song expansion 189): Korean trot, Vietnamese bolero, Turkish arabesk, Algerian rai and Moroccan chaabi, and Dominican merengue and bachata.
 // v461 improves the song key panel with memory-only transposing, capo shape suggestions and a clearer key line.
 // v462 adds 100 new acoustic-friendly songs in song batch 188 (song expansion 190): Filipino OPM and Manila sound, Brazilian forró and frevo, Venezuelan joropo and gaita, Finnish tango and humppa, and Indonesian keroncong and langgam.
-const CACHE_VERSION = 'loud-shell-v462';
+// v463 adds a Finger independence page at #/learn/finger-independence and #/finger-independence: three short low E drills, a left-handed flip and a slow click from 40 to 80 BPM.
+const CACHE_VERSION = 'loud-shell-v463';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -167,6 +168,7 @@ const APP_SHELL = [
   './css/strum-trainer.css',
   './css/fingerpick-trainer.css',
   './css/find-chord.css',
+  './css/finger-independence.css',
   './css/progression-builder.css',
   './css/daily-plan.css',
   './js/app.js',
@@ -672,6 +674,7 @@ const APP_SHELL = [
   './js/views/strum-trainer.js',
   './js/views/fingerpick-trainer.js',
   './js/views/find-chord.js',
+  './js/views/finger-independence.js',
   './js/views/songs.js',
   './js/views/song-practice.js',
   './js/views/song-finder.js',
@@ -769,6 +772,12 @@ self.addEventListener('fetch', (event) => {
     const fingerpickAlias = aliasPath.match(/\/learn\/fingerpick$/);
     if (fingerpickAlias || /\/fingerpick$/.test(aliasPath)) {
       const hash = fingerpickAlias ? '#/learn/fingerpick' : '#/fingerpick';
+      event.respondWith(Response.redirect(new URL(hash, self.registration.scope).href, 302));
+      return;
+    }
+    const fingerIndependenceAlias = aliasPath.match(/\/learn\/finger-independence$/);
+    if (fingerIndependenceAlias || /\/finger-independence$/.test(aliasPath)) {
+      const hash = fingerIndependenceAlias ? '#/learn/finger-independence' : '#/finger-independence';
       event.respondWith(Response.redirect(new URL(hash, self.registration.scope).href, 302));
       return;
     }

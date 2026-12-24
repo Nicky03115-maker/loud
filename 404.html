@@ -97,6 +97,16 @@
         location.replace((match[1] || '') + '/#/barre-strength');
         return;
       }
+      match = path.match(/^(.*)\/learn\/finger-independence\/?$/);
+      if (match) {
+        location.replace((match[1] || '') + '/#/learn/finger-independence');
+        return;
+      }
+      match = path.match(/^(.*)\/finger-independence\/?$/);
+      if (match) {
+        location.replace((match[1] || '') + '/#/finger-independence');
+        return;
+      }
       var base = /^\/loud(\/|$)/.test(path) ? '/loud/' : '/';
       location.replace(base + '#/learn');
     })();

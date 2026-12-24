@@ -449,6 +449,15 @@ export function renderLearn(view) {
       <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
     </a>
 
+    <a class="trainer-tools-link finger-independence-link" href="#/learn/finger-independence" data-learn-finger-independence-link>
+      <span class="trainer-tools-icon" aria-hidden="true">${icon('pick')}</span>
+      <span class="trainer-tools-copy">
+        <strong>Finger independence</strong>
+        <span>Three short drills for the fretting hand: Spider walk, Two finger walk and One finger at a time, with a slow click.</span>
+      </span>
+      <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+
     <a class="trainer-tools-link find-chord-link" href="#/learn/find-chord" data-learn-find-chord-link>
       <span class="trainer-tools-icon" aria-hidden="true">${icon('grid')}</span>
       <span class="trainer-tools-copy">

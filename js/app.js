@@ -100,6 +100,9 @@ function parseRoute() {
   if (section === 'fingerpick' || (section === 'learn' && parts[1] === 'fingerpick')) {
     return { name: 'fingerpickTrainer', tab: 'learn' };
   }
+  if (section === 'finger-independence' || (section === 'learn' && parts[1] === 'finger-independence')) {
+    return { name: 'fingerIndependence', tab: 'learn' };
+  }
   if (section === 'find-chord' || (section === 'learn' && parts[1] === 'find-chord')) {
     return { name: 'findChord', tab: 'learn' };
   }
@@ -275,6 +278,11 @@ async function renderRoute() {
     if (stale()) return;
     assignedCleanup = renderFingerpickTrainer(view);
     title = 'Fingerpicking Pattern Trainer';
+  } else if (route.name === 'fingerIndependence') {
+    const [{ renderFingerIndependence }] = await loadRoute('./views/finger-independence.js');
+    if (stale()) return;
+    assignedCleanup = renderFingerIndependence(view);
+    title = 'Finger independence';
   } else if (route.name === 'findChord') {
     const [{ renderFindChord }] = await loadRoute('./views/find-chord.js');
     if (stale()) return;
