@@ -57,6 +57,16 @@
         location.replace((match[1] || '') + '/#/gear-check');
         return;
       }
+      match = path.match(/^(.*)\/learn\/tunings\/?$/);
+      if (match) {
+        location.replace((match[1] || '') + '/#/learn/tunings');
+        return;
+      }
+      match = path.match(/^(.*)\/tunings\/?$/);
+      if (match) {
+        location.replace((match[1] || '') + '/#/tunings');
+        return;
+      }
       var base = /^\/loud(\/|$)/.test(path) ? '/loud/' : '/';
       location.replace(base + '#/learn');
     })();

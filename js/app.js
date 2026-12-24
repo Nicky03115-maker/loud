@@ -133,6 +133,9 @@ function parseRoute() {
   if (section === 'gear-check' || (section === 'learn' && parts[1] === 'gear-check')) {
     return { name: 'gearCheck', tab: 'learn' };
   }
+  if (section === 'tunings' || (section === 'learn' && parts[1] === 'tunings')) {
+    return { name: 'tunings', tab: 'learn' };
+  }
   if (section === 'notes' || (section === 'learn' && parts[1] === 'notes')) {
     return { name: 'notesMap', tab: 'learn' };
   }
@@ -318,6 +321,11 @@ async function renderRoute() {
     if (stale()) return;
     renderGearCheck(view);
     title = 'Guitar check-up';
+  } else if (route.name === 'tunings') {
+    const [{ renderTunings }] = await loadRoute('./views/tunings.js');
+    if (stale()) return;
+    assignedCleanup = renderTunings(view);
+    title = 'Other tunings';
   } else if (route.name === 'notesMap') {
     const [{ renderNotesMap }] = await loadRoute('./views/notes-map.js');
     if (stale()) return;
@@ -488,6 +496,7 @@ async function renderRoute() {
     || route.name === 'learn'
     || route.name === 'beginnerPath'
     || route.name === 'barreHelp'
+    || route.name === 'tunings'
     || route.name === 'notesMap'
     || route.name === 'song'
     || route.name === 'myProgress'

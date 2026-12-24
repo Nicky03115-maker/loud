@@ -106,7 +106,8 @@
 // v446 adds 100 new songs in song batch 180 (song expansion 182): bossa nova, flamenco, city pop, western swing and rocksteady and roots reggae.
 // v447 adds an Easy version toggle on song pages: swaps hard chart chords to the easiest saved shape for that same chord from the chord library, marks them in the chart and saves per song in loud.songPractice.v1.
 // v448 adds 100 new acoustic-friendly songs in song batch 181 (song expansion 183): Piedmont blues, Memphis blues and jug band, Bakersfield sound, easycore and baroque pop.
-const CACHE_VERSION = 'loud-shell-v448';
+// v449 adds an Other tunings helper page at #/learn/tunings and #/tunings: one card per tuning in the song library, six string notes, change markers, safe tuning steps and song links.
+const CACHE_VERSION = 'loud-shell-v449';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -135,6 +136,7 @@ const APP_SHELL = [
   './css/chord-text.css',
   './css/scales.css',
   './css/gear-check.css',
+  './css/tunings.css',
   './css/progress-print.css',
   './css/lesson-print.css',
   './css/chord-print.css',
@@ -624,6 +626,7 @@ const APP_SHELL = [
   './js/views/fretboard.js',
   './js/views/scales.js',
   './js/views/gear-check.js',
+  './js/views/tunings.js',
   './js/views/ear-training.js',
   './js/views/chords-by-ear.js',
   './js/views/rhythm-tap.js',
@@ -737,6 +740,12 @@ self.addEventListener('fetch', (event) => {
     const gearCheckAlias = aliasPath.match(/\/learn\/gear-check$/);
     if (gearCheckAlias || /\/gear-check$/.test(aliasPath)) {
       const hash = gearCheckAlias ? '#/learn/gear-check' : '#/gear-check';
+      event.respondWith(Response.redirect(new URL(hash, self.registration.scope).href, 302));
+      return;
+    }
+    const tuningsAlias = aliasPath.match(/\/learn\/tunings$/);
+    if (tuningsAlias || /\/tunings$/.test(aliasPath)) {
+      const hash = tuningsAlias ? '#/learn/tunings' : '#/tunings';
       event.respondWith(Response.redirect(new URL(hash, self.registration.scope).href, 302));
       return;
     }
