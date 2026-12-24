@@ -122,7 +122,8 @@
 // v462 adds 100 new acoustic-friendly songs in song batch 188 (song expansion 190): Filipino OPM and Manila sound, Brazilian forró and frevo, Venezuelan joropo and gaita, Finnish tango and humppa, and Indonesian keroncong and langgam.
 // v463 adds a Finger independence page at #/learn/finger-independence and #/finger-independence: three short low E drills, a left-handed flip and a slow click from 40 to 80 BPM.
 // v464 adds 100 new acoustic-friendly songs in song batch 189 (song expansion 191): Persian pop, Thai mor lam and luk thung, Turkish pop, Greek pop, and Egyptian pop.
-const CACHE_VERSION = 'loud-shell-v464';
+// v465 adds a quiet note-name quiz to the Fretboard Note Map at #/learn/notes: one lit spot on frets 0 to 5, twelve answer buttons, a score line, a Stop button and memory-only state.
+const CACHE_VERSION = 'loud-shell-v465';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

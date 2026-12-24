@@ -17,6 +17,7 @@ const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 
 const STRING_ORDER_RIGHT = [1, 2, 3, 4, 5, 6];
 const STRING_ORDER_LEFT = [6, 5, 4, 3, 2, 1];
 const OPEN_ORDER = [6, 5, 4, 3, 2, 1];
+const QUIZ_FRETS = [0, 1, 2, 3, 4, 5];
 
 function shortStringLabel(number) {
   if (number === 1) return 'e';
@@ -111,9 +112,15 @@ function openStringsMarkup() {
   }).join('');
 }
 
-function boardMarkup(leftHanded, chord, selected) {
+function answerButtonsMarkup() {
+  return NOTE_NAMES.map((name) => `<button type="button" class="notes-quiz-answer" data-notes-quiz-answer data-answer-note="${esc(name)}">${esc(name)}</button>`).join('');
+}
+
+function boardMarkup(leftHanded, chord, selected, quiz = null) {
   const order = leftHanded ? STRING_ORDER_LEFT : STRING_ORDER_RIGHT;
   const handed = leftHanded ? 'left' : 'right';
+  const quizActive = Boolean(quiz && quiz.active);
+  const quizSpot = quiz && quiz.spot ? quiz.spot : null;
   const tonePcs = chordTonePcs(chord);
   const headCells = FRETS.map((fret) => `<span class="notes-fret-head${DOTTED_FRETS.has(fret) ? ' has-dot' : ''}${fret >= 1 && fret <= 5 ? ' is-easy-head' : ''}${fret >= 6 ? ' is-high-head' : ''}" data-notes-fret-head="${fret}" aria-hidden="true">${fret}</span>`).join('');
   const dotCells = FRETS.map((fret) => `<span class="notes-dot-cell" data-notes-dot-fret="${fret}" aria-hidden="true">${DOTTED_FRETS.has(fret) ? '<i class="notes-fret-dot" data-notes-fret-dot></i>' : ''}</span>`).join('');
@@ -125,15 +132,19 @@ function boardMarkup(leftHanded, chord, selected) {
       const highZone = fret >= 6;
       const inChord = tonePcs.has(note.pc);
       const isSelected = Boolean(selected && selected.string === number && selected.fret === fret);
+      const isQuizCurrent = Boolean(quizActive && quizSpot && quizSpot.string === number && quizSpot.fret === fret);
       const classes = [
         'notes-spot',
         easyZone ? 'is-easy-zone' : '',
         highZone ? 'is-high-zone' : '',
         fret === 0 ? 'is-open' : '',
         inChord ? 'is-chord' : '',
-        isSelected ? 'is-selected' : ''
+        isSelected ? 'is-selected' : '',
+        isQuizCurrent ? 'is-quiz-current' : ''
       ].filter(Boolean).join(' ');
-      const aria = selectionText(number, fret, note.name);
+      const aria = quizActive
+        ? `Quiz spot, ${ORDINALS[number] || `${number}th`} string, ${placeText(fret)}`
+        : selectionText(number, fret, note.name);
       return `<button type="button" class="${classes}" data-notes-spot data-string="${number}" data-fret="${fret}" data-note="${esc(note.name)}" data-pc="${note.pc}" aria-pressed="${isSelected ? 'true' : 'false'}" aria-label="${esc(aria)}">${esc(note.name)}</button>`;
     }).join('');
     return `<div class="notes-row notes-string-row" data-notes-string-row="${number}">
@@ -142,7 +153,7 @@ function boardMarkup(leftHanded, chord, selected) {
       </div>`;
   }).join('');
   const label = `Fretboard note map, frets 0 to 12. ${leftHanded ? 'Left-handed view. String 6 (low E) at the top, string 1 (high E) at the bottom.' : 'Right-handed view. String 1 (high E) at the top, string 6 (low E) at the bottom.'}`;
-  return `<div class="notes-board" data-notes-board data-handed="${handed}" role="group" aria-label="${esc(label)}">
+  return `<div class="notes-board${quizActive ? ' is-quiz-mode' : ''}" data-notes-board data-quiz-active="${quizActive ? 'true' : 'false'}" data-handed="${handed}" role="group" aria-label="${esc(label)}">
       <div class="notes-row notes-head-row" aria-hidden="true">
         <span class="notes-corner">Fret</span>
         ${headCells}
@@ -159,6 +170,10 @@ export function renderNotesMap(view) {
   let leftHanded = store.getLeftHanded();
   let chordId = DEFAULT_CHORD;
   let selected = null;
+  let quizActive = false;
+  let quizSpot = null;
+  let quizCorrect = 0;
+  let quizTotal = 0;
 
   const initialChord = chordById(chordId);
   view.innerHTML = `
@@ -198,6 +213,22 @@ export function renderNotesMap(view) {
         <p class="notes-easy-line" data-notes-easy-line><strong>Start on the easy side.</strong> Small hands can stay in frets 1 to 5 while learning.</p>
         <p class="notes-chord-notes" data-notes-chord-notes aria-live="polite">${esc(chordNotesText(initialChord))}</p>
         <p class="notes-selection" data-notes-selection role="status" aria-live="polite">Tap any spot on the neck to see its note.</p>
+        <div class="notes-quiz" data-notes-quiz>
+          <div class="notes-quiz-head">
+            <div>
+              <p class="eyebrow">Quiz</p>
+              <h3 class="notes-quiz-title">Test yourself</h3>
+            </div>
+            <p class="notes-quiz-score" data-notes-quiz-score>0 of 0 right</p>
+          </div>
+          <p class="notes-quiz-question" data-notes-quiz-question role="status" aria-live="polite">Frets 0 to 5 only.</p>
+          <p class="notes-quiz-result" data-notes-quiz-result role="status" aria-live="polite"></p>
+          <div class="notes-quiz-answers" data-notes-quiz-answers hidden>${answerButtonsMarkup()}</div>
+          <div class="notes-quiz-actions">
+            <button type="button" class="btn btn-primary notes-quiz-btn" data-notes-quiz-start>Quiz me</button>
+            <button type="button" class="btn btn-secondary notes-quiz-btn" data-notes-quiz-stop hidden>Stop</button>
+          </div>
+        </div>
         <p class="notes-scroll-hint">Swipe the neck sideways to see all 13 frets.</p>
         <div class="notes-scroll" tabindex="0" role="region" aria-label="Fretboard note map. Swipe sideways to see frets 0 to 12." data-notes-scroll>
           <div data-notes-board-wrap>${boardMarkup(leftHanded, initialChord, selected)}</div>
@@ -221,10 +252,20 @@ export function renderNotesMap(view) {
   const handedTag = view.querySelector('[data-notes-handed-tag]');
   const handedNoteEl = view.querySelector('[data-notes-handed-note]');
   const scrollEl = view.querySelector('[data-notes-scroll]');
+  const quizQuestionEl = view.querySelector('[data-notes-quiz-question]');
+  const quizResultEl = view.querySelector('[data-notes-quiz-result]');
+  const quizScoreEl = view.querySelector('[data-notes-quiz-score]');
+  const quizAnswersEl = view.querySelector('[data-notes-quiz-answers]');
+  const quizStartBtn = view.querySelector('[data-notes-quiz-start]');
+  const quizStopBtn = view.querySelector('[data-notes-quiz-stop]');
   if (select) select.value = chordId;
 
   const paintSelectionText = () => {
     if (!selectionEl) return;
+    if (quizActive) {
+      selectionEl.textContent = 'Quiz mode. Pick a note name for the lit spot.';
+      return;
+    }
     if (!selected) {
       selectionEl.textContent = 'Tap any spot on the neck to see its note.';
       return;
@@ -244,7 +285,7 @@ export function renderNotesMap(view) {
 
   const paintBoard = () => {
     const chord = chordById(chordId);
-    if (boardWrap) boardWrap.innerHTML = boardMarkup(leftHanded, chord, selected);
+    if (boardWrap) boardWrap.innerHTML = boardMarkup(leftHanded, chord, selected, { active: quizActive, spot: quizSpot });
     if (handedNoteEl) handedNoteEl.textContent = handedHint(leftHanded);
     if (handedTag) handedTag.textContent = leftHanded ? 'Left-handed view' : 'Right-handed view';
     if (scrollEl) {
@@ -259,9 +300,85 @@ export function renderNotesMap(view) {
     paintBoard();
   };
 
+  const paintQuiz = () => {
+    if (quizQuestionEl) quizQuestionEl.textContent = quizActive ? 'Which note is this?' : 'Frets 0 to 5 only.';
+    if (quizScoreEl) quizScoreEl.textContent = `${quizCorrect} of ${quizTotal} right`;
+    if (quizAnswersEl) quizAnswersEl.hidden = !quizActive;
+    if (quizStartBtn) quizStartBtn.hidden = quizActive;
+    if (quizStopBtn) quizStopBtn.hidden = !quizActive;
+  };
+
+  const pickQuizSpot = () => {
+    const options = [];
+    for (const number of OPEN_ORDER) {
+      for (const fret of QUIZ_FRETS) {
+        const note = noteAt(number, fret);
+        if (!note) continue;
+        if (quizSpot && quizSpot.string === number && quizSpot.fret === fret) continue;
+        options.push({ string: number, fret, note: note.name });
+      }
+    }
+    return options[Math.floor(Math.random() * options.length)] || { string: 6, fret: 0, note: 'E' };
+  };
+
+  const startQuiz = () => {
+    quizActive = true;
+    quizCorrect = 0;
+    quizTotal = 0;
+    quizSpot = null;
+    selected = null;
+    if (quizResultEl) quizResultEl.textContent = '';
+    paintQuiz();
+    quizSpot = pickQuizSpot();
+    paintBoard();
+    paintSelectionText();
+  };
+
+  const stopQuiz = () => {
+    quizActive = false;
+    quizSpot = null;
+    quizCorrect = 0;
+    quizTotal = 0;
+    if (quizResultEl) quizResultEl.textContent = '';
+    paintQuiz();
+    paintBoard();
+    paintSelectionText();
+  };
+
+  const answerQuiz = (answer) => {
+    if (!quizActive || !quizSpot) return;
+    const current = quizSpot;
+    const note = noteAt(current.string, current.fret);
+    const spotNote = note ? note.name : current.note;
+    const correct = String(answer) === spotNote;
+    quizTotal += 1;
+    if (correct) quizCorrect += 1;
+    if (quizResultEl) quizResultEl.textContent = correct
+      ? `Correct, that is ${spotNote}`
+      : `Not quite. That spot is ${spotNote}.`;
+    paintQuiz();
+    quizSpot = pickQuizSpot();
+    paintBoard();
+    paintSelectionText();
+  };
+
   const onClick = (event) => {
     const target = event.target;
     if (!target || typeof target.closest !== 'function') return;
+    if (target.closest('[data-notes-quiz-start]')) {
+      startQuiz();
+      return;
+    }
+    if (target.closest('[data-notes-quiz-stop]')) {
+      stopQuiz();
+      return;
+    }
+    const answer = target.closest('[data-notes-quiz-answer]');
+    if (answer) {
+      answerQuiz(answer.dataset.answerNote || '');
+      return;
+    }
+    if (quizActive) return;
     const spot = target.closest('[data-notes-spot]');
     if (!spot) return;
     selected = { string: Number(spot.dataset.string), fret: Number(spot.dataset.fret) };
@@ -288,10 +405,13 @@ export function renderNotesMap(view) {
   view.addEventListener('click', onClick);
   if (select) select.addEventListener('change', onChordChange);
   window.addEventListener('loud:left-handed', onHandedChange);
+  paintQuiz();
   paintChord();
   paintSelectionText();
 
   return function cleanupNotesMap() {
+    quizActive = false;
+    quizSpot = null;
     view.removeEventListener('click', onClick);
     if (select) select.removeEventListener('change', onChordChange);
     window.removeEventListener('loud:left-handed', onHandedChange);
