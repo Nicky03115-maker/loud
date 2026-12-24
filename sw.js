@@ -105,7 +105,8 @@
 // v445 adds a Hear the chords button on song pages: plays the chart chords in order with the saved Play along speed, lights the current chord, and stops with one tap.
 // v446 adds 100 new songs in song batch 180 (song expansion 182): bossa nova, flamenco, city pop, western swing and rocksteady and roots reggae.
 // v447 adds an Easy version toggle on song pages: swaps hard chart chords to the easiest saved shape for that same chord from the chord library, marks them in the chart and saves per song in loud.songPractice.v1.
-const CACHE_VERSION = 'loud-shell-v447';
+// v448 adds 100 new acoustic-friendly songs in song batch 181 (song expansion 183): Piedmont blues, Memphis blues and jug band, Bakersfield sound, easycore and baroque pop.
+const CACHE_VERSION = 'loud-shell-v448';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -513,6 +514,8 @@ const APP_SHELL = [
   './js/song-expansion144-charts.js',
   './js/song-expansion145-defs.js',
   './js/song-expansion145-charts.js',
+  './js/song-expansion183-defs.js',
+  './js/song-expansion183-charts.js',
   './js/song-expansion180-defs.js',
   './js/song-expansion180-charts.js',
   './js/song-expansion182-defs.js',
