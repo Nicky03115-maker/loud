@@ -41,9 +41,9 @@ jobs:
           ! grep -qF "loud-shell-v449" sw.js
           grep -qF "'./js/song-expansion184-defs.js'" sw.js
           grep -qF "'./js/song-expansion184-charts.js'" sw.js
-          grep -qF "./js/song-expansion184-defs.js" js/song-catalog.js
-          grep -qF "./js/song-expansion184-charts.js" js/song-full-charts.js
-          grep -qF "./js/song-expansion184-defs.js" js/views/songs.js
+          grep -qF "./song-expansion184-defs.js" js/song-catalog.js
+          grep -qF "./song-expansion184-charts.js" js/song-full-charts.js
+          grep -qF "../song-expansion184-defs.js" js/views/songs.js
           grep -qF "EXPANSION184_DEFS" js/song-catalog.js
           grep -qF "EXPANSION184_CHARTS" js/song-full-charts.js
           echo "65d585c1260b5a58d521701686af3eea  js/chord-library.js" | md5sum -c -
