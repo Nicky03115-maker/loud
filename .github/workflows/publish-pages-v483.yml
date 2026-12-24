@@ -1,0 +1,100 @@
+name: Publish LOUD v483
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v483 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798151006.6a1ca5a7f6a24502/wfAzPM5bTxG5/v483.tar.gz" -o /tmp/v483.tar.gz
+          echo "93667ab5bac81280110913b80a946645  /tmp/v483.tar.gz" | md5sum -c -
+          test "$(stat -c%s /tmp/v483.tar.gz)" -eq 2368357
+          test "$(tar -tzf /tmp/v483.tar.gz | grep -v '/$' | wc -l)" -eq 602
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/v483.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f index.html
+          test -f 404.html
+          test -f js/metronome.js
+          test -f js/store.js
+          test -f js/views/tools.js
+          test -f css/tools-songs.css
+          test -f js/views/find-progression.js
+          grep -qF "METRONOME_SOUNDS" js/metronome.js
+          grep -qF "countInBars" js/metronome.js
+          grep -qF "Click sound" js/views/tools.js
+          grep -qF "Count me in" js/views/tools.js
+          grep -qF "data-metro-status" js/views/tools.js
+          grep -qF "countInBars" js/store.js
+          grep -qF "loud.metronome.v1" js/store.js
+          grep -qF "metro-countin" css/tools-songs.css
+          grep -qF "metro-sound" css/tools-songs.css
+          node --check js/metronome.js
+          node --check js/store.js
+          node --check js/views/tools.js
+          node --check js/views/find-progression.js
+          node --check sw.js
+          grep -qF "const CACHE_VERSION = 'loud-shell-v483';" sw.js
+          ! grep -qF "const CACHE_VERSION = 'loud-shell-v482';" sw.js
+          grep -qF "// v483 adds three metronome click sounds (plain click, wood block, low drum) and a Count me in option (Off, 1 bar, 2 bars) in the existing metronome page." sw.js
+          grep -qF "// v482 adds 100 new songs in song batch 198" sw.js
+          echo "65d585c1260b5a58d521701686af3eea  js/chord-library.js" | md5sum -c -
+          test "$(grep -c "^  '\./" sw.js)" -eq 600
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 602
+          test ! -e .github
+
+      - name: Check page data
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import crypto from 'node:crypto';
+          import { SONGS } from './js/song-data.js';
+          import { FULL_CHARTS } from './js/song-full-charts.js';
+          import { CHORD_LIBRARY, CHORD_LIBRARY_STATS } from './js/chord-library.js';
+          import { artistKey } from './js/playlist.js';
+          import { METRONOME_DEFAULTS, METRONOME_SOUNDS, METRONOME_COUNT_IN_OPTIONS } from './js/metronome.js';
+          if (SONGS.length !== 20086) throw new Error('songs ' + SONGS.length);
+          if (Object.keys(FULL_CHARTS).length !== 20086) throw new Error('full charts ' + Object.keys(FULL_CHARTS).length);
+          if (CHORD_LIBRARY.length !== 216) throw new Error('chord library ' + CHORD_LIBRARY.length);
+          if (CHORD_LIBRARY_STATS.shapes !== 779) throw new Error('chord shapes ' + CHORD_LIBRARY_STATS.shapes);
+          const bands = new Set(SONGS.map((s) => artistKey(s.artist))).size;
+          if (bands !== 8383) throw new Error('bands ' + bands);
+          const chordMd5 = crypto.createHash('md5').update(fs.readFileSync('./js/chord-library.js')).digest('hex');
+          if (chordMd5 !== '65d585c1260b5a58d521701686af3eea') throw new Error('chord library md5 ' + chordMd5);
+          if (METRONOME_DEFAULTS.sound !== 'plain' || METRONOME_DEFAULTS.countInBars !== 0) throw new Error('metronome defaults');
+          if (JSON.stringify(METRONOME_SOUNDS) !== JSON.stringify(['plain', 'wood', 'drum'])) throw new Error('metronome sounds');
+          if (JSON.stringify(METRONOME_COUNT_IN_OPTIONS) !== JSON.stringify([0, 1, 2])) throw new Error('metronome count-in options');
+          const swSrc = fs.readFileSync('./sw.js', 'utf8');
+          if (!swSrc.includes("const CACHE_VERSION = 'loud-shell-v483';")) throw new Error('sw version');
+          if (swSrc.includes("const CACHE_VERSION = 'loud-shell-v482';")) throw new Error('old sw version');
+          if (!swSrc.includes('// v483 adds three metronome click sounds (plain click, wood block, low drum) and a Count me in option (Off, 1 bar, 2 bars) in the existing metronome page.')) throw new Error('sw v483 comment');
+          console.log('PAGE_DATA_OK', SONGS.length, bands, CHORD_LIBRARY.length, CHORD_LIBRARY_STATS.shapes, METRONOME_SOUNDS.length, METRONOME_COUNT_IN_OPTIONS.length);
+          JS
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v483"
+          git push origin HEAD:main
