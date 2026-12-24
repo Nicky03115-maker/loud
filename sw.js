@@ -129,7 +129,8 @@
 // v469 improves the existing setlist page in place: Move up and Move down buttons (44px) on every song, visible step numbers, a Moved to N status line, saved order in loud.setlist.v1, and the runner and print sheet follow the new order.
 // v470 adds 100 new acoustic-friendly songs in song batch 192 (song expansion 194): Amapiano, Punjabi bhangra and pop, K-pop, Reggaeton and Latin urban, and UK grime.
 // v471 improves the existing metronome page with a rhythm picker (quarter notes, eighth notes, eighth-note triplets) and a beat-1 accent toggle, saved in loud.metronome.v1.
-const CACHE_VERSION = 'loud-shell-v471';
+// v472 adds 100 new acoustic-friendly songs in song batch 193 (song expansion 195): 1990s Eurodance, Latin freestyle, New jack swing, Yé-yé, and Sophisti-pop.
+const CACHE_VERSION = 'loud-shell-v472';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -542,6 +543,8 @@ const APP_SHELL = [
   './js/song-expansion144-charts.js',
   './js/song-expansion145-defs.js',
   './js/song-expansion145-charts.js',
+  './js/song-expansion195-defs.js',
+  './js/song-expansion195-charts.js',
   './js/song-expansion194-defs.js',
   './js/song-expansion194-charts.js',
   './js/song-expansion193-defs.js',
