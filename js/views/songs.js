@@ -613,6 +613,83 @@ function songChartChordNames(song) {
   return names;
 }
 
+const CHORD_SUMMARY_VISIBLE_LIMIT = 8;
+
+// One entry per different chart chord, in first-appearance order. Counts use
+// the same expanded section repeats that the chord chart on the page shows.
+function chartChordSummaryEntries(song, shapeFor = null) {
+  const counts = new Map();
+  const order = [];
+  chordLinesFor(song).forEach((line) => {
+    (line.chords || []).forEach((raw) => {
+      const original = typeof raw === 'string' ? raw.trim() : (raw && raw.name ? String(raw.name).trim() : '');
+      if (!original) return;
+      const shaped = typeof shapeFor === 'function' ? shapeFor(original) : null;
+      const name = String((shaped && shaped.name) || original).trim();
+      if (!name) return;
+      if (!counts.has(name)) {
+        order.push(name);
+        counts.set(name, { name, original, count: 0 });
+      }
+      counts.get(name).count += 1;
+    });
+  });
+  return order.map((name) => counts.get(name));
+}
+
+function libraryShapeCountForChord(name) {
+  const raw = String(name || '').trim();
+  if (!raw) return 0;
+  const chord = LIB_BY_NAME.get(raw)
+    || LIB_BY_NAME.get(normalizeChordName(raw))
+    || libraryChordForEasy(raw);
+  return chord && Array.isArray(chord.shapes) ? chord.shapes.length : 0;
+}
+
+function chordSummaryRowMarkup(entry) {
+  const shapeCount = libraryShapeCountForChord(entry.name);
+  const countText = `${entry.count} ${entry.count === 1 ? 'time' : 'times'}`;
+  const shapeText = shapeCount > 0
+    ? `${shapeCount} ${shapeCount === 1 ? 'shape' : 'shapes'}`
+    : 'No shape yet';
+  const aria = `${entry.name}, ${countText} in the charts, ${shapeCount > 0 ? `${shapeText} in the library` : 'no shape yet'}. Tap to show shapes.`;
+  return `<li class="chord-summary-item">
+    <button type="button" class="chord-summary-row" data-chord-summary-open="${esc(entry.name)}" data-orig-chord="${esc(entry.original)}" data-chord-summary-count="${entry.count}" data-chord-summary-shapes="${shapeCount}" aria-label="${esc(aria)}">
+      <span class="chord-summary-name">${esc(entry.name)}</span>
+      <span class="chord-summary-meta">
+        <span class="chord-summary-times">${esc(countText)}</span>
+        <span class="chord-summary-shapes${shapeCount > 0 ? '' : ' is-missing'}">${esc(shapeText)}</span>
+      </span>
+    </button>
+  </li>`;
+}
+
+function chordSummaryMarkup(song) {
+  const entries = chartChordSummaryEntries(song);
+  if (!entries.length) return '';
+  const otherTuning = !songUsesStandardTuning(song);
+  const tuningNote = otherTuning
+    ? `<p class="chord-summary-tuning" data-chord-summary-tuning>This song is in another tuning: <strong>${esc(song.tuning.name)}</strong> (${esc(song.tuning.notes)}).</p>`
+    : '';
+  const visible = entries.slice(0, CHORD_SUMMARY_VISIBLE_LIMIT).map(chordSummaryRowMarkup).join('');
+  const toggle = entries.length > CHORD_SUMMARY_VISIBLE_LIMIT
+    ? `<button type="button" class="btn btn-secondary chord-summary-toggle" data-chord-summary-toggle aria-expanded="false">Show all ${entries.length} chords</button>`
+    : '';
+  return `
+    <section class="sheet song-chord-summary" data-chord-summary data-chord-summary-expanded="false" aria-labelledby="chord-summary-title">
+      <div class="chord-summary-head">
+        <div>
+          <p class="eyebrow">Chart summary</p>
+          <h2 id="chord-summary-title">Chords in this song</h2>
+        </div>
+        <span class="chord-summary-total" data-chord-summary-total>${entries.length} ${entries.length === 1 ? 'chord' : 'chords'}</span>
+      </div>
+      ${tuningNote}
+      <ol class="chord-summary-list" data-chord-summary-list>${visible}</ol>
+      ${toggle}
+    </section>`;
+}
+
 // Easiest chord to start on: lowest fingering cost, then fewest fingers.
 function easiestChordForNames(names) {
   let easiest = '';
@@ -2578,6 +2655,30 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
   let manualCapo = 0;
   let capoShown = false;
   let knownShapesApplied = false;
+  let summaryExpanded = false;
+  const summarySection = view.querySelector('[data-chord-summary]');
+  const summaryListEl = summarySection ? summarySection.querySelector('[data-chord-summary-list]') : null;
+  const summaryTotalEl = summarySection ? summarySection.querySelector('[data-chord-summary-total]') : null;
+  const summaryToggleEl = summarySection ? summarySection.querySelector('[data-chord-summary-toggle]') : null;
+
+  function paintChordSummary() {
+    if (!summarySection || !summaryListEl) return;
+    const entries = chartChordSummaryEntries(song, shapeFor);
+    if (summaryTotalEl) {
+      summaryTotalEl.textContent = `${entries.length} ${entries.length === 1 ? 'chord' : 'chords'}`;
+    }
+    const visibleCount = summaryExpanded ? entries.length : CHORD_SUMMARY_VISIBLE_LIMIT;
+    summaryListEl.innerHTML = entries.slice(0, visibleCount).map(chordSummaryRowMarkup).join('');
+    if (summaryToggleEl) {
+      const canExpand = entries.length > CHORD_SUMMARY_VISIBLE_LIMIT;
+      summaryToggleEl.hidden = !canExpand;
+      summaryToggleEl.setAttribute('aria-expanded', summaryExpanded ? 'true' : 'false');
+      summaryToggleEl.textContent = canExpand
+        ? (summaryExpanded ? `Show first ${CHORD_SUMMARY_VISIBLE_LIMIT}` : `Show all ${entries.length} chords`)
+        : '';
+    }
+    summarySection.dataset.chordSummaryExpanded = summaryExpanded ? 'true' : 'false';
+  }
 
   function suggestedCapo() {
     return standardTuning ? capoForOriginalShapes(song, offset) : 0;
@@ -2822,6 +2923,7 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
         capoFallbackNote.textContent = '';
       }
     }
+    paintChordSummary();
     const knownSection = view.querySelector('[data-song-know]');
     if (knownSection && (capoActive || offset !== 0 || knownShapesApplied)) {
       const knownNames = songChartChordNames(song).map((name) => shapeFor(name).name).filter(Boolean);
@@ -2911,6 +3013,7 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
   const onReset = () => {
     const previous = currentState();
     if (offset === 0 && manualCapo === 0 && !capoShown) return;
+    summaryExpanded = false;
     applyState({ offset: 0, manualCapo: 0, capoShown: false }, 'Back to the original key. The chord chart is reset.');
     if (undo) undo.push('key reset', () => {
       applyState(previous, 'Undid reset.');
@@ -2950,6 +3053,11 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
   if (capoReset) capoReset.addEventListener('click', onCapoReset);
   if (showCapoBtn) showCapoBtn.addEventListener('click', onShowCapoShapes);
   if (backBtn) backBtn.addEventListener('click', onBackToKeyShapes);
+  const onSummaryToggle = () => {
+    summaryExpanded = !summaryExpanded;
+    paintChordSummary();
+  };
+  if (summaryToggleEl) summaryToggleEl.addEventListener('click', onSummaryToggle);
   downBtn.addEventListener('click', () => changeOffset(offset - 1));
   upBtn.addEventListener('click', () => changeOffset(offset + 1));
   resetBtn.addEventListener('click', onReset);
@@ -2958,6 +3066,7 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
   sync();
   return () => {
     view.removeEventListener('loud:song-easy-change', onEasyChange);
+    if (summaryToggleEl) summaryToggleEl.removeEventListener('click', onSummaryToggle);
     if (capoSelect) capoSelect.removeEventListener('change', onCapoSelect);
     if (capoReset) capoReset.removeEventListener('click', onCapoReset);
     if (showCapoBtn) showCapoBtn.removeEventListener('click', onShowCapoShapes);
@@ -4415,20 +4524,29 @@ function bindChordPanel(view, song) {
     }
   }
 
-  function onSectionClick(event) {
+  function onChordOpenClick(event) {
     const target = event.target;
-    const chordBtn = target && typeof target.closest === 'function' ? target.closest('[data-wc-chord]') : null;
-    if (!chordBtn || !section.contains(chordBtn)) return;
+    if (!target || typeof target.closest !== 'function') return;
+    const chordBtn = target.closest('[data-wc-chord]');
+    if (chordBtn && section.contains(chordBtn)) {
+      event.preventDefault();
+      event.stopPropagation();
+      const chordNameEl = chordBtn.querySelector('.wc-chord-name');
+      const panelName = (chordNameEl ? chordNameEl.textContent : chordBtn.textContent).trim();
+      openPanel(panelName, chordBtn);
+      return;
+    }
+    const summaryBtn = target.closest('[data-chord-summary-open]');
+    if (!summaryBtn || !view.contains(summaryBtn)) return;
     event.preventDefault();
     event.stopPropagation();
-    const chordNameEl = chordBtn.querySelector('.wc-chord-name');
-    const panelName = (chordNameEl ? chordNameEl.textContent : chordBtn.textContent).trim();
-    openPanel(panelName, chordBtn);
+    const summaryName = String(summaryBtn.dataset.chordSummaryOpen || '').trim();
+    if (summaryName) openPanel(summaryName, summaryBtn);
   }
 
-  section.addEventListener('click', onSectionClick);
+  view.addEventListener('click', onChordOpenClick);
   return () => {
-    section.removeEventListener('click', onSectionClick);
+    view.removeEventListener('click', onChordOpenClick);
     closePanel(false);
   };
 }
@@ -4714,6 +4832,8 @@ export function renderSong(view, song, options = {}) {
       ${songKnownChordsMarkup(song)}
 
       ${chordsInOrderMarkup(song)}
+
+      ${chordSummaryMarkup(song)}
 
       <section class="song-guide" aria-label="Song guide">
         <div class="song-guide-card">

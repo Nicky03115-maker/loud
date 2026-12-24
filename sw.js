@@ -130,7 +130,8 @@
 // v470 adds 100 new acoustic-friendly songs in song batch 192 (song expansion 194): Amapiano, Punjabi bhangra and pop, K-pop, Reggaeton and Latin urban, and UK grime.
 // v471 improves the existing metronome page with a rhythm picker (quarter notes, eighth notes, eighth-note triplets) and a beat-1 accent toggle, saved in loud.metronome.v1.
 // v472 adds 100 new acoustic-friendly songs in song batch 193 (song expansion 195): 1990s Eurodance, Latin freestyle, New jack swing, Yé-yé, and Sophisti-pop.
-const CACHE_VERSION = 'loud-shell-v472';
+// v473 adds a Chords in this song summary panel on the song page with chart order, play counts, library shape counts, tuning note, Show all and key-following chord names.
+const CACHE_VERSION = 'loud-shell-v473';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
