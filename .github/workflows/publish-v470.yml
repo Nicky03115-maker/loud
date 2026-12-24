@@ -1,0 +1,75 @@
+name: Publish LOUD v470
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download and publish v470
+        run: |
+          set -euo pipefail
+          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798116246.0003e46f2120cc7f/wMAOm4krzbdi/v470.tar.gz" -o /tmp/v470.tar.gz
+          test "$(wc -c < /tmp/v470.tar.gz)" -eq 2316878
+          echo "8bbbff0af144984b0ea0f0e80c85f73d  /tmp/v470.tar.gz" | md5sum -c -
+          test "$(tar -tzf /tmp/v470.tar.gz | grep -v '/$' | wc -l)" -eq 587
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/v470.tar.gz -C .
+          test ! -e .github
+          grep -qF "const CACHE_VERSION = 'loud-shell-v470';" sw.js
+          ! grep -qF "loud-shell-v469" sw.js
+          grep -qF "// v470 adds 100 new acoustic-friendly songs in song batch 192" sw.js
+          test -f js/song-expansion194-defs.js
+          test -f js/song-expansion194-charts.js
+          grep -qF "song-expansion194-defs.js" js/song-catalog.js
+          grep -qF "EXPANSION194_DEFS" js/song-catalog.js
+          grep -qF "EXPANSION194_CHARTS" js/song-full-charts.js
+          grep -qF "song-expansion194-defs.js" js/views/songs.js
+          grep -qF "EXPANSION194_DEFS," js/views/songs.js
+          grep -qF "./js/song-expansion194-defs.js" sw.js
+          grep -qF "./js/song-expansion194-charts.js" sw.js
+          grep -qF "const SETLIST_KEY = 'loud.setlist.v1';" js/store.js
+          echo "65d585c1260b5a58d521701686af3eea  js/chord-library.js" | md5sum -c -
+          test "$(find . -path ./.git -prune -o -name README.md -prune -o -type f -print | wc -l)" -eq 587
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import { SONGS } from './js/song-data.js';
+          import { FULL_CHARTS } from './js/song-full-charts.js';
+          import { CHORD_LIBRARY, CHORD_LIBRARY_STATS } from './js/chord-library.js';
+          import { artistKey } from './js/playlist.js';
+          import { EXPANSION194_DEFS } from './js/song-expansion194-defs.js';
+          import { EXPANSION194_CHARTS } from './js/song-expansion194-charts.js';
+          if (SONGS.length !== 19486) throw new Error('songs ' + SONGS.length);
+          if (Object.keys(FULL_CHARTS).length !== 19486) throw new Error('charts');
+          if (new Set(SONGS.map(s => artistKey(s.artist))).size !== 8083) throw new Error('bands');
+          if (CHORD_LIBRARY.length !== 216 || CHORD_LIBRARY_STATS.shapes !== 779) throw new Error('chords');
+          if (EXPANSION194_DEFS.length !== 100 || Object.keys(EXPANSION194_CHARTS).length !== 100) throw new Error('exp194');
+          const sw = fs.readFileSync('./sw.js', 'utf8');
+          const start = sw.indexOf('const APP_SHELL = [');
+          const shell = [...sw.slice(start, sw.indexOf('];', start)).matchAll(/'([^']+)'/g)].map((m) => m[1]);
+          if (shell.length !== 585) throw new Error('shell ' + shell.length);
+          const chart = FULL_CHARTS['tyla-water'];
+          if (!chart || chart.sections.length !== 11) throw new Error('tyla chart');
+          const song = SONGS.find((s) => s.id === 'tyla-water');
+          if (!song || song.title !== 'Water' || song.artist !== 'Tyla') throw new Error('tyla song');
+          const simz = FULL_CHARTS['little-simz-venom'];
+          if (!simz || simz.sections.length !== 11) throw new Error('simz chart');
+          console.log('V470_OK');
+          JS
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v470"
+          git push origin HEAD:main
