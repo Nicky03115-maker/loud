@@ -111,7 +111,8 @@
 // v451 improves the chord change drill at #/chordchanges in place with a saved best clean speed, a next target line, a short "Work on these next" list of the three slowest drill pairs, and one plain goal line. All data stays inside loud.chordChanges.v1.
 // v452 adds 100 new acoustic-friendly songs in song batch 183 (song expansion 185): doo-wop and early R&B vocal groups, klezmer and Yiddish dance music, rebetiko and Greek urban blues, dangdut and Indonesian dance music, and enka and Japanese ballads.
 // v453 improves the Practice history totals view in place: a This week block with total minutes and days practiced, a day-by-day list with songs, and the five most practiced songs, all read only from loud.practiceLog.v1.
-const CACHE_VERSION = 'loud-shell-v453';
+// v454 adds 100 new acoustic-friendly songs in song batch 184 (song expansion 186): Hawaiian slack-key and hapa-haole, gypsy jazz and manouche swing, sacred steel and gospel steel guitar, sea shanties and maritime folk, and Bollywood playback and filmi songs.
+const CACHE_VERSION = 'loud-shell-v454';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -520,6 +521,8 @@ const APP_SHELL = [
   './js/song-expansion144-charts.js',
   './js/song-expansion145-defs.js',
   './js/song-expansion145-charts.js',
+  './js/song-expansion186-defs.js',
+  './js/song-expansion186-charts.js',
   './js/song-expansion185-defs.js',
   './js/song-expansion185-charts.js',
   './js/song-expansion184-defs.js',
