@@ -142,7 +142,8 @@
 // v482 adds 100 new songs in song batch 198 (song expansion 200): Japanese idol pop, Mandopop and Taiwan pop, Neue Deutsche Welle, Icelandic indie pop and folk, and New York salsa and boogaloo.
 // v483 adds three metronome click sounds (plain click, wood block, low drum) and a Count me in option (Off, 1 bar, 2 bars) in the existing metronome page.
 // v484 adds 100 new songs in song batch 199 (song expansion 201): Washington, D.C. go-go, New Orleans brass band and street funk, Chicago house, Detroit techno, and Cape Breton fiddle and Atlantic Canadian folk.
-const CACHE_VERSION = 'loud-shell-v484';
+// v485 fills the chord library to 228 chords and 831 shapes: adds all 12 major 9 chords, extra open and small-hand ways for common chords, and base-chord shapes for slash chords in song summaries.
+const CACHE_VERSION = 'loud-shell-v485';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

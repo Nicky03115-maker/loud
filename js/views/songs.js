@@ -649,12 +649,24 @@ function chartChordSummaryEntries(song, shapeFor = null) {
   return order.map((name) => counts.get(name));
 }
 
-function libraryShapeCountForChord(name) {
+function libraryChordForChartName(name) {
   const raw = String(name || '').trim();
-  if (!raw) return 0;
-  const chord = LIB_BY_NAME.get(raw)
+  if (!raw) return null;
+  const direct = LIB_BY_NAME.get(raw)
     || LIB_BY_NAME.get(normalizeChordName(raw))
     || libraryChordForEasy(raw);
+  if (direct) return direct;
+  if (!raw.includes('/')) return null;
+  const base = raw.split('/')[0].trim();
+  if (!base) return null;
+  return LIB_BY_NAME.get(base)
+    || LIB_BY_NAME.get(normalizeChordName(base))
+    || libraryChordForEasy(base)
+    || null;
+}
+
+function libraryShapeCountForChord(name) {
+  const chord = libraryChordForChartName(name);
   return chord && Array.isArray(chord.shapes) ? chord.shapes.length : 0;
 }
 
@@ -2717,7 +2729,7 @@ function libraryChordSuffix(lib) {
   return lib.name.startsWith(lib.root) ? lib.name.slice(lib.root.length) : '';
 }
 
-// Find the closest chord in the 216-chord library. Exact library chords win.
+// Find the closest chord in the 228-chord library. Exact library chords win.
 // Slash chords fall back to the same family and root without the slash bass.
 function closestLibraryChordName(rawName) {
   const normalized = normalizeChordName(String(rawName || '').trim());
@@ -4940,6 +4952,11 @@ function resolveChordPanelChord(rawName) {
   if (!name) return null;
   const exact = LIB_BY_NAME.get(name) || LIB_BY_NAME.get(normalizeChordName(name));
   if (exact) return exact;
+  if (name.includes('/')) {
+    const base = name.split('/')[0].trim();
+    const baseChord = base ? (LIB_BY_NAME.get(base) || LIB_BY_NAME.get(normalizeChordName(base))) : null;
+    if (baseChord) return baseChord;
+  }
   const loose = looseChordName(name);
   return loose ? (LIB_BY_NAME.get(loose) || null) : null;
 }
@@ -5061,7 +5078,7 @@ function createChordPanelModal(view, options = {}) {
 function bindChordPanel(view, song) {
   const section = view.querySelector('#chords-in-order');
   if (!section) return () => {};
-  const modal = createChordPanelModal(view, { getSong: () => song });
+  const modal = createChordPanelModal(view, { getSong: () => song, looseFallback: true });
   function onChordOpenClick(event) {
     const target = event.target;
     if (!target || typeof target.closest !== 'function') return;

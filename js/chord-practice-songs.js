@@ -23,7 +23,7 @@ const MINORISH_TYPES = new Set(['minor', 'm7', 'm6', 'm9', 'mmaj7', 'm7b5', 'dim
 // comes first when it matches the sound of the target chord.
 const ROOT_TYPE_ORDER = {
   minorish: ['minor', 'major', 'm7', 'm6', 'm9', 'mmaj7', 'm7b5', 'dim', 'dim7', 'dom7', 'maj7', 'six', 'add9', 'nine', 'sus2', 'sus4', 'aug'],
-  other: ['major', 'minor', 'maj7', 'six', 'add9', 'dom7', 'm9', 'nine', 'm7', 'm6', 'mmaj7', 'sus2', 'sus4', 'dim', 'dim7', 'm7b5', 'aug']
+  other: ['major', 'minor', 'maj7', 'maj9', 'six', 'add9', 'dom7', 'm9', 'nine', 'm7', 'm6', 'mmaj7', 'sus2', 'sus4', 'dim', 'dim7', 'm7b5', 'aug']
 };
 
 // Same chord family. The target's own type comes first, then close types in
@@ -33,20 +33,21 @@ const CHORD_FAMILIES = {
   minor: ['minor', 'm7', 'm6', 'm9', 'mmaj7'],
   power: ['power'],
   dom7: ['dom7', 'm7', 'maj7', 'dim7', 'm7b5', 'm9', 'mmaj7'],
-  maj7: ['maj7', 'major', 'dom7', 'm7', 'six', 'add9', 'dim7', 'm7b5', 'm9', 'mmaj7'],
+  maj7: ['maj7', 'maj9', 'major', 'dom7', 'm7', 'six', 'add9', 'dim7', 'm7b5', 'm9', 'mmaj7'],
   m7: ['m7', 'minor', 'dom7', 'maj7', 'm6', 'm9', 'mmaj7', 'dim7', 'm7b5'],
   sus2: ['sus2', 'sus4'],
   sus4: ['sus4', 'sus2'],
-  six: ['six', 'major', 'maj7', 'add9', 'm6', 'm9', 'nine'],
+  six: ['six', 'major', 'maj7', 'maj9', 'add9', 'm6', 'm9', 'nine'],
   m6: ['m6', 'minor', 'm7', 'm9', 'mmaj7', 'six'],
-  add9: ['add9', 'major', 'maj7', 'six', 'nine', 'm9'],
-  nine: ['nine', 'dom7', 'add9', 'maj7', 'm7', 'm9', 'six', 'm6'],
+  add9: ['add9', 'major', 'maj7', 'maj9', 'six', 'nine', 'm9'],
+  nine: ['nine', 'dom7', 'add9', 'maj9', 'maj7', 'm7', 'm9', 'six', 'm6'],
   dim: ['dim', 'dim7', 'm7b5'],
   aug: ['aug'],
   dim7: ['dim7', 'dim', 'm7b5', 'dom7', 'm7', 'maj7', 'mmaj7', 'm9'],
   m7b5: ['m7b5', 'dim', 'dim7', 'm7', 'dom7', 'minor', 'm6'],
   m9: ['m9', 'minor', 'm7', 'mmaj7', 'nine', 'm6'],
-  mmaj7: ['mmaj7', 'minor', 'm7', 'maj7', 'm9', 'm6']
+  mmaj7: ['mmaj7', 'minor', 'm7', 'maj7', 'maj9', 'm9', 'm6'],
+  maj9: ['maj9', 'maj7', 'major', 'add9', 'nine', 'six', 'm9', 'mmaj7']
 };
 
 let statsCache = null;

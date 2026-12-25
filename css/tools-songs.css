@@ -4555,3 +4555,17 @@ html[data-theme="contrast"] .song-sort-option.is-active {
     font-size: 16px;
   }
 }
+
+/* v485: keep the chord listener picker inside its card when option names are long. */
+.listener-field {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.listener-field select {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}

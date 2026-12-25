@@ -41,7 +41,8 @@ export const LIBRARY_TYPES = [
   { id: 'dim7', suffix: 'dim7', label: 'dim7', full: 'diminished seven', intervals: [0, 3, 6, 9], required: [0, 3, 6, 9] },
   { id: 'm7b5', suffix: 'm7b5', label: 'm7b5', full: 'minor seven flat five', intervals: [0, 3, 6, 10], required: [0, 3, 6, 10] },
   { id: 'm9', suffix: 'm9', label: 'm9', full: 'minor nine', intervals: [0, 2, 3, 7, 10], required: [0, 2, 3, 10] },
-  { id: 'mmaj7', suffix: 'mmaj7', label: 'mmaj7', full: 'minor major seven', intervals: [0, 3, 7, 11], required: [0, 3, 7, 11] }
+  { id: 'mmaj7', suffix: 'mmaj7', label: 'mmaj7', full: 'minor major seven', intervals: [0, 3, 7, 11], required: [0, 3, 7, 11] },
+  { id: 'maj9', suffix: 'maj9', label: 'maj9', full: 'major nine', intervals: [0, 2, 4, 7, 11], required: [0, 2, 4, 11] }
 ];
 
 const TYPE_ORDER = Object.fromEntries(LIBRARY_TYPES.map((type, index) => [type.id, index]));
@@ -124,6 +125,11 @@ const SMALL_HAND_SHAPES = {
     frets: [-1, -1, 6, 4, 4, 4], fingers: [0, 0, '3', '1', '1', '1'],
     barre: { fret: 4, from: 3, to: 1, finger: '1' },
     tip: 'Mini barre: finger 1 across strings G, B and thin e at fret 4.'
+  },
+  'F:major': {
+    frets: [-1, -1, 3, 2, 1, 1], fingers: [0, 0, '3', '2', '1', '1'],
+    barre: { fret: 1, from: 2, to: 1, finger: '1' },
+    tip: 'Mini barre: finger 1 across strings B and thin e at fret 1. Use finger 2 on G fret 2 and finger 3 on D fret 3.'
   }
 };
 
@@ -191,7 +197,94 @@ const EASY_SHAPE_DEFS = {
   'B:power': {
     frets: [-1, 2, 4, 4, -1, -1], fingers: [0, '1', '3', '3', 0, 0],
     tip: 'Easy 2-finger B5. Finger 1 on A fret 2, finger 3 across D and G at fret 4. Move the same shape up or down the neck to play other power chords.'
+  },
+  'C#:maj9': {
+    frets: [-1, 4, 1, 1, 1, 1], fingers: [0, '3', '1', '1', '1', '1'],
+    barre: { fret: 1, from: 4, to: 1, finger: '1' },
+    tip: 'Easy 2-finger C#maj9 shape. Lay finger 1 across strings D, G, B and thin e at fret 1. Use finger 3 on A fret 4.'
+  },
+  'D:maj9': {
+    frets: [-1, 5, 2, 2, 2, 2], fingers: [0, '3', '1', '1', '1', '1'],
+    barre: { fret: 2, from: 4, to: 1, finger: '1' },
+    tip: 'Easy 2-finger Dmaj9 shape. Lay finger 1 across strings D, G, B and thin e at fret 2. Use finger 3 on A fret 5.'
   }
+};
+
+// Extra checked ways to play common open and barre chords. These sit beside
+// the generated shapes: open and 3-finger ways first, harder shapes after.
+const EXTRA_SHAPES = {
+  'C:major': [
+    {
+      frets: [-1, 3, 2, 0, 1, -1], fingers: [0, '3', '2', 0, '1', 0],
+      tip: 'Play the 4 thickest strings: A, D, G and B. Leave the thin e string off.'
+    }
+  ],
+  'G:major': [
+    {
+      frets: [3, 2, 0, 0, 3, -1], fingers: ['2', '1', 0, 0, '3', 0],
+      tip: 'Play the 5 thickest strings. Use finger 3 on the B string at fret 3. Leave the thin e string off.'
+    },
+    {
+      frets: [-1, -1, 5, 4, 3, 3], fingers: [0, 0, '3', '2', '1', '1'],
+      barre: { fret: 3, from: 2, to: 1, finger: '1' },
+      tip: 'Mini barre: finger 1 across strings B and thin e at fret 3. Use finger 2 on G fret 4 and finger 3 on D fret 5.'
+    }
+  ],
+  'D:major': [
+    {
+      frets: [-1, 5, 4, 2, -1, -1], fingers: [0, '3', '2', '1', 0, 0],
+      tip: 'Play the A, D and G strings. Use finger 1 on G fret 2, finger 2 on D fret 4 and finger 3 on A fret 5.'
+    }
+  ],
+  'A:major': [
+    {
+      frets: [-1, 0, 2, 2, 2, -1], fingers: [0, 0, '1', '2', '3', 0],
+      tip: 'Play the 4 thickest strings: A, D, G and B. Leave the thin e string off.'
+    }
+  ],
+  'E:major': [
+    {
+      frets: [0, 2, 2, 1, -1, -1], fingers: [0, '2', '3', '1', 0, 0],
+      tip: 'Play the 4 thickest strings: low E, A, D and G. Leave the 2 thin strings off.'
+    }
+  ],
+  'Bb:major': [
+    {
+      frets: [-1, 1, 3, 3, 3, -1], fingers: [0, '1', '2', '3', '4', 0],
+      tip: 'Play the 4 thickest strings: A, D, G and B. Leave the thin e string off.'
+    }
+  ],
+  'E:minor': [
+    {
+      frets: [-1, -1, 2, 0, 0, 3], fingers: [0, 0, '1', 0, 0, '3'],
+      tip: 'Play the 4 thinnest strings. Use finger 1 on D fret 2 and finger 3 on thin e fret 3.'
+    }
+  ],
+  'A:minor': [
+    {
+      frets: [-1, 0, 2, 2, 1, -1], fingers: [0, 0, '2', '3', '1', 0],
+      tip: 'Play the 4 thickest strings: A, D, G and B. Leave the thin e string off.'
+    }
+  ],
+  'D:minor': [
+    {
+      frets: [-1, 5, 3, 2, -1, -1], fingers: [0, '3', '2', '1', 0, 0],
+      tip: 'Play the A, D and G strings. Use finger 1 on G fret 2, finger 2 on D fret 3 and finger 3 on A fret 5.'
+    }
+  ],
+  'F#:minor': [
+    {
+      frets: [-1, -1, 4, 2, 2, -1], fingers: [0, 0, '3', '1', '1', 0],
+      barre: { fret: 2, from: 3, to: 2, finger: '1' },
+      tip: 'Mini barre: finger 1 across strings G and B at fret 2. Use finger 3 on D fret 4. Leave the thin e string off.'
+    }
+  ],
+  'B:minor': [
+    {
+      frets: [-1, -1, -1, 4, 3, 2], fingers: [0, 0, 0, '3', '2', '1'],
+      tip: 'Play the 3 thinnest strings: G, B and thin e. Use finger 1 on thin e fret 2, finger 2 on B fret 3 and finger 3 on G fret 4.'
+    }
+  ]
 };
 
 function mod(value, base = 12) {
@@ -320,7 +413,7 @@ function applyPowerFingers(frets, result) {
   }
 }
 
-function validateAuthoredShape(def, rootPc, type) {
+function validateAuthoredShape(def, rootPc, type, source = 'small') {
   const frets = def.frets;
   const fingers = def.fingers;
   if (!Array.isArray(frets) || frets.length !== 6 || !Array.isArray(fingers) || fingers.length !== 6) return null;
@@ -384,7 +477,7 @@ function validateAuthoredShape(def, rootPc, type) {
     frets: frets.slice(),
     fingers: fingers.slice(),
     barre,
-    source: 'small',
+    source,
     tip: def.tip || '',
     metrics: {
       openCount,
@@ -772,6 +865,17 @@ function easeScore(shape) {
   return score;
 }
 
+function shapePreferenceOrder(shape) {
+  const fingers = uniqueLabels(shape.fingers || []).size;
+  const open = Array.isArray(shape.frets) && shape.frets.includes(0);
+  const barreLen = shape.barre ? Math.abs(shape.barre.from - shape.barre.to) + 1 : 0;
+  if (open && fingers <= 3 && !shape.barre) return 0;
+  if (!shape.barre && fingers <= 3) return 1;
+  if (open) return 2;
+  if (fingers <= 3 && barreLen > 0 && barreLen <= 3) return 3;
+  return 4;
+}
+
 function describeShape(shape, chordName, orderIndex) {
   const m = shape.metrics;
   let label;
@@ -961,7 +1065,8 @@ function buildChord(root, type) {
     || (a.metrics.hasOpen === b.metrics.hasOpen ? 0 : (a.metrics.hasOpen ? -1 : 1)));
 
   const name = `${root.name}${type.suffix}`;
-  const smallDef = SMALL_HAND_SHAPES[`${root.name}:${type.id}`];
+  const chordKey = `${root.name}:${type.id}`;
+  const smallDef = SMALL_HAND_SHAPES[chordKey];
   const smallShape = smallDef ? validateAuthoredShape(smallDef, root.pc, type) : null;
   const full = `${root.spoken[0]} ${type.fullName || type.full}`;
   const searchParts = [
@@ -981,7 +1086,6 @@ function buildChord(root, type) {
 
   // Pick exactly one Easy way for every chord. Use an authored easy shape when
   // one is defined, otherwise the easiest checked open or movable shape.
-  const chordKey = `${root.name}:${type.id}`;
   let easyRaw = null;
   const easyDef = EASY_SHAPE_DEFS[chordKey];
   if (easyDef) {
@@ -994,8 +1098,26 @@ function buildChord(root, type) {
   }
   if (!easyRaw) easyRaw = chosen[0];
 
-  const described = chosen.map((shape, index) => describeShape(shape, name, index));
-  if (smallShape) described.unshift(describeShape(smallShape, name, -1));
+  const extraShapes = (EXTRA_SHAPES[chordKey] || [])
+    .map((def) => validateAuthoredShape(def, root.pc, type, 'extra'))
+    .filter(Boolean);
+  const rawShapes = [];
+  const seenRaw = new Set();
+  const addRaw = (shape) => {
+    if (!shape) return;
+    const key = shapeKey(shape);
+    if (seenRaw.has(key)) return;
+    seenRaw.add(key);
+    rawShapes.push(shape);
+  };
+  if (smallShape) addRaw(smallShape);
+  chosen.forEach(addRaw);
+  extraShapes.forEach(addRaw);
+  rawShapes.sort((a, b) => shapePreferenceOrder(a) - shapePreferenceOrder(b)
+    || a.metrics.baseFret - b.metrics.baseFret
+    || a.metrics.maxFret - b.metrics.maxFret
+    || (a.metrics.hasOpen === b.metrics.hasOpen ? 0 : (a.metrics.hasOpen ? -1 : 1)));
+  const described = rawShapes.map((shape, index) => describeShape(shape, name, index));
 
   const baseEasy = describeShape(easyRaw, name, -1);
   const easyShape = {
