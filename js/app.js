@@ -109,6 +109,9 @@ function parseRoute() {
   if (section === 'find-progression' || (section === 'learn' && parts[1] === 'find-progression')) {
     return { name: 'findProgression', tab: 'learn' };
   }
+  if (section === 'practice-hard-spots' || (section === 'learn' && parts[1] === 'practice-hard-spots')) {
+    return { name: 'practiceHardSpots', tab: 'learn' };
+  }
   if (section === 'rhythm-tap' || (section === 'learn' && parts[1] === 'rhythm-tap')) {
     return { name: 'rhythmTap', tab: 'learn' };
   }
@@ -170,7 +173,7 @@ function parseRoute() {
     if (parts[1] && parts[2] === 'set') return { name: 'song', id: parts[1], tab: 'songs', setMode: true };
     if (parts[1] && parts[2] === 'practice') return { name: 'songPractice', id: parts[1], tab: 'songs' };
     if (section === 'songs') {
-      if (parts[1]) return { name: 'song', id: parts[1], tab: 'songs' };
+      if (parts[1]) return { name: 'song', id: parts[1], tab: 'songs', section: query.get('section') || '' };
       return { name: 'songs', tab: 'songs', chord: query.get('chord') || '' };
     }
   }
@@ -296,6 +299,11 @@ async function renderRoute() {
     if (stale()) return;
     assignedCleanup = renderFindProgression(view);
     title = 'Find songs by progression';
+  } else if (route.name === 'practiceHardSpots') {
+    const [{ renderPracticeHardSpots }] = await loadRoute('./views/practice-hard-spots.js');
+    if (stale()) return;
+    assignedCleanup = renderPracticeHardSpots(view);
+    title = 'Practice my hard spots';
   } else if (route.name === 'rhythmTap') {
     const [{ renderRhythmTap }] = await loadRoute('./views/rhythm-tap.js');
     if (stale()) return;
@@ -441,7 +449,7 @@ async function renderRoute() {
     if (stale()) return;
     const song = getSong(route.id);
     if (song) {
-      assignedCleanup = renderSong(view, song, { setMode: Boolean(route.setMode) });
+      assignedCleanup = renderSong(view, song, { setMode: Boolean(route.setMode), section: route.section || '' });
       title = `${song.title} by ${song.artist}`;
     } else {
       ({ title } = renderMissing());
@@ -541,6 +549,7 @@ async function renderRoute() {
     || route.name === 'notesMap'
     || route.name === 'findChord'
     || route.name === 'findProgression'
+    || route.name === 'practiceHardSpots'
     || route.name === 'song'
     || route.name === 'myProgress'
     || (route.name === 'tools' && route.tool === 'chords');

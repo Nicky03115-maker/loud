@@ -169,7 +169,8 @@
 // v510 adds 100 new songs in song batch 212 (song expansion 214): Okinawan shima-uta and island pop, Yugoslav new wave, Korean folk and protest songs, Jovem Guarda and Brazilian 1960s rock, and New Romantic.
 // v511 adds feature 216: Songs you can play now and Closest to playable on band pages, read only from loud.knownChords.v1. No new songs, files or storage keys.
 // v512 adds 100 new songs in song batch 213 (song expansion 215): Catalan rumba, Nigerian fuji, East German rock, Greek entekhno, and Brazilian brega.
-const CACHE_VERSION = 'loud-shell-v512';
+// v513 adds feature 217: Practice my hard spots at #/practice-hard-spots and #/learn/practice-hard-spots. It lists marked hard spots newest song first and walks them in memory, read only from loud.songNotes.v1. No new songs, storage keys, coins or badges.
+const CACHE_VERSION = 'loud-shell-v513';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -781,6 +782,7 @@ const APP_SHELL = [
   './js/views/fingerpick-trainer.js',
   './js/views/find-chord.js',
   './js/views/find-progression.js',
+  './js/views/practice-hard-spots.js',
   './js/views/finger-independence.js',
   './js/views/songs.js',
   './js/views/song-practice.js',
@@ -897,6 +899,12 @@ self.addEventListener('fetch', (event) => {
     const findProgressionAlias = aliasPath.match(/\/learn\/find-progression$/);
     if (findProgressionAlias || /\/find-progression$/.test(aliasPath)) {
       const hash = findProgressionAlias ? '#/learn/find-progression' : '#/find-progression';
+      event.respondWith(Response.redirect(new URL(hash, self.registration.scope).href, 302));
+      return;
+    }
+    const practiceHardSpotsAlias = aliasPath.match(/\/learn\/practice-hard-spots$/);
+    if (practiceHardSpotsAlias || /\/practice-hard-spots$/.test(aliasPath)) {
+      const hash = practiceHardSpotsAlias ? '#/learn/practice-hard-spots' : '#/practice-hard-spots';
       event.respondWith(Response.redirect(new URL(hash, self.registration.scope).href, 302));
       return;
     }

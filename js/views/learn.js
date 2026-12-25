@@ -259,6 +259,7 @@ export function renderLearn(view) {
       <p class="learn-today-line">${todayPlanAllDone ? `You finished all ${TODAY_TOTAL} steps today. Great job.` : todayPlanNext ? `Next: ${esc(TODAY_STEP_LABELS[todayPlanNext])}. Four small steps: tune, warm up, learn and play.` : 'Four small steps to get you playing today.'}</p>
       <div class="progress learn-today-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${TODAY_TOTAL}" aria-valuenow="${todayPlanDone}" aria-label="Today's practice progress"><span style="width:${todayPlanPercent}%"></span></div>
       <a class="btn btn-primary btn-block" href="#/today" data-learn-today-open>Open Today ${icon('arrowRight')}</a>
+      <a class="btn btn-secondary btn-block learn-hard-spots-btn" href="#/practice-hard-spots" data-learn-hard-spots-open>Practice my hard spots ${icon('arrowRight')}</a>
     </section>
 
     <section class="sheet learn-search-card" aria-label="Search lessons" data-learn-search-card>

@@ -117,6 +117,16 @@
         location.replace((match[1] || '') + '/#/finger-independence');
         return;
       }
+      match = path.match(/^(.*)\/learn\/practice-hard-spots\/?$/);
+      if (match) {
+        location.replace((match[1] || '') + '/#/learn/practice-hard-spots');
+        return;
+      }
+      match = path.match(/^(.*)\/practice-hard-spots\/?$/);
+      if (match) {
+        location.replace((match[1] || '') + '/#/practice-hard-spots');
+        return;
+      }
       var base = /^\/loud(\/|$)/.test(path) ? '/loud/' : '/';
       location.replace(base + '#/learn');
     })();

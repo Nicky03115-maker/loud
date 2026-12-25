@@ -248,3 +248,372 @@
     font-size: 12.5px;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* v513 Practice my hard spots: linked list and in-memory walkthrough  */
+/* ------------------------------------------------------------------ */
+
+.learn-hard-spots-btn {
+  margin-top: 8px;
+  min-height: 44px;
+}
+
+.song-hard-spots-practice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 6px 12px;
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
+}
+
+.song-hard-spots-practice:focus-visible {
+  outline: 2px solid var(--orange-hot);
+  outline-offset: -2px;
+}
+
+.phs-page {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.phs-head {
+  margin-bottom: 0;
+}
+
+.phs-body {
+  min-width: 0;
+}
+
+.phs-card {
+  padding: 14px;
+  border-color: var(--line-strong);
+  min-width: 0;
+}
+
+.phs-empty-card {
+  padding: 18px 14px;
+}
+
+.phs-empty {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.phs-list-head {
+  align-items: flex-start;
+  gap: 6px 10px;
+  margin-bottom: 10px;
+}
+
+.phs-list-head h2 {
+  overflow-wrap: anywhere;
+}
+
+.phs-start {
+  min-height: 44px;
+  margin-bottom: 12px;
+}
+
+.phs-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.phs-row-item {
+  min-width: 0;
+}
+
+.phs-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card-2);
+  color: var(--ink);
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
+.phs-row:focus-visible {
+  outline: 2px solid var(--orange-hot);
+  outline-offset: -2px;
+}
+
+.phs-mark {
+  flex: 0 0 auto;
+  width: 11px;
+  height: 13px;
+  margin: 0;
+}
+
+.phs-page[data-handed="left"] .phs-mark,
+.phs-page[data-handed="left"] .phs-row-arrow .icon {
+  transform: scaleX(-1);
+}
+
+.phs-row-copy {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-width: 0;
+}
+
+.phs-row-title {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(19px, 5.2vw, 22px);
+  font-weight: 800;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.phs-row-artist,
+.phs-walk-artist {
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.phs-row-section {
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.phs-row-arrow {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  color: var(--orange-hot);
+}
+
+.phs-row-arrow .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.phs-chords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 4px;
+}
+
+.phs-chord {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  max-width: 100%;
+  padding: 2px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.phs-chord-none {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.phs-walk-card {
+  display: grid;
+  gap: 14px;
+}
+
+.phs-walk-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.phs-walk-progress {
+  margin: 0;
+  color: var(--orange);
+  font-size: 14px;
+}
+
+.phs-done {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 16px;
+}
+
+.phs-walk-spot {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card-2);
+}
+
+.phs-walk-song {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(22px, 6.2vw, 28px);
+  font-weight: 800;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.phs-walk-section {
+  margin: 4px 0 0;
+  color: var(--orange-hot);
+  font-size: clamp(20px, 5.6vw, 25px);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.phs-walk-card .phs-chords {
+  margin-top: 6px;
+}
+
+.phs-walk-card .phs-chord {
+  min-height: 30px;
+  padding: 3px 11px;
+  font-size: 18px;
+}
+
+.phs-walk-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.phs-walk-actions.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.phs-nav-btn {
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  font-size: 18px;
+}
+
+.phs-complete-line {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(18px, 4.8vw, 21px);
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+html[data-theme="light"] .song-hard-spots-practice,
+html[data-theme="contrast"] .song-hard-spots-practice {
+  border-color: #b8320a;
+  background: #fdeee8;
+  color: #7f1d03;
+}
+
+html[data-theme="light"] .phs-row,
+html[data-theme="contrast"] .phs-row,
+html[data-theme="light"] .phs-walk-spot,
+html[data-theme="contrast"] .phs-walk-spot {
+  border-color: rgba(0, 0, 0, 0.4);
+  background: #f2f2f2;
+  color: #1a1a1a;
+}
+
+html[data-theme="light"] .phs-row-title,
+html[data-theme="contrast"] .phs-row-title,
+html[data-theme="light"] .phs-walk-song,
+html[data-theme="contrast"] .phs-walk-song,
+html[data-theme="light"] .phs-complete-line,
+html[data-theme="contrast"] .phs-complete-line {
+  color: #1a1a1a;
+}
+
+html[data-theme="light"] .phs-row-artist,
+html[data-theme="contrast"] .phs-row-artist,
+html[data-theme="light"] .phs-walk-artist,
+html[data-theme="contrast"] .phs-walk-artist,
+html[data-theme="light"] .phs-row-section,
+html[data-theme="contrast"] .phs-row-section,
+html[data-theme="light"] .phs-empty,
+html[data-theme="contrast"] .phs-empty {
+  color: #333333;
+}
+
+html[data-theme="light"] .phs-chord,
+html[data-theme="contrast"] .phs-chord {
+  border-color: rgba(0, 0, 0, 0.4);
+  background: #ffffff;
+  color: #1a1a1a;
+}
+
+html[data-theme="light"] .phs-walk-section,
+html[data-theme="contrast"] .phs-walk-section,
+html[data-theme="light"] .phs-walk-progress,
+html[data-theme="contrast"] .phs-walk-progress,
+html[data-theme="light"] .phs-row-arrow,
+html[data-theme="contrast"] .phs-row-arrow {
+  color: #962504;
+}
+
+@media (max-width: 360px) {
+  .phs-card {
+    padding: 12px 10px;
+  }
+  .phs-row {
+    padding: 10px;
+  }
+  .phs-row-arrow .icon {
+    width: 16px;
+    height: 16px;
+  }
+  .phs-walk-actions {
+    gap: 6px;
+  }
+  .phs-nav-btn {
+    padding: 10px 8px;
+    font-size: 17px;
+  }
+}

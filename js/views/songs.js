@@ -2003,7 +2003,8 @@ function songHardSpotsMarkup(sections, hardSpots, leftHanded) {
   if (!marked.length) return '';
   const handed = leftHanded ? 'left' : 'right';
   const items = marked.map((section) => `<button type="button" class="song-hard-spot-link" data-song-hard-jump="${section.index}" data-song-section-name="${esc(section.name)}" aria-label="Jump to hard spot: ${esc(section.name)}"><span class="song-sections-hard-mark" aria-hidden="true"></span>${esc(section.name)}</button>`).join(' ');
-  return `<p class="song-hard-spots" data-song-hard-spots data-handed="${handed}"><span class="song-hard-spots-label">Hard spots</span> ${items}</p>`;
+  const practice = '<a class="song-hard-spots-practice" href="#/practice-hard-spots" data-song-hard-practice>Practice my hard spots</a>';
+  return `<p class="song-hard-spots" data-song-hard-spots data-handed="${handed}"><span class="song-hard-spots-label">Hard spots</span> ${items} ${practice}</p>`;
 }
 
 // One-row section jump control at the top of the song page. Buttons follow the
@@ -2961,7 +2962,7 @@ function bindSongSections(view, song) {
   setCurrent(firstSection, { force: true, reveal: false });
   sync();
 
-  return () => {
+  const cleanup = () => {
     if (raf) window.cancelAnimationFrame(raf);
     nav.removeEventListener('click', onClick);
     window.removeEventListener('loud:left-handed', onHanded);
@@ -2972,6 +2973,8 @@ function bindSongSections(view, song) {
     if (chartSection) chartSection.removeEventListener('change', schedule);
     if (window.visualViewport) window.visualViewport.removeEventListener('resize', schedule);
   };
+  cleanup.jumpToSection = jumpToSection;
+  return cleanup;
 }
 
 const CAPO_MAX_FRET = 7;
@@ -6004,8 +6007,27 @@ export function renderSong(view, song, options = {}) {
   };
   window.addEventListener('loud:known-chords', refreshSongKnown);
   window.addEventListener('storage', onKnownStorage);
+  let initialSectionRaf = 0;
+  let initialSectionTimer = 0;
+  const rawInitialSection = options ? options.section : '';
+  const initialSectionRaw = rawInitialSection === '' || rawInitialSection === null || rawInitialSection === undefined ? -1 : Number(rawInitialSection);
+  const initialSection = Number.isInteger(initialSectionRaw) && initialSectionRaw >= 0 ? initialSectionRaw : -1;
+  if (initialSection >= 0 && typeof cleanupSongSections.jumpToSection === 'function') {
+    initialSectionRaf = window.requestAnimationFrame(() => {
+      initialSectionRaf = 0;
+      initialSectionTimer = window.setTimeout(() => {
+        initialSectionTimer = 0;
+        if (songDisposed) return;
+        const maxSection = Array.isArray(song.sections) ? song.sections.length - 1 : -1;
+        if (initialSection > maxSection) return;
+        cleanupSongSections.jumpToSection(initialSection);
+      }, 0);
+    });
+  }
   return () => {
     songDisposed = true;
+    if (initialSectionRaf) window.cancelAnimationFrame(initialSectionRaf);
+    if (initialSectionTimer) window.clearTimeout(initialSectionTimer);
     window.removeEventListener('loud:known-chords', refreshSongKnown);
     window.removeEventListener('storage', onKnownStorage);
     if (metroBtn) metroBtn.removeEventListener('click', onMetroClick);
