@@ -708,3 +708,86 @@ html[data-theme='contrast'] .practice-next-card {
   border-color: var(--ink);
   background: var(--card-2);
 }
+
+/* v507 Surprise me inside the What to practice next card */
+
+.practice-next-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 8px;
+  min-width: 0;
+  margin: 0 0 5px;
+}
+
+.practice-next-head .practice-next-eyebrow {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.practice-next-surprise {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  gap: 5px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.practice-next-surprise .icon {
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+}
+
+.practice-next-surprise:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.practice-next-body {
+  min-width: 0;
+}
+
+.practice-next-body .practice-next-pick,
+.practice-next-body .practice-next-reason {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.practice-next-goes-panel .chord-panel-body {
+  display: block;
+}
+
+.practice-next-goes-panel .goes-with-row.is-surprise-pick {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+html[data-theme='contrast'] .practice-next-surprise {
+  border-color: var(--ink);
+}
+
+@media (max-width: 360px) {
+  .practice-next-surprise {
+    padding: 8px 10px;
+    font-size: 12.5px;
+  }
+}

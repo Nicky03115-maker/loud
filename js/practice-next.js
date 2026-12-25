@@ -1,14 +1,18 @@
 // What to practice next: one pick and one button for the Home and Today cards.
 // Reads only saved data from existing keys. It never writes to storage.
 // Pick order: song in progress, song within reach, unknown chord, then a drill.
+// Surprise me picks a playable song, Next 5 chord or Goes with progression in
+// memory only. No new storage key.
 
 import { CHORD_LIBRARY } from './chord-library.js';
 import { SONGS } from './song-data.js';
 import { chordHasDiagram } from './chord-of-day.js';
 import { chordKnownInList, knownChordSet, looseChordName, readSavedKnownChordList } from './known-chords-filter.js';
+import { nextChordsToLearn, readSavedKnownChordIds } from './chord-progress.js';
 import { buildPracticeSections } from './song-practice.js';
 import { CHORD_CHANGE_PRACTICE_PAIRS } from './chord-changes.js';
 import { createChordPanelModal } from './chord-panel.js';
+import { bindGoesWith, goesWithMarkup, goesWithProgressions, stopGoesWithPlayback } from './chord-goes-with.js';
 import { icon } from './icons.js';
 import { esc } from './ui.js';
 
@@ -366,6 +370,145 @@ function pickUnknownChord(knownList) {
   };
 }
 
+function playableSongsFor(knownList) {
+  if (!Array.isArray(knownList) || !knownList.length) return [];
+  const allowed = knownChordSet(knownList);
+  const entries = [];
+  SONGS.forEach((song) => {
+    if (!song || !song.id || !song.title) return;
+    const chords = reachSongChordList(song);
+    if (!chords.length) return;
+    for (const chord of chords) {
+      if (!allowed.has(chord.key)) return;
+    }
+    entries.push({ song });
+  });
+  entries.sort((a, b) => a.song.artist.localeCompare(b.song.artist)
+    || a.song.title.localeCompare(b.song.title)
+    || a.song.id.localeCompare(b.song.id));
+  return entries;
+}
+
+let SURPRISE_SONG_CACHE = { key: '', options: [] };
+let SURPRISE_PROGRESSION_OPTIONS = null;
+const SURPRISE_KIND_ORDER = ['song', 'chord', 'progression'];
+
+function surpriseSongOptions(knownList) {
+  const list = Array.isArray(knownList) ? knownList : [];
+  const key = list.join('\u0001');
+  if (SURPRISE_SONG_CACHE.key === key) return SURPRISE_SONG_CACHE.options;
+  const options = playableSongsFor(list).map(({ song }) => {
+    const title = String(song.title || 'Song');
+    const artist = String(song.artist || '').trim();
+    return {
+      kind: 'song',
+      source: 'within-reach',
+      surprise: true,
+      id: String(song.id),
+      title,
+      artist,
+      pick: artist ? `${title} by ${artist}` : title,
+      reason: 'You know every chord in this song.',
+      actionLabel: 'Open song',
+      href: `#/songs/${encodeURIComponent(song.id)}`,
+      surpriseKey: `song:${song.id}`
+    };
+  });
+  SURPRISE_SONG_CACHE = { key, options };
+  return options;
+}
+
+function surpriseChordOptions(knownIds = readSavedKnownChordIds()) {
+  return nextChordsToLearn(knownIds, 5).map((chord) => ({
+    kind: 'chord',
+    source: 'next-five',
+    surprise: true,
+    chord: chord.name,
+    chordId: chord.id,
+    pick: `Learn ${chord.name}`,
+    reason: 'Next in your list of chords to learn.',
+    actionLabel: `See ${chord.name} shapes`,
+    surpriseKey: `chord:${chord.id}`
+  }));
+}
+
+function surpriseProgressionOptions() {
+  if (SURPRISE_PROGRESSION_OPTIONS) return SURPRISE_PROGRESSION_OPTIONS;
+  const options = [];
+  CHORD_LIBRARY.forEach((chord) => {
+    const data = goesWithProgressions(chord.name);
+    if (!data || !Array.isArray(data.progressions)) return;
+    data.progressions.forEach((progression, index) => {
+      const chords = Array.isArray(progression.chords) ? progression.chords.slice() : [];
+      if (chords.length < 3) return;
+      const progressionId = progression.id || `${chord.id}:${index + 1}`;
+      options.push({
+        kind: 'progression',
+        source: 'goes-with',
+        surprise: true,
+        chord: chord.name,
+        chordId: chord.id,
+        progression: chords.join(','),
+        progressionChords: chords,
+        progressionIndex: index,
+        progressionId,
+        pick: chords.join(', '),
+        reason: `A short progression that goes with ${chord.name}.`,
+        actionLabel: 'Open Goes with',
+        surpriseKey: `progression:${progressionId}`
+      });
+    });
+  });
+  SURPRISE_PROGRESSION_OPTIONS = options;
+  return options;
+}
+
+export function getSurpriseSources(knownList = parseKnownList(), knownIds = readSavedKnownChordIds()) {
+  const list = Array.isArray(knownList) ? knownList : [];
+  return {
+    song: surpriseSongOptions(list),
+    chord: surpriseChordOptions(knownIds),
+    progression: surpriseProgressionOptions()
+  };
+}
+
+export function surprisePickKey(pick) {
+  if (!pick) return '';
+  if (pick.surpriseKey) return String(pick.surpriseKey);
+  if (pick.kind === 'song' && pick.id) return `song:${pick.id}`;
+  if (pick.kind === 'chord') return `chord:${pick.chordId || pick.chord || ''}`;
+  if (pick.kind === 'progression') {
+    return `progression:${pick.progressionId || `${pick.chordId || pick.chord || ''}:${pick.progressionIndex || 0}`}`;
+  }
+  if (pick.kind === 'drill' && pick.pairId) return `drill:${pick.pairId}`;
+  return `${pick.kind || 'pick'}:${pick.id || pick.chord || pick.pick || ''}`;
+}
+
+export function pickSurprisePick(sources, lastShown = '', random = Math.random) {
+  const list = sources && typeof sources === 'object' ? sources : {};
+  let groups = SURPRISE_KIND_ORDER.map((kind) => ({
+    kind,
+    items: Array.isArray(list[kind]) ? list[kind] : []
+  })).filter((group) => group.items.length > 0);
+  if (!groups.length) return null;
+  const total = groups.reduce((sum, group) => sum + group.items.length, 0);
+  const lastKey = typeof lastShown === 'string' ? lastShown : surprisePickKey(lastShown);
+  if (total <= 1) return groups[0].items[0] || null;
+  const withoutLast = groups.map((group) => ({
+    ...group,
+    items: lastKey ? group.items.filter((item) => surprisePickKey(item) !== lastKey) : group.items
+  })).filter((group) => group.items.length > 0);
+  if (withoutLast.length) groups = withoutLast;
+  const rand = typeof random === 'function' ? random : Math.random;
+  const pickIndex = (length) => {
+    const value = Number(rand());
+    if (!Number.isFinite(value)) return 0;
+    return Math.min(length - 1, Math.max(0, Math.floor(value * length)));
+  };
+  const group = groups[pickIndex(groups.length)] || groups[0];
+  return group.items[pickIndex(group.items.length)] || group.items[0] || null;
+}
+
 function pickDrill(now = new Date()) {
   const pairs = CHORD_CHANGE_PRACTICE_PAIRS;
   if (!Array.isArray(pairs) || !pairs.length) return null;
@@ -397,6 +540,21 @@ function attr(value) {
   return esc(String(value === undefined || value === null ? '' : value));
 }
 
+function practiceNextActionHTML(pick) {
+  if (pick.kind === 'song' || pick.kind === 'drill') {
+    return `<a class="btn btn-primary btn-block practice-next-action" href="${attr(pick.href)}" data-practice-next-action data-practice-next-href="${attr(pick.href)}">${esc(pick.actionLabel)} ${icon('arrowRight')}</a>`;
+  }
+  if (pick.kind === 'progression') {
+    return `<button type="button" class="btn btn-primary btn-block practice-next-action" data-practice-next-action data-practice-next-progression="${attr(pick.progression || '')}" data-practice-next-progression-index="${attr(pick.progressionIndex == null ? '' : pick.progressionIndex)}" data-practice-next-chord="${attr(pick.chord || '')}" data-practice-next-chord-id="${attr(pick.chordId || '')}" aria-haspopup="dialog">${icon('pick')} <span>${esc(pick.actionLabel || 'Open Goes with')}</span></button>`;
+  }
+  return `<button type="button" class="btn btn-primary btn-block practice-next-action" data-practice-next-action data-practice-next-chord="${attr(pick.chord)}" data-practice-next-chord-id="${attr(pick.chordId || '')}" aria-haspopup="dialog">${icon('grid')} <span>${esc(pick.actionLabel)}</span></button>`;
+}
+
+function practiceNextBodyHTML(pick) {
+  return `<p class="practice-next-line"><strong class="practice-next-pick" data-practice-next-pick>${esc(pick.pick)}</strong><span class="practice-next-reason" data-practice-next-reason>${esc(pick.reason)}</span></p>
+      ${practiceNextActionHTML(pick)}`;
+}
+
 export function practiceNextMarkup(pick, options = {}) {
   const idPrefix = options.idPrefix || 'practice-next';
   if (!pick || pick.kind === 'empty') {
@@ -404,17 +562,15 @@ export function practiceNextMarkup(pick, options = {}) {
       <p class="practice-next-empty" data-practice-next-empty>What to practice next will show after you open a song or mark a chord as known.</p>
     </div>`;
   }
-  const isChord = pick.kind === 'chord';
-  const action = pick.kind === 'song' || pick.kind === 'drill'
-    ? `<a class="btn btn-primary btn-block practice-next-action" href="${attr(pick.href)}" data-practice-next-action data-practice-next-href="${attr(pick.href)}">${esc(pick.actionLabel)} ${icon('arrowRight')}</a>`
-    : `<button type="button" class="btn btn-primary btn-block practice-next-action" data-practice-next-action data-practice-next-chord="${attr(pick.chord)}" data-practice-next-chord-id="${attr(pick.chordId || '')}" aria-haspopup="dialog">${icon('grid')} <span>${esc(pick.actionLabel)}</span></button>`;
   const sectionName = pick.section && pick.section.name ? pick.section.name : '';
   const missing = Array.isArray(pick.missing) ? pick.missing.join(', ') : '';
   return `<div class="practice-next-root" data-practice-next-root data-practice-next-state="${attr(pick.kind)}">
-    <section class="practice-next-card" aria-labelledby="${attr(idPrefix)}-title" data-practice-next-card data-practice-next-kind="${attr(pick.kind)}" data-practice-next-source="${attr(pick.source || '')}" data-practice-next-song="${attr(pick.id || '')}" data-practice-next-section="${attr(sectionName)}" data-practice-next-chord="${attr(pick.chord || '')}" data-practice-next-missing="${attr(missing)}" data-practice-next-href="${attr(pick.href || '')}">
-      <p class="eyebrow practice-next-eyebrow" id="${attr(idPrefix)}-title">What to practice next</p>
-      <p class="practice-next-line"><strong class="practice-next-pick" data-practice-next-pick>${esc(pick.pick)}</strong><span class="practice-next-reason" data-practice-next-reason>${esc(pick.reason)}</span></p>
-      ${action}
+    <section class="practice-next-card" aria-labelledby="${attr(idPrefix)}-title" data-practice-next-card data-practice-next-kind="${attr(pick.kind)}" data-practice-next-source="${attr(pick.source || '')}" data-practice-next-song="${attr(pick.id || '')}" data-practice-next-section="${attr(sectionName)}" data-practice-next-chord="${attr(pick.chord || '')}" data-practice-next-missing="${attr(missing)}" data-practice-next-href="${attr(pick.href || '')}" data-practice-next-progression="${attr(pick.progression || '')}" data-practice-next-progression-index="${attr(pick.progressionIndex == null ? '' : pick.progressionIndex)}" data-practice-next-surprise-mode="${pick.surprise ? 'true' : 'false'}">
+      <div class="practice-next-head">
+        <p class="eyebrow practice-next-eyebrow" id="${attr(idPrefix)}-title">What to practice next</p>
+        <button type="button" class="practice-next-surprise" data-practice-next-surprise aria-label="Surprise me. Show a random practice pick.">${icon('pick')} <span>Surprise me</span></button>
+      </div>
+      <div class="practice-next-body" data-practice-next-body aria-live="polite">${practiceNextBodyHTML(pick)}</div>
     </section>
   </div>`;
 }
@@ -424,16 +580,142 @@ export function bindPracticeNext(view, pick = null) {
   if (!scope) return () => {};
   const root = scope.querySelector ? scope.querySelector('[data-practice-next-root]') : null;
   if (!root) return () => {};
-  const action = root.querySelector('[data-practice-next-action]');
   const card = root.querySelector('[data-practice-next-card]');
-  const kind = pick && pick.kind ? pick.kind : (card && card.dataset ? card.dataset.practiceNextKind : '');
-  const chordName = pick && pick.chord ? pick.chord : (action && action.dataset ? action.dataset.practiceNextChord : '');
-  if (!action || kind !== 'chord' || !chordName) return () => {};
+  const body = root.querySelector('[data-practice-next-body]');
+  if (!card || !body) return () => {};
   const modal = createChordPanelModal(scope, { looseFallback: true });
-  const onClick = () => modal.openPanel(chordName, action);
-  action.addEventListener('click', onClick);
+  let currentPick = pick && pick.kind ? pick : null;
+  let lastShownKey = currentPick ? surprisePickKey(currentPick) : '';
+  let cleanupGoesWith = null;
+  let goesBackdrop = null;
+  let goesTrigger = null;
+  let disposed = false;
+
+  function closeGoesPanel(restoreFocus = true) {
+    if (!goesBackdrop) return;
+    stopGoesWithPlayback('stopped');
+    if (cleanupGoesWith) {
+      const cleanup = cleanupGoesWith;
+      cleanupGoesWith = null;
+      try { cleanup(); } catch { /* keep the page usable */ }
+    }
+    document.removeEventListener('keydown', onGoesKeyDown);
+    const node = goesBackdrop;
+    goesBackdrop = null;
+    node.remove();
+    const trigger = goesTrigger;
+    goesTrigger = null;
+    if (restoreFocus && trigger && trigger.isConnected) {
+      try { trigger.focus({ preventScroll: true }); } catch { /* focus stays where it is */ }
+    }
+  }
+
+  function onGoesKeyDown(event) {
+    if (event.key !== 'Escape' || !goesBackdrop) return;
+    if (document.querySelector('[data-chord-panel]')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    closeGoesPanel(true);
+  }
+
+  function openGoesPanel(trigger, pickData) {
+    if (disposed || !pickData || pickData.kind !== 'progression') return;
+    closeGoesPanel(false);
+    const chordName = String(pickData.chord || '');
+    if (!chordName) return;
+    const chords = Array.isArray(pickData.progressionChords)
+      ? pickData.progressionChords.slice()
+      : String(pickData.progression || '').split(',').map((name) => name.trim()).filter(Boolean);
+    const progressText = chords.join(', ');
+    const backdrop = document.createElement('div');
+    backdrop.className = 'chord-panel-backdrop practice-next-goes-backdrop';
+    backdrop.setAttribute('data-practice-next-goes-backdrop', '');
+    backdrop.innerHTML = `<section class="chord-panel practice-next-goes-panel" role="dialog" aria-modal="true" aria-labelledby="practice-next-goes-title" data-practice-next-goes-panel data-practice-next-goes-chord="${attr(chordName)}" data-practice-next-goes-progression="${attr(pickData.progression || '')}" data-practice-next-goes-index="${attr(pickData.progressionIndex == null ? '' : pickData.progressionIndex)}">
+      <header class="chord-panel-head">
+        <div class="chord-panel-headcopy">
+          <p class="chord-panel-kicker">Surprise progression</p>
+          <h2 class="chord-panel-title" id="practice-next-goes-title" data-practice-next-goes-title>${esc(progressText)}</h2>
+          <p class="chord-panel-hint">Goes with ${esc(chordName)}. Start on ${esc(chordName)}.</p>
+        </div>
+        <button type="button" class="chord-panel-close" data-practice-next-goes-close aria-label="Close Goes with">Close</button>
+      </header>
+      <div class="chord-panel-body practice-next-goes-body">${goesWithMarkup(chordName, { surface: 'panel' })}</div>
+    </section>`;
+    document.body.appendChild(backdrop);
+    goesBackdrop = backdrop;
+    goesTrigger = trigger || null;
+    const closeBtn = backdrop.querySelector('[data-practice-next-goes-close]');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        closeGoesPanel(true);
+      });
+    }
+    backdrop.addEventListener('click', (event) => { if (event.target === backdrop) closeGoesPanel(true); });
+    const picked = String(pickData.progression || '');
+    backdrop.querySelectorAll('[data-goes-with-row]').forEach((row) => {
+      if (picked && row.dataset.goesWithProgression === picked) row.classList.add('is-surprise-pick');
+    });
+    cleanupGoesWith = bindGoesWith(backdrop, {
+      onOpenChord: (name, chordTrigger) => { modal.openPanel(name, chordTrigger); }
+    });
+    document.addEventListener('keydown', onGoesKeyDown);
+    if (closeBtn && typeof closeBtn.focus === 'function') {
+      try { closeBtn.focus({ preventScroll: true }); } catch { /* focus stays where it is */ }
+    }
+  }
+
+  function paintSurprise(nextPick) {
+    currentPick = nextPick;
+    lastShownKey = surprisePickKey(nextPick);
+    root.dataset.practiceNextState = nextPick.kind || '';
+    const sectionName = nextPick.section && nextPick.section.name ? nextPick.section.name : '';
+    const missing = Array.isArray(nextPick.missing) ? nextPick.missing.join(', ') : '';
+    card.dataset.practiceNextKind = nextPick.kind || '';
+    card.dataset.practiceNextSource = nextPick.source || '';
+    card.dataset.practiceNextSong = nextPick.id || '';
+    card.dataset.practiceNextSection = sectionName;
+    card.dataset.practiceNextChord = nextPick.chord || '';
+    card.dataset.practiceNextMissing = missing;
+    card.dataset.practiceNextHref = nextPick.href || '';
+    card.dataset.practiceNextProgression = nextPick.progression || '';
+    card.dataset.practiceNextProgressionIndex = nextPick.progressionIndex == null ? '' : String(nextPick.progressionIndex);
+    card.dataset.practiceNextSurpriseMode = nextPick.surprise ? 'true' : 'false';
+    body.innerHTML = practiceNextBodyHTML(nextPick);
+  }
+
+  function onRootClick(event) {
+    const target = event.target;
+    if (!target || typeof target.closest !== 'function') return;
+    const surpriseBtn = target.closest('[data-practice-next-surprise]');
+    if (surpriseBtn && root.contains(surpriseBtn)) {
+      event.preventDefault();
+      const nextPick = pickSurprisePick(getSurpriseSources(), lastShownKey, Math.random);
+      if (!nextPick) return;
+      paintSurprise(nextPick);
+      return;
+    }
+    const action = target.closest('[data-practice-next-action]');
+    if (!action || !root.contains(action)) return;
+    const kind = currentPick && currentPick.kind ? currentPick.kind : (card.dataset.practiceNextKind || '');
+    if (kind === 'chord') {
+      event.preventDefault();
+      const chordName = currentPick && currentPick.chord ? currentPick.chord : (action.dataset.practiceNextChord || '');
+      if (chordName) modal.openPanel(chordName, action);
+      return;
+    }
+    if (kind === 'progression') {
+      event.preventDefault();
+      openGoesPanel(action, currentPick);
+    }
+  }
+
+  root.addEventListener('click', onRootClick);
   return () => {
-    action.removeEventListener('click', onClick);
+    disposed = true;
+    root.removeEventListener('click', onRootClick);
+    closeGoesPanel(false);
     try { modal.closePanel(false); } catch { /* keep the page usable */ }
   };
 }
