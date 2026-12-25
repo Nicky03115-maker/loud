@@ -164,7 +164,8 @@
 // v505 adds feature 213: chord progress, known filters and Next 5 to learn on the Chords page at #/tools/chords, read only from loud.knownChords.v1.
 // v506 adds 100 new songs in song batch 210 (song expansion 212): Motown and Detroit soul, Memphis soul and Stax, G-funk and West Coast rap, Isicathamiya and mbube, and Carnatic kirtan and bhajan.
 // v507 adds feature 214: a Surprise me practice picker inside the What to practice next card on Home and Today. No new songs, routes or storage keys.
-const CACHE_VERSION = 'loud-shell-v507';
+// v508 adds 100 new songs in song batch 211 (song expansion 213): Swedish progg and psych, Spanish Movida and Madrid pop, Dutch Nederbeat and 1960s beat, Hamburger Schule and German indie rock, and Cleveland and Akron punk.
+const CACHE_VERSION = 'loud-shell-v508';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -592,6 +593,8 @@ const APP_SHELL = [
   './js/song-expansion201-charts.js',
   './js/song-expansion202-defs.js',
   './js/song-expansion202-charts.js',
+  './js/song-expansion213-defs.js',
+  './js/song-expansion213-charts.js',
   './js/song-expansion212-defs.js',
   './js/song-expansion212-charts.js',
   './js/song-expansion211-defs.js',
