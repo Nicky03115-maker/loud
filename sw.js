@@ -167,7 +167,8 @@
 // v508 adds 100 new songs in song batch 211 (song expansion 213): Swedish progg and psych, Spanish Movida and Madrid pop, Dutch Nederbeat and 1960s beat, Hamburger Schule and German indie rock, and Cleveland and Akron punk.
 // v509 adds feature 215: Songs that use this chord inside the shared chord shapes panel. No new songs, files or storage keys.
 // v510 adds 100 new songs in song batch 212 (song expansion 214): Okinawan shima-uta and island pop, Yugoslav new wave, Korean folk and protest songs, Jovem Guarda and Brazilian 1960s rock, and New Romantic.
-const CACHE_VERSION = 'loud-shell-v510';
+// v511 adds feature 216: Songs you can play now and Closest to playable on band pages, read only from loud.knownChords.v1. No new songs, files or storage keys.
+const CACHE_VERSION = 'loud-shell-v511';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

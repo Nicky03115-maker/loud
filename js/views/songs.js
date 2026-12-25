@@ -4721,17 +4721,6 @@ function bandRowStatsHTML(chart) {
     <span class="song-row-stat${bpm ? '' : ' is-missing'}" data-band-row-tempo="${bpm || 'none'}">${esc(tempoText)}</span>`;
 }
 
-// Pick one easy song by fewest distinct chords first, then slowest tempo.
-function bandStartPick(entries) {
-  return entries
-    .filter((entry) => entry.chart && chartChordCount(entry.chart) > 0)
-    .slice()
-    .sort((a, b) => chordCountForSort(a) - chordCountForSort(b)
-      || tempoForSort(a) - tempoForSort(b)
-      || a.title.localeCompare(b.title, undefined, { sensitivity: 'base' })
-      || a.artist.localeCompare(b.artist))[0] || null;
-}
-
 function bandLowestChordCount(entries) {
   const counts = entries
     .filter((entry) => entry.chart)
@@ -4740,33 +4729,100 @@ function bandLowestChordCount(entries) {
   return counts.length ? Math.min(...counts) : null;
 }
 
-function bandStartMarkup(entries) {
-  if (entries.length === 1) {
-    return '<p class="band-start-line" data-band-start-single>This band has one song. Open it from the list below.</p>';
+// Band page practice status v511: saved known chords only, no writes.
+// Playable songs use only known chords. Closest songs miss one or two chords,
+// the same one-or-two-chord reach rule used on the Songs page.
+const BAND_PRACTICE_CHORD_LIMIT = 4;
+const BAND_PRACTICE_CLOSE_LIMIT = 5;
+const BAND_PRACTICE_MAX_MISSING = 2;
+
+function bandPracticeFor(entries) {
+  const list = Array.isArray(entries) ? entries : [];
+  const saved = readSavedKnownChordList();
+  if (!saved.length) return { noKnown: true, playable: [], close: [], total: list.length };
+  const allowed = KNOWN_MATCHER.prepare(saved, { easy: false }).allowed;
+  const playable = [];
+  const close = [];
+  list.forEach((entry) => {
+    const chart = entry && entry.chart;
+    if (!chart || !chart.id || !chart.title) return;
+    const chords = reachSongChordList(chart);
+    if (!chords.length) return;
+    const missing = [];
+    chords.forEach((chord) => {
+      if (!allowed.has(chord.key)) missing.push(chord.name);
+    });
+    if (!missing.length) playable.push({ chart, chords });
+    else if (missing.length <= BAND_PRACTICE_MAX_MISSING) close.push({ chart, missing });
+  });
+  const byTitle = (a, b) => a.chart.title.localeCompare(b.chart.title, undefined, { sensitivity: 'base' })
+    || String(a.chart.id).localeCompare(String(b.chart.id));
+  playable.sort(byTitle);
+  close.sort((a, b) => a.missing.length - b.missing.length || byTitle(a, b));
+  return { noKnown: false, playable, close, total: list.length };
+}
+
+function bandPracticePlayableRowHTML(item, handed) {
+  const chart = item.chart;
+  const names = item.chords.map((chord) => chord.name);
+  const long = names.length > BAND_PRACTICE_CHORD_LIMIT;
+  const chordText = long
+    ? `${names.length} ${names.length === 1 ? 'chord' : 'chords'}`
+    : names.join(', ');
+  return `<li class="band-practice-item">
+    <a class="band-practice-row" href="#/songs/${encodeURIComponent(chart.id)}" data-band-practice-row="playable" data-band-practice-song="${esc(chart.id)}" data-band-practice-chord-count="${names.length}" data-band-practice-chord-text="${esc(chordText)}" data-handed="${handed}" aria-label="${esc(`${chart.title}. Chords: ${names.join(', ')}. Open song`)}">
+      <span class="band-practice-copy">
+        <strong class="band-practice-name">${esc(chart.title)}</strong>
+        <span class="band-practice-meta${long ? ' is-count' : ''}" data-band-practice-chords="${esc(names.join(', '))}">${esc(chordText)}</span>
+      </span>
+      <span class="band-practice-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+  </li>`;
+}
+
+function bandPracticeCloseRowHTML(item, handed) {
+  const chart = item.chart;
+  const missingText = item.missing.join(', ');
+  return `<li class="band-practice-item">
+    <a class="band-practice-row band-practice-row-close" href="#/songs/${encodeURIComponent(chart.id)}" data-band-practice-row="close" data-band-practice-song="${esc(chart.id)}" data-band-practice-missing="${esc(missingText)}" data-band-practice-missing-count="${item.missing.length}" data-handed="${handed}" aria-label="${esc(`${chart.title}. Needs: ${missingText}. Open song`)}">
+      <span class="band-practice-copy">
+        <strong class="band-practice-name">${esc(chart.title)}</strong>
+        <span class="band-practice-needs" data-band-practice-needs>Needs: ${esc(missingText)}</span>
+      </span>
+      <span class="band-practice-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+  </li>`;
+}
+
+function bandPracticeMarkup(entries) {
+  const data = bandPracticeFor(entries);
+  const handed = store.getLeftHanded() ? 'left' : 'right';
+  if (data.noKnown) {
+    return `<div class="sheet band-practice-card band-practice-line-card" data-band-practice data-band-practice-state="no-known" data-handed="${handed}">
+      <p class="band-practice-line" data-band-practice-empty>Mark chords you know on the <a class="band-practice-link" href="#/tools/chords" data-band-practice-chords-link>Chords page</a> to track this band.</p>
+    </div>`;
   }
-  const pick = bandStartPick(entries);
-  if (!pick) {
-    return '<p class="band-start-line band-start-empty" data-band-start-empty>No chord data yet for this band.</p>';
+  if (!data.playable.length && !data.close.length) {
+    return `<div class="sheet band-practice-card band-practice-line-card" data-band-practice data-band-practice-state="no-close" data-handed="${handed}">
+      <p class="band-practice-line" data-band-practice-empty>No songs here are playable or close yet. Add more chords on the <a class="band-practice-link" href="#/tools/chords" data-band-practice-chords-link>Chords page</a>.</p>
+    </div>`;
   }
-  const chart = pick.chart;
-  const count = chartChordCount(chart);
-  const bpm = bandTempoValue(chart);
-  const tempoText = bpm ? `${bpm} BPM` : 'Tempo not listed';
-  return `
-    <section class="sheet band-start-card" data-band-start-card aria-labelledby="band-start-title">
-      <h2 class="band-start-title" id="band-start-title" data-band-start-title>Start with this one</h2>
-      <p class="band-start-note">Fewest chords first, then slowest tempo.</p>
-      <a class="band-start-pick" href="#/songs/${encodeURIComponent(chart.id)}" data-band-start-pick="${esc(chart.id)}" aria-label="Open ${esc(pick.title)}">
-        <span class="band-start-copy">
-          <strong class="band-start-name" data-band-start-name>${esc(pick.title)}</strong>
-          <span class="band-start-meta">
-            <span class="band-start-stat${count > 0 ? '' : ' is-missing'}" data-band-start-chords="${count}">${esc(`${count} ${count === 1 ? 'chord' : 'chords'}`)}</span>
-            <span class="band-start-stat${bpm ? '' : ' is-missing'}" data-band-start-tempo="${bpm || 'none'}">${esc(tempoText)}</span>
-          </span>
-        </span>
-        <span class="band-start-go" aria-hidden="true">${icon('arrowRight')}</span>
-      </a>
-    </section>`;
+  const allPlayable = data.playable.length > 0 && data.playable.length === data.total;
+  const state = allPlayable ? 'all-playable' : data.playable.length ? 'some-playable' : 'close-only';
+  let html = `<section class="sheet band-practice-card" data-band-practice data-band-practice-state="${state}" data-handed="${handed}" aria-label="Band practice status">`;
+  if (data.playable.length) {
+    html += `<h2 class="band-practice-title" data-band-practice-heading="playable">Songs you can play now</h2>
+      <ul class="band-practice-list" data-band-practice-playable-list>${data.playable.map((item) => bandPracticePlayableRowHTML(item, handed)).join('')}</ul>`;
+    if (allPlayable) {
+      html += '<p class="band-practice-all" data-band-practice-all>You can play every song by this band.</p>';
+    }
+  }
+  if (!allPlayable && data.close.length) {
+    html += `<h2 class="band-practice-title" data-band-practice-heading="close">Closest to playable</h2>
+      <ul class="band-practice-list" data-band-practice-close-list>${data.close.slice(0, BAND_PRACTICE_CLOSE_LIMIT).map((item) => bandPracticeCloseRowHTML(item, handed)).join('')}</ul>`;
+  }
+  html += '</section>';
+  return html;
 }
 
 function bandNextInfo(bandKey, listContext) {
@@ -4819,7 +4875,7 @@ export function renderBand(view, band, options = {}) {
       <p class="page-lede">${songs.length} ${songs.length === 1 ? 'song' : 'songs'} ready to play. Open a song for the full chart and easy acoustic version.</p>
       ${lowestLine}
     </header>
-    ${bandStartMarkup(songs)}
+    <div class="band-practice-host" data-band-practice-host>${bandPracticeMarkup(songs)}</div>
     <section class="song-browser band-page" data-band-page="${esc(band.key)}" aria-label="${esc(band.name)} songs">
       <p class="song-count" data-band-page-count>${songs.length} ${songs.length === 1 ? 'song' : 'songs'} · ${ready} ready</p>
       <div class="song-list song-browser-list" data-band-page-list>
@@ -4831,6 +4887,33 @@ export function renderBand(view, band, options = {}) {
       <a class="btn btn-secondary" href="#/songs">All songs ${icon('arrowRight')}</a>${nextLink}
     </nav>`;
   const list = view.querySelector('[data-band-page-list]');
+  const practiceHost = view.querySelector('[data-band-practice-host]');
+  const syncBandPracticeHanded = (leftHanded) => {
+    if (!practiceHost) return;
+    const handed = leftHanded ? 'left' : 'right';
+    const root = practiceHost.querySelector('[data-band-practice]');
+    if (root) root.dataset.handed = handed;
+    practiceHost.querySelectorAll('[data-band-practice-row]').forEach((row) => { row.dataset.handed = handed; });
+  };
+  const paintBandPractice = () => {
+    if (!practiceHost) return;
+    practiceHost.innerHTML = bandPracticeMarkup(songs);
+    syncBandPracticeHanded(store.getLeftHanded());
+  };
+  const onBandPracticeKnown = () => paintBandPractice();
+  const onBandPracticeHanded = (event) => {
+    const next = event && event.detail && typeof event.detail.leftHanded === 'boolean'
+      ? event.detail.leftHanded
+      : store.getLeftHanded();
+    syncBandPracticeHanded(next);
+  };
+  const onBandPracticeStorage = (event) => {
+    if (event.key === 'loud.knownChords.v1' || event.key === null) paintBandPractice();
+    else if (event.key === 'loud.leftHanded.v1') syncBandPracticeHanded(store.getLeftHanded());
+  };
+  window.addEventListener('loud:known-chords', onBandPracticeKnown);
+  window.addEventListener('loud:left-handed', onBandPracticeHanded);
+  window.addEventListener('storage', onBandPracticeStorage);
   const onClick = (event) => {
     const btn = event.target.closest('[data-song-fav]');
     if (!btn) return;
@@ -4851,6 +4934,9 @@ export function renderBand(view, band, options = {}) {
   if (list) list.addEventListener('click', onClick);
   return () => {
     if (list) list.removeEventListener('click', onClick);
+    window.removeEventListener('loud:known-chords', onBandPracticeKnown);
+    window.removeEventListener('loud:left-handed', onBandPracticeHanded);
+    window.removeEventListener('storage', onBandPracticeStorage);
   };
 }
 

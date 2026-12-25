@@ -2744,7 +2744,7 @@ html[data-theme="contrast"] .song-sort-option.is-active {
 }
 
 /* ------------------------------------------------------------------ */
-/* Band pages v391: start card, song stats, lowest count, next band    */
+/* Band pages v391, v511: practice status, song stats, next band       */
 /* ------------------------------------------------------------------ */
 
 .band-page-head .page-lede {
@@ -2772,35 +2772,66 @@ html[data-theme="contrast"] .song-sort-option.is-active {
   color: var(--ink-soft);
 }
 
-.band-start-card {
-  padding: 16px 14px 15px;
+.band-practice-host {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.band-practice-card {
+  margin-bottom: 16px;
+  padding: 14px 13px 13px;
   border-color: var(--line-strong);
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
-.band-start-title {
-  margin: 0 0 4px;
+.band-practice-line-card {
+  padding: 11px 13px;
+}
+
+.band-practice-title {
+  margin: 0 0 8px;
   color: var(--ink);
-  font-size: clamp(28px, 8vw, 36px);
-  line-height: 0.98;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 6.8vw, 28px);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
 }
 
-.band-start-note {
-  margin: 0 0 11px;
-  color: var(--ink-soft);
-  font-size: 14px;
-  line-height: 1.35;
+.band-practice-title + .band-practice-list + .band-practice-title,
+.band-practice-all + .band-practice-title {
+  margin-top: 16px;
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
 }
 
-.band-start-pick {
+.band-practice-list {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.band-practice-item {
+  min-width: 0;
+}
+
+.band-practice-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
-  min-height: 76px;
-  padding: 13px;
+  min-width: 0;
+  min-height: 56px;
+  padding: 10px 11px;
   border: 1px solid var(--line-strong);
-  border-radius: 16px;
+  border-radius: 12px;
   background: var(--card-2);
   color: var(--ink);
   text-decoration: none;
@@ -2808,40 +2839,107 @@ html[data-theme="contrast"] .song-sort-option.is-active {
   -webkit-tap-highlight-color: transparent;
 }
 
-.band-start-pick:active {
+.band-practice-row:active {
   transform: scale(0.99);
 }
 
-.band-start-pick:focus-visible {
+.band-practice-row:focus-visible {
   outline: 2px solid var(--orange-hot);
   outline-offset: 2px;
 }
 
-.band-start-copy {
+.band-practice-copy {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: 6px;
+  gap: 3px;
   min-width: 0;
 }
 
-.band-start-name {
+.band-practice-name {
   color: var(--ink);
   font-family: var(--font-display);
-  font-size: clamp(24px, 7.5vw, 30px);
+  font-size: 18px;
   font-weight: 800;
-  line-height: 1.02;
+  line-height: 1.08;
   overflow-wrap: anywhere;
 }
 
-.band-start-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  min-width: 0;
+.band-practice-meta,
+.band-practice-needs {
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
-.band-start-stat,
+.band-practice-meta.is-count {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.band-practice-needs {
+  color: var(--ink);
+}
+
+.band-practice-arrow {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: var(--ink-soft);
+}
+
+.band-practice-arrow .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.band-practice[data-handed="left"] .band-practice-arrow,
+.band-practice-row[data-handed="left"] .band-practice-arrow {
+  transform: scaleX(-1);
+}
+
+.band-practice-all {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.band-practice-line {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.band-practice-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 2px;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  vertical-align: middle;
+}
+
+.band-practice-link:focus-visible {
+  outline: 2px solid var(--orange-hot);
+  outline-offset: 2px;
+}
+
 .band-page .song-row-stat {
   display: inline-flex;
   align-items: center;
@@ -2859,36 +2957,8 @@ html[data-theme="contrast"] .song-sort-option.is-active {
   white-space: nowrap;
 }
 
-.band-start-stat.is-missing,
 .band-page .song-row-stat.is-missing {
   color: var(--ink-soft);
-}
-
-.band-start-go {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--line-strong);
-  border-radius: 50%;
-  background: var(--card);
-  color: var(--ink);
-}
-
-.band-start-go .icon {
-  width: 20px;
-  height: 20px;
-}
-
-.band-start-line {
-  margin: 0 0 16px;
-  padding: 3px 0 3px 11px;
-  border-left: 3px solid var(--accent);
-  color: var(--ink-soft);
-  font-size: 15px;
-  line-height: 1.45;
 }
 
 .band-nav .btn.band-next-link {
@@ -2934,21 +3004,20 @@ html[data-theme="contrast"] .song-sort-option.is-active {
 }
 
 @media (max-width: 360px) {
-  .band-start-card {
-    padding: 14px 12px;
+  .band-practice-card {
+    padding: 12px 10px 11px;
   }
-  .band-start-pick {
+  .band-practice-row {
     gap: 8px;
-    padding: 12px 11px;
+    padding: 10px 9px;
   }
-  .band-start-go {
-    width: 36px;
-    height: 36px;
+  .band-practice-name {
+    font-size: 17px;
   }
-  .band-start-name {
-    font-size: 26px;
+  .band-practice-arrow {
+    width: 28px;
+    height: 28px;
   }
-  .band-start-stat,
   .band-page .song-row-stat {
     padding-left: 7px;
     padding-right: 7px;
