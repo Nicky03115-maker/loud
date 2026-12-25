@@ -1,0 +1,64 @@
+name: Publish LOUD v519
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Publish
+        run: |
+          set -euo pipefail
+          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798237848.5a536f24cfa02d79/wtAdqeFyBJ2G/v519.tar.gz" -o /tmp/v519.tar.gz
+          echo "8649813a9707f606bbcc49cf25ee7a63  /tmp/v519.tar.gz" | md5sum -c -
+          test "$(stat -c%s /tmp/v519.tar.gz)" -eq 2576076
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/v519.tar.gz -C .
+          test ! -e .github
+          test "$(find . -path ./.git -prune -o -path ./README.md -prune -o -type f -print | wc -l)" -eq 648
+          grep -qF "const CACHE_VERSION = 'loud-shell-v519';" sw.js
+          ! grep -qF "loud-shell-v518" sw.js
+          ! grep -qF "loud-shell-v517" sw.js
+          test "$(grep -c "^  '\./" sw.js)" -eq 646
+          grep -qF "// v519 adds feature 220: a one-bar Count-in (Off / 1 bar) next to Start click on the metronome page and in the Loop a section player, saved in existing keys with old fields kept. No new storage key." sw.js
+          grep -qF "// v518 adds 100 new songs in song batch 216 (song expansion 218)" sw.js
+          grep -qF "export const METRONOME_COUNT_IN_OPTIONS = [0, 1];" js/metronome.js
+          grep -qF "return number === 1 ? 1 : 0;" js/store.js
+          grep -qF "loopCountIn: raw.loopCountIn === true" js/store.js
+          grep -qF "loopCountIn: saved.loopCountIn === true" js/store.js
+          grep -qF "id=\"metro-countin-label\">Count-in" js/views/tools.js
+          grep -qF "class=\"metro-start-row\"" js/views/tools.js
+          grep -qF "const COUNT_IN_BEATS = BEATS_PER_BAR;" js/song-loop.js
+          grep -qF "data-loop-countin-option=\"1\"" js/song-loop.js
+          grep -qF "loopCountinOption" js/song-loop.js
+          grep -qF "store.setSongPlayAlong(song.id, { loopCountIn: countInOn });" js/song-loop.js
+          grep -qF "window.addEventListener('hashchange', onRouteChange);" js/song-loop.js
+          grep -qF ".section-loop-countin-control" css/tools-songs.css
+          grep -qF ".metro-start-row" css/tools-songs.css
+          echo "cd205ba6bbc210a03dbb98ef32615f1e  js/store.js" | md5sum -c -
+          echo "07a3cbe245a175b967e3604343dac5d0  js/metronome.js" | md5sum -c -
+          echo "9b21488ecbf3b2946fe45c5a2dc64820  js/views/tools.js" | md5sum -c -
+          echo "4f438bf390c842230f84e5932307e38e  js/song-loop.js" | md5sum -c -
+          echo "a72cd00325cb0e720ab825c24109bbd8  css/tools-songs.css" | md5sum -c -
+          echo "962295df0a52db962f417a624b86965c  sw.js" | md5sum -c -
+          echo "0e5f6df011ce93d309a39dcabed47f24  js/chord-library.js" | md5sum -c -
+          echo "806d68cadda1f46791dcba889098a794  js/song-data.js" | md5sum -c -
+          echo "e69c07cf84bced095cc5d412a1a8980e  js/song-notes.js" | md5sum -c -
+          node --check js/store.js
+          node --check js/metronome.js
+          node --check js/views/tools.js
+          node --check js/song-loop.js
+          node --check sw.js
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v519"
+          git push origin HEAD:main
