@@ -143,7 +143,8 @@
 // v483 adds three metronome click sounds (plain click, wood block, low drum) and a Count me in option (Off, 1 bar, 2 bars) in the existing metronome page.
 // v484 adds 100 new songs in song batch 199 (song expansion 201): Washington, D.C. go-go, New Orleans brass band and street funk, Chicago house, Detroit techno, and Cape Breton fiddle and Atlantic Canadian folk.
 // v485 fills the chord library to 228 chords and 831 shapes: adds all 12 major 9 chords, extra open and small-hand ways for common chords, and base-chord shapes for slash chords in song summaries.
-const CACHE_VERSION = 'loud-shell-v485';
+// v486 adds 100 new songs in song batch 200 (song expansion 202): South African kwaito, Zimbabwean sungura, Italian canzone napoletana, Argentine tango, and Brazilian choro.
+const CACHE_VERSION = 'loud-shell-v486';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -563,6 +564,8 @@ const APP_SHELL = [
   './js/song-expansion200-charts.js',
   './js/song-expansion201-defs.js',
   './js/song-expansion201-charts.js',
+  './js/song-expansion202-defs.js',
+  './js/song-expansion202-charts.js',
   './js/song-expansion197-defs.js',
   './js/song-expansion197-charts.js',
   './js/song-expansion145-defs.js',
