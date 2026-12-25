@@ -162,7 +162,8 @@
 // v503 adds feature 212: a practice calendar month view on the Practice history page at #/practice-history, read only from loud.practiceLog.v1 and loud.songPractice.v1.
 // v504 adds 100 new songs in song batch 209 (song expansion 211): Dunedin sound and Flying Nun indie, Irish showbands and ceili dance, Miami bass, Son jarocho, and Hiplife and azonto.
 // v505 adds feature 213: chord progress, known filters and Next 5 to learn on the Chords page at #/tools/chords, read only from loud.knownChords.v1.
-const CACHE_VERSION = 'loud-shell-v505';
+// v506 adds 100 new songs in song batch 210 (song expansion 212): Motown and Detroit soul, Memphis soul and Stax, G-funk and West Coast rap, Isicathamiya and mbube, and Carnatic kirtan and bhajan.
+const CACHE_VERSION = 'loud-shell-v506';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -590,6 +591,8 @@ const APP_SHELL = [
   './js/song-expansion201-charts.js',
   './js/song-expansion202-defs.js',
   './js/song-expansion202-charts.js',
+  './js/song-expansion212-defs.js',
+  './js/song-expansion212-charts.js',
   './js/song-expansion211-defs.js',
   './js/song-expansion211-charts.js',
   './js/song-expansion210-defs.js',
