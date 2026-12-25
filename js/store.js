@@ -136,18 +136,20 @@ function readSoundOn() {
 }
 
 function cleanMetronomeSignature(value) {
-  return value === '4/4' || value === '3/4' || value === '6/8' ? value : '4/4';
+  return value === '4/4' || value === '3/4' || value === '2/4' || value === '6/8' ? value : '4/4';
 }
 
 function cleanMetronomeBeats(value, timeSignature) {
   const number = Number(value);
-  if (number === 3 || number === 4 || number === 6) return number;
+  if (number === 2 || number === 3 || number === 4 || number === 6) return number;
+  if (timeSignature === '2/4') return 2;
   if (timeSignature === '3/4') return 3;
   if (timeSignature === '6/8') return 6;
   return 4;
 }
 
 function metronomeSignatureForBeats(beats) {
+  if (beats === 2) return '2/4';
   if (beats === 3) return '3/4';
   if (beats === 6) return '6/8';
   return '4/4';
@@ -210,7 +212,8 @@ function readMetronomeSettings() {
   const bpm = Number.isFinite(rawBpm) ? Math.min(220, Math.max(40, Math.round(rawBpm))) : 100;
   let beatsPerBar = 4;
   const rawBeats = Number(source.beatsPerBar);
-  if (rawBeats === 3 || rawBeats === 4 || rawBeats === 6) beatsPerBar = rawBeats;
+  if (rawBeats === 2 || rawBeats === 3 || rawBeats === 4 || rawBeats === 6) beatsPerBar = rawBeats;
+  else if (source.timeSignature === '2/4') beatsPerBar = 2;
   else if (source.timeSignature === '3/4') beatsPerBar = 3;
   else if (source.timeSignature === '6/8') beatsPerBar = 6;
   const rawAccent = source.accentFirstBeat !== undefined ? source.accentFirstBeat : source.accent;

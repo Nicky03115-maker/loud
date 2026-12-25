@@ -1,8 +1,8 @@
-// Metronome with a clear click and 4/4, 3/4 or 6/8 bars.
+// Metronome with a clear click and 4/4, 3/4, 2/4 or 6/8 bars.
 // Uses Web Audio so the click stays steady and works offline.
 
-export const METRONOME_SIGNATURES = ['4/4', '3/4', '6/8'];
-export const METRONOME_BEATS = [4, 3, 6];
+export const METRONOME_SIGNATURES = ['4/4', '3/4', '2/4', '6/8'];
+export const METRONOME_BEATS = [4, 3, 2, 6];
 export const METRONOME_RHYTHMS = ['quarter', 'eighth', 'triplet'];
 export const METRONOME_SOUNDS = ['plain', 'wood', 'drum'];
 export const METRONOME_COUNT_IN_OPTIONS = [0, 1];
@@ -17,8 +17,8 @@ export const METRONOME_DEFAULTS = Object.freeze({
   sound: 'plain',
   countInBars: 0
 });
-const BEATS_BY_SIGNATURE = { '4/4': 4, '3/4': 3, '6/8': 6 };
-const SIGNATURE_BY_BEATS = { 4: '4/4', 3: '3/4', 6: '6/8' };
+const BEATS_BY_SIGNATURE = { '4/4': 4, '3/4': 3, '2/4': 2, '6/8': 6 };
+const SIGNATURE_BY_BEATS = { 4: '4/4', 3: '3/4', 2: '2/4', 6: '6/8' };
 
 export const SPEED_BUILDER_KEY = 'loud.speedBuilder.v1';
 export const SPEED_BUILDER_STEP_BPM = 4;
@@ -94,7 +94,7 @@ function cleanSignature(value) {
 
 function cleanBeats(value, fallbackSignature) {
   const number = Number(value);
-  if (number === 3 || number === 4 || number === 6) return number;
+  if (number === 2 || number === 3 || number === 4 || number === 6) return number;
   if (fallbackSignature && BEATS_BY_SIGNATURE[fallbackSignature]) return BEATS_BY_SIGNATURE[fallbackSignature];
   return 4;
 }
@@ -236,6 +236,7 @@ export function createMetronome(root, options = {}) {
   let beats = cleanBeats(options.beatsPerBar, signature);
   signature = SIGNATURE_BY_BEATS[beats];
   let accentFirstBeat = cleanAccent(options.accentFirstBeat !== undefined ? options.accentFirstBeat : options.accent);
+  let leftHanded = options.leftHanded !== false;
   let rhythm = cleanRhythm(options.rhythm, options.subdivision === true);
   let volume = cleanVolumePercent(options.volume);
   let sound = cleanSound(options.sound);
@@ -289,6 +290,13 @@ export function createMetronome(root, options = {}) {
     atTarget: speedRoot.querySelector('[data-speed-at-target]')
   } : null;
 
+  function applyHandedness() {
+    const handed = leftHanded ? 'left' : 'right';
+    root.dataset.handed = handed;
+    if (el.dotsWrap) el.dotsWrap.dataset.handed = handed;
+    if (el.bigBeats) el.bigBeats.dataset.handed = handed;
+  }
+
   function paintDots() {
     if (!el.dotsWrap) {
       el.dots = Array.from(root.querySelectorAll('[data-beat-dot]'));
@@ -299,6 +307,7 @@ export function createMetronome(root, options = {}) {
       el.bigBeats.dataset.beats = String(beats);
       el.bigBeats.dataset.accent = accentFirstBeat ? 'on' : 'off';
     }
+    applyHandedness();
     el.dotsWrap.innerHTML = Array.from({ length: beats }, (_, index) => (
       `<span class="beat-dot${accentFirstBeat && index === 0 ? ' is-accent' : ''}" data-beat-dot data-beat-index="${index}"><span>${index + 1}</span></span>`
     )).join('');
@@ -307,6 +316,7 @@ export function createMetronome(root, options = {}) {
 
   function paintOptions() {
     root.dataset.accent = accentFirstBeat ? 'on' : 'off';
+    applyHandedness();
     root.dataset.subdivision = rhythm !== 'quarter' ? 'on' : 'off';
     root.dataset.rhythm = rhythm;
     root.dataset.volume = String(volume);
@@ -353,11 +363,9 @@ export function createMetronome(root, options = {}) {
       if (!accentFirstBeat) {
         el.hint.textContent = `${beats} beats in a bar. Accent is off.`;
       } else if (signature === '6/8') {
-        el.hint.textContent = '6 beats in a bar. Beat 1 is strongest. Beat 4 is a little stronger than the rest.';
-      } else if (signature === '3/4') {
-        el.hint.textContent = '3 beats in a bar. The first click is higher.';
+        el.hint.textContent = '6 eighth-note clicks in a bar. Beat 1 is louder and higher. The other clicks are even.';
       } else {
-        el.hint.textContent = '4 beats in a bar. The first click is higher.';
+        el.hint.textContent = `${beats} beats in a bar. Beat 1 is louder and higher.`;
       }
     }
   }
@@ -477,6 +485,22 @@ export function createMetronome(root, options = {}) {
     onAccentChange(accentFirstBeat);
   }
 
+  function setLeftHanded(value) {
+    const next = value === true;
+    if (next === leftHanded) {
+      applyHandedness();
+      return;
+    }
+    leftHanded = next;
+    applyHandedness();
+  }
+
+  function onLeftHandedChange(event) {
+    if (event && event.detail && typeof event.detail.leftHanded === 'boolean') {
+      setLeftHanded(event.detail.leftHanded);
+    }
+  }
+
   function setRhythm(value) {
     const next = cleanRhythm(value, rhythm !== 'quarter');
     if (next === rhythm) {
@@ -551,7 +575,8 @@ export function createMetronome(root, options = {}) {
     while (nextNoteTime < ctx.currentTime + 0.12) {
       const beatDuration = 60 / bpm;
       const level = volume / 100;
-      const subCount = rhythm === 'triplet' ? 3 : rhythm === 'eighth' ? 2 : 1;
+      // 6/8 always plays six even eighth-note clicks per bar.
+      const subCount = signature === '6/8' ? 1 : rhythm === 'triplet' ? 3 : rhythm === 'eighth' ? 2 : 1;
       const subStep = beatDuration / subCount;
       const shownBeat = beat;
       const when = nextNoteTime;
@@ -561,9 +586,8 @@ export function createMetronome(root, options = {}) {
         for (let sub = 0; sub < subCount; sub += 1) {
           const isMain = sub === 0;
           const accent = inCountIn ? beat === 0 && isMain : accentFirstBeat && beat === 0 && isMain;
-          const medium = !inCountIn && accentFirstBeat && signature === '6/8' && beat === 3 && isMain;
           try {
-            const click = playClick(ctx, when + sub * subStep, accent, medium, level, sound);
+            const click = playClick(ctx, when + sub * subStep, accent, false, level, sound);
             if (click) {
               activeClicks.add(click);
               click.osc.addEventListener('ended', () => activeClicks.delete(click), { once: true });
@@ -788,6 +812,7 @@ export function createMetronome(root, options = {}) {
   document.addEventListener('visibilitychange', onVisibilityChange);
   window.addEventListener('pagehide', onPageHide);
   window.addEventListener('beforeunload', onBeforeUnload);
+  window.addEventListener('loud:left-handed', onLeftHandedChange);
   if (el.volume) {
     el.volume.addEventListener('input', onVolumeInput);
     el.volume.addEventListener('change', onVolumeInput);
@@ -802,6 +827,7 @@ export function createMetronome(root, options = {}) {
   }
 
   el.range.value = String(bpm);
+  applyHandedness();
   paintDots();
   paintSignature();
   paintOptions();
@@ -823,6 +849,9 @@ export function createMetronome(root, options = {}) {
     },
     setAccentFirstBeat(value) {
       setAccentFirstBeat(value);
+    },
+    setLeftHanded(value) {
+      setLeftHanded(value);
     },
     setRhythm(value) {
       setRhythm(value);
@@ -863,6 +892,7 @@ export function createMetronome(root, options = {}) {
       document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('pagehide', onPageHide);
       window.removeEventListener('beforeunload', onBeforeUnload);
+      window.removeEventListener('loud:left-handed', onLeftHandedChange);
       if (el.volume) {
         el.volume.removeEventListener('input', onVolumeInput);
         el.volume.removeEventListener('change', onVolumeInput);

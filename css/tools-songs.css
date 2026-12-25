@@ -1591,13 +1591,14 @@
 .tool-panel .metro-card .metro-sig-btn {
   min-width: 48px;
   min-height: 44px;
-  padding: 8px 14px;
+  padding: 8px 12px;
   border: 1px solid var(--line-strong);
   border-radius: 12px;
   background: var(--card-2);
   color: var(--ink);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -1707,37 +1708,45 @@
 
 .tool-panel .metro-card .metro-big-beats {
   display: flex;
-  align-items: stretch;
-  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   min-width: 0;
   margin: 0;
-  padding: 8px;
+  padding: 8px 10px;
   border: 1px solid var(--line);
   border-radius: 18px;
   background: var(--card-2);
 }
 
+.tool-panel .metro-card .metro-big-beats[data-handed="left"] {
+  flex-direction: row-reverse;
+}
+
 .tool-panel .metro-card .metro-big-beats .beat-dot {
   display: flex;
-  flex: 1 1 0;
+  flex: 0 1 44px;
   align-items: center;
   justify-content: center;
+  width: 44px;
   min-width: 0;
-  height: 64px;
+  height: auto;
+  aspect-ratio: 1 / 1;
   padding: 0;
   border: 2px solid var(--line-strong);
-  border-radius: 14px;
+  border-radius: 50%;
   background: var(--card);
   color: var(--ink);
-  font-size: clamp(24px, 9vw, 36px);
+  font-size: clamp(12px, 4vw, 16px);
   font-weight: 800;
   line-height: 1;
+  transition: background 0.08s ease, border-color 0.08s ease, color 0.08s ease, box-shadow 0.08s ease, transform 0.08s ease;
 }
 
 .tool-panel .metro-card .metro-big-beats[data-beats="6"] .beat-dot {
-  height: 56px;
-  border-radius: 12px;
-  font-size: clamp(20px, 7.5vw, 30px);
+  flex-basis: 40px;
+  width: 40px;
+  font-size: clamp(11px, 3.8vw, 15px);
 }
 
 .tool-panel .metro-card .metro-big-beats .beat-dot > span {
@@ -1753,8 +1762,8 @@
   background: var(--orange);
   border-color: var(--orange);
   color: var(--accent-ink, #1b0a02);
-  box-shadow: 0 0 0 3px var(--accent-soft, rgba(255, 90, 31, 0.25));
-  transform: translateY(-1px);
+  box-shadow: 0 0 0 3px var(--accent-soft, rgba(255, 90, 31, 0.25)), 0 0 14px rgba(255, 90, 31, 0.55);
+  transform: scale(1.06);
 }
 
 .tool-panel .metro-card .metro-big-beats .beat-dot.is-accent.is-active {
@@ -1814,6 +1823,22 @@
   .tool-panel .metro-card .metro-big-beats {
     gap: 4px;
     padding: 6px;
+  }
+
+  .tool-panel .metro-card .metro-big-beats .beat-dot,
+  .tool-panel .metro-card .metro-big-beats[data-beats="6"] .beat-dot {
+    flex-basis: 36px;
+    width: 36px;
+  }
+
+  .tool-panel .metro-card .metro-sig-group {
+    gap: 6px;
+  }
+
+  .tool-panel .metro-card .metro-sig-btn {
+    min-width: 44px;
+    padding: 8px 10px;
+    font-size: 14px;
   }
 }
 

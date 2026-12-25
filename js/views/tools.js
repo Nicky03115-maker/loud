@@ -272,6 +272,7 @@ function metronomeMarkup(settings = {}) {
   const beatChoices = [
     [4, '4/4'],
     [3, '3/4'],
+    [2, '2/4'],
     [6, '6/8']
   ];
   const rhythmChoices = [
@@ -292,10 +293,11 @@ function metronomeMarkup(settings = {}) {
   const bpm = Number.isFinite(rawBpm) ? Math.min(220, Math.max(40, Math.round(rawBpm))) : 100;
   const safeSignature = beatChoices.some(([, sig]) => sig === saved.timeSignature) ? saved.timeSignature : '4/4';
   const savedBeats = Number(saved.beatsPerBar);
-  const beatCount = savedBeats === 3 || savedBeats === 4 || savedBeats === 6
+  const beatCount = savedBeats === 2 || savedBeats === 3 || savedBeats === 4 || savedBeats === 6
     ? savedBeats
-    : safeSignature === '6/8' ? 6 : safeSignature === '3/4' ? 3 : 4;
+    : safeSignature === '6/8' ? 6 : safeSignature === '3/4' ? 3 : safeSignature === '2/4' ? 2 : 4;
   const accentOn = saved.accentFirstBeat !== false;
+  const leftHanded = store.getLeftHanded();
   const rhythm = saved.rhythm === 'quarter' || saved.rhythm === 'eighth' || saved.rhythm === 'triplet'
     ? saved.rhythm
     : saved.subdivision === true ? 'eighth' : 'quarter';
@@ -309,8 +311,8 @@ function metronomeMarkup(settings = {}) {
   const hint = !accentOn
     ? `${beatCount} beats in a bar. Accent is off.`
     : safeSignature === '6/8'
-      ? '6 beats in a bar. Beat 1 is strongest. Beat 4 is a little stronger than the rest.'
-      : `${beatCount} beats in a bar. The first click is higher.`;
+      ? '6 eighth-note clicks in a bar. Beat 1 is louder and higher. The other clicks are even.'
+      : `${beatCount} beats in a bar. Beat 1 is louder and higher.`;
 
   return `
     <section class="tool-panel" aria-label="Metronome">
@@ -322,7 +324,7 @@ function metronomeMarkup(settings = {}) {
         </span>
         <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
       </a>
-      <div class="metro-card" data-metro data-playing="false">
+      <div class="metro-card" data-metro data-playing="false" data-handed="${leftHanded ? 'left' : 'right'}">
         <div class="metro-top">
           <span class="eyebrow">Tempo</span>
           <span class="metro-word" data-metro-word>Steady</span>
@@ -356,9 +358,9 @@ function metronomeMarkup(settings = {}) {
           </div>
         </div>
         <div class="metro-sig-row">
-          <span class="eyebrow" id="metro-sig-label">Beats per bar</span>
+          <span class="eyebrow" id="metro-sig-label">Time signature</span>
           <div class="metro-sig-group" role="group" aria-labelledby="metro-sig-label" data-metro-sig-group>
-            ${beatChoices.map(([count, sig]) => `<button type="button" class="metro-sig-btn${count === beatCount ? ' is-active' : ''}" data-metro-sig="${sig}" data-metro-beats="${count}" aria-pressed="${count === beatCount ? 'true' : 'false'}" aria-label="${count} beats per bar">${count}</button>`).join('')}
+            ${beatChoices.map(([count, sig]) => `<button type="button" class="metro-sig-btn${sig === safeSignature ? ' is-active' : ''}" data-metro-sig="${sig}" data-metro-beats="${count}" aria-pressed="${sig === safeSignature ? 'true' : 'false'}" aria-label="${sig} time signature">${sig}</button>`).join('')}
           </div>
         </div>
         <div class="metro-sound-row">
@@ -385,7 +387,7 @@ function metronomeMarkup(settings = {}) {
             <input class="range metro-volume-range" type="range" min="0" max="100" step="1" value="${volume}" data-metro-volume aria-label="Volume">
           </label>
         </div>
-        <div class="beat-dots metro-big-beats" data-metro-big-beats data-beats="${beatCount}" data-accent="${accentOn ? 'on' : 'off'}" aria-hidden="true">${dots}</div>
+        <div class="beat-dots metro-big-beats" data-metro-big-beats data-beats="${beatCount}" data-accent="${accentOn ? 'on' : 'off'}" data-handed="${leftHanded ? 'left' : 'right'}" aria-hidden="true">${dots}</div>
         <div class="metro-start-row">
           <button type="button" class="btn btn-primary btn-block" data-metro-toggle aria-pressed="false">
             <span class="toggle-icon toggle-play" aria-hidden="true"></span> Start click
@@ -1881,6 +1883,7 @@ export function renderTools(view, tool) {
       signature: metroSettings.timeSignature,
       beatsPerBar: metroSettings.beatsPerBar,
       accentFirstBeat: metroSettings.accentFirstBeat,
+      leftHanded: store.getLeftHanded(),
       rhythm: metroSettings.rhythm,
       subdivision: metroSettings.subdivision,
       volume: metroSettings.volume,
