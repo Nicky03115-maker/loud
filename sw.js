@@ -154,7 +154,8 @@
 // v495 adds feature 208: What to practice next on the Home page and the Today page. No song or chord library data change.
 // v496 adds 100 new songs in song batch 205 (song expansion 207): Vaporwave and mallsoft, Midwest emo and tap guitar, Shoegaze and dream pop, Phonk and drift phonk, and Zydeco and Cajun dance hall.
 // v497 adds feature 209: a Songs you played last row on the Songs page using only the existing recent songs key. No song or chord library data change.
-const CACHE_VERSION = 'loud-shell-v497';
+// v498 adds 100 new songs in song batch 206 (song expansion 208): Afro-fusion and alté, Hyperpop and PC Music, Bedroom pop and DIY pop, Chiptune and bitpop, and Ethio-jazz and Ethiopian groove.
+const CACHE_VERSION = 'loud-shell-v498';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -580,6 +581,8 @@ const APP_SHELL = [
   './js/song-expansion201-charts.js',
   './js/song-expansion202-defs.js',
   './js/song-expansion202-charts.js',
+  './js/song-expansion208-defs.js',
+  './js/song-expansion208-charts.js',
   './js/song-expansion207-defs.js',
   './js/song-expansion207-charts.js',
   './js/song-expansion206-defs.js',
