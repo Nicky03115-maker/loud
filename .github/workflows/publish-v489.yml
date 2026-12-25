@@ -1,0 +1,161 @@
+name: Publish LOUD v489
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download v489 build
+        run: |
+          set -euo pipefail
+          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798171062.68fa293e9039be56/w9AvPgu4yOMb/v489.tar.gz" -o /tmp/v489.tar.gz
+          echo "fd7109cdfe5a1e3616584fafd89a32e1  /tmp/v489.tar.gz" | md5sum -c -
+          test "$(stat -c%s /tmp/v489.tar.gz)" -eq 2396715
+          test "$(tar -tzf /tmp/v489.tar.gz | grep -v '/$' | wc -l)" -eq 610
+
+      - name: Replace site files
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/v489.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f index.html
+          test -f 404.html
+          test -f js/chord-panel.js
+          test -f js/chord-goes-with.js
+          test -f js/views/tools.js
+          test -f js/views/songs.js
+          test -f js/chord-library.js
+          test -f js/song-catalog.js
+          test -f js/song-full-charts.js
+          test -f js/song-expansion202-defs.js
+          test -f js/song-expansion202-charts.js
+          test -f js/song-expansion203-defs.js
+          test -f js/song-expansion203-charts.js
+          grep -qF "export function createChordPanelModal" js/chord-panel.js
+          grep -qF "export function goesWithMarkup" js/chord-goes-with.js
+          grep -qF "from '../chord-panel.js'" js/views/songs.js
+          grep -qF "from '../chord-panel.js'" js/views/tools.js
+          grep -qF "data-goes-with-slot" js/views/tools.js
+          grep -qF "goesWithMarkup" js/chord-panel.js
+          grep -qF ".goes-with-row" css/tools-songs.css
+          grep -qF "These chords go well together. Start on the first one." js/chord-goes-with.js
+          grep -qF "data-chord-type-filter" js/views/tools.js
+          grep -qF "data-chord-root-filter" js/views/tools.js
+          grep -qF "data-chord-empty-line" js/views/tools.js
+          grep -qF ".v487-chord-row" css/tools-songs.css
+          grep -qF "./js/chord-panel.js" sw.js
+          grep -qF "./js/chord-goes-with.js" sw.js
+          grep -qF "./js/song-expansion202-defs.js" sw.js
+          grep -qF "./js/song-expansion202-charts.js" sw.js
+          grep -qF "song-expansion203-defs.js" js/song-catalog.js
+          grep -qF "EXPANSION203_DEFS" js/song-catalog.js
+          grep -qF "EXPANSION203_KEYS" js/song-catalog.js
+          grep -qF "song-expansion203-charts.js" js/song-full-charts.js
+          grep -qF "EXPANSION203_CHARTS" js/song-full-charts.js
+          grep -qF "song-expansion203-defs.js" js/views/songs.js
+          grep -qF "EXPANSION203_DEFS" js/views/songs.js
+          grep -qF "./js/song-expansion203-defs.js" sw.js
+          grep -qF "./js/song-expansion203-charts.js" sw.js
+          node --check js/chord-goes-with.js
+          node --check js/chord-panel.js
+          node --check js/views/songs.js
+          node --check js/views/tools.js
+          node --check js/song-catalog.js
+          node --check js/song-full-charts.js
+          node --check js/song-expansion202-defs.js
+          node --check js/song-expansion202-charts.js
+          node --check js/song-expansion203-defs.js
+          node --check js/song-expansion203-charts.js
+          node --check sw.js
+          grep -qF "const CACHE_VERSION = 'loud-shell-v489';" sw.js
+          ! grep -qF "const CACHE_VERSION = 'loud-shell-v488';" sw.js
+          grep -qF "// v489 adds Goes with to the chord library and chord shapes panel: three short progressions with tapped chord shapes, Play at the metronome tempo, and real song links." sw.js
+          grep -qF "// v488 adds 100 new songs in song batch 201 (song expansion 203): Tuvan throat singing and Siberian folk, Sámi joik and Nordic folk, Georgian polyphonic folk, Chilean cueca and tonada, and Paraguayan guarania and polka." sw.js
+          grep -qF "// v487 makes the Chords page library easier to browse: search, chord type and root filter rows, compact chord rows with easy-shape diagrams, and the existing shapes panel." sw.js
+          echo "0e5f6df011ce93d309a39dcabed47f24  js/chord-library.js" | md5sum -c -
+          test "$(grep -c "^  '\./" sw.js)" -eq 608
+          test "$(find . -path ./.git -prune -o -type f -print | wc -l)" -eq 610
+          test ! -e .github
+
+      - name: Check page data
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import crypto from 'node:crypto';
+          import { SONGS } from './js/song-data.js';
+          import { FULL_CHARTS } from './js/song-full-charts.js';
+          import { CHORD_LIBRARY, CHORD_LIBRARY_STATS, LIBRARY_TYPES } from './js/chord-library.js';
+          import { EXPANSION203_DEFS, EXPANSION203_KEYS, EXPANSION203_LANES, EXPANSION203_ACTS } from './js/song-expansion203-defs.js';
+          import { EXPANSION203_CHARTS } from './js/song-expansion203-charts.js';
+          import { goesWithProgressions } from './js/chord-goes-with.js';
+          import { artistKey } from './js/playlist.js';
+          if (SONGS.length !== 20386) throw new Error('songs ' + SONGS.length);
+          if (Object.keys(FULL_CHARTS).length !== 20386) throw new Error('full charts ' + Object.keys(FULL_CHARTS).length);
+          if (CHORD_LIBRARY.length !== 228) throw new Error('chord library ' + CHORD_LIBRARY.length);
+          if (CHORD_LIBRARY_STATS.shapes !== 831) throw new Error('chord shapes ' + CHORD_LIBRARY_STATS.shapes);
+          if (LIBRARY_TYPES.length !== 19) throw new Error('chord types ' + LIBRARY_TYPES.length);
+          if (CHORD_LIBRARY.filter((c) => c.type === 'maj9').length !== 12) throw new Error('maj9 count');
+          if (CHORD_LIBRARY.filter((c) => c.type === 'mmaj7').length !== 12) throw new Error('mmaj7 count');
+          if (CHORD_LIBRARY.some((c) => !c.shapes || !c.shapes.some((s) => s.isEasy))) throw new Error('chord missing easy shape');
+          const bands = new Set(SONGS.map((s) => artistKey(s.artist))).size;
+          if (bands !== 8533) throw new Error('bands ' + bands);
+          const chordMd5 = crypto.createHash('md5').update(fs.readFileSync('./js/chord-library.js')).digest('hex');
+          if (chordMd5 !== '0e5f6df011ce93d309a39dcabed47f24') throw new Error('chord library md5 ' + chordMd5);
+          if (EXPANSION203_DEFS.length !== 100) throw new Error('new defs ' + EXPANSION203_DEFS.length);
+          if (Object.keys(EXPANSION203_KEYS).length !== 100) throw new Error('new keys');
+          if (Object.keys(EXPANSION203_CHARTS).length !== 100) throw new Error('new charts');
+          if (EXPANSION203_LANES.length !== 5) throw new Error('new lanes ' + EXPANSION203_LANES.length);
+          if (EXPANSION203_ACTS.length !== 50) throw new Error('new acts ' + EXPANSION203_ACTS.length);
+          const libNames = new Set(CHORD_LIBRARY.map((c) => c.name));
+          for (const d of EXPANSION203_DEFS) {
+            if (d[3] !== 'standard') throw new Error('tuning ' + d[0]);
+            if (!SONGS.some((s) => s.id === d[0])) throw new Error('missing song ' + d[0]);
+            const chart = FULL_CHARTS[d[0]];
+            if (!chart || chart.sections.length !== 11) throw new Error('sections ' + d[0]);
+            for (const sec of chart.sections) for (const bar of sec.bars) for (const ch of bar) if (!libNames.has(ch)) throw new Error('chord ' + ch + ' ' + d[0]);
+          }
+          for (const chord of CHORD_LIBRARY) {
+            const data = goesWithProgressions(chord.name);
+            if (!data || data.progressions.length !== 3) throw new Error('progressions ' + chord.name);
+            for (const p of data.progressions) {
+              if (p.chords.length < 3 || p.chords.length > 4) throw new Error('progression length ' + chord.name);
+              if (p.chords[0] !== chord.name || !p.chords.includes(chord.name)) throw new Error('open chord ' + chord.name);
+              if (!p.chords.every((n) => libNames.has(n))) throw new Error('unknown chord name ' + chord.name);
+            }
+          }
+          const gProg = goesWithProgressions('G').progressions.map((p) => p.chords.join(' - '));
+          if (JSON.stringify(gProg) !== JSON.stringify(['G - C - D', 'G - Em - C', 'G - D - Em - C'])) throw new Error('G progressions ' + JSON.stringify(gProg));
+          const goesSrc = fs.readFileSync('./js/chord-goes-with.js', 'utf8');
+          if (/localStorage|sessionStorage|setItem|indexedDB/.test(goesSrc)) throw new Error('goes-with writes storage');
+          if (!goesSrc.includes('These chords go well together. Start on the first one.')) throw new Error('goes-with note');
+          const swSrc = fs.readFileSync('./sw.js', 'utf8');
+          if (!swSrc.includes("const CACHE_VERSION = 'loud-shell-v489';")) throw new Error('sw version');
+          if (swSrc.includes("const CACHE_VERSION = 'loud-shell-v488';")) throw new Error('old sw version');
+          if (!swSrc.includes('// v489 adds Goes with to the chord library and chord shapes panel')) throw new Error('sw v489 comment');
+          const panelSrc = fs.readFileSync('./js/chord-panel.js', 'utf8');
+          if (!panelSrc.includes('export function createChordPanelModal')) throw new Error('shared chord panel export');
+          console.log('PAGE_DATA_OK', SONGS.length, bands, CHORD_LIBRARY.length, CHORD_LIBRARY_STATS.shapes, LIBRARY_TYPES.length, 684);
+          JS
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v489"
+          git push origin HEAD:main
