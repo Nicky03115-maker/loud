@@ -5392,3 +5392,206 @@ html[data-theme="contrast"] .song-sort-option.is-active {
     padding-left: 6px;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* v499 Your hard spots: section flags in the existing jump row        */
+/* ------------------------------------------------------------------ */
+
+.song-sections-item {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  height: 44px;
+  min-width: 0;
+}
+
+.song-sections-flag {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  touch-action: manipulation;
+}
+
+.song-sections-flag.is-on {
+  border-color: rgba(255, 128, 64, 0.75);
+  background: rgba(255, 90, 31, 0.2);
+  color: var(--orange-hot);
+}
+
+.song-sections-flag:focus-visible {
+  outline: 2px solid var(--orange-hot);
+  outline-offset: -2px;
+}
+
+.song-sections-item.is-hard .song-sections-link {
+  border-color: rgba(255, 128, 64, 0.65);
+  color: var(--orange-hot);
+}
+
+.song-sections-hard-mark {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 12px;
+  height: 14px;
+  margin: 0 6px 0 0;
+  color: currentColor;
+  transform-origin: 50% 50%;
+}
+
+.song-sections-hard-mark::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 1px;
+  width: 2px;
+  height: 12px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.song-sections-hard-mark::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 7px;
+  height: 6px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 72% 50%, 100% 100%, 0 100%);
+}
+
+.song-sections-nav[data-handed="left"] .song-sections-hard-mark,
+.song-hard-spots[data-handed="left"] .song-sections-hard-mark {
+  transform: scaleX(-1);
+}
+
+.song-hard-spots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+  max-width: 100%;
+  margin: 8px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.song-hard-spots-label {
+  flex: 0 0 auto;
+  color: var(--ink);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.song-hard-spot-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  touch-action: manipulation;
+}
+
+.song-hard-spot-link .song-sections-hard-mark {
+  width: 10px;
+  height: 12px;
+  margin: 0;
+}
+
+.song-hard-spot-link:focus-visible {
+  outline: 2px solid var(--orange-hot);
+  outline-offset: -2px;
+}
+
+html[data-theme="light"] .song-sections-flag,
+html[data-theme="contrast"] .song-sections-flag,
+html[data-theme="light"] .song-hard-spot-link,
+html[data-theme="contrast"] .song-hard-spot-link {
+  background: #f2f2f2;
+  border-color: rgba(0, 0, 0, 0.4);
+  color: #1a1a1a;
+}
+
+html[data-theme="light"] .song-sections-flag.is-on,
+html[data-theme="contrast"] .song-sections-flag.is-on {
+  background: #fdeee8;
+  border-color: #b8320a;
+  color: #962504;
+}
+
+html[data-theme="light"] .song-sections-item.is-hard .song-sections-link,
+html[data-theme="contrast"] .song-sections-item.is-hard .song-sections-link {
+  border-color: #b8320a;
+  color: #962504;
+}
+
+html[data-theme="light"] .song-hard-spots,
+html[data-theme="contrast"] .song-hard-spots {
+  color: #333333;
+}
+
+html[data-theme="light"] .song-hard-spots-label,
+html[data-theme="contrast"] .song-hard-spots-label {
+  color: #1a1a1a;
+}
+
+@media (min-width: 560px) {
+  .song-sections-item {
+    flex: 0 1 auto;
+    max-width: 100%;
+  }
+
+  .song-sections-item .song-sections-link {
+    flex: 0 1 auto;
+    max-width: 100%;
+  }
+}
+
+@media print {
+  .song-hard-spots,
+  .song-sections-flag {
+    display: none !important;
+  }
+}

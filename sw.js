@@ -155,7 +155,8 @@
 // v496 adds 100 new songs in song batch 205 (song expansion 207): Vaporwave and mallsoft, Midwest emo and tap guitar, Shoegaze and dream pop, Phonk and drift phonk, and Zydeco and Cajun dance hall.
 // v497 adds feature 209: a Songs you played last row on the Songs page using only the existing recent songs key. No song or chord library data change.
 // v498 adds 100 new songs in song batch 206 (song expansion 208): Afro-fusion and alté, Hyperpop and PC Music, Bedroom pop and DIY pop, Chiptune and bitpop, and Ethio-jazz and Ethiopian groove.
-const CACHE_VERSION = 'loud-shell-v498';
+// v499 adds feature 210: Your hard spots on the song page. Section flags live in the existing section jump row, marked sections move to the front with a small marker, and one Hard spots line jumps to them. Marks are stored in the existing song notes key. No song or chord library data change.
+const CACHE_VERSION = 'loud-shell-v499';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

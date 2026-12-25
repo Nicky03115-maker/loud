@@ -6,6 +6,7 @@ import { icon } from './icons.js';
 
 export const SONG_NOTES_KEY = 'loud.songNotes.v1';
 export const SONG_NOTE_MAX = 240;
+const HARD_SPOTS_MAX = 400;
 export const SONG_STATUSES = [
   { id: 'learning', label: 'Learning' },
   { id: 'almost', label: 'Almost' },
@@ -17,14 +18,35 @@ function cleanNote(value) {
   return typeof value === 'string' ? value.slice(0, SONG_NOTE_MAX) : '';
 }
 
+function cleanHardSpots(value) {
+  if (!Array.isArray(value)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const raw of value) {
+    let number = NaN;
+    if (typeof raw === 'number') number = raw;
+    else if (typeof raw === 'string' && raw.trim() !== '') number = Number(raw);
+    else if (raw && typeof raw === 'object' && !Array.isArray(raw)) number = Number(raw.index);
+    if (!Number.isFinite(number) || number < 0) continue;
+    const index = Math.floor(number);
+    if (seen.has(index)) continue;
+    seen.add(index);
+    out.push(index);
+    if (out.length >= HARD_SPOTS_MAX) break;
+  }
+  return out.sort((a, b) => a - b);
+}
+
 function cleanEntry(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const status = STATUS_IDS.has(value.status) ? value.status : '';
   const note = cleanNote(value.note);
-  if (!status && !note) return null;
+  const hardSpots = cleanHardSpots(value.hardSpots);
+  if (!status && !note && !hardSpots.length) return null;
   const entry = { status, note };
   const updatedAt = Number.isFinite(value.updatedAt) && value.updatedAt > 0 ? Math.floor(value.updatedAt) : 0;
   if (updatedAt) entry.updatedAt = updatedAt;
+  if (hardSpots.length) entry.hardSpots = hardSpots;
   return entry;
 }
 
@@ -48,6 +70,10 @@ function readAll() {
 
 function writeAll(all) {
   try {
+    if (!Object.keys(all).length) {
+      window.localStorage.removeItem(SONG_NOTES_KEY);
+      return true;
+    }
     window.localStorage.setItem(SONG_NOTES_KEY, JSON.stringify(all));
     return true;
   } catch {
@@ -65,6 +91,47 @@ export function getAllSongNotes() {
   const out = {};
   for (const [id, entry] of Object.entries(all)) out[id] = { ...entry };
   return out;
+}
+
+// Section indexes marked hard on a song. The marks live in the same per-song
+// entry as the practice status and note, so no extra storage key is used.
+export function getSongHardSpots(id) {
+  const entry = readAll()[String(id || '')];
+  return entry && Array.isArray(entry.hardSpots) ? entry.hardSpots.slice() : [];
+}
+
+function cleanSpotIndex(value) {
+  const number = Number(value);
+  return Number.isFinite(number) && number >= 0 ? Math.floor(number) : -1;
+}
+
+export function setSongHardSpot(id, index, hard) {
+  const key = String(id || '');
+  const spot = cleanSpotIndex(index);
+  if (!key || key.length > 160 || spot < 0) return false;
+  const all = readAll();
+  const current = all[key] || { status: '', note: '' };
+  const spots = new Set(cleanHardSpots(current.hardSpots));
+  if (hard) spots.add(spot);
+  else spots.delete(spot);
+  const nextSpots = [...spots].sort((a, b) => a - b);
+  const next = { ...current };
+  if (nextSpots.length) next.hardSpots = nextSpots;
+  else delete next.hardSpots;
+  // Keep the old note, status and updatedAt exactly as they were.
+  delete all[key];
+  if (nextSpots.length || next.status || next.note) all[key] = next;
+  return writeAll(all);
+}
+
+export function toggleSongHardSpot(id, index) {
+  const spot = cleanSpotIndex(index);
+  const spots = getSongHardSpots(id);
+  if (spot < 0) return { ok: false, marked: false, spots };
+  const marked = !spots.includes(spot);
+  const ok = setSongHardSpot(id, spot, marked);
+  if (!ok) return { ok: false, marked: spots.includes(spot), spots };
+  return { ok: true, marked, spots: getSongHardSpots(id) };
 }
 
 // Every song with note text, newest first. Saves without a time stamp fall

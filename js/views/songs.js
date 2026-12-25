@@ -17,7 +17,7 @@ import { hasLaneForSong } from '../lane-engine.js';
 import { bindSectionPractice } from '../section-timer.js';
 import { bindSongToolkit, songToolkitMarkup } from '../song-toolkit.js';
 import { bindSetlistPrint, bindSongPrint, songExportMarkup } from '../song-print.js';
-import { bindSongNotes, getAllSongNotes, getSongStatusCounts, songNotesMarkup } from '../song-notes.js';
+import { bindSongNotes, getAllSongNotes, getSongHardSpots, getSongStatusCounts, songNotesMarkup, toggleSongHardSpot } from '../song-notes.js';
 import { chordChangeTipsMarkup } from '../song-chord-tips.js';
 import { chordHearControlsMarkup, bindChordHearControls, stopHearChord } from '../chord-preview.js';
 import { mountSongHearChords } from '../song-hear-chords.js';
@@ -1962,21 +1962,54 @@ function chordLinesFor(song) {
   }));
 }
 
-// One-row section jump control at the top of the song page. Buttons follow the
-// chart order and use the chart's own section names. The row scrolls sideways on
-// small phones and wraps on wide screens.
-function songSectionsNavMarkup(song) {
-  const sections = Array.isArray(song.sections)
-    ? song.sections.filter((section) => section && typeof section.name === 'string' && section.name.trim())
-    : [];
-  if (!sections.length) return '';
-  const items = sections.map((section, index) => {
+// The chart's valid sections, keeping each section's chart index so duplicate
+// names and long songs stay distinct.
+function songSectionsFor(song) {
+  const out = [];
+  if (!Array.isArray(song.sections)) return out;
+  song.sections.forEach((section, index) => {
+    if (!section || typeof section.name !== 'string') return;
     const name = section.name.trim();
-    return `<button type="button" class="song-sections-link" data-song-section-jump="${index}" data-song-section-index="${index}" data-song-section-name="${esc(name)}" data-song-section-target="song-section-${index}" aria-pressed="false" aria-label="Jump to ${esc(name)}">${esc(name)}</button>`;
-  }).join('');
+    if (name) out.push({ index, name });
+  });
+  return out;
+}
+
+function songSectionItemMarkup(section, marked) {
+  const name = section.name;
+  const marker = marked ? '<span class="song-sections-hard-mark" data-song-hard-mark aria-hidden="true"></span>' : '';
+  return `<div class="song-sections-item${marked ? ' is-hard' : ''}" data-song-section-item="${section.index}">
+    <button type="button" class="song-sections-link" data-song-section-jump="${section.index}" data-song-section-index="${section.index}" data-song-section-name="${esc(name)}" data-song-section-target="song-section-${section.index}" aria-pressed="false" aria-label="Jump to ${esc(name)}">${marker}${esc(name)}</button>
+    <button type="button" class="song-sections-flag${marked ? ' is-on' : ''}" data-song-hard-flag="${section.index}" data-song-section-flag="${section.index}" aria-pressed="${marked ? 'true' : 'false'}" aria-label="${marked ? `Clear hard mark for ${esc(name)}` : `Mark ${esc(name)} as hard`}">Hard</button>
+  </div>`;
+}
+
+function songHardSpotsMarkup(sections, hardSpots, leftHanded) {
+  const marked = sections.filter((section) => hardSpots.has(section.index));
+  if (!marked.length) return '';
+  const handed = leftHanded ? 'left' : 'right';
+  const items = marked.map((section) => `<button type="button" class="song-hard-spot-link" data-song-hard-jump="${section.index}" data-song-section-name="${esc(section.name)}" aria-label="Jump to hard spot: ${esc(section.name)}"><span class="song-sections-hard-mark" aria-hidden="true"></span>${esc(section.name)}</button>`).join(' ');
+  return `<p class="song-hard-spots" data-song-hard-spots data-handed="${handed}"><span class="song-hard-spots-label">Hard spots</span> ${items}</p>`;
+}
+
+// One-row section jump control at the top of the song page. Buttons follow the
+// chart order and use the chart's own section names. Marked hard sections move
+// to the front with a small marker. The row scrolls sideways on small phones
+// and wraps on wide screens.
+function songSectionsNavMarkup(song) {
+  const sections = songSectionsFor(song);
+  if (!sections.length) return '';
+  const hardSpots = new Set(getSongHardSpots(song.id));
+  const leftHanded = store.getLeftHanded();
+  const ordered = [
+    ...sections.filter((section) => hardSpots.has(section.index)),
+    ...sections.filter((section) => !hardSpots.has(section.index))
+  ];
+  const items = ordered.map((section) => songSectionItemMarkup(section, hardSpots.has(section.index))).join('');
+  const hardLine = songHardSpotsMarkup(sections, hardSpots, leftHanded);
   return `
-    <nav class="song-sections-nav" data-song-sections aria-label="Jump to a section">
-      <div class="song-sections-row" data-song-sections-row role="group" aria-label="Song sections">${items}</div>
+    <nav class="song-sections-nav" data-song-sections data-handed="${leftHanded ? 'left' : 'right'}" aria-label="Jump to a section">
+      <div class="song-sections-row" data-song-sections-row role="group" aria-label="Song sections">${items}</div>${hardLine}
     </nav>`;
 }
 
@@ -2674,8 +2707,13 @@ function bindSongSections(view, song) {
   const nav = view.querySelector('[data-song-sections]');
   if (!nav) return () => {};
   const row = nav.querySelector('[data-song-sections-row]');
-  const links = [...nav.querySelectorAll('[data-song-section-jump]')];
-  if (!row || !links.length) return () => {};
+  const sections = songSectionsFor(song);
+  if (!row || !sections.length) return () => {};
+  const validIndexes = new Set(sections.map((section) => section.index));
+  const firstSection = sections[0].index;
+  const lastSection = sections[sections.length - 1].index;
+  let hardSpots = new Set(getSongHardSpots(song.id).filter((index) => validIndexes.has(index)));
+  let leftHanded = store.getLeftHanded();
   const topbar = view.querySelector('.topline');
   const chartSection = view.querySelector('#chords-in-order');
   const timeline = chartSection ? chartSection.querySelector('[data-wc-timeline]') : null;
@@ -2686,8 +2724,46 @@ function bindSongSections(view, song) {
     const value = Number(line && line.sectionIndex);
     return Number.isFinite(value) ? value : 0;
   });
-  let current = -1;
+  let current = firstSection;
   let raf = 0;
+
+  function getLinks() {
+    return [...row.querySelectorAll('[data-song-section-jump]')];
+  }
+
+  function paintCurrent() {
+    const links = getLinks();
+    if (!links.length) return;
+    let target = links.find((btn) => Number(btn.dataset.songSectionJump) === current);
+    if (!target) {
+      target = links.find((btn) => Number(btn.dataset.songSectionJump) === firstSection) || links[0];
+      current = Number(target.dataset.songSectionJump);
+    }
+    links.forEach((btn) => {
+      const on = Number(btn.dataset.songSectionJump) === current;
+      btn.classList.toggle('is-active', on);
+      btn.classList.toggle('is-current', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (on) btn.setAttribute('aria-current', 'true');
+      else btn.removeAttribute('aria-current');
+    });
+    nav.dataset.songSectionCurrent = String(current);
+    nav.dataset.songSectionCurrentName = target.dataset.songSectionName || target.textContent.trim();
+  }
+
+  function renderNavContent() {
+    const ordered = [
+      ...sections.filter((section) => hardSpots.has(section.index)),
+      ...sections.filter((section) => !hardSpots.has(section.index))
+    ];
+    row.innerHTML = ordered.map((section) => songSectionItemMarkup(section, hardSpots.has(section.index))).join('');
+    const oldLine = nav.querySelector('[data-song-hard-spots]');
+    if (oldLine) oldLine.remove();
+    const line = songHardSpotsMarkup(sections, hardSpots, leftHanded);
+    if (line) nav.insertAdjacentHTML('beforeend', line);
+    nav.dataset.handed = leftHanded ? 'left' : 'right';
+    paintCurrent();
+  }
 
   function headerBottom() {
     if (!topbar) return 0;
@@ -2709,36 +2785,29 @@ function bindSongSections(view, song) {
   }
 
   function setCurrent(index, options = {}) {
+    const links = getLinks();
     if (!links.length) return;
-    const next = Math.max(0, Math.min(links.length - 1, Number(index) || 0));
+    const wanted = Number(index);
+    const next = validIndexes.has(wanted) ? wanted : firstSection;
     if (next === current && !options.force) return;
     current = next;
-    links.forEach((btn, i) => {
-      const on = i === current;
-      btn.classList.toggle('is-active', on);
-      btn.classList.toggle('is-current', on);
-      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      if (on) btn.setAttribute('aria-current', 'true');
-      else btn.removeAttribute('aria-current');
-    });
-    const name = links[current].dataset.songSectionName || links[current].textContent.trim();
-    nav.dataset.songSectionCurrent = String(current);
-    nav.dataset.songSectionCurrentName = name;
-    if (options.reveal !== false) revealButton(links[current]);
+    paintCurrent();
+    const target = links.find((btn) => Number(btn.dataset.songSectionJump) === current);
+    if (target && options.reveal !== false) revealButton(target);
   }
 
   function readingSectionIndex() {
-    if (!links.length) return 0;
-    if (!timeline || !lineEls.length) return 0;
+    if (!getLinks().length) return firstSection;
+    if (!timeline || !lineEls.length) return firstSection;
     const tRect = timeline.getBoundingClientRect();
-    if (tRect.height <= 0) return 0;
-    if (tRect.top >= window.innerHeight || tRect.bottom <= 0) return 0;
+    if (tRect.height <= 0) return firstSection;
+    if (tRect.top >= window.innerHeight || tRect.bottom <= 0) return firstSection;
     const hb = headerBottom();
-    if (tRect.bottom <= hb + 1) return links.length - 1;
+    if (tRect.bottom <= hb + 1) return lastSection;
     const stripHeight = strip && !strip.hidden ? strip.getBoundingClientRect().height : 0;
     const visibleTop = Math.max(tRect.top, hb + stripHeight + 4);
     const visibleBottom = Math.min(tRect.bottom, window.innerHeight - 1);
-    if (visibleBottom <= visibleTop) return tRect.top < hb ? links.length - 1 : 0;
+    if (visibleBottom <= visibleTop) return tRect.top < hb ? lastSection : firstSection;
     const span = visibleBottom - visibleTop;
     let probe = visibleTop + Math.min(16, Math.max(0, span * 0.25));
     if (probe >= visibleBottom) probe = Math.max(tRect.top + 1, visibleBottom - 1);
@@ -2760,8 +2829,8 @@ function bindSongSections(view, song) {
     }
     if (targetIndex < 0) targetIndex = firstBelow >= 0 ? firstBelow : (lastAbove >= 0 ? lastAbove : 0);
     const sectionIndex = lineSections[targetIndex];
-    if (!Number.isFinite(sectionIndex)) return 0;
-    return Math.max(0, Math.min(links.length - 1, sectionIndex));
+    if (!Number.isFinite(sectionIndex)) return firstSection;
+    return validIndexes.has(sectionIndex) ? sectionIndex : firstSection;
   }
 
   function scrollToSection(index) {
@@ -2791,6 +2860,14 @@ function bindSongSections(view, song) {
     window.scrollTo({ top, behavior: 'auto' });
   }
 
+  function jumpToSection(index) {
+    const value = Number(index);
+    if (!Number.isFinite(value) || !validIndexes.has(value)) return;
+    setCurrent(value, { force: true, reveal: true });
+    scrollToSection(value);
+    view.dispatchEvent(new CustomEvent('loud:song-section-jump', { detail: { index: value } }));
+  }
+
   function sync() {
     raf = 0;
     if (!view.isConnected) return;
@@ -2802,30 +2879,79 @@ function bindSongSections(view, song) {
     raf = window.requestAnimationFrame(sync);
   }
 
-  function onClick(event) {
-    const btn = event.target && typeof event.target.closest === 'function'
-      ? event.target.closest('[data-song-section-jump]')
-      : null;
-    if (!btn || !nav.contains(btn)) return;
-    const index = Number(btn.dataset.songSectionJump);
-    if (!Number.isFinite(index)) return;
-    setCurrent(index, { force: true, reveal: true });
-    scrollToSection(index);
-    view.dispatchEvent(new CustomEvent('loud:song-section-jump', { detail: { index } }));
+  function onHanded(event) {
+    const next = event && event.detail && typeof event.detail.leftHanded === 'boolean'
+      ? event.detail.leftHanded
+      : store.getLeftHanded();
+    leftHanded = Boolean(next);
+    nav.dataset.handed = leftHanded ? 'left' : 'right';
+    const line = nav.querySelector('[data-song-hard-spots]');
+    if (line) line.dataset.handed = leftHanded ? 'left' : 'right';
   }
 
+  function onHandedStorage(event) {
+    if (event.key !== 'loud.leftHanded.v1' && event.key !== null) return;
+    let next = store.getLeftHanded();
+    try {
+      const raw = window.localStorage.getItem('loud.leftHanded.v1');
+      const saved = raw ? JSON.parse(raw) : null;
+      if (saved && typeof saved.leftHanded === 'boolean') next = saved.leftHanded;
+    } catch { /* keep the app setting */ }
+    onHanded({ detail: { leftHanded: next } });
+  }
+
+  function onClick(event) {
+    const target = event.target;
+    if (!target || typeof target.closest !== 'function') return;
+    const flag = target.closest('[data-song-hard-flag]');
+    if (flag && nav.contains(flag)) {
+      event.preventDefault();
+      const index = Number(flag.dataset.songHardFlag);
+      if (!Number.isFinite(index) || !validIndexes.has(index)) return;
+      const wasMarked = hardSpots.has(index);
+      const result = toggleSongHardSpot(song.id, index);
+      if (!result || !result.ok) {
+        showToast('Could not save hard spots on this phone.', 'info');
+        return;
+      }
+      hardSpots = new Set((result.spots || []).filter((spot) => validIndexes.has(spot)));
+      renderNavContent();
+      const nextFlag = row.querySelector(`[data-song-hard-flag="${index}"]`);
+      if (nextFlag) {
+        try { nextFlag.focus({ preventScroll: true }); } catch { nextFlag.focus(); }
+      }
+      // Bring a newly marked section to the front of the row.
+      if (!wasMarked) row.scrollLeft = 0;
+      return;
+    }
+    const hardJump = target.closest('[data-song-hard-jump]');
+    if (hardJump && nav.contains(hardJump)) {
+      event.preventDefault();
+      jumpToSection(Number(hardJump.dataset.songHardJump));
+      return;
+    }
+    const btn = target.closest('[data-song-section-jump]');
+    if (!btn || !nav.contains(btn)) return;
+    jumpToSection(Number(btn.dataset.songSectionJump));
+  }
+
+  renderNavContent();
   nav.addEventListener('click', onClick);
+  window.addEventListener('loud:left-handed', onHanded);
+  window.addEventListener('storage', onHandedStorage);
   window.addEventListener('scroll', schedule, { passive: true });
   window.addEventListener('resize', schedule);
   if (timeline) timeline.addEventListener('scroll', schedule, { passive: true });
   if (chartSection) chartSection.addEventListener('change', schedule);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', schedule);
-  setCurrent(0, { force: true, reveal: false });
+  setCurrent(firstSection, { force: true, reveal: false });
   sync();
 
   return () => {
     if (raf) window.cancelAnimationFrame(raf);
     nav.removeEventListener('click', onClick);
+    window.removeEventListener('loud:left-handed', onHanded);
+    window.removeEventListener('storage', onHandedStorage);
     window.removeEventListener('scroll', schedule);
     window.removeEventListener('resize', schedule);
     if (timeline) timeline.removeEventListener('scroll', schedule);
