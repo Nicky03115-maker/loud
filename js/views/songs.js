@@ -23,7 +23,7 @@ import { chordHearControlsMarkup, bindChordHearControls, stopHearChord } from '.
 import { mountSongHearChords } from '../song-hear-chords.js';
 import { buildPracticeSections } from '../song-practice.js';
 import { showToast } from '../toast.js';
-import { recordRecentSong } from '../recent-songs.js';
+import { getRecentSongHistory, recordRecentSong } from '../recent-songs.js';
 import { EXPANSION101_DEFS } from '../song-expansion101-defs.js';
 import { EXPANSION104_DEFS } from '../song-expansion104-defs.js';
 import { EXPANSION105_DEFS } from '../song-expansion105-defs.js';
@@ -427,7 +427,11 @@ function clearRecentSearches() {
 const MAX_KEY_STEPS = 7;
 const BAND_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const CHART_BY_KEY = new Map();
-SONGS.forEach((song) => { CHART_BY_KEY.set(songKey(song.artist, song.title), song); });
+const SONG_BY_ID = new Map();
+SONGS.forEach((song) => {
+  CHART_BY_KEY.set(songKey(song.artist, song.title), song);
+  SONG_BY_ID.set(song.id, song);
+});
 const LIB_BY_NAME = new Map(CHORD_LIBRARY.map((chord) => [chord.name, chord]));
 const LIB_BY_ID = new Map(CHORD_LIBRARY.map((chord) => [chord.id, chord]));
 const CHORD_ROOT_ALIASES = { 'D#': 'Eb', 'G#': 'Ab', 'Db': 'C#', 'Gb': 'F#', 'A#': 'Bb' };
@@ -3652,6 +3656,56 @@ function bindSongTools(view, song, cleanupSectionLoop, undo) {
   };
 }
 
+const RECENT_SONGS_ROW_LIMIT = 6;
+
+function recentHistoryCardData(entry) {
+  const id = String(entry && entry.id || '').trim();
+  const title = String(entry && entry.title || '').trim();
+  const artist = String(entry && entry.artist || '').trim();
+  if (!id || !title || !artist) return null;
+  const song = SONG_BY_ID.get(id) || CHART_BY_KEY.get(songKey(artist, title)) || null;
+  const count = song ? chartChordCount(song) : 0;
+  const hasCount = Boolean(song) && Number.isFinite(count) && count > 0 && count < Number.MAX_SAFE_INTEGER;
+  const firstChord = song ? (chartChords(song)[0] || '') : '';
+  const countText = hasCount ? `${count} ${count === 1 ? 'chord' : 'chords'}` : '';
+  const firstText = firstChord ? `Starts on ${firstChord}` : '';
+  const metaText = [countText, firstText].filter(Boolean).join(' · ') || 'Chord count not listed';
+  return { id, title, artist, count: hasCount ? count : 0, hasCount, firstChord, countText, firstText, metaText };
+}
+
+function recentHistoryCardMarkup(item, handed) {
+  const href = `#/songs/${encodeURIComponent(item.id)}`;
+  const metaParts = [];
+  if (item.countText) metaParts.push(`<span class="songs-recent-chords" data-songs-recent-chords-text>${esc(item.countText)}</span>`);
+  if (item.firstText) metaParts.push(`<span class="songs-recent-first-chord" data-songs-recent-first-chord-text>${esc(item.firstText)}</span>`);
+  const meta = metaParts.length ? metaParts.join('<span class="songs-recent-meta-sep" aria-hidden="true"> · </span>') : 'Chord count not listed';
+  const aria = `${item.title} by ${item.artist}. ${item.metaText}. Open song`;
+  return `<li class="songs-recent-item" data-songs-recent-item>
+    <a class="songs-recent-card" href="${href}" data-songs-recent-card data-songs-recent-id="${esc(item.id)}" data-songs-recent-title="${esc(item.title)}" data-songs-recent-artist="${esc(item.artist)}" data-songs-recent-chords="${item.hasCount ? item.count : ''}" data-songs-recent-first-chord="${esc(item.firstChord)}" data-handed="${handed}" aria-label="${esc(aria)}">
+      <span class="songs-recent-copy">
+        <strong class="songs-recent-song-title">${esc(item.title)}</strong>
+        <span class="songs-recent-song-artist">${esc(item.artist)}</span>
+        <span class="songs-recent-song-meta">${meta}</span>
+      </span>
+      <span class="songs-recent-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+    </a>
+  </li>`;
+}
+
+function recentHistoryRowMarkup(history, expanded, handed) {
+  const items = history.map(recentHistoryCardData).filter(Boolean);
+  if (!items.length) return '';
+  const shown = expanded ? items : items.slice(0, RECENT_SONGS_ROW_LIMIT);
+  const expandedAttr = expanded ? 'true' : 'false';
+  return `<section class="sheet songs-recent" data-songs-recent data-songs-recent-total="${items.length}" data-songs-recent-shown="${shown.length}" data-songs-recent-expanded="${expandedAttr}" data-handed="${handed}" aria-labelledby="songs-recent-title">
+        <div class="songs-recent-head">
+          <h2 class="songs-recent-title" id="songs-recent-title">Songs you played last</h2>
+          <button type="button" class="songs-recent-see-all" data-songs-recent-see-all aria-expanded="${expandedAttr}" aria-controls="songs-recent-list">See all</button>
+        </div>
+        <ol class="songs-recent-list" id="songs-recent-list" data-songs-recent-list>${shown.map((item) => recentHistoryCardMarkup(item, handed)).join('')}</ol>
+      </section>`;
+}
+
 export function renderSongs(view, options = {}) {
   if (options.chordFilter) {
     BROWSER.view = 'all';
@@ -3676,6 +3730,8 @@ export function renderSongs(view, options = {}) {
   prepareKnownFilter();
   const recentCount = recentlyAddedMatchCount();
   let recentSearches = readRecentSearches();
+  const recentHistory = getRecentSongHistory();
+  let recentExpanded = false;
   let visibleCount = SONG_PAGE_SIZE;
   const initial = browserParts(visibleCount);
   const initialProgress = browserProgress();
@@ -3756,6 +3812,7 @@ export function renderSongs(view, options = {}) {
           Bands <span class="song-view-count">${totalBandCount()}</span>
         </button>
       </div>
+      ${recentHistoryRowMarkup(recentHistory, recentExpanded, store.getLeftHanded() ? 'left' : 'right')}
       ${bandSearchPanelHTML()}
       <div class="browser-progress" data-browser-progress>
         <div class="browser-progress-label"><span data-progress-label>${esc(initialProgress.label)}</span><strong data-progress-text>${esc(initialProgress.text)}</strong></div>
@@ -3865,6 +3922,10 @@ export function renderSongs(view, options = {}) {
   const recentEl = view.querySelector('[data-recent-searches]');
   const recentChipsEl = view.querySelector('[data-recent-searches-chips]');
   const recentClearEl = view.querySelector('[data-recent-searches-clear]');
+  const recentRowEl = view.querySelector('[data-songs-recent]');
+  const recentListEl = view.querySelector('[data-songs-recent-list]');
+  const recentSeeAllEl = view.querySelector('[data-songs-recent-see-all]');
+  const recentItems = recentHistory.map(recentHistoryCardData).filter(Boolean);
   const tabs = [...view.querySelectorAll('[data-song-view]')];
   const filterEls = [...view.querySelectorAll('[data-song-filter]')];
   const sortFieldEl = view.querySelector('[data-song-sort-field]');
@@ -3898,6 +3959,49 @@ export function renderSongs(view, options = {}) {
   let reachShown = REACH_PAGE_SIZE;
   let reachKey = '';
   let reachEntries = [];
+
+  // The recent songs row reads loud.recentSongs.v1 once for this page visit.
+  // See all expands the same list in place and writes nothing.
+  const paintRecentRow = () => {
+    if (!recentRowEl || !recentListEl) return;
+    const handed = store.getLeftHanded() ? 'left' : 'right';
+    const shown = recentExpanded ? recentItems : recentItems.slice(0, RECENT_SONGS_ROW_LIMIT);
+    recentListEl.innerHTML = shown.map((item) => recentHistoryCardMarkup(item, handed)).join('');
+    recentRowEl.dataset.songsRecentShown = String(shown.length);
+    recentRowEl.dataset.songsRecentExpanded = recentExpanded ? 'true' : 'false';
+    recentRowEl.dataset.handed = handed;
+    if (recentSeeAllEl) {
+      recentSeeAllEl.setAttribute('aria-expanded', recentExpanded ? 'true' : 'false');
+      recentSeeAllEl.textContent = recentExpanded ? 'Show less' : 'See all';
+    }
+  };
+  const onRecentSeeAll = () => {
+    if (!recentRowEl) return;
+    recentExpanded = !recentExpanded;
+    paintRecentRow();
+    if (recentSeeAllEl) {
+      try { recentSeeAllEl.focus({ preventScroll: true }); } catch { /* keep focus */ }
+    }
+  };
+  if (recentSeeAllEl) recentSeeAllEl.addEventListener('click', onRecentSeeAll);
+  const syncRecentHanded = (leftHanded) => {
+    if (!recentRowEl) return;
+    const handed = leftHanded ? 'left' : 'right';
+    recentRowEl.dataset.handed = handed;
+    recentRowEl.querySelectorAll('[data-songs-recent-card]').forEach((card) => { card.dataset.handed = handed; });
+  };
+  const onRecentHanded = (event) => {
+    const next = event && event.detail && typeof event.detail.leftHanded === 'boolean'
+      ? event.detail.leftHanded
+      : store.getLeftHanded();
+    syncRecentHanded(next);
+  };
+  const onRecentHandedStorage = (event) => {
+    if (event.key !== 'loud.leftHanded.v1' && event.key !== null) return;
+    onRecentHanded();
+  };
+  window.addEventListener('loud:left-handed', onRecentHanded);
+  window.addEventListener('storage', onRecentHandedStorage);
 
   const paintReach = () => {
     if (!reachSlot) return;
@@ -4446,6 +4550,9 @@ export function renderSongs(view, options = {}) {
     listEl.removeEventListener('click', onBandSummaryClick);
     window.removeEventListener('storage', onKnownStorage);
     window.removeEventListener('loud:known-chords', onKnownChange);
+    window.removeEventListener('loud:left-handed', onRecentHanded);
+    window.removeEventListener('storage', onRecentHandedStorage);
+    if (recentSeeAllEl) recentSeeAllEl.removeEventListener('click', onRecentSeeAll);
     document.removeEventListener('click', onSortDocumentClick);
     document.removeEventListener('keydown', onSortDocumentKeydown);
     bandRandomBtns.forEach((button) => button.removeEventListener('click', pickRandomBand));

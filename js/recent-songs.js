@@ -1,5 +1,6 @@
 // Last songs opened on this phone. Only id, title and artist are stored.
-// The list is small (max 5) and lives in loud.recentSongs.v1.
+// The saved list lives in loud.recentSongs.v1. New opens keep the newest 5;
+// the Songs page row can also read a larger seeded saved list without writing.
 
 const RECENT_KEY = 'loud.recentSongs.v1';
 const RECENT_LIMIT = 5;
@@ -31,7 +32,9 @@ function cleanEntry(value) {
   return { id, title, artist };
 }
 
-export function getRecentSongs() {
+// Full saved history, newest first, read without the small display cap.
+// The Songs page uses this for its row and in-place See all list.
+export function getRecentSongHistory() {
   const out = [];
   const seen = new Set();
   for (const raw of readList()) {
@@ -39,9 +42,12 @@ export function getRecentSongs() {
     if (!entry || seen.has(entry.id)) continue;
     seen.add(entry.id);
     out.push(entry);
-    if (out.length >= RECENT_LIMIT) break;
   }
   return out;
+}
+
+export function getRecentSongs() {
+  return getRecentSongHistory().slice(0, RECENT_LIMIT);
 }
 
 export function recordRecentSong(song) {
