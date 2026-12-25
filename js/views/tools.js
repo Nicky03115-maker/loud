@@ -1,6 +1,7 @@
 // Tools tab: tuner with tunings, metronome with tap tempo, chord listener and chord library.
 
 import { CHORD_LIBRARY, CHORD_LIBRARY_STATS, LIBRARY_ROOTS, LIBRARY_TYPES, libraryChord } from '../chord-library.js';
+import { createChordPanelModal } from '../chord-panel.js';
 import { chordDiagram } from '../diagrams.js';
 import { esc, topbar } from '../ui.js';
 import { icon } from '../icons.js';
@@ -25,53 +26,52 @@ const TOOL_TABS = [
   { id: 'chords', label: 'Chords', icon: 'grid' }
 ];
 
-const FINGER_FILTERS = [
-  { id: 'all', label: 'All chords' },
-  { id: 'three', label: '3 fingers or fewer' },
-  { id: 'two', label: '2 fingers or fewer' },
-  { id: 'easy', label: 'Easy shapes only' }
-];
-
-const FILTERS = [
+const TYPE_FILTERS = [
   { id: 'all', label: 'All' },
-  { id: 'easy', label: 'Easy way' },
-  { id: 'open', label: 'Open' },
-  { id: 'power', label: 'Power' },
-  { id: 'barre', label: 'Barre' },
-  { id: 'starred', label: 'Starred' },
-  { id: 'learned', label: 'Learned' },
-  { id: 'small', label: 'Small hands' }
+  { id: 'major', label: 'Major', noun: 'major' },
+  { id: 'minor', label: 'Minor', noun: 'minor' },
+  { id: 'dom7', label: '7', noun: '7' },
+  { id: 'm7', label: 'm7', noun: 'm7' },
+  { id: 'maj7', label: 'maj7', noun: 'maj7' },
+  { id: 'sus2', label: 'sus2', noun: 'sus2' },
+  { id: 'sus4', label: 'sus4', noun: 'sus4' },
+  { id: 'dim', label: 'dim', noun: 'dim' },
+  { id: 'dim7', label: 'dim7', noun: 'dim7' },
+  { id: 'm7b5', label: 'm7b5', noun: 'm7b5' },
+  { id: 'aug', label: 'aug', noun: 'aug' },
+  { id: 'six', label: '6', noun: '6' },
+  { id: 'm6', label: 'm6', noun: 'm6' },
+  { id: 'power', label: '5', noun: '5' },
+  { id: 'add9', label: 'add9', noun: 'add9' },
+  { id: 'nine', label: '9', noun: '9' },
+  { id: 'm9', label: 'm9', noun: 'm9' },
+  { id: 'maj9', label: 'maj9', noun: 'maj9' },
+  { id: 'mmaj7', label: 'mmaj7', noun: 'mmaj7' }
 ];
 
-// In-memory only: keeps the toggle on while moving between pages, with no saved key.
-let stillToLearnOn = false;
-let practiceModeOn = false;
+const ROOT_FILTERS = [
+  { id: 'all', label: 'All' },
+  { id: 'C', label: 'C' },
+  { id: 'C#', label: 'C#/Db' },
+  { id: 'D', label: 'D' },
+  { id: 'Eb', label: 'Eb' },
+  { id: 'E', label: 'E' },
+  { id: 'F', label: 'F' },
+  { id: 'F#', label: 'F#/Gb' },
+  { id: 'G', label: 'G' },
+  { id: 'Ab', label: 'Ab' },
+  { id: 'A', label: 'A' },
+  { id: 'Bb', label: 'Bb' },
+  { id: 'B', label: 'B' }
+];
+
+const ROOT_TOKEN_ALIASES = {
+  'c#': 'C#', db: 'C#', 'd#': 'Eb', eb: 'Eb', 'f#': 'F#', gb: 'F#',
+  'g#': 'Ab', ab: 'Ab', 'a#': 'Bb', bb: 'Bb'
+};
+
+// In-memory only: keeps the chord review open while moving between pages, with no saved key.
 let chordReviewExpanded = false;
-
-const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
-
-const CHORD_CATEGORIES = [
-  {
-    id: 'open',
-    label: 'Open chords',
-    note: 'Open chords use open strings. You can strum them without pressing every string.'
-  },
-  {
-    id: 'barre',
-    label: 'Barre chords',
-    note: 'A barre chord uses one finger laid flat across more than one string. Your index finger does the barre. Cards marked Start here may show a small-hand shape that skips the barre.'
-  },
-  {
-    id: 'power',
-    label: 'Power chords',
-    note: 'A power chord has two notes: the root and the fifth. It sounds strong and works well in rock.'
-  },
-  {
-    id: 'rest',
-    label: 'More chords',
-    note: 'Other shapes that do not fit the open, barre or power groups.'
-  }
-];
 
 const TOOL_TIMER_MINUTES = [1, 2, 5, 10, 15];
 const TOOL_TIMER_DEFAULT = 5;
@@ -420,31 +420,30 @@ function searchTokens(query) {
   return clean ? clean.split(/\s+/).filter(Boolean) : [];
 }
 
-function chordCategory(chord) {
-  if (chord.type === 'power') return 'power';
-  if (chord.hasOpen || chord.easyOpen) return 'open';
-  if (chord.hasBarre) return 'barre';
-  return 'rest';
+function chordTokenMatches(chord, token) {
+  if (token === 'b5') return chord.type === 'm7b5';
+  const root = String(chord.root || '').toLowerCase();
+  const rootPattern = /^[a-g][#b]?$/;
+  if (rootPattern.test(token)) {
+    const canonical = ROOT_TOKEN_ALIASES[token] || token;
+    return root === canonical.toLowerCase();
+  }
+  const words = chord.searchText.toLowerCase().split(/\s+/);
+  if (words.some((word) => word === token || word.startsWith(token))) return true;
+  const name = chord.name.toLowerCase();
+  return name.startsWith(token) || (token.length >= 2 && name.includes(token));
 }
 
-function chordMatches(chord, state, tokens, marks) {
-  if (state.type !== 'all' && chord.type !== state.type) return false;
-  if (state.root !== 'all' && chord.root !== state.root) return false;
-  if (!chordFingerMatches(chord, state.finger)) return false;
-  if (state.letter !== 'all' && !chord.root.startsWith(state.letter)) return false;
-  if (state.easy && !chord.easyOpen) return false;
-  if (state.quick === 'open' && !(chord.hasOpen || chord.easyOpen)) return false;
-  if (state.quick === 'power' && chord.type !== 'power') return false;
-  if (state.quick === 'barre' && !chord.hasBarre) return false;
-  if (state.quick === 'starred' && !marks.starred[chord.id]) return false;
-  if (state.quick === 'learned' && !marks.learned[chord.id]) return false;
-  if (state.quick === 'small' && !isSmallHandChord(chord)) return false;
-  if (state.quick === 'easy' && !chord.shapes.some((shape) => shape.isEasy)) return false;
-  const words = chord.searchText.split(/\s+/);
-  return tokens.every((token) => {
-    if (/^[a-g]$/.test(token)) return chord.root.toLowerCase().startsWith(token);
-    return words.some((word) => word === token || (token.length >= 2 && word.startsWith(token)));
-  });
+function chordMatchesQuery(chord, tokens) {
+  return tokens.every((token) => chordTokenMatches(chord, token));
+}
+
+function chordSearchScore(chord, tokens) {
+  const joined = tokens.join(' ');
+  const name = chord.name.toLowerCase();
+  if (name === joined) return 0;
+  if (name.startsWith(joined)) return 1;
+  return 2;
 }
 
 function chordShapes(chord) {
@@ -820,143 +819,20 @@ function chordReadCardMarkup() {
     </section>`;
 }
 
-function shapeSwitchLabel(shape, shapeIndex = 0) {
-  let label;
-  if (shape.isEasy) label = 'Easy way';
-  else if (shape.smallHand) label = 'Small hand';
-  else if (shape.isFull) label = 'Full';
-  else if (shape.barre) label = `Barre ${shape.barre.fret}`;
-  else if (shape.label === 'Higher voicing') label = `Higher ${shape.startFret}`;
-  else if (shape.label === 'Open') label = 'Open';
-  else if (shape.label === 'First position') label = `Frets ${shape.startFret}`;
-  else if (shape.label === 'Voicing') label = 'Voicing';
-  else if (shape.isDefault) label = 'Start here';
-  else label = shape.position || 'Shape';
-  return shapeIndex > 0 ? `${shapeIndex + 1} · ${label}` : label;
-}
-
-function stringName(stringNo) {
-  return ['e', 'B', 'G', 'D', 'A', 'E'][stringNo - 1] || '';
-}
-
-function barreNote(shape) {
-  const barre = shape.barre;
-  if (!barre) return '';
-  const count = Math.abs(barre.from - barre.to) + 1;
-  const range = count > 1
-    ? `${stringName(Math.max(barre.from, barre.to))} to ${stringName(Math.min(barre.from, barre.to))}`
-    : stringName(barre.from);
-  return `Barre: finger ${barre.finger} across ${count} ${count === 1 ? 'string' : 'strings'}, ${range}, at fret ${barre.fret}.`;
-}
-
-function chordCardHTML(chord, marks, known = false, practiceChordId = '', savedShapes = store.getChordShapes(), unlockResult = null) {
+function chordRowMarkup(chord) {
   const shapes = chordShapes(chord);
-  const unlockInfo = chordUnlockApi && unlockResult ? chordUnlockApi.chordUnlockInfo(chord, unlockResult) : null;
-  const ways = shapes.length === 1 ? '1 way' : `${shapes.length} ways`;
-  const starred = Boolean(marks.starred[chord.id]);
-  const learned = Boolean(marks.learned[chord.id]);
-  const smallHand = isSmallHandChord(chord);
-  const savedShapeId = savedShapes && typeof savedShapes[chord.name] === 'string' ? savedShapes[chord.name] : '';
-  const savedShapeIndex = savedShapeId ? shapes.findIndex((shape) => shapeFingeringId(shape) === savedShapeId) : -1;
-  const hasSavedShape = savedShapeIndex >= 0;
-  const activeIndex = hasSavedShape ? savedShapeIndex : 0;
-  return `
-    <article class="lib-chord${starred ? ' is-starred' : ''}${learned ? ' is-learned' : ''}${known ? ' is-known' : ''}${smallHand ? ' is-small-hand' : ''}${hasSavedShape ? ' is-shape-saved' : ''}${unlockInfo && unlockInfo.isTop ? ' is-learn-next' : ''}" data-chord-card="${esc(chord.id)}" data-chord-name="${esc(chord.name)}"${known ? ' data-chord-known="true"' : ''}${shapes.some((shape) => shape.isEasy) ? ' data-chord-easy="true"' : ''}${hasSavedShape ? ` data-chord-shape-saved="${esc(savedShapeId)}"` : ''}>
-      <header class="lib-chord-head">
-        <div class="lib-chord-title">
-          <h3>${esc(chord.name)}</h3>
-          <p class="lib-chord-full">${esc(chord.full)}</p>
-          <p class="lib-chord-unlocks" data-chord-unlocks="${esc(chord.id)}"${unlockInfo ? '' : ' hidden'}>${unlockInfo && chordUnlockApi ? esc(chordUnlockApi.chordUnlockLine(unlockInfo.count)) : ''}</p>
-          <p class="lib-learn-next" data-learn-next="${esc(chord.id)}"${unlockInfo && unlockInfo.isTop ? '' : ' hidden'}>Learn this next</p>
-        </div>
-        <button type="button" class="lib-practice-reveal" data-chord-reveal="${esc(chord.id)}" aria-label="Show chord name">Tap to show name</button>
-        <div class="lib-chord-tags">
-          ${known ? `<span class="lib-known-badge" data-chord-known-tick="${esc(chord.id)}" title="${esc(chord.name)} is in Chords I know">${icon('check')} Known</span>` : ''}
-          ${smallHand ? '<span class="lib-small-hands-badge" data-small-hands-badge>Small hands</span>' : ''}
-          <span class="lib-way-count">${ways}</span>
-        </div>
-      </header>
-      <div class="lib-mark-row" role="group" aria-label="Mark ${esc(chord.name)}">
-        <button type="button" class="lib-mark-btn is-star${starred ? ' is-on' : ''}" data-chord-star="${esc(chord.id)}" aria-pressed="${starred ? 'true' : 'false'}" aria-label="${starred ? 'Unstar' : 'Star'} ${esc(chord.name)}">${icon('star')}<span>${starred ? 'Starred' : 'Star'}</span></button>
-        <button type="button" class="lib-mark-btn is-learn${learned ? ' is-on' : ''}" data-chord-learn="${esc(chord.id)}" aria-pressed="${learned ? 'true' : 'false'}" aria-label="${learned ? 'Unmark learned' : 'Mark learned'} ${esc(chord.name)}">${icon('check')}<span>Learned</span></button>
-        <button type="button" class="lib-mark-btn lib-songs-btn" data-chord-songs="${esc(chord.id)}" aria-expanded="false" aria-controls="chord-songs-${esc(chord.id)}" aria-label="Show songs with ${esc(chord.name)}">${icon('songs')}<span>Songs</span></button>
-      </div>
-      <div class="lib-shape-switch" role="group" aria-label="Choose a ${esc(chord.name)} fingering">
-        ${shapes.map((shape, shapeIndex) => {
-          const active = shapeIndex === activeIndex;
-          const switchLabel = shapeSwitchLabel(shape, shapeIndex);
-          return `<button type="button" class="lib-shape-switch-btn${active ? ' is-active' : ''}${shape.isDefault ? ' is-default' : ''}" data-chord-shape-select="${esc(chord.id)}" data-shape-index="${shapeIndex}" aria-pressed="${active ? 'true' : 'false'}" aria-label="Fingering ${shapeIndex + 1} of ${shapes.length}: ${esc(switchLabel)}">${esc(switchLabel)}</button>`;
-        }).join('')}
-      </div>
-      <div class="lib-shapes">
-        ${shapes.map((shape, shapeIndex) => {
-          const active = shapeIndex === activeIndex;
-          const variant = shape.isEasy ? 'Easy' : shape.isFull ? 'Full' : '';
-          const positionText = shape.isEasy ? 'Easy way' : shape.position;
-          const shapeId = shapeFingeringId(shape);
-          const isSavedShape = shapeIndex === savedShapeIndex;
-          return `
-          <figure class="lib-shape${shape.isEasy ? ' is-easy is-easy-way' : ''}${shape.isFull ? ' is-full' : ''}${shape.isDefault ? ' is-default' : ''}${shape.smallHand ? ' is-small-hand' : ''}${isSavedShape ? ' is-saved' : ''}${active ? ' is-active' : ''}" data-shape-index="${shapeIndex}" data-shape-id="${esc(shapeId)}"${shape.isEasy ? ' data-easy-shape="true"' : ''}>
-            <figcaption class="lib-shape-pos${variant ? ' has-variant' : ''}">
-              ${variant ? `<span class="chord-variant-label${shape.isEasy ? ' is-easy lib-easy-tag' : ' is-default'}"${shape.isEasy ? ' data-easy-tag' : ''}>${variant}</span>` : ''}
-              <span class="lib-shape-pos-text">${esc(positionText)}</span>
-              ${isSavedShape ? '<span class="lib-shape-your" data-your-shape-badge><span class="lib-shape-your-dot" aria-hidden="true"></span>Your shape</span>' : ''}
-            </figcaption>
-            <button type="button" class="lib-shape-play" data-chord-play="${esc(chord.id)}" data-shape-index="${shapeIndex}" aria-label="Play ${esc(chord.name)}, ${esc(shapeSwitchLabel(shape, shapeIndex))}, hear it and see the notes">
-              <span class="lib-shape-diagram">${chordDiagram(shape.diagram)}</span>
-              <span class="lib-play-hint">${icon('play')} Tap to hear</span>
-            </button>
-            ${chordHearControlsMarkup({ name: chord.name, chordId: chord.id, shapeIndex, surface: 'library' })}
-            ${shape.barre ? `<p class="lib-shape-barre-note">${esc(barreNote(shape))}</p>` : ''}
-            <button type="button" class="lib-shape-use${isSavedShape ? ' is-on' : ''}" data-chord-shape-use="${esc(chord.id)}" data-shape-index="${shapeIndex}" data-shape-id="${esc(shapeId)}" aria-pressed="${isSavedShape ? 'true' : 'false'}" aria-label="Use this one for ${esc(chord.name)}: ${esc(shapeSwitchLabel(shape, shapeIndex))}">Use this one</button>
-          </figure>`;
-        }).join('')}
-      </div>
-      <div class="lib-shape-saved" data-chord-shape-saved-wrap="${esc(chord.id)}"${hasSavedShape ? '' : ' hidden'}>
-        <p class="lib-shape-saved-line"><span data-chord-shape-line="${esc(chord.id)}">${hasSavedShape ? `Your shape for ${esc(chord.name)}.` : ''}</span></p>
-        <button type="button" class="lib-shape-clear" data-chord-shape-clear="${esc(chord.id)}" aria-label="Clear your shape for ${esc(chord.name)}">Clear</button>
-      </div>
-      <div class="lib-slow-row">
-        <button type="button" class="lib-slow-play" data-chord-slow-play="${esc(chord.id)}" aria-pressed="false" aria-label="Play ${esc(chord.name)} slowly, one note at a time from the lowest string to the highest">
-          ${icon('play')}<span data-slow-label>Play it slowly</span>
-        </button>
-      </div>
-      ${chord.type === 'power' && shapes[0] && shapes[0].isEasy && shapes[0].tip ? `<p class="lib-shape-tip lib-easy-tip" data-easy-tip>${esc(shapes[0].tip)}</p>` : ''}
-      <p class="lib-chord-notes" data-chord-notes="${esc(chord.id)}" aria-live="polite" hidden></p>
-      <div class="lib-chord-songs" id="chord-songs-${esc(chord.id)}" data-chord-songs-panel="${esc(chord.id)}" hidden></div>
-    </article>`;
-}
-
-function chordSongsPanelHTML(chord) {
-  const match = chordSongsApi ? chordSongsApi.songsForChord(chord.name) : { key: '', songs: [], total: 0, more: 0 };
-  const note = '<p class="lib-songs-note">Slash bass and extensions count as the base chord. Am7 counts as Am, not A.</p>';
-  if (!match.total) {
-    return `${note}<p class="lib-songs-empty">No songs yet</p>`;
-  }
-  const rows = match.songs.map((song) => `
-    <li class="lib-song-item">
-      <a class="lib-song-link" href="#/songs/${encodeURIComponent(song.id)}" data-chord-song="${esc(song.id)}">
-        <span class="lib-song-title">${esc(song.title)}</span>
-        <span class="lib-song-artist">${esc(song.artist)}</span>
-      </a>
-    </li>`).join('');
-  const more = match.more > 0
-    ? `<p class="lib-songs-more" data-chord-songs-more>+${match.more.toLocaleString('en-US')} more</p>`
-    : '';
-  return `${note}<ul class="lib-songs-list">${rows}</ul>${more}`;
-}
-
-function chordGroupsSkeletonHTML(plan) {
-  if (!plan.groups.length) return plan.emptyHTML;
-  return plan.groups.map(({ category, chords }) => `
-      <section class="chord-group" data-chord-group="${category.id}">
-        <div class="group-head">
-          <h2>${esc(category.label)}</h2>
-          <span class="group-count">${chords.length}</span>
-        </div>
-        <p class="group-note">${esc(category.note)}</p>
-        <div class="lib-chord-list" data-chord-list-group="${category.id}"></div>
-      </section>`).join('');
+  const easy = shapes[0] || null;
+  const shapeCount = chord.shapes.length;
+  const shapeLabel = `${shapeCount} ${shapeCount === 1 ? 'shape' : 'shapes'}`;
+  return `<button type="button" class="v487-chord-row" data-chord-card="${esc(chord.id)}" data-chord-row data-chord-id="${esc(chord.id)}" data-chord-name="${esc(chord.name)}" data-chord-full="${esc(chord.full)}" data-chord-type="${esc(chord.type)}" data-chord-root="${esc(chord.root)}" data-chord-shapes="${shapeCount}" aria-label="Open ${esc(chord.name)} shapes. ${esc(chord.full)}. ${esc(shapeLabel)}.">
+    <span class="v487-chord-main">
+      <span class="v487-chord-name">${esc(chord.name)}</span>
+      <span class="v487-chord-full">${esc(chord.full)}</span>
+    </span>
+    <span class="v487-chord-count">${esc(shapeLabel)}</span>
+    <span class="v487-chord-diagram" data-chord-row-diagram aria-hidden="true">${easy && easy.diagram ? chordDiagram(easy.diagram) : ''}</span>
+    <span class="v487-chord-open" aria-hidden="true">${icon('arrowRight')}</span>
+  </button>`;
 }
 
 function listenerOptionsHTML() {
@@ -1040,22 +916,15 @@ function chordWarmupsMarkup() {
     </section>`;
 }
 
-function chordFingerFilterMarkup(active) {
-  const activeId = FINGER_FILTERS.some((filter) => filter.id === active) ? active : 'all';
-  return `
-    <div class="lib-finger-filter" data-chord-finger-block>
-      <div class="chord-finger-filters" role="group" aria-label="Filter chords for small hands" data-chord-finger-filters>
-        ${FINGER_FILTERS.map((filter) => (
-          `<button type="button" class="filter-btn chord-finger-btn${filter.id === activeId ? ' is-active' : ''}" data-chord-finger-filter="${filter.id}" aria-pressed="${filter.id === activeId ? 'true' : 'false'}">${filter.label}</button>`
-        )).join('')}
-      </div>
-      <p class="lib-finger-count" data-chord-finger-count aria-live="polite">${CHORD_LIBRARY_STATS.names} chords</p>
-    </div>`;
+function chordFilterButtonMarkup(attr, filter, activeId) {
+  const active = filter.id === activeId;
+  return `<button type="button" class="filter-btn v487-filter-btn${active ? ' is-active' : ''}" ${attr}="${esc(filter.id)}" aria-pressed="${active ? 'true' : 'false'}">${esc(filter.label)}</button>`;
 }
 
 function chordsMarkup() {
   const lefty = store.getLeftHanded();
-  const fingerFilter = store.getChordShapeFilter();
+  const typeButtons = TYPE_FILTERS.map((filter) => chordFilterButtonMarkup('data-chord-type-filter', filter, 'all')).join('');
+  const rootButtons = ROOT_FILTERS.map((filter) => chordFilterButtonMarkup('data-chord-root-filter', filter, 'all')).join('');
   return `
     <section class="tool-panel" aria-label="Chords" data-chord-library>
       <a class="trainer-tools-link" href="#/capo" data-chords-capo-link>
@@ -1115,7 +984,7 @@ function chordsMarkup() {
         <h2>${CHORD_LIBRARY_STATS.names} chords · ${CHORD_LIBRARY_STATS.shapes} shapes</h2>
         <p class="lib-easy-line" data-chord-easy-line><strong>Every chord has an easy way to play it</strong> · <span data-chord-easy-count>${CHORD_LIBRARY_STATS.easyChords} of ${CHORD_LIBRARY_STATS.names} chords have an Easy way</span></p>
         <div data-next-chord-slot>${nextChordCardMarkup(chordUnlockApi ? chordUnlockApi.getChordUnlocks(readActiveKnownChordList()) : null)}</div>
-        <p class="section-copy">Every root note in ${CHORD_LIBRARY_STATS.types} chord types. Groups: open, barre, power and the rest. Each card gives real ways to play it. Easy way marks the easiest shape for beginners and always comes first. Use the fingering buttons to switch, or tap a shape to hear it and see its notes. Barre shapes show which finger to lay flat and where. Strings run from <span data-lib-handed-strings>${lefty ? 'thin e on the left to thick E on the right' : 'thick E on the left to thin e on the right'}</span>.</p>
+        <p class="section-copy">Search or pick a chord type and root note. Tap any chord row to open its shapes panel, with every shape, finger numbers, Hear it and Strum. Easy way marks the easiest shape for beginners and always comes first. Strings run from <span data-lib-handed-strings>${lefty ? 'thin e on the left to thick E on the right' : 'thick E on the left to thin e on the right'}</span>.</p>
         <div class="finger-legend" role="group" aria-label="Finger labels and diagram key">
           <span><b>T</b> thumb</span>
           <span><b>1</b> index</span>
@@ -1126,40 +995,24 @@ function chordsMarkup() {
           <span><b class="is-mark">X</b> muted</span>
         </div>
         ${chordPrintButtonMarkup()}
-        ${chordFingerFilterMarkup(fingerFilter)}
-        <div class="lib-controls">
-          <div class="lib-search-row">
-            <label class="song-field lib-search-field">
+        <div class="v487-library-controls" data-chord-controls>
+          <div class="lib-search-row v487-search-row">
+            <label class="song-field lib-search-field v487-search-field">
               <span class="song-field-label">Search</span>
-              <input class="lib-search" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="C#m7, E minor, power…" data-chord-search aria-label="Search chords by name or type">
+              <input class="lib-search v487-search" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="Try Am, Am7, F#, b5, maj9" data-chord-search aria-label="Search chords by name or type">
             </label>
-            <button type="button" class="lib-random-btn" data-chord-random aria-label="Open a random chord that matches your filters">${icon('pick')}<span>Random chord</span></button>
+            <button type="button" class="lib-random-btn v487-random-btn" data-chord-random aria-label="Highlight a random chord that matches your filters">${icon('pick')}<span>Random chord</span></button>
           </div>
-          <p class="lib-random-note" data-chord-random-note role="status" aria-live="polite" hidden></p>
-          <div class="lib-letter-row lib-field-wide">
-            <span class="song-field-label">Jump by letter</span>
-            <div class="lib-letter-buttons" role="group" aria-label="Jump to chords by root letter">
-              <button type="button" class="filter-btn lib-letter-btn is-active" data-chord-letter="all" aria-pressed="true">All</button>
-              ${LETTERS.map((letter) => (
-                `<button type="button" class="filter-btn lib-letter-btn" data-chord-letter="${letter}" aria-pressed="false">${letter}</button>`
-              )).join('')}
-            </div>
+          <p class="lib-random-note v487-random-note" data-chord-random-note role="status" aria-live="polite" hidden></p>
+          <div class="v487-filter-block">
+            <span class="song-field-label" id="v487-type-label">Chord type</span>
+            <div class="v487-filter-row" role="group" aria-labelledby="v487-type-label" data-chord-type-filters>${typeButtons}</div>
           </div>
-          <label class="song-field">
-            <span class="song-field-label">Type</span>
-            <select data-chord-type aria-label="Filter by chord type">
-              <option value="all">All types</option>
-              ${LIBRARY_TYPES.map((type) => `<option value="${type.id}">${esc(type.label)}</option>`).join('')}
-            </select>
-          </label>
-          <label class="song-field">
-            <span class="song-field-label">Root note</span>
-            <select data-chord-root aria-label="Filter by root note">
-              <option value="all">All roots</option>
-              ${LIBRARY_ROOTS.map((root) => `<option value="${root.name}">${esc(root.label)}</option>`).join('')}
-            </select>
-          </label>
-          <label class="switch-row lib-lefty-row">
+          <div class="v487-filter-block">
+            <span class="song-field-label" id="v487-root-label">Root note</span>
+            <div class="v487-filter-row" role="group" aria-labelledby="v487-root-label" data-chord-root-filters>${rootButtons}</div>
+          </div>
+          <label class="switch-row lib-lefty-row v487-lefty-row">
             <span class="switch-copy">
               <span class="switch-title">Left-handed view</span>
               <span class="switch-sub" data-lib-handed-copy>${lefty ? 'Thin string on the left, thick string on the right.' : 'Thick string on the left, thin string on the right.'}</span>
@@ -1167,36 +1020,11 @@ function chordsMarkup() {
             <input type="checkbox" data-chord-lefty ${lefty ? 'checked' : ''}>
             <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
           </label>
-          <label class="switch-row lib-easy-row">
-            <span class="switch-copy">
-              <span class="switch-title">Easy open only</span>
-              <span class="switch-sub">Open shapes with three fingers or fewer.</span>
-            </span>
-            <input type="checkbox" data-chord-easy>
-            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
-          </label>
-          <label class="switch-row lib-practice-row">
-            <span class="switch-copy">
-              <span class="switch-title">Practice mode</span>
-              <span class="switch-sub">Hide chord names on cards until you tap them.</span>
-            </span>
-            <input type="checkbox" data-chord-practice ${practiceModeOn ? 'checked' : ''} aria-label="Practice mode: hide chord names until tapped">
-            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
-          </label>
-          <div class="lib-quick-row">
-            <span class="song-field-label">Quick filter</span>
-            <div class="filter-row" role="group" aria-label="Quick filter chords">
-              ${FILTERS.map((filter) => (
-                `<button type="button" class="filter-btn${filter.id === 'all' ? ' is-active' : ''}" data-chord-filter="${filter.id}" aria-pressed="${filter.id === 'all' ? 'true' : 'false'}">${filter.label}</button>`
-              )).join('')}
-              <button type="button" class="filter-btn lib-still-btn${stillToLearnOn ? ' is-active' : ''}" data-chord-still aria-pressed="${stillToLearnOn ? 'true' : 'false'}">Still to learn</button>
-            </div>
-          </div>
+          <p class="v487-count" data-chord-count aria-live="polite">${CHORD_LIBRARY_STATS.names} chords</p>
+          <p class="lib-summary v487-summary" data-chord-summary aria-live="polite">Showing all ${CHORD_LIBRARY_STATS.names} chords · ${CHORD_LIBRARY_STATS.shapes} shapes</p>
         </div>
-        <p class="lib-summary" data-chord-summary aria-live="polite">Showing all ${CHORD_LIBRARY_STATS.names} chords · ${CHORD_LIBRARY_STATS.shapes} shapes</p>
-        <p class="lib-practice-note" data-chord-practice-note${practiceModeOn ? '' : ' hidden'}>Practice mode is on. Tap a card to show its chord name.</p>
       </div>
-      <div data-chord-groups></div>
+      <div class="v487-chord-list" data-chord-groups data-chord-list data-chord-render-state="loading"></div>
     </section>`;
 }
 
@@ -1210,173 +1038,54 @@ function chordFocusFromHash() {
   return parts[2];
 }
 
+function chordCountPhrase(chords, state) {
+  const count = chords.length;
+  const parts = [];
+  if (state.root !== 'all') {
+    const root = ROOT_FILTERS.find((item) => item.id === state.root);
+    if (root) parts.push(root.label);
+  }
+  if (state.type !== 'all') {
+    const type = TYPE_FILTERS.find((item) => item.id === state.type);
+    if (type) parts.push(type.noun || type.label.toLowerCase());
+  }
+  const label = parts.length ? ` ${parts.join(' ')}` : '';
+  return `${count}${label} ${count === 1 ? 'chord' : 'chords'}`;
+}
+
 function setupChordLibrary(view) {
   const panel = view.querySelector('[data-chord-library]');
   if (!panel) return () => {};
   const holder = panel.querySelector('[data-chord-groups]');
   const summary = panel.querySelector('[data-chord-summary]');
+  const countEl = panel.querySelector('[data-chord-count]');
   const search = panel.querySelector('[data-chord-search]');
-  const typeSelect = panel.querySelector('[data-chord-type]');
-  const rootSelect = panel.querySelector('[data-chord-root]');
-  const easyInput = panel.querySelector('[data-chord-easy]');
   const leftyInput = panel.querySelector('[data-chord-lefty]');
-  const practiceInput = panel.querySelector('[data-chord-practice]');
-  const practiceNote = panel.querySelector('[data-chord-practice-note]');
   const handedCopy = panel.querySelector('[data-lib-handed-copy]');
   const handedStrings = panel.querySelector('[data-lib-handed-strings]');
   const nextChordSlot = panel.querySelector('[data-next-chord-slot]');
   const topSongSlot = panel.querySelector('[data-top-song-chords-slot]');
   const chordReviewSlot = panel.querySelector('[data-chord-review-slot]');
-  const fingerButtons = Array.from(panel.querySelectorAll('[data-chord-finger-filter]'));
-  const fingerCountEl = panel.querySelector('[data-chord-finger-count]');
-  const quickButtons = Array.from(panel.querySelectorAll('[data-chord-filter]'));
-  const stillBtn = panel.querySelector('[data-chord-still]');
-  const letterButtons = Array.from(panel.querySelectorAll('[data-chord-letter]'));
+  const typeButtons = Array.from(panel.querySelectorAll('[data-chord-type-filter]'));
+  const rootButtons = Array.from(panel.querySelectorAll('[data-chord-root-filter]'));
   const randomBtn = panel.querySelector('[data-chord-random]');
   const randomNote = panel.querySelector('[data-chord-random-note]');
-  if (!holder || !summary || !search || !typeSelect || !rootSelect || !easyInput || !leftyInput || !practiceInput || !randomBtn) return () => {};
-  const cleanupChordPrint = bindChordPrint(panel);
+  if (!holder || !summary || !countEl || !search || !leftyInput) return () => {};
 
-  const state = { query: '', type: 'all', root: 'all', letter: 'all', easy: false, quick: 'all', finger: store.getChordShapeFilter(), still: stillToLearnOn, practice: practiceModeOn };
-  let lastRandomId = '';
-  let unlockFillToken = 0;
+  const cleanupChordPrint = bindChordPrint(panel);
+  const modal = createChordPanelModal(view, { looseFallback: true });
+  const state = { query: '', type: 'all', root: 'all' };
+  let chordLibraryDisposed = false;
+  let deferredStarted = false;
   let pendingUnlockSignature = null;
   let unlockRequestSeq = 0;
-  let chordLibraryDisposed = false;
-  let cardsReady = false;
-  let deferredStarted = false;
-  let chunkTimer = null;
-  let renderSeq = 0;
   let focusAppliedId = '';
+  let lastRandomId = '';
   const unlockTimers = new Set();
-  const CHORD_FIRST_CHUNK = 8;
-  const CHORD_CHUNK_SIZE = 24;
 
-  function scheduleUnlockTask(fn) {
-    const timer = window.setTimeout(() => {
-      unlockTimers.delete(timer);
-      fn();
-    }, 0);
-    unlockTimers.add(timer);
-    return timer;
-  }
-
-  function paintUnlockCard(card, info) {
-    if (!card) return;
-    const line = card.querySelector('[data-chord-unlocks]');
-    const hint = card.querySelector('[data-learn-next]');
-    if (info) {
-      if (line) {
-        line.hidden = false;
-        line.textContent = chordUnlockApi ? chordUnlockApi.chordUnlockLine(info.count) : '';
-      }
-      if (hint) hint.hidden = !info.isTop;
-      card.classList.toggle('is-learn-next', Boolean(info.isTop));
-    } else {
-      if (line) {
-        line.hidden = true;
-        line.textContent = '';
-      }
-      if (hint) hint.hidden = true;
-      card.classList.remove('is-learn-next');
-    }
-  }
-
-  function applyUnlockCounts(result) {
-    if (!result || chordLibraryDisposed || !panel.isConnected) return;
-    if (!cardsReady || holder.dataset.chordRenderState !== 'ready') return;
-    if (!chordUnlockApi || result.signature !== knownUnlockSignature(readActiveKnownChordList())) return;
-    unlockFillToken += 1;
-    const token = unlockFillToken;
-    const cards = Array.from(holder.querySelectorAll('[data-chord-card]'));
-    const items = cards.map((card) => {
-      const chord = libraryChord(card.dataset.chordCard);
-      return { card, info: chord ? chordUnlockApi.chordUnlockInfo(chord, result) : null };
-    });
-    const ordered = items.slice().sort((a, b) => {
-      if (a.info && b.info) return b.info.count - a.info.count;
-      if (a.info) return -1;
-      if (b.info) return 1;
-      return 0;
-    });
-    holder.dataset.unlockState = 'filling';
-    const first = ordered.slice(0, 16);
-    first.forEach((item) => paintUnlockCard(item.card, item.info));
-    let index = first.length;
-    if (index >= ordered.length) {
-      if (token === unlockFillToken) holder.dataset.unlockState = 'ready';
-      return;
-    }
-    const next = () => {
-      if (chordLibraryDisposed || token !== unlockFillToken || !panel.isConnected) return;
-      const end = Math.min(ordered.length, index + 24);
-      for (; index < end; index += 1) paintUnlockCard(ordered[index].card, ordered[index].info);
-      if (index < ordered.length) {
-        scheduleUnlockTask(next);
-      } else {
-        holder.dataset.unlockState = 'ready';
-      }
-    };
-    scheduleUnlockTask(next);
-  }
-
-  function ensureUnlockCounts() {
-    if (chordLibraryDisposed || !panel.isConnected) return;
-    const knownList = readActiveKnownChordList();
-    const signature = knownUnlockSignature(knownList);
-    holder.dataset.unlockState = 'pending';
-    if (pendingUnlockSignature === signature) return;
-    pendingUnlockSignature = signature;
-    const seq = ++unlockRequestSeq;
-    loadChordUnlockApi().then((api) => {
-      if (chordLibraryDisposed || !panel.isConnected || seq !== unlockRequestSeq) return;
-      const cached = api.getChordUnlocks(knownList);
-      if (cached) {
-        pendingUnlockSignature = null;
-        if (cached.signature !== knownUnlockSignature(readActiveKnownChordList())) {
-          ensureUnlockCounts();
-          return;
-        }
-        renderNextChord(cached);
-        applyUnlockCounts(cached);
-        return;
-      }
-      return api.prepareChordUnlockCounts(knownList).then((result) => {
-        if (chordLibraryDisposed || !panel.isConnected || seq !== unlockRequestSeq) return;
-        pendingUnlockSignature = null;
-        if (result.signature !== knownUnlockSignature(readActiveKnownChordList())) {
-          ensureUnlockCounts();
-          return;
-        }
-        renderNextChord(result);
-        applyUnlockCounts(result);
-      });
-    }).catch(() => {
-      if (seq === unlockRequestSeq) pendingUnlockSignature = null;
-    });
-  }
-
-  function syncUnlocksAfterRender() {
-    const cached = chordUnlockApi ? chordUnlockApi.getChordUnlocks(readActiveKnownChordList()) : null;
-    if (cached) {
-      pendingUnlockSignature = null;
-      unlockRequestSeq += 1;
-      holder.dataset.unlockState = 'ready';
-      return;
-    }
-    ensureUnlockCounts();
-  }
-
-  function syncControls() {
-    if (typeSelect.value !== state.type) typeSelect.value = state.type;
-    if (rootSelect.value !== state.root) rootSelect.value = state.root;
-    if (easyInput.checked !== state.easy) easyInput.checked = state.easy;
-    if (practiceInput.checked !== state.practice) practiceInput.checked = state.practice;
-    holder.classList.toggle('is-practice', state.practice);
-    if (practiceNote) practiceNote.hidden = !state.practice;
-    if (search.value !== state.query) search.value = state.query;
+  function syncLeftHandedUI() {
     const lefty = store.getLeftHanded();
-    if (leftyInput.checked !== lefty) leftyInput.checked = lefty;
+    leftyInput.checked = lefty;
     if (handedCopy) {
       handedCopy.textContent = lefty
         ? 'Thin string on the left, thick string on the right.'
@@ -1387,319 +1096,87 @@ function setupChordLibrary(view) {
         ? 'thin e on the left to thick E on the right'
         : 'thick E on the left to thin e on the right';
     }
-    fingerButtons.forEach((button) => {
-      const on = button.dataset.chordFingerFilter === state.finger;
-      button.classList.toggle('is-active', on);
-      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+
+  function syncControls() {
+    syncLeftHandedUI();
+    typeButtons.forEach((button) => {
+      const active = button.dataset.chordTypeFilter === state.type;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
-    quickButtons.forEach((button) => {
-      const on = button.dataset.chordFilter === state.quick;
-      button.classList.toggle('is-active', on);
-      button.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-    if (stillBtn) {
-      stillBtn.classList.toggle('is-active', state.still);
-      stillBtn.setAttribute('aria-pressed', state.still ? 'true' : 'false');
-    }
-    letterButtons.forEach((button) => {
-      const on = button.dataset.chordLetter === state.letter;
-      button.classList.toggle('is-active', on);
-      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    rootButtons.forEach((button) => {
+      const active = button.dataset.chordRootFilter === state.root;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
   }
 
   function currentMatches() {
     const tokens = searchTokens(state.query);
-    const marks = store.getChordMarks();
-    let chords = CHORD_LIBRARY.filter((chord) => chordMatches(chord, state, tokens, marks));
-    if (tokens.length) {
-      const single = tokens[0];
-      const rootSearch = tokens.length === 1
-        && (/^[a-g]$/.test(single) || chords.some((chord) => chord.root.toLowerCase() === single));
-      if (!rootSearch) {
-        const spaced = tokens.join(' ');
-        const compact = tokens.join('');
-        const exact = chords.filter((chord) => (
-          chord.name.toLowerCase() === compact || chord.full.toLowerCase() === spaced
-        ));
-        if (exact.length) chords = exact;
-      }
-    }
-    const matchingBeforeStill = chords;
-    if (state.still) {
-      const knownList = readActiveKnownChordList();
-      chords = chords.filter((chord) => !chordKnownInList(chord, knownList));
-    }
-    const knownEmpty = state.still && matchingBeforeStill.length > 0 && !chords.length;
-    return { chords, marks, knownEmpty };
+    const matches = CHORD_LIBRARY.filter((chord) => {
+      if (state.type !== 'all' && chord.type !== state.type) return false;
+      if (state.root !== 'all' && chord.root !== state.root) return false;
+      return tokens.length === 0 || chordMatchesQuery(chord, tokens);
+    });
+    if (!tokens.length) return matches;
+    return matches
+      .map((chord, index) => ({ chord, index, score: chordSearchScore(chord, tokens) }))
+      .sort((a, b) => (a.score - b.score) || (a.index - b.index))
+      .map((entry) => entry.chord);
   }
 
-  function findChordCard(chordId) {
-    return Array.from(holder.querySelectorAll('[data-chord-card]')).find((card) => card.dataset.chordCard === chordId) || null;
-  }
-
-  function clearChunkTimer() {
-    if (chunkTimer != null) {
-      window.clearTimeout(chunkTimer);
-      chunkTimer = null;
-    }
-  }
-
-  function scheduleChunk(step, firstDelay) {
-    clearChunkTimer();
-    chunkTimer = window.setTimeout(() => {
-      chunkTimer = null;
-      if (chordLibraryDisposed || !panel.isConnected) return;
-      step();
-    }, firstDelay ? 16 : 0);
+  function findChordRow(chordId) {
+    if (!chordId) return null;
+    return Array.from(holder.querySelectorAll('[data-chord-row]'))
+      .find((row) => row.dataset.chordId === chordId) || null;
   }
 
   function applyHashFocus() {
     if (focusAppliedId) return;
     const focusId = chordFocusFromHash();
     if (!focusId) return;
-    const focusedCard = findChordCard(focusId);
-    if (!focusedCard) return;
-    focusAppliedId = focusId;
-    focusedCard.classList.add('is-focused');
-    if (state.practice) focusedCard.classList.add('is-revealed');
-    focusedCard.dataset.chordFocus = focusId;
-    focusedCard.setAttribute('tabindex', '-1');
-    const scrollToFocus = (focusIt) => {
-      if (!focusedCard.isConnected) return;
-      focusedCard.scrollIntoView({ block: 'start', behavior: 'auto' });
-      if (focusIt) focusedCard.focus({ preventScroll: true });
-    };
-    if (typeof window.requestAnimationFrame === 'function') window.requestAnimationFrame(() => scrollToFocus(true));
-    else scrollToFocus(true);
-    window.setTimeout(() => scrollToFocus(false), 300);
-  }
-
-  function renderFocusedPracticeCard() {
-    if (!chordPracticeApi || chordLibraryDisposed || !panel.isConnected) return;
-    const focusId = chordFocusFromHash();
-    if (!focusId) return;
-    const card = findChordCard(focusId);
-    const chord = libraryChord(focusId);
-    if (!card || !chord || card.querySelector('[data-chord-practice-card]')) return;
-    const html = chordPracticeApi.chordPracticeSongsMarkup(chord);
-    const notes = card.querySelector('[data-chord-notes]');
-    if (notes) notes.insertAdjacentHTML('beforebegin', html);
-    else card.insertAdjacentHTML('beforeend', html);
-  }
-
-  function startDeferredLoads() {
-    if (deferredStarted || chordLibraryDisposed || !panel.isConnected) return;
-    deferredStarted = true;
-    loadSongCatalog().then((songMap) => {
-      if (chordLibraryDisposed || !panel.isConnected) return;
-      renderTopSongChords();
-      renderFocusedPracticeCard();
-    }).catch(() => {});
-    loadChordPracticeApi().then(() => {
-      if (chordLibraryDisposed || !panel.isConnected) return;
-      renderFocusedPracticeCard();
-    }).catch(() => {});
-    ensureUnlockCounts();
-    ensureChordReview();
-  }
-
-  function onCardsReady() {
-    if (chordLibraryDisposed || !panel.isConnected) return;
-    cardsReady = true;
-    holder.dataset.chordRenderState = 'ready';
-    applyHashFocus();
-    if (!deferredStarted) {
-      startDeferredLoads();
-      return;
-    }
-    renderFocusedPracticeCard();
-    syncUnlocksAfterRender();
+    const chord = libraryChord(focusId)
+      || CHORD_LIBRARY.find((item) => item.id === focusId || item.name === focusId)
+      || null;
+    const row = chord ? findChordRow(chord.id) : null;
+    if (!row) return;
+    focusAppliedId = chord.id;
+    holder.querySelectorAll('.is-focused').forEach((item) => item.classList.remove('is-focused'));
+    row.classList.add('is-focused');
+    row.scrollIntoView({ block: 'center' });
+    try { row.focus({ preventScroll: true }); } catch { /* focus stays where it is */ }
   }
 
   function render() {
-    stopSlowChord();
-    if (holder && holder.querySelector('[data-hear-state]:not([data-hear-state="idle"])')) stopHearChord();
+    if (chordLibraryDisposed || !panel.isConnected) return;
     syncControls();
     if (randomNote) {
       randomNote.hidden = true;
       randomNote.textContent = '';
     }
-    clearChunkTimer();
-    cardsReady = false;
-    const seq = ++renderSeq;
-    const { chords, marks, knownEmpty } = currentMatches();
-    if (fingerCountEl) fingerCountEl.textContent = `${chords.length} ${chords.length === 1 ? 'chord' : 'chords'}`;
+    const chords = currentMatches();
     const shapes = chordShapeCount(chords);
-    const focusId = chordFocusFromHash();
-    const savedShapes = store.getChordShapes();
-    const knownList = readActiveKnownChordList();
-    const unlockResult = chordUnlockApi ? chordUnlockApi.getChordUnlocks(knownList) : null;
-    const groups = [];
-    if (chords.length) {
-      CHORD_CATEGORIES.forEach((category) => {
-        const group = chords.filter((chord) => chordCategory(chord) === category.id);
-        if (group.length) groups.push({ category, chords: group, cursor: 0 });
-      });
-    }
-    const emptyHTML = !chords.length
-      ? knownEmpty
-        ? `
-      <div class="song-empty lib-empty lib-empty-quiet" data-chord-empty="known">
-        <strong>You know every chord here</strong>
-        <p>Every chord in this view is in your known list. Clear the filters to see all chords.</p>
-        <button type="button" class="btn btn-secondary" data-chord-clear>Clear filters</button>
-      </div>`
-        : `
-      <div class="song-empty lib-empty lib-empty-quiet" data-chord-empty="none">
-        <p class="lib-empty-line" data-chord-empty-line>No chords match these filters.</p>
-        <button type="button" class="btn btn-secondary" data-chord-clear data-chord-finger-reset>Back to All chords</button>
-      </div>`
-      : '';
-    const plan = { groups, emptyHTML };
-    holder.innerHTML = chordGroupsSkeletonHTML(plan);
-    holder.dataset.chordRenderState = 'building';
-    const filtered = Boolean(state.query.trim()) || state.type !== 'all' || state.root !== 'all' || state.letter !== 'all' || state.easy || state.quick !== 'all' || state.finger !== 'all' || state.still;
-    if (!filtered) {
-      summary.textContent = `Showing all ${CHORD_LIBRARY_STATS.names} chords · ${CHORD_LIBRARY_STATS.shapes} shapes`;
-    } else if (!chords.length) {
-      summary.textContent = knownEmpty
-        ? `Showing 0 of ${CHORD_LIBRARY_STATS.names} chords · 0 shapes`
-        : 'No chords match these filters';
-    } else {
-      summary.textContent = `Showing ${chords.length} of ${CHORD_LIBRARY_STATS.names} chords · ${shapes} shapes`;
+    const hasFilter = Boolean(state.query.trim()) || state.type !== 'all' || state.root !== 'all';
+    if (countEl) countEl.textContent = chordCountPhrase(chords, state);
+    if (summary) {
+      summary.textContent = hasFilter
+        ? `Showing ${chords.length} of ${CHORD_LIBRARY_STATS.names} chords · ${shapes} ${shapes === 1 ? 'shape' : 'shapes'}`
+        : `Showing all ${CHORD_LIBRARY_STATS.names} chords · ${CHORD_LIBRARY_STATS.shapes} shapes`;
     }
     if (!chords.length) {
-      holder.dataset.unlockState = 'pending';
-      onCardsReady();
+      holder.innerHTML = '<p class="v487-empty-line" data-chord-empty="none" data-chord-empty-line role="status">No chords match these filters. Try a different search, type or root.</p>';
+      holder.dataset.chordCount = '0';
+      holder.dataset.chordRenderState = 'ready';
       return;
     }
-    let groupIndex = 0;
-    const appendCards = (limit) => {
-      let left = limit;
-      while (left > 0 && groupIndex < groups.length) {
-        const group = groups[groupIndex];
-        const remaining = group.chords.length - group.cursor;
-        const take = Math.min(left, remaining);
-        if (take > 0) {
-          const slice = group.chords.slice(group.cursor, group.cursor + take);
-          const html = slice.map((chord) => chordCardHTML(
-            chord,
-            marks,
-            chordKnownInList(chord, knownList),
-            focusId,
-            savedShapes,
-            unlockResult
-          )).join('');
-          const list = holder.querySelector(`[data-chord-list-group="${group.category.id}"]`);
-          if (list && html) list.insertAdjacentHTML('beforeend', html);
-          group.cursor += take;
-          left -= take;
-        }
-        if (group.cursor >= group.chords.length) groupIndex += 1;
-      }
-      return groupIndex >= groups.length;
-    };
-    const finished = appendCards(CHORD_FIRST_CHUNK);
-    if (finished) {
-      onCardsReady();
-      return;
+    holder.innerHTML = chords.map(chordRowMarkup).join('');
+    holder.dataset.chordCount = String(chords.length);
+    holder.dataset.chordRenderState = 'ready';
+    if (focusAppliedId) {
+      const row = findChordRow(focusAppliedId);
+      if (row) row.classList.add('is-focused');
     }
-    const step = () => {
-      if (seq !== renderSeq || chordLibraryDisposed || !panel.isConnected) return;
-      if (appendCards(CHORD_CHUNK_SIZE)) onCardsReady();
-      else scheduleChunk(step, false);
-    };
-    scheduleChunk(step, true);
-  }
-
-  function resetFilters() {
-    state.query = '';
-    state.type = 'all';
-    state.root = 'all';
-    state.letter = 'all';
-    state.easy = false;
-    state.quick = 'all';
-    state.finger = 'all';
-    store.setChordShapeFilter('all');
-    state.still = false;
-    stillToLearnOn = false;
-    render();
-  }
-
-  function onSearch() {
-    state.query = search.value;
-    render();
-  }
-
-  function onType() {
-    state.type = typeSelect.value;
-    if (state.type === 'power') state.quick = 'power';
-    else if (state.quick === 'power') state.quick = 'all';
-    render();
-  }
-
-  function onRoot() {
-    state.root = rootSelect.value;
-    state.letter = 'all';
-    render();
-  }
-
-  function onLetter(event) {
-    const letter = event.currentTarget.dataset.chordLetter || 'all';
-    state.letter = LETTERS.includes(letter) ? letter : 'all';
-    state.root = 'all';
-    render();
-  }
-
-  function onEasy() {
-    state.easy = easyInput.checked;
-    render();
-  }
-
-  function onPractice() {
-    state.practice = practiceInput.checked;
-    practiceModeOn = state.practice;
-    render();
-  }
-
-  function onLefty() {
-    store.setLeftHanded(leftyInput.checked);
-    render();
-    renderNextChord();
-    try {
-      window.dispatchEvent(new CustomEvent('loud:left-handed', { detail: { leftHanded: leftyInput.checked } }));
-    } catch {
-      // The diagram still redraws. The listener fallback catches up on its next pick.
-    }
-  }
-
-  function onFinger(event) {
-    const id = event.currentTarget.dataset.chordFingerFilter;
-    if (!FINGER_FILTERS.some((filter) => filter.id === id) || state.finger === id) return;
-    state.finger = id;
-    store.setChordShapeFilter(id);
-    render();
-  }
-
-  function onQuick(event) {
-    const id = event.currentTarget.dataset.chordFilter;
-    if (!FILTERS.some((filter) => filter.id === id)) return;
-    if ((id === 'small' && state.quick === 'small') || (id === 'easy' && state.quick === 'easy')) {
-      state.quick = 'all';
-      render();
-      return;
-    }
-    state.quick = id;
-    if (id === 'power') state.type = 'power';
-    else if (state.type === 'power') state.type = 'all';
-    render();
-  }
-
-  function onStill() {
-    state.still = !state.still;
-    stillToLearnOn = state.still;
-    render();
   }
 
   function renderNextChord(result = chordUnlockApi ? chordUnlockApi.getChordUnlocks(readActiveKnownChordList()) : null) {
@@ -1740,6 +1217,121 @@ function setupChordLibrary(view) {
     unlockTimers.add(timer);
   }
 
+  function ensureUnlockCounts() {
+    if (chordLibraryDisposed || !panel.isConnected) return;
+    const knownList = readActiveKnownChordList();
+    const signature = knownUnlockSignature(knownList);
+    if (pendingUnlockSignature === signature) return;
+    pendingUnlockSignature = signature;
+    const seq = ++unlockRequestSeq;
+    loadChordUnlockApi().then((api) => {
+      if (chordLibraryDisposed || !panel.isConnected || seq !== unlockRequestSeq) return;
+      const cached = api.getChordUnlocks(knownList);
+      if (cached) {
+        pendingUnlockSignature = null;
+        if (cached.signature !== knownUnlockSignature(readActiveKnownChordList())) {
+          ensureUnlockCounts();
+          return;
+        }
+        renderNextChord(cached);
+        return;
+      }
+      return api.prepareChordUnlockCounts(knownList).then((result) => {
+        if (chordLibraryDisposed || !panel.isConnected || seq !== unlockRequestSeq) return;
+        pendingUnlockSignature = null;
+        if (result.signature !== knownUnlockSignature(readActiveKnownChordList())) {
+          ensureUnlockCounts();
+          return;
+        }
+        renderNextChord(result);
+      });
+    }).catch(() => {
+      if (seq === unlockRequestSeq) pendingUnlockSignature = null;
+    });
+  }
+
+  function startDeferredLoads() {
+    if (deferredStarted || chordLibraryDisposed || !panel.isConnected) return;
+    deferredStarted = true;
+    loadSongCatalog().then(() => {
+      if (chordLibraryDisposed || !panel.isConnected) return;
+      renderTopSongChords();
+    }).catch(() => {});
+    ensureUnlockCounts();
+    ensureChordReview();
+  }
+
+  function onSearch() {
+    if (chordLibraryDisposed || !panel.isConnected) return;
+    state.query = search.value || '';
+    render();
+  }
+
+  function onTypeClick(event) {
+    const id = event.currentTarget.dataset.chordTypeFilter;
+    if (!TYPE_FILTERS.some((filter) => filter.id === id)) return;
+    state.type = id;
+    render();
+  }
+
+  function onRootClick(event) {
+    const id = event.currentTarget.dataset.chordRootFilter;
+    if (!ROOT_FILTERS.some((filter) => filter.id === id)) return;
+    state.root = id;
+    render();
+  }
+
+  function onLefty() {
+    if (chordLibraryDisposed || !panel.isConnected) return;
+    store.setLeftHanded(Boolean(leftyInput.checked));
+    render();
+    renderNextChord();
+    if (chordReviewSlot && chordReviewApi && chordReviewSlot.querySelector('[data-chord-review-state="ready"]')) {
+      renderChordReview();
+    }
+  }
+
+  function onRowsClick(event) {
+    const target = event.target;
+    if (!target || typeof target.closest !== 'function') return;
+    const row = target.closest('[data-chord-row]');
+    if (!row || !holder.contains(row)) return;
+    event.preventDefault();
+    const chord = libraryChord(row.dataset.chordId)
+      || CHORD_LIBRARY.find((item) => item.name === row.dataset.chordName)
+      || null;
+    if (chord) modal.openPanel(chord.name, row);
+  }
+
+  function onRandom() {
+    const chords = currentMatches();
+    if (!chords.length) {
+      if (randomNote) {
+        randomNote.textContent = 'No chords match your filters';
+        randomNote.hidden = false;
+      }
+      return;
+    }
+    let pool = chords;
+    if (pool.length > 1 && lastRandomId) {
+      const withoutLast = pool.filter((chord) => chord.id !== lastRandomId);
+      if (withoutLast.length) pool = withoutLast;
+    }
+    const chord = pool[Math.floor(Math.random() * pool.length)] || pool[0];
+    if (!chord) return;
+    lastRandomId = chord.id;
+    if (randomNote) {
+      randomNote.hidden = true;
+      randomNote.textContent = '';
+    }
+    const row = findChordRow(chord.id);
+    if (!row) return;
+    holder.querySelectorAll('.is-random-pick').forEach((item) => item.classList.remove('is-random-pick'));
+    row.classList.add('is-random-pick');
+    row.scrollIntoView({ block: 'center' });
+    try { row.focus({ preventScroll: true }); } catch { /* focus stays where it is */ }
+  }
+
   function onChordReviewClick(event) {
     const button = event.target && event.target.closest ? event.target.closest('[data-chord-review-toggle]') : null;
     if (!button || !chordReviewSlot || !chordReviewSlot.contains(button)) return;
@@ -1760,6 +1352,7 @@ function setupChordLibrary(view) {
     renderNextChord();
     renderTopSongChords();
     ensureChordReview();
+    ensureUnlockCounts();
   }
 
   function onKnownStorage(event) {
@@ -1773,293 +1366,15 @@ function setupChordLibrary(view) {
 
   function onHandedChange() {
     if (!panel.isConnected) return;
+    render();
     renderNextChord();
     if (chordReviewSlot && chordReviewApi && chordReviewSlot.querySelector('[data-chord-review-state="ready"]')) {
       renderChordReview();
     }
   }
 
-  function onRandom() {
-    const { chords } = currentMatches();
-    if (!chords.length) {
-      if (randomNote) {
-        randomNote.textContent = 'No chords match your filters';
-        randomNote.hidden = false;
-      }
-      return;
-    }
-    let pool = chords;
-    if (pool.length > 1 && lastRandomId) {
-      const withoutLast = pool.filter((chord) => chord.id !== lastRandomId);
-      if (withoutLast.length) pool = withoutLast;
-    }
-    const chord = pool[Math.floor(Math.random() * pool.length)] || pool[0];
-    if (!chord) return;
-    lastRandomId = chord.id;
-    if (randomNote) {
-      randomNote.hidden = true;
-      randomNote.textContent = '';
-    }
-    let card = findChordCard(chord.id);
-    if (!card) {
-      render();
-      card = findChordCard(chord.id);
-    }
-    if (!card) return;
-    holder.querySelectorAll('.lib-chord.is-random-pick').forEach((item) => item.classList.remove('is-random-pick'));
-    card.classList.add('is-random-pick');
-    card.scrollIntoView({ block: 'start' });
-    card.setAttribute('tabindex', '-1');
-    card.focus({ preventScroll: true });
-  }
-
-  function selectShape(card, index) {
-    if (!card) return;
-    const figures = Array.from(card.querySelectorAll('.lib-shape'));
-    const buttons = Array.from(card.querySelectorAll('[data-chord-shape-select]'));
-    figures.forEach((figure, figureIndex) => figure.classList.toggle('is-active', figureIndex === index));
-    buttons.forEach((button) => {
-      const on = Number(button.dataset.shapeIndex) === index;
-      button.classList.toggle('is-active', on);
-      button.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-  }
-
-  function paintSlowButton(button, playing, chordName) {
-    if (!button) return;
-    button.classList.toggle('is-playing', playing);
-    button.setAttribute('aria-pressed', playing ? 'true' : 'false');
-    button.setAttribute('aria-label', playing
-      ? `Stop playing ${chordName || 'chord'} slowly`
-      : `Play ${chordName || 'chord'} slowly, one note at a time from the lowest string to the highest`);
-    const label = button.querySelector('[data-slow-label]');
-    if (label) label.textContent = playing ? 'Stop' : 'Play it slowly';
-  }
-
-  function playSlowShape(card, button) {
-    if (!card || !button) return;
-    const chord = libraryChord(card.dataset.chordCard);
-    if (!chord) return;
-    if (button.classList.contains('is-playing')) {
-      stopSlowChord();
-      paintSlowButton(button, false, chord.name);
-      return;
-    }
-    if (state.practice) card.classList.add('is-revealed');
-    const shapes = chordShapes(chord);
-    const activeFigure = card.querySelector('.lib-shape.is-active');
-    const index = activeFigure ? Number(activeFigure.dataset.shapeIndex) || 0 : 0;
-    const shape = shapes[index] || shapes[0];
-    if (!shape) return;
-    const played = playChordSlowly(shape.diagram, {
-      onDone: () => paintSlowButton(button, false, chord.name)
-    });
-    if (!played) {
-      paintSlowButton(button, false, chord.name);
-      return;
-    }
-    paintSlowButton(button, true, chord.name);
-  }
-
-  function playShape(card, index) {
-    if (!card) return;
-    if (state.practice) card.classList.add('is-revealed');
-    stopSlowChord();
-    const chord = libraryChord(card.dataset.chordCard);
-    if (!chord) return;
-    const shapes = chordShapes(chord);
-    const shape = shapes[index] || shapes[0];
-    if (!shape) return;
-    selectShape(card, index);
-    const played = playChordShape(shape.diagram);
-    const words = chordTypeNoteNames(chord);
-    const notesEl = card.querySelector('[data-chord-notes]');
-    if (!notesEl) return;
-    const shapeWord = shape.isEasy
-      ? 'Easy way'
-      : shape.isFull
-        ? 'Full shape'
-        : shape.smallHand
-          ? 'Small-hand shape'
-          : shape.position || 'Shape';
-    let soundNote = '';
-    if (!played) {
-      soundNote = store.getSoundOn()
-        ? ' This phone could not play the sound. Read the notes instead.'
-        : ' Sound is off. Turn it on in Me to hear chords.';
-    }
-    const barreText = shape.barre ? ` ${barreNote(shape)}` : '';
-    notesEl.hidden = false;
-    notesEl.textContent = `${chord.full} · ${shapeWord} notes: ${words.join(', ')}.${barreText}${soundNote}`;
-  }
-
-  function applySavedShapeToCard(card, chord, shapes, savedShapeId) {
-    if (!card || !chord) return;
-    const savedIndex = savedShapeId ? shapes.findIndex((shape) => shapeFingeringId(shape) === savedShapeId) : -1;
-    const hasSavedShape = savedIndex >= 0;
-    card.classList.toggle('is-shape-saved', hasSavedShape);
-    if (hasSavedShape) card.dataset.chordShapeSaved = savedShapeId;
-    else delete card.dataset.chordShapeSaved;
-    Array.from(card.querySelectorAll('.lib-shape')).forEach((figure, figureIndex) => {
-      const on = figureIndex === savedIndex;
-      figure.classList.toggle('is-saved', on);
-      const caption = figure.querySelector('.lib-shape-pos');
-      let marker = figure.querySelector('[data-your-shape-badge]');
-      if (on && caption && !marker) {
-        marker = document.createElement('span');
-        marker.className = 'lib-shape-your';
-        marker.setAttribute('data-your-shape-badge', '');
-        const dot = document.createElement('span');
-        dot.className = 'lib-shape-your-dot';
-        dot.setAttribute('aria-hidden', 'true');
-        marker.appendChild(dot);
-        marker.appendChild(document.createTextNode('Your shape'));
-        caption.appendChild(marker);
-      }
-      if (!on && marker) marker.remove();
-    });
-    card.querySelectorAll('[data-chord-shape-use]').forEach((button) => {
-      const on = Number(button.dataset.shapeIndex) === savedIndex;
-      button.classList.toggle('is-on', on);
-      button.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-    const wrap = card.querySelector('[data-chord-shape-saved-wrap]');
-    if (wrap) wrap.hidden = !hasSavedShape;
-    const line = card.querySelector('[data-chord-shape-line]');
-    if (line) line.textContent = hasSavedShape ? `Your shape for ${chord.name}.` : '';
-    selectShape(card, hasSavedShape ? savedIndex : 0);
-  }
-
-  async function onGroupsClick(event) {
-    if (event.target.closest('[data-chord-clear], [data-chord-finger-reset]')) {
-      resetFilters();
-      return;
-    }
-
-    const tappedCard = event.target.closest('[data-chord-card]');
-    if (state.practice && tappedCard && !tappedCard.classList.contains('is-revealed')) {
-      tappedCard.classList.add('is-revealed');
-      if (event.target.closest('[data-chord-reveal]')) return;
-    }
-
-    const markBtn = event.target.closest('[data-chord-star], [data-chord-learn]');
-    if (markBtn) {
-      const isStar = markBtn.hasAttribute('data-chord-star');
-      const kind = isStar ? 'starred' : 'learned';
-      const id = isStar ? markBtn.dataset.chordStar : markBtn.dataset.chordLearn;
-      const chord = libraryChord(id);
-      const next = !store.isChordMarked(id, kind);
-      store.setChordMarked(id, kind, next);
-      const card = markBtn.closest('[data-chord-card]');
-      if (card) card.classList.toggle(isStar ? 'is-starred' : 'is-learned', next);
-      markBtn.classList.toggle('is-on', next);
-      markBtn.setAttribute('aria-pressed', next ? 'true' : 'false');
-      const name = chord ? chord.name : id;
-      if (isStar) {
-        markBtn.setAttribute('aria-label', `${next ? 'Unstar' : 'Star'} ${name}`);
-        const label = markBtn.querySelector('span');
-        if (label) label.textContent = next ? 'Starred' : 'Star';
-      } else {
-        markBtn.setAttribute('aria-label', `${next ? 'Unmark learned' : 'Mark learned'} ${name}`);
-      }
-      if ((state.quick === 'starred' && isStar && !next) || (state.quick === 'learned' && !isStar && !next)) render();
-      return;
-    }
-
-    const songsBtn = event.target.closest('[data-chord-songs]');
-    if (songsBtn) {
-      const card = songsBtn.closest('[data-chord-card]');
-      const panel = card ? card.querySelector('[data-chord-songs-panel]') : null;
-      const chord = libraryChord(songsBtn.dataset.chordSongs);
-      if (panel && chord) {
-        const open = songsBtn.getAttribute('aria-expanded') === 'true';
-        if (open) {
-          songsBtn.setAttribute('aria-expanded', 'false');
-          songsBtn.setAttribute('aria-label', `Show songs with ${chord.name}`);
-          songsBtn.classList.remove('is-open');
-          panel.hidden = true;
-        } else {
-          if (!panel.dataset.loaded) {
-            songsBtn.disabled = true;
-            try {
-              await loadChordSongsApi();
-            } catch {
-              songsBtn.disabled = false;
-              return;
-            }
-            songsBtn.disabled = false;
-            if (!panel.isConnected) return;
-            panel.innerHTML = chordSongsPanelHTML(chord);
-            panel.dataset.loaded = '1';
-          }
-          songsBtn.setAttribute('aria-expanded', 'true');
-          songsBtn.setAttribute('aria-label', `Hide songs with ${chord.name}`);
-          songsBtn.classList.add('is-open');
-          panel.hidden = false;
-        }
-      }
-      return;
-    }
-
-    const useShapeBtn = event.target.closest('[data-chord-shape-use]');
-    if (useShapeBtn) {
-      const card = useShapeBtn.closest('[data-chord-card]');
-      const chord = libraryChord(useShapeBtn.dataset.chordShapeUse);
-      if (card && chord) {
-        const shapes = chordShapes(chord);
-        const shapeIndex = Number(useShapeBtn.dataset.shapeIndex) || 0;
-        const shape = shapes[shapeIndex] || shapes[0];
-        if (shape) {
-          const shapeId = shapeFingeringId(shape);
-          store.setChordShape(chord.name, shapeId);
-          applySavedShapeToCard(card, chord, shapes, shapeId);
-        }
-      }
-      return;
-    }
-
-    const clearShapeBtn = event.target.closest('[data-chord-shape-clear]');
-    if (clearShapeBtn) {
-      const card = clearShapeBtn.closest('[data-chord-card]');
-      const chord = libraryChord(clearShapeBtn.dataset.chordShapeClear);
-      if (card && chord) {
-        store.clearChordShape(chord.name);
-        applySavedShapeToCard(card, chord, chordShapes(chord), '');
-      }
-      return;
-    }
-
-    const slowBtn = event.target.closest('[data-chord-slow-play]');
-    if (slowBtn) {
-      const card = slowBtn.closest('[data-chord-card]');
-      playSlowShape(card, slowBtn);
-      return;
-    }
-
-    const selectBtn = event.target.closest('[data-chord-shape-select]');
-    if (selectBtn) {
-      const card = selectBtn.closest('[data-chord-card]');
-      playShape(card, Number(selectBtn.dataset.shapeIndex) || 0);
-      return;
-    }
-
-    const playBtn = event.target.closest('[data-chord-play]');
-    if (playBtn) {
-      const card = playBtn.closest('[data-chord-card]');
-      playShape(card, Number(playBtn.dataset.shapeIndex) || 0);
-    }
-  }
-
   function resolveHearDiagram(group) {
     if (!group) return null;
-    const shapeFigure = group.closest('.lib-shape');
-    if (shapeFigure) {
-      const card = shapeFigure.closest('[data-chord-card]');
-      const chord = card ? libraryChord(card.dataset.chordCard) : null;
-      const shapes = chord ? chordShapes(chord) : [];
-      const shape = shapes[Number(shapeFigure.dataset.shapeIndex) || 0] || shapes[0];
-      return shape && shape.diagram ? shape.diagram : null;
-    }
     const reviewRow = group.closest('[data-chord-review-row]');
     if (reviewRow) {
       const chord = libraryChord(group.dataset.hearChordId || '')
@@ -2078,17 +1393,12 @@ function setupChordLibrary(view) {
   }
 
   search.addEventListener('input', onSearch);
-  typeSelect.addEventListener('change', onType);
-  rootSelect.addEventListener('change', onRoot);
-  easyInput.addEventListener('change', onEasy);
+  search.addEventListener('search', onSearch);
+  typeButtons.forEach((button) => button.addEventListener('click', onTypeClick));
+  rootButtons.forEach((button) => button.addEventListener('click', onRootClick));
   leftyInput.addEventListener('change', onLefty);
-  practiceInput.addEventListener('change', onPractice);
-  fingerButtons.forEach((button) => button.addEventListener('click', onFinger));
-  quickButtons.forEach((button) => button.addEventListener('click', onQuick));
-  if (stillBtn) stillBtn.addEventListener('click', onStill);
-  letterButtons.forEach((button) => button.addEventListener('click', onLetter));
-  randomBtn.addEventListener('click', onRandom);
-  holder.addEventListener('click', onGroupsClick);
+  if (randomBtn) randomBtn.addEventListener('click', onRandom);
+  holder.addEventListener('click', onRowsClick);
   if (chordReviewSlot) chordReviewSlot.addEventListener('click', onChordReviewClick);
   const cleanupChordHear = bindChordHearControls(panel, { getDiagram: resolveHearDiagram });
   window.addEventListener('storage', onKnownStorage);
@@ -2098,28 +1408,23 @@ function setupChordLibrary(view) {
   window.addEventListener('loud:left-handed', onHandedChange);
   render();
   applyHashFocus();
+  startDeferredLoads();
   return () => {
     chordLibraryDisposed = true;
-    unlockFillToken += 1;
-    renderSeq += 1;
-    clearChunkTimer();
+    unlockRequestSeq += 1;
     for (const timer of unlockTimers) window.clearTimeout(timer);
     unlockTimers.clear();
     cleanupChordHear();
     stopHearChord();
     stopSlowChord();
+    modal.closePanel(false);
     search.removeEventListener('input', onSearch);
-    typeSelect.removeEventListener('change', onType);
-    rootSelect.removeEventListener('change', onRoot);
-    easyInput.removeEventListener('change', onEasy);
+    search.removeEventListener('search', onSearch);
+    typeButtons.forEach((button) => button.removeEventListener('click', onTypeClick));
+    rootButtons.forEach((button) => button.removeEventListener('click', onRootClick));
     leftyInput.removeEventListener('change', onLefty);
-    practiceInput.removeEventListener('change', onPractice);
-    fingerButtons.forEach((button) => button.removeEventListener('click', onFinger));
-    quickButtons.forEach((button) => button.removeEventListener('click', onQuick));
-    if (stillBtn) stillBtn.removeEventListener('click', onStill);
-    letterButtons.forEach((button) => button.removeEventListener('click', onLetter));
-    randomBtn.removeEventListener('click', onRandom);
-    holder.removeEventListener('click', onGroupsClick);
+    if (randomBtn) randomBtn.removeEventListener('click', onRandom);
+    holder.removeEventListener('click', onRowsClick);
     if (chordReviewSlot) chordReviewSlot.removeEventListener('click', onChordReviewClick);
     window.removeEventListener('storage', onKnownStorage);
     window.removeEventListener('storage', onTopSongsStorage);
