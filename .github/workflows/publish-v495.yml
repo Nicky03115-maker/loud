@@ -83,9 +83,10 @@ jobs:
           if (sw.includes("const CACHE_VERSION = 'loud-shell-v494';")) throw new Error('sw old cache');
           if (!sw.includes("'./js/practice-next.js'")) throw new Error('sw practice-next entry');
           const pn = fs.readFileSync('./js/practice-next.js', 'utf8');
-          for (const token of ['loud.knownChords.v1', 'loud.practiceLog.v1', 'loud.songPractice.v1', 'loud.today.v1', 'loud.extras.v1', 'loud.songOpened.v1']) {
+          for (const token of ['loud.practiceLog.v1', 'loud.songPractice.v1', 'loud.today.v1', 'loud.extras.v1', 'loud.songOpened.v1']) {
             if (!pn.includes(token)) throw new Error('missing existing key read ' + token);
           }
+          if (!pn.includes("from './known-chords-filter.js'") || !pn.includes('readSavedKnownChordList')) throw new Error('known chords read');
           if (/setItem|removeItem|localStorage\.clear|sessionStorage|indexedDB|document\.cookie/.test(pn)) throw new Error('practice-next writes storage');
           for (const token of ['getPracticeNext', 'practiceNextMarkup', 'bindPracticeNext', 'data-practice-next-action', 'data-practice-next-empty']) {
             if (!pn.includes(token)) throw new Error('missing practice-next token ' + token);
