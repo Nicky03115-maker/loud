@@ -147,7 +147,8 @@
 // v487 makes the Chords page library easier to browse: search, chord type and root filter rows, compact chord rows with easy-shape diagrams, and the existing shapes panel.
 // v488 adds 100 new songs in song batch 201 (song expansion 203): Tuvan throat singing and Siberian folk, Sámi joik and Nordic folk, Georgian polyphonic folk, Chilean cueca and tonada, and Paraguayan guarania and polka.
 // v489 adds Goes with to the chord library and chord shapes panel: three short progressions with tapped chord shapes, Play at the metronome tempo, and real song links.
-const CACHE_VERSION = 'loud-shell-v489';
+// v490 adds 100 new songs in song batch 202 (song expansion 204): Puerto Rican bomba and plena, Turkish fasil and Ottoman classical, Korean pansori and minyo, Bulgarian folk and women's choirs, and Javanese gamelan and Sundanese kacapi.
+const CACHE_VERSION = 'loud-shell-v490';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -571,6 +572,8 @@ const APP_SHELL = [
   './js/song-expansion201-charts.js',
   './js/song-expansion202-defs.js',
   './js/song-expansion202-charts.js',
+  './js/song-expansion204-defs.js',
+  './js/song-expansion204-charts.js',
   './js/song-expansion203-defs.js',
   './js/song-expansion203-charts.js',
   './js/song-expansion197-defs.js',
