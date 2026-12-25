@@ -1,0 +1,133 @@
+name: Publish LOUD v507
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download and unpack v507
+        run: |
+          set -euo pipefail
+          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798206156.f488e2f9684fb21b/wHAdqzcwDLp7/v507.tar.gz" -o /tmp/v507.tar.gz
+          echo "f7d0e6b18a073ff9c2d9739a083c3b8e  /tmp/v507.tar.gz" | md5sum -c -
+          test "$(stat -c%s /tmp/v507.tar.gz)" -eq 2497150
+          test "$(tar -tzf /tmp/v507.tar.gz | grep -v '/$' | wc -l)" -eq 632
+          ! tar -tzf /tmp/v507.tar.gz | grep -q '^\./\.github'
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/v507.tar.gz -C .
+          test ! -e .github
+          grep -qF "const CACHE_VERSION = 'loud-shell-v507';" sw.js
+          ! grep -qF "const CACHE_VERSION = 'loud-shell-v506';" sw.js
+          grep -qF "// v507 adds feature 214: a Surprise me practice picker inside the What to practice next card on Home and Today. No new songs, routes or storage keys." sw.js
+          grep -qF "// v506 adds 100 new songs in song batch 210 (song expansion 212): Motown and Detroit soul, Memphis soul and Stax, G-funk and West Coast rap, Isicathamiya and mbube, and Carnatic kirtan and bhajan." sw.js
+          grep -qF "./js/practice-next.js" sw.js
+          grep -qF "./css/daily-plan.css" sw.js
+          grep -qF "./js/chord-progress.js" sw.js
+          grep -qF "./js/chord-goes-with.js" sw.js
+          grep -qF "./js/known-chords-filter.js" sw.js
+          grep -qF "./js/chord-panel.js" sw.js
+          grep -qF "./js/song-expansion212-defs.js" sw.js
+          grep -qF "./js/song-expansion212-charts.js" sw.js
+          test "$(grep -c "^  '\./" sw.js)" -eq 630
+          test "$(find . -path ./.git -prune -o -path ./README.md -prune -o -type f -print | wc -l)" -eq 632
+          echo "0e5f6df011ce93d309a39dcabed47f24  js/chord-library.js" | md5sum -c -
+          echo "806d68cadda1f46791dcba889098a794  js/song-data.js" | md5sum -c -
+          grep -qF "export function getSurpriseSources(" js/practice-next.js
+          grep -qF "export function surprisePickKey(" js/practice-next.js
+          grep -qF "export function pickSurprisePick(" js/practice-next.js
+          grep -qF "Surprise me" js/practice-next.js
+          grep -qF "data-practice-next-surprise" js/practice-next.js
+          grep -qF "You know every chord in this song." js/practice-next.js
+          grep -qF "Next in your list of chords to learn." js/practice-next.js
+          grep -qF "A short progression that goes with " js/practice-next.js
+          grep -qF "data-practice-next-goes-panel" js/practice-next.js
+          grep -qF "nextChordsToLearn" js/practice-next.js
+          grep -qF "goesWithProgressions" js/practice-next.js
+          grep -qF "What to practice next will show after you open a song or mark a chord as known." js/practice-next.js
+          test "$(grep -oE 'const [A-Z_]+_KEY = .loud\.' js/practice-next.js | wc -l)" -eq 5
+          ! grep -qE "\.setItem\(|removeItem\(|localStorage\.clear|sessionStorage|indexedDB" js/practice-next.js
+          grep -qF ".practice-next-head" css/daily-plan.css
+          grep -qF ".practice-next-surprise" css/daily-plan.css
+          grep -qF "min-height: 44px" css/daily-plan.css
+          grep -qF "min-width: 44px" css/daily-plan.css
+          grep -qF "overflow-wrap: anywhere" css/daily-plan.css
+          grep -qF ".practice-next-goes-panel .goes-with-row.is-surprise-pick" css/daily-plan.css
+          node --check js/practice-next.js
+          node --check js/chord-progress.js
+          node --check js/chord-goes-with.js
+          node --check js/chord-panel.js
+          node --check js/known-chords-filter.js
+          node --check sw.js
+
+      - name: Check page data
+        run: |
+          node --input-type=module <<'JS'
+          import { SONGS } from './js/song-data.js';
+          import { FULL_CHARTS } from './js/song-full-charts.js';
+          import { CHORD_LIBRARY, CHORD_LIBRARY_STATS } from './js/chord-library.js';
+          import { artistKey } from './js/playlist.js';
+          import { looseChordName } from './js/known-chords-filter.js';
+          import { nextChordsToLearn } from './js/chord-progress.js';
+          import { getSurpriseSources, pickSurprisePick, surprisePickKey, practiceNextMarkup } from './js/practice-next.js';
+          if (SONGS.length !== 21286 || Object.keys(FULL_CHARTS).length !== 21286) throw new Error('songs/charts');
+          if (new Set(SONGS.map((s) => artistKey(s.artist))).size !== 8983) throw new Error('bands');
+          if (CHORD_LIBRARY.length !== 228 || CHORD_LIBRARY_STATS.shapes !== 831 || CHORD_LIBRARY_STATS.easyChords !== 228) throw new Error('chords');
+          const withoutEbm = CHORD_LIBRARY.filter((c) => looseChordName(c.name) !== 'Ebm');
+          const knownNames = withoutEbm.map((c) => c.name);
+          const knownIds = withoutEbm.map((c) => c.id);
+          const src = getSurpriseSources(knownNames, knownIds);
+          if (src.song.length < 1 || src.chord.length !== 5 || src.progression.length < 100) throw new Error('source counts ' + JSON.stringify([src.song.length, src.chord.length, src.progression.length]));
+          if (src.chord.map((c) => c.chord).join(',') !== nextChordsToLearn(knownIds, 5).map((c) => c.name).join(',')) throw new Error('next 5 order');
+          const allSrc = getSurpriseSources(CHORD_LIBRARY.map((c) => c.name), CHORD_LIBRARY.map((c) => c.id));
+          if (allSrc.song.length !== 21286 || allSrc.chord.length !== 0) throw new Error('all known sources');
+          const noneSrc = getSurpriseSources([], []);
+          if (noneSrc.song.length !== 0 || noneSrc.chord.length !== 5) throw new Error('no known sources');
+          const one = {
+            song: [{ kind: 'song', id: 'a', pick: 'Song A', surpriseKey: 'song:a' }],
+            chord: [{ kind: 'chord', chord: 'G', chordId: 'G:major', pick: 'Learn G', surpriseKey: 'chord:G:major' }],
+            progression: [{ kind: 'progression', chord: 'G', chordId: 'G:major', progression: 'G,C,D', progressionIndex: 0, progressionId: 'G:major:1', pick: 'G, C, D', surpriseKey: 'progression:G:major:1' }]
+          };
+          const seq = [0, 0.4, 0.8];
+          let seqIndex = 0;
+          const rnd = () => seq[seqIndex++ % seq.length];
+          let lastKey = '';
+          const seen = [];
+          for (let i = 0; i < 12; i += 1) {
+            const pick = pickSurprisePick(one, lastKey, rnd);
+            const key = surprisePickKey(pick);
+            if (!pick || key === lastKey) throw new Error('repeat with one option per kind');
+            seen.push(pick.kind);
+            lastKey = key;
+          }
+          if (new Set(seen).size !== 3) throw new Error('not all kinds reachable');
+          const single = { song: [one.song[0]], chord: [], progression: [] };
+          const first = pickSurprisePick(single, '', () => 0.5);
+          const again = pickSurprisePick(single, surprisePickKey(first), () => 0.5);
+          if (!first || !again) throw new Error('single option failed');
+          if (pickSurprisePick({ song: [], chord: [], progression: [] }, '', () => 0.5) !== null) throw new Error('empty sources');
+          const empty = practiceNextMarkup({ kind: 'empty' });
+          if (!empty.includes('data-practice-next-empty') || empty.includes('data-practice-next-card')) throw new Error('empty markup');
+          const card = practiceNextMarkup(src.chord[0]);
+          if (!card.includes('Surprise me') || !card.includes('data-practice-next-surprise') || (card.match(/data-practice-next-action(?=[\s>])/g) || []).length !== 1) throw new Error('card markup');
+          console.log('PAGE_DATA_OK', SONGS.length, 8983, CHORD_LIBRARY.length, CHORD_LIBRARY_STATS.shapes, 632, 630, src.song.length, src.chord.length, src.progression.length);
+          JS
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v507"
+          git push origin HEAD:main
