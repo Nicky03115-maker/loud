@@ -157,7 +157,8 @@
 // v498 adds 100 new songs in song batch 206 (song expansion 208): Afro-fusion and alté, Hyperpop and PC Music, Bedroom pop and DIY pop, Chiptune and bitpop, and Ethio-jazz and Ethiopian groove.
 // v499 adds feature 210: Your hard spots on the song page. Section flags live in the existing section jump row, marked sections move to the front with a small marker, and one Hard spots line jumps to them. Marks are stored in the existing song notes key. No song or chord library data change.
 // v500 adds 100 new songs in song batch 207 (song expansion 209): French musette and accordion waltz, Mexican cumbia and sonidero, Argentine cumbia villera, UK lovers rock and reggae soul, and swamp pop and bayou soul.
-const CACHE_VERSION = 'loud-shell-v500';
+// v501 adds feature 211: a seven-chord history row and a days-in-a-row line on the Chord of the day card, stored in the existing loud.chordOfDay.v1 key. No song or chord library data change.
+const CACHE_VERSION = 'loud-shell-v501';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

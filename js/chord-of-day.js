@@ -9,7 +9,9 @@ import { SONGS } from './song-data.js';
 import { chordKnownInList, readSavedKnownChordList } from './known-chords-filter.js';
 
 const COTD_KEY = 'loud.chordOfDay.v1';
+const HISTORY_LIMIT = 7;
 const CHORD_BY_ID = new Map(CHORD_LIBRARY.map((chord) => [chord.id, chord]));
+const CHORD_BY_NAME = new Map(CHORD_LIBRARY.map((chord) => [chord.name, chord]));
 
 export { isSmallHandChord } from './small-hand.js';
 
@@ -32,6 +34,69 @@ function dayNumberFromKey(key) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key || ''));
   if (!match) return NaN;
   return Math.floor(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])) / 86400000);
+}
+
+function dateKeyFromDayNumber(number) {
+  const d = new Date(number * 86400000);
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+}
+
+function isDateKey(value) {
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(dayNumberFromKey(value));
+}
+
+function resolveHistoryChord(value) {
+  if (typeof value !== 'string') return null;
+  const raw = value.trim();
+  if (!raw) return null;
+  return CHORD_BY_ID.get(raw) || CHORD_BY_NAME.get(raw) || null;
+}
+
+function normalizeHistory(raw) {
+  if (!Array.isArray(raw)) return [];
+  const byDate = new Map();
+  raw.forEach((entry) => {
+    if (!entry || typeof entry !== 'object') return;
+    if (!isDateKey(entry.date)) return;
+    const chord = resolveHistoryChord(entry.chord);
+    if (!chord) return;
+    if (!byDate.has(entry.date)) byDate.set(entry.date, { date: entry.date, chord: chord.name });
+  });
+  return [...byDate.values()]
+    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
+    .slice(0, HISTORY_LIMIT);
+}
+
+function addHistoryEntry(history, date, chord) {
+  const next = normalizeHistory(history).filter((entry) => entry.date !== date);
+  next.push({ date, chord: chord.name });
+  return next
+    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
+    .slice(0, HISTORY_LIMIT);
+}
+
+export function historyStreak(history, lastSeenDate = '') {
+  const dates = [...new Set(normalizeHistory(history).map((entry) => entry.date))]
+    .sort()
+    .reverse();
+  if (!dates.length) return 0;
+  const anchor = isDateKey(lastSeenDate) && dates.includes(lastSeenDate) ? lastSeenDate : dates[0];
+  const dateSet = new Set(dates);
+  let count = 0;
+  let cursor = dayNumberFromKey(anchor);
+  while (dateSet.has(dateKeyFromDayNumber(cursor))) {
+    count += 1;
+    cursor -= 1;
+  }
+  return count;
+}
+
+function historyForCard(history) {
+  return normalizeHistory(history).map((entry) => {
+    const chord = resolveHistoryChord(entry.chord);
+    if (!chord) return null;
+    return { date: entry.date, chord: entry.chord, chordId: chord.id, name: chord.name, shapeCount: chord.shapes.length };
+  }).filter(Boolean);
 }
 
 function positiveMod(value, base) {
@@ -114,7 +179,21 @@ function readState() {
         if (typeof id === 'string' && CHORD_BY_ID.has(id) && !seen.includes(id)) seen.push(id);
       });
     }
-    return { day: data.day, id: data.id, seen };
+    const history = normalizeHistory(data.history);
+    const lastSeenDate = isDateKey(data.lastSeenDate) ? data.lastSeenDate : (history[0] ? history[0].date : '');
+    return { day: data.day, id: data.id, seen, history, lastSeenDate };
+  } catch {
+    return null;
+  }
+}
+
+function readStoredRaw() {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return null;
+    const raw = window.localStorage.getItem(COTD_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    return data && typeof data === 'object' && !Array.isArray(data) ? data : null;
   } catch {
     return null;
   }
@@ -123,11 +202,34 @@ function readState() {
 function writeState(state) {
   try {
     if (typeof window === 'undefined' || !window.localStorage) return false;
-    window.localStorage.setItem(COTD_KEY, JSON.stringify(state));
+    const existing = readStoredRaw();
+    window.localStorage.setItem(COTD_KEY, JSON.stringify({ ...(existing || {}), ...state }));
     return true;
   } catch {
     return false;
   }
+}
+
+function stateMatchesRaw(raw, state) {
+  if (!raw) return false;
+  if (raw.day !== state.day || raw.id !== state.id || raw.lastSeenDate !== state.lastSeenDate) return false;
+  if (!Array.isArray(raw.seen) || JSON.stringify(raw.seen) !== JSON.stringify(state.seen)) return false;
+  if (!Array.isArray(raw.history) || JSON.stringify(raw.history) !== JSON.stringify(state.history)) return false;
+  return true;
+}
+
+function buildResult({ day, chord, shape, seen, song, history, lastSeenDate }) {
+  const cleanHistory = normalizeHistory(history);
+  return {
+    day,
+    chord,
+    shape,
+    seen,
+    song,
+    history: historyForCard(cleanHistory),
+    streak: historyStreak(cleanHistory, lastSeenDate),
+    lastSeenDate: isDateKey(lastSeenDate) ? lastSeenDate : ''
+  };
 }
 
 function eligibleChords() {
@@ -172,16 +274,22 @@ export function getChordOfDay(now = new Date()) {
     const chord = CHORD_BY_ID.get(saved.id);
     const shape = pickShape(chord);
     if (chord && shape) {
-      return { day: today, chord, shape, seen: saved.seen.includes(chord.id), song: songForChord(chord) };
+      const history = addHistoryEntry(saved.history, today, chord);
+      const lastSeenDate = today;
+      const nextState = { ...saved, day: saved.day, id: saved.id, seen: saved.seen, history, lastSeenDate };
+      if (!stateMatchesRaw(readStoredRaw(), nextState)) writeState(nextState);
+      return buildResult({ day: today, chord, shape, seen: saved.seen.includes(chord.id), song: songForChord(chord), history, lastSeenDate });
     }
   }
 
   const chord = pickChordForDay(now);
   const shape = pickShape(chord);
-  if (!chord || !shape) return { day: today, chord: null, shape: null, seen: false, song: null };
+  if (!chord || !shape) return { day: today, chord: null, shape: null, seen: false, song: null, history: [], streak: 0, lastSeenDate: '' };
   const priorSeen = new Set(saved ? saved.seen : []);
   if (saved && saved.day < today && saved.id) priorSeen.add(saved.id);
   const seen = priorSeen.has(chord.id);
-  writeState({ day: today, id: chord.id, seen: [...priorSeen] });
-  return { day: today, chord, shape, seen, song: songForChord(chord) };
+  const history = addHistoryEntry(saved ? saved.history : [], today, chord);
+  const lastSeenDate = today;
+  writeState({ ...(saved || {}), day: today, id: chord.id, seen: [...priorSeen], history, lastSeenDate });
+  return buildResult({ day: today, chord, shape, seen, song: songForChord(chord), history, lastSeenDate });
 }

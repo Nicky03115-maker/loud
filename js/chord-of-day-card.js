@@ -28,6 +28,22 @@ function shapeDiagramFor(chord, shape) {
   };
 }
 
+function cotdHistoryHTML(cotd) {
+  const items = Array.isArray(cotd && cotd.history)
+    ? cotd.history.filter((item) => item && item.name && Number.isFinite(item.shapeCount) && item.shapeCount > 0)
+    : [];
+  if (!items.length) return '';
+  const streak = Number.isFinite(cotd.streak) && cotd.streak > 0 ? Math.round(cotd.streak) : 0;
+  const streakHTML = streak > 0
+    ? `<p class="cotd-streak" data-cotd-streak>${streak} day${streak === 1 ? '' : 's'} in a row</p>`
+    : '';
+  const chips = items.map((item) => {
+    const shapeText = `${item.shapeCount} shape${item.shapeCount === 1 ? '' : 's'}`;
+    return `<button type="button" class="cotd-history-chip" data-cotd-history-chip data-cotd-history-chord="${esc(item.name)}" data-cotd-history-chord-id="${esc(item.chordId || item.chord || '')}" data-cotd-history-date="${esc(item.date || '')}" data-cotd-history-shapes="${item.shapeCount}" aria-label="Open shapes for ${esc(item.name)}, ${shapeText}"><span class="cotd-history-name">${esc(item.name)}</span><span class="cotd-history-count">${shapeText}</span></button>`;
+  }).join('');
+  return `<div class="cotd-history" data-cotd-history>${streakHTML}<div class="cotd-history-row" data-cotd-history-row role="group" aria-label="Recent chords">${chips}</div></div>`;
+}
+
 export function chordOfDayCardHTML(cotd, options = {}) {
   if (!cotd || !cotd.chord || !cotd.shape) return '';
   const { chord, shape, song, day = '', seen = false } = cotd;
@@ -42,6 +58,7 @@ export function chordOfDayCardHTML(cotd, options = {}) {
   const seenHTML = seen
     ? '<p class="cotd-seen" data-cotd-seen-line>You have seen this chord before</p>'
     : '';
+  const historyHTML = cotdHistoryHTML(cotd);
   return `
     <section class="sheet cotd-card${extraClass}" aria-labelledby="${esc(idPrefix)}-title" data-cotd-card data-cotd-day="${esc(day)}" data-cotd-chord="${esc(chord.name)}" data-cotd-chord-id="${esc(chord.id)}" data-cotd-seen="${seen ? 'true' : 'false'}">
       <div class="cotd-head">
@@ -66,6 +83,7 @@ export function chordOfDayCardHTML(cotd, options = {}) {
         <p class="chord-hear-status cotd-hear-status" data-chord-hear-status role="status" aria-live="polite"></p>
       </div>
       <p class="cotd-line" data-cotd-line>${line}</p>
+      ${historyHTML}
       <div class="cotd-goes-with-slot" id="${esc(idPrefix)}-goes-with" data-cotd-goes-with-slot hidden></div>
     </section>`;
 }
@@ -89,6 +107,7 @@ export function bindChordOfDayCard(view, options = {}) {
   const goesWithSlot = card.querySelector('[data-cotd-goes-with-slot]');
   const slowBtn = card.querySelector('[data-cotd-slow]');
   const knowBtn = card.querySelector('[data-cotd-know]');
+  const historyChips = Array.from(card.querySelectorAll('[data-cotd-history-chip]'));
   const modal = createChordPanelModal(view || document.getElementById('view') || card, { looseFallback: true });
   const cleanupHear = bindChordHearControls(card, { getDiagram: () => diagram });
   let cleanupGoesWith = null;
@@ -143,6 +162,16 @@ export function bindChordOfDayCard(view, options = {}) {
 
   function onShapes() {
     modal.openPanel(chord.name, shapesBtn);
+  }
+
+  function onHistoryChip(event) {
+    const chip = event.currentTarget;
+    const name = chip && chip.dataset ? (chip.dataset.cotdHistoryChord || '') : '';
+    if (!name) return;
+    stopHearChord();
+    stopSlowChord();
+    paintSlow(false);
+    modal.openPanel(name, chip);
   }
 
   function onSlow() {
@@ -209,6 +238,7 @@ export function bindChordOfDayCard(view, options = {}) {
   if (goesWithBtn) goesWithBtn.addEventListener('click', toggleGoesWith);
   if (slowBtn) slowBtn.addEventListener('click', onSlow);
   if (knowBtn) knowBtn.addEventListener('click', onKnow);
+  historyChips.forEach((chip) => chip.addEventListener('click', onHistoryChip));
   if (actions && slowBtn) paintSlow(false);
   window.addEventListener('loud:left-handed', onLeftHanded);
   window.addEventListener('storage', onStorage);
@@ -231,6 +261,7 @@ export function bindChordOfDayCard(view, options = {}) {
     if (goesWithBtn) goesWithBtn.removeEventListener('click', toggleGoesWith);
     if (slowBtn) slowBtn.removeEventListener('click', onSlow);
     if (knowBtn) knowBtn.removeEventListener('click', onKnow);
+    historyChips.forEach((chip) => chip.removeEventListener('click', onHistoryChip));
     window.removeEventListener('loud:left-handed', onLeftHanded);
     window.removeEventListener('storage', onStorage);
     window.removeEventListener('hashchange', onRouteChange);
