@@ -1,0 +1,67 @@
+name: Publish LOUD v521
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Publish
+        run: |
+          set -euo pipefail
+          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/wwA8qwCR4lKf/v521.tar.gz" -o /tmp/v521.tar.gz
+          echo "43497d24aa9c6c18b604b9e9b31ee016  /tmp/v521.tar.gz" | md5sum -c -
+          test "$(stat -c%s /tmp/v521.tar.gz)" -eq 2587757
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/v521.tar.gz -C .
+          test ! -e .github
+          test "$(find . -path ./.git -prune -o -path ./README.md -prune -o -type f -print | wc -l)" -eq 650
+          grep -qF "const CACHE_VERSION = 'loud-shell-v521';" sw.js
+          ! grep -qF "loud-shell-v520" sw.js
+          ! grep -qF "loud-shell-v519" sw.js
+          test "$(grep -c "^  '\./" sw.js)" -eq 648
+          grep -qF "// v521 adds feature 221: 4/4, 3/4, 2/4 and 6/8 time signatures on the metronome, accent on beat 1, six even clicks in 6/8 and a small beat light row that mirrors in left-handed mode. No new storage key." sw.js
+          grep -qF "// v520 adds 100 new songs in song batch 217 (song expansion 219): Armenian folk and rabiz, Nigerian highlife, Congolese rumba and soukous, Tamil filmi and kuthu, and Sephardic Ladino song." sw.js
+          grep -qF "./js/metronome.js" sw.js
+          grep -qF "./js/tap-tempo.js" sw.js
+          grep -qF "export const METRONOME_SIGNATURES = ['4/4', '3/4', '2/4', '6/8'];" js/metronome.js
+          grep -qF "export const METRONOME_BEATS = [4, 3, 2, 6];" js/metronome.js
+          grep -qF "signature === '6/8' ? 1 :" js/metronome.js
+          grep -qF "loud:left-handed" js/metronome.js
+          ! grep -qF "beat === 3" js/metronome.js
+          grep -qF "playClick(ctx, when + sub * subStep, accent, false, level, sound)" js/metronome.js
+          grep -qF "Time signature" js/views/tools.js
+          grep -qF 'data-metro-sig="${sig}"' js/views/tools.js
+          grep -qF "leftHanded: store.getLeftHanded()" js/views/tools.js
+          grep -qF 'data-handed="left"' css/tools-songs.css
+          grep -qF "flex-direction: row-reverse;" css/tools-songs.css
+          grep -qF "aspect-ratio: 1 / 1;" css/tools-songs.css
+          grep -qF "value === '4/4' || value === '3/4' || value === '2/4' || value === '6/8'" js/store.js
+          grep -qF "if (beats === 2) return '2/4';" js/store.js
+          echo "6802b516eb13899aa663df7fd9c9c2a0  js/metronome.js" | md5sum -c -
+          echo "ccca2b7ec1b0927e492df548d15f85af  js/store.js" | md5sum -c -
+          echo "976af3dd47c9d5cc506cd70620cdc132  js/views/tools.js" | md5sum -c -
+          echo "208ca50ddcb1a09f85e3af9a15f7b71b  css/tools-songs.css" | md5sum -c -
+          echo "da5d6f530e1d13da3d7c4acc76b946a1  sw.js" | md5sum -c -
+          echo "3720f52e3302cac3f6fca66e780f6a42  js/tap-tempo.js" | md5sum -c -
+          echo "0e5f6df011ce93d309a39dcabed47f24  js/chord-library.js" | md5sum -c -
+          echo "806d68cadda1f46791dcba889098a794  js/song-data.js" | md5sum -c -
+          echo "e69c07cf84bced095cc5d412a1a8980e  js/song-notes.js" | md5sum -c -
+          node --check js/metronome.js
+          node --check js/store.js
+          node --check js/views/tools.js
+          node --check js/tap-tempo.js
+          node --check sw.js
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v521"
+          git push origin HEAD:main
