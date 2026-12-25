@@ -1,0 +1,88 @@
+name: Publish LOUD v510
+
+on:
+  push:
+    branches: [main]
+    workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download and unpack v510
+        run: |
+          set -euo pipefail
+          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798212437.28467a29287140d6/wPAZqNT20wsu/v510.tar.gz" -o /tmp/v510.tar.gz
+          echo "0964e8addae46aecc9f0f9cb7c46bce3  /tmp/v510.tar.gz" | md5sum -c -
+          test "$(stat -c%s /tmp/v510.tar.gz)" -eq 2519978
+          test "$(tar -tzf /tmp/v510.tar.gz | grep -v '/$' | wc -l)" -eq 636
+          ! tar -tzf /tmp/v510.tar.gz | grep -q '^\.\/\.github'
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/v510.tar.gz -C .
+          test ! -e .github
+          grep -qF "const CACHE_VERSION = 'loud-shell-v510';" sw.js
+          ! grep -qF "loud-shell-v509" sw.js
+          grep -qF "./js/song-expansion214-defs.js" sw.js
+          grep -qF "./js/song-expansion214-charts.js" sw.js
+          test "$(grep -c "^  '\./" sw.js)" -eq 634
+          test "$(find . -path ./.git -prune -o -path ./README.md -prune -o -type f -print | wc -l)" -eq 636
+          echo "0e5f6df011ce93d309a39dcabed47f24  js/chord-library.js" | md5sum -c -
+          echo "806d68cadda1f46791dcba889098a794  js/song-data.js" | md5sum -c -
+          grep -qF "import { EXPANSION214_DEFS, EXPANSION214_KEYS } from './song-expansion214-defs.js';" js/song-catalog.js
+          grep -qF "const NEW_SONG_IDS = new Set([...EXPANSION214_DEFS," js/song-catalog.js
+          grep -qF "DEFS.push(...EXPANSION214_DEFS);" js/song-catalog.js
+          grep -qF "import { EXPANSION214_CHARTS } from './song-expansion214-charts.js';" js/song-full-charts.js
+          grep -qF "Object.assign(FULL_CHARTS, EXPANSION214_CHARTS);" js/song-full-charts.js
+          grep -qF "import { EXPANSION214_DEFS } from '../song-expansion214-defs.js';" js/views/songs.js
+          ! grep -qiE "lyrics?|coins?|badges?|games?|localStorage|sessionStorage|indexedDB|setItem|removeItem" js/song-expansion214-defs.js js/song-expansion214-charts.js
+          node --check js/song-expansion214-defs.js
+          node --check js/song-expansion214-charts.js
+          node --check sw.js
+
+      - name: Check page data
+        run: |
+          node --input-type=module <<'JS'
+          import { SONGS } from './js/song-data.js';
+          import { FULL_CHARTS } from './js/song-full-charts.js';
+          import { CHORD_LIBRARY, CHORD_LIBRARY_STATS } from './js/chord-library.js';
+          import { artistKey } from './js/playlist.js';
+          import { songsUsingChord } from './js/chord-songs.js';
+          import { EXPANSION214_LANES, EXPANSION214_ACTS, EXPANSION214_DEFS, EXPANSION214_KEYS } from './js/song-expansion214-defs.js';
+          import { EXPANSION214_CHARTS } from './js/song-expansion214-charts.js';
+          const fail = (m) => { throw new Error(m); };
+          if (SONGS.length !== 21486 || Object.keys(FULL_CHARTS).length !== 21486 || new Set(SONGS.map((s) => artistKey(s.artist))).size !== 9083) fail('totals');
+          if (CHORD_LIBRARY.length !== 228 || CHORD_LIBRARY_STATS.shapes !== 831) fail('chords');
+          if (EXPANSION214_LANES.length !== 5 || EXPANSION214_ACTS.length !== 50 || EXPANSION214_DEFS.length !== 100 || Object.keys(EXPANSION214_CHARTS).length !== 100) fail('counts');
+          if (EXPANSION214_LANES.map((l) => l.code + '|' + l.name).join(';') !== 'OKI|Okinawan shima-uta and island pop;YUR|Yugoslav new wave;KOR|Korean folk and protest songs;JOV|Jovem Guarda and Brazilian 1960s rock;ROM|New Romantic') fail('lanes');
+          const chords = new Set(CHORD_LIBRARY.map((c) => c.name)), ids = new Set(), titles = new Set(), pairs = new Set(), bands = new Set();
+          const order = 'Intro|Verse 1|Pre-Chorus 1|Chorus 1|Verse 2|Pre-Chorus 2|Chorus 2|Bridge|Solo|Chorus 3|Outro';
+          for (const [id, title, artist, tuning, level, prog, easy, bpm, hard, learn, opt] of EXPANSION214_DEFS) {
+            if (tuning !== 'standard' || !prog || !easy || !hard || !learn || !opt || EXPANSION214_KEYS[id] !== opt.key) fail('def ' + id);
+            if (ids.has(id) || titles.has(title.toLowerCase()) || pairs.has(artist.toLowerCase() + '|' + title.toLowerCase())) fail('dup ' + id);
+            ids.add(id); titles.add(title.toLowerCase()); pairs.add(artist.toLowerCase() + '|' + title.toLowerCase()); bands.add(artistKey(artist));
+            const s = SONGS.find((x) => x.id === id), c = EXPANSION214_CHARTS[id];
+            if (!s || s.title !== title || s.artist !== artist || s.tuning?.name !== 'Standard' || s.fullSong !== true) fail('row ' + id);
+            if (!c || FULL_CHARTS[id] !== c || c.bpm !== bpm || c.sections.length !== 11 || c.sections.map((x) => x.name).join('|') !== order || !String(c.note).includes('Standard tuning')) fail('chart ' + id);
+            for (const sec of c.sections) for (const bar of sec.bars) for (const ch of bar) if (!chords.has(ch)) fail('chord ' + ch);
+            for (const ch of (prog + ' ' + easy).split(/[|\s]+/).filter(Boolean)) if (!chords.has(ch)) fail('prog ' + ch);
+          }
+          if (ids.size !== 100 || titles.size !== 100 || pairs.size !== 100 || bands.size !== 50) fail('unique');
+          if (songsUsingChord('Am', { knownList: ['C', 'D', 'Em', 'G', 'A'] }).total !== 5136 || songsUsingChord('C#maj9', { knownList: [] }).total !== 0) fail('feature 215');
+          console.log('PAGE_DATA_OK', SONGS.length, 9083, CHORD_LIBRARY.length, CHORD_LIBRARY_STATS.shapes, EXPANSION214_LANES.length, EXPANSION214_ACTS.length, EXPANSION214_DEFS.length, 636, 634, 150);
+          JS
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v510"
+          git push origin HEAD:main
