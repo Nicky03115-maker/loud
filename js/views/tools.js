@@ -2,6 +2,7 @@
 
 import { CHORD_LIBRARY, CHORD_LIBRARY_STATS, LIBRARY_ROOTS, LIBRARY_TYPES, libraryChord } from '../chord-library.js';
 import { createChordPanelModal } from '../chord-panel.js';
+import { bindGoesWith, goesWithMarkup, hydrateGoesWithSongs, resolveGoesWithChord, stopGoesWithPlayback } from '../chord-goes-with.js';
 import { chordDiagram } from '../diagrams.js';
 import { esc, topbar } from '../ui.js';
 import { icon } from '../icons.js';
@@ -921,8 +922,21 @@ function chordFilterButtonMarkup(attr, filter, activeId) {
   return `<button type="button" class="filter-btn v487-filter-btn${active ? ' is-active' : ''}" ${attr}="${esc(filter.id)}" aria-pressed="${active ? 'true' : 'false'}">${esc(filter.label)}</button>`;
 }
 
+function initialGoesWithChord() {
+  const focusId = chordFocusFromHash();
+  if (focusId) {
+    const focused = libraryChord(focusId)
+      || CHORD_LIBRARY.find((item) => item.id === focusId || item.name === focusId || item.name.toLowerCase() === focusId.toLowerCase())
+      || null;
+    if (focused) return focused;
+  }
+  return CHORD_LIBRARY[0] || null;
+}
+
 function chordsMarkup() {
   const lefty = store.getLeftHanded();
+  const openChord = initialGoesWithChord();
+  const goesWithHtml = openChord ? goesWithMarkup(openChord.name, { surface: 'page' }) : '';
   const typeButtons = TYPE_FILTERS.map((filter) => chordFilterButtonMarkup('data-chord-type-filter', filter, 'all')).join('');
   const rootButtons = ROOT_FILTERS.map((filter) => chordFilterButtonMarkup('data-chord-root-filter', filter, 'all')).join('');
   return `
@@ -1024,6 +1038,7 @@ function chordsMarkup() {
           <p class="lib-summary v487-summary" data-chord-summary aria-live="polite">Showing all ${CHORD_LIBRARY_STATS.names} chords · ${CHORD_LIBRARY_STATS.shapes} shapes</p>
         </div>
       </div>
+      <div class="chord-goes-with-slot" data-goes-with-slot>${goesWithHtml}</div>
       <div class="v487-chord-list" data-chord-groups data-chord-list data-chord-render-state="loading"></div>
     </section>`;
 }
@@ -1064,6 +1079,7 @@ function setupChordLibrary(view) {
   const handedCopy = panel.querySelector('[data-lib-handed-copy]');
   const handedStrings = panel.querySelector('[data-lib-handed-strings]');
   const nextChordSlot = panel.querySelector('[data-next-chord-slot]');
+  const goesWithSlot = panel.querySelector('[data-goes-with-slot]');
   const topSongSlot = panel.querySelector('[data-top-song-chords-slot]');
   const chordReviewSlot = panel.querySelector('[data-chord-review-slot]');
   const typeButtons = Array.from(panel.querySelectorAll('[data-chord-type-filter]'));
@@ -1074,6 +1090,7 @@ function setupChordLibrary(view) {
 
   const cleanupChordPrint = bindChordPrint(panel);
   const modal = createChordPanelModal(view, { looseFallback: true });
+  let openGoesWithChord = initialGoesWithChord();
   const state = { query: '', type: 'all', root: 'all' };
   let chordLibraryDisposed = false;
   let deferredStarted = false;
@@ -1132,6 +1149,26 @@ function setupChordLibrary(view) {
       .find((row) => row.dataset.chordId === chordId) || null;
   }
 
+  function setOpenGoesWithChord(chord) {
+    if (!chord || !goesWithSlot) return;
+    if (openGoesWithChord && openGoesWithChord.id === chord.id && goesWithSlot.querySelector('[data-goes-with]')) return;
+    openGoesWithChord = chord;
+    stopGoesWithPlayback('stopped');
+    goesWithSlot.innerHTML = goesWithMarkup(chord.name, { surface: 'page' });
+    hydrateGoesWithSongs(goesWithSlot);
+  }
+
+  const cleanupGoesWithPage = goesWithSlot
+    ? bindGoesWith(goesWithSlot, {
+        onOpenChord: (name, trigger) => {
+          const chord = resolveGoesWithChord(name);
+          if (!chord) return;
+          modal.openPanel(chord.name, trigger);
+          setOpenGoesWithChord(chord);
+        }
+      })
+    : () => {};
+
   function applyHashFocus() {
     if (focusAppliedId) return;
     const focusId = chordFocusFromHash();
@@ -1142,6 +1179,7 @@ function setupChordLibrary(view) {
     const row = chord ? findChordRow(chord.id) : null;
     if (!row) return;
     focusAppliedId = chord.id;
+    setOpenGoesWithChord(chord);
     holder.querySelectorAll('.is-focused').forEach((item) => item.classList.remove('is-focused'));
     row.classList.add('is-focused');
     row.scrollIntoView({ block: 'center' });
@@ -1300,7 +1338,10 @@ function setupChordLibrary(view) {
     const chord = libraryChord(row.dataset.chordId)
       || CHORD_LIBRARY.find((item) => item.name === row.dataset.chordName)
       || null;
-    if (chord) modal.openPanel(chord.name, row);
+    if (chord) {
+      setOpenGoesWithChord(chord);
+      modal.openPanel(chord.name, row);
+    }
   }
 
   function onRandom() {
@@ -1320,6 +1361,7 @@ function setupChordLibrary(view) {
     const chord = pool[Math.floor(Math.random() * pool.length)] || pool[0];
     if (!chord) return;
     lastRandomId = chord.id;
+    setOpenGoesWithChord(chord);
     if (randomNote) {
       randomNote.hidden = true;
       randomNote.textContent = '';
@@ -1417,6 +1459,8 @@ function setupChordLibrary(view) {
     cleanupChordHear();
     stopHearChord();
     stopSlowChord();
+    stopGoesWithPlayback('stopped');
+    cleanupGoesWithPage();
     modal.closePanel(false);
     search.removeEventListener('input', onSearch);
     search.removeEventListener('search', onSearch);

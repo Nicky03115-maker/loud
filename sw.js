@@ -146,7 +146,8 @@
 // v486 adds 100 new songs in song batch 200 (song expansion 202): South African kwaito, Zimbabwean sungura, Italian canzone napoletana, Argentine tango, and Brazilian choro.
 // v487 makes the Chords page library easier to browse: search, chord type and root filter rows, compact chord rows with easy-shape diagrams, and the existing shapes panel.
 // v488 adds 100 new songs in song batch 201 (song expansion 203): Tuvan throat singing and Siberian folk, Sámi joik and Nordic folk, Georgian polyphonic folk, Chilean cueca and tonada, and Paraguayan guarania and polka.
-const CACHE_VERSION = 'loud-shell-v488';
+// v489 adds Goes with to the chord library and chord shapes panel: three short progressions with tapped chord shapes, Play at the metronome tempo, and real song links.
+const CACHE_VERSION = 'loud-shell-v489';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -203,6 +204,7 @@ const APP_SHELL = [
   './js/back-to-top.js',
   './js/chord-library.js',
   './js/chord-panel.js',
+  './js/chord-goes-with.js',
   './js/chord-of-day.js',
   './js/small-hand.js',
   './js/chord-warmups.js',

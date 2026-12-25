@@ -5,6 +5,7 @@
 import { CHORD_LIBRARY } from './chord-library.js';
 import { chordDiagram } from './diagrams.js';
 import { bindChordHearControls, chordHearControlsMarkup, stopHearChord } from './chord-preview.js';
+import { bindGoesWith, goesWithMarkup, stopGoesWithPlayback } from './chord-goes-with.js';
 import { looseChordName } from './known-chords-filter.js';
 import { normalizeChordName } from './song-tools.js';
 import { store } from './store.js';
@@ -103,14 +104,21 @@ export function createChordPanelModal(view, options = {}) {
   let backdrop = null;
   let state = null;
   let cleanupHear = null;
+  let cleanupGoesWith = null;
   let restoreTrigger = null;
 
   function closePanel(restoreFocus = true) {
     if (!backdrop) return;
     stopHearChord();
+    stopGoesWithPlayback('stopped');
     if (cleanupHear) {
       const cleanup = cleanupHear;
       cleanupHear = null;
+      try { cleanup(); } catch { /* ignore cleanup errors */ }
+    }
+    if (cleanupGoesWith) {
+      const cleanup = cleanupGoesWith;
+      cleanupGoesWith = null;
       try { cleanup(); } catch { /* ignore cleanup errors */ }
     }
     document.removeEventListener('keydown', onDocKeyDown, true);
@@ -164,6 +172,7 @@ export function createChordPanelModal(view, options = {}) {
     if (!name) return;
     if (backdrop) closePanel(false);
     stopHearChord();
+    stopGoesWithPlayback('stopped');
     const chord = options.looseFallback
       ? resolveChordPanelChord(name)
       : (LIB_BY_NAME.get(name) || LIB_BY_NAME.get(normalizeChordName(name)) || null);
@@ -177,6 +186,7 @@ export function createChordPanelModal(view, options = {}) {
     const origName = trigger && trigger.dataset && trigger.dataset.origChord ? trigger.dataset.origChord : name;
     const easyInfo = song && getEasyInfo ? getEasyInfo(song, origName) : null;
     const content = chordPanelContent(name, chord, capo, Boolean(easyInfo && easyInfo.status === 'changed'));
+    const goesWithHtml = chord ? goesWithMarkup(chord.name, { surface: 'panel', capo }) : '';
     state = { name, chord, capo, diagrams: content.diagrams };
     restoreTrigger = trigger || null;
     const node = document.createElement('div');
@@ -191,7 +201,7 @@ export function createChordPanelModal(view, options = {}) {
         </div>
         <button type="button" class="chord-panel-close" data-chord-panel-close aria-label="Close chord shapes">Close</button>
       </header>
-      <div class="chord-panel-body" data-chord-panel-body>${content.html}</div>
+      <div class="chord-panel-body" data-chord-panel-body>${content.html}${goesWithHtml}</div>
     </section>`;
     document.body.appendChild(node);
     backdrop = node;
@@ -213,6 +223,12 @@ export function createChordPanelModal(view, options = {}) {
         return state.diagrams[index] || null;
       }
     });
+    cleanupGoesWith = chord
+      ? bindGoesWith(node, {
+          capo,
+          onOpenChord: (nextName, trigger) => { openPanel(nextName, trigger); }
+        })
+      : null;
     document.addEventListener('keydown', onDocKeyDown, true);
     window.addEventListener('loud:left-handed', onLeftHanded);
     window.addEventListener('storage', onStorage);
