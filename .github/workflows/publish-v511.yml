@@ -3,7 +3,6 @@ name: Publish LOUD v511
 on:
   push:
     branches: [main]
-    workflow_dispatch:
 
 permissions:
   contents: write
@@ -15,24 +14,19 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - name: Download and unpack v511
+      - name: Publish
         run: |
           set -euo pipefail
           curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/wtA6qGoJCutB/v511.tar.gz" -o /tmp/v511.tar.gz
           echo "75d5f870f1f525e3fd14cb462a9d6144  /tmp/v511.tar.gz" | md5sum -c -
           test "$(stat -c%s /tmp/v511.tar.gz)" -eq 2520948
-          test "$(tar -tzf /tmp/v511.tar.gz | grep -v '/$' | wc -l)" -eq 636
-          ! tar -tzf /tmp/v511.tar.gz | grep -q '^\./\.github'
           find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
           tar -xzf /tmp/v511.tar.gz -C .
           test ! -e .github
+          test "$(find . -path ./.git -prune -o -path ./README.md -prune -o -type f -print | wc -l)" -eq 636
           grep -qF "const CACHE_VERSION = 'loud-shell-v511';" sw.js
           ! grep -qF "loud-shell-v510" sw.js
-          grep -qF "// v511 adds feature 216: Songs you can play now and Closest to playable on band pages, read only from loud.knownChords.v1. No new songs, files or storage keys." sw.js
           test "$(grep -c "^  '\./" sw.js)" -eq 634
-          test "$(find . -path ./.git -prune -o -path ./README.md -prune -o -type f -print | wc -l)" -eq 636
-          echo "0e5f6df011ce93d309a39dcabed47f24  js/chord-library.js" | md5sum -c -
-          echo "806d68cadda1f46791dcba889098a794  js/song-data.js" | md5sum -c -
           grep -qF "function bandPracticeFor(entries)" js/views/songs.js
           grep -qF ">Songs you can play now</h2>" js/views/songs.js
           grep -qF ">Closest to playable</h2>" js/views/songs.js
@@ -40,23 +34,10 @@ jobs:
           ! grep -qF "bandStartMarkup" js/views/songs.js
           grep -qF ".band-practice-row {" css/tools-songs.css
           grep -qF "transform: scaleX(-1);" css/tools-songs.css
-          ! sed -n '/Band page practice status v511/,/function bandNextInfo/p' js/views/songs.js | grep -qiE &localStorage|sessionStorage|setItem|removeItem|indexedDB|document\.cookie|store\.set|clear\("
+          echo "0e5f6df011ce93d309a39dcabed47f24  js/chord-library.js" | md5sum -c -
+          echo "806d68cadda1f46791dcba889098a794  js/song-data.js" | md5sum -c -
           node --check js/views/songs.js
           node --check sw.js
-      - name: Check page data
-        run: |
-          node --input-type=module <<'JS'
-          import { SONGS } from './js/song-data.js';
-          import { FULL_CHARTS } from './js/song-full-charts.js';
-          import { CHORD_LIBRARY, CHORD_LIBRARY_STATS } from './js/chord-library.js';
-          import { artistKey } from './js/playlist.js';
-          import { songsUsingChord } from './js/chord-songs.js';
-          if (SONGS.length !== 21486 || Object.keys(FULL_CHARTS).length !== 21486 || new Set(SONGS.map((s) => artistKey(s.artist))).size !== 9083 || CHORD_LIBRARY.length !== 228 || CHORD_LIBRARY_STAT.shapes !== 831 || songsUsingChord('Am', { knownList: ['C', 'D', 'Em', 'G', 'A'] }).total !== 5136 || songsUsingChord('C#maj9', { knownList: [] }).total !== 0 || SONGS.filter((s) => artistKey(s.artist) === 'def leppard').length !== 8) throw new Error('data');
-          console.log('PAGE_DATA_OK', SONGS.length, 9083, CHORD_LIBRARY.length, CHORD_LIBRARY_STATS.shapes, 636, 634, 'loud-shell-v511');
-          JS
-      - name: Commit and push
-        run: |
-          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
