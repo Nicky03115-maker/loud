@@ -668,6 +668,13 @@ if (typeof window !== 'undefined') {
     stopHearChord();
   });
   window.addEventListener('hashchange', () => {
+    stopSlowChord();
     stopHearChord();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || document.visibilityState === 'hidden') {
+      stopSlowChord();
+      stopHearChord();
+    }
   });
 }

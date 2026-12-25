@@ -149,8 +149,8 @@
 // v489 adds Goes with to the chord library and chord shapes panel: three short progressions with tapped chord shapes, Play at the metronome tempo, and real song links.
 // v490 adds 100 new songs in song batch 202 (song expansion 204): Puerto Rican bomba and plena, Turkish fasil and Ottoman classical, Korean pansori and minyo, Bulgarian folk and women's choirs, and Javanese gamelan and Sundanese kacapi.
 // v491 adds Jump to a section on song pages: one row of section buttons in chart order, a current section that follows reading, horizontal scrolling on small screens and wrapping on wide screens.
-// v492 adds 100 new songs in song batch 203 (song expansion 205): Estonian runo-song and folk, Latvian dainas and folk, Lithuanian sutartines and folk, Welsh cerdd dant and folk song, and Irish sean-nos and tradition.
-const CACHE_VERSION = 'loud-shell-v492';
+// v493 adds feature 207: Chord of the day on the Home page and the Today page. No song or chord library data change.
+const CACHE_VERSION = 'loud-shell-v493';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -209,6 +209,7 @@ const APP_SHELL = [
   './js/chord-panel.js',
   './js/chord-goes-with.js',
   './js/chord-of-day.js',
+  './js/chord-of-day-card.js',
   './js/small-hand.js',
   './js/chord-warmups.js',
   './js/chord-listener.js',

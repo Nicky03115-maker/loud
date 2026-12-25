@@ -17,10 +17,9 @@ import { getComeBackSongs } from '../come-back.js';
 import { getAllSongNotes, SONG_STATUSES } from '../song-notes.js';
 import { SONGS } from '../song-data.js';
 import { CHORD_LIBRARY } from '../chord-library.js';
-import { chordTip, getChordOfDay, shapeLabel } from '../chord-of-day.js';
+import { getChordOfDay } from '../chord-of-day.js';
+import { bindChordOfDayCard, chordOfDayCardHTML } from '../chord-of-day-card.js';
 import { chartChordNames, chordKnownInList, chordNameForKnown, createKnownChordsMatcher, looseChordName, readActiveKnownChordList, readKnownChordList, readSavedKnownChordList } from '../known-chords-filter.js';
-import { chordDiagram } from '../diagrams.js';
-import { playChordShape, playChordSlowly, stopSlowChord } from '../chord-preview.js';
 import {
   getToday,
   setTodaySongCatalog,
@@ -773,30 +772,6 @@ function riffOfDayCardHTML(riff) {
     </div>`;
 }
 
-function chordOfDayCardHTML(cotd) {
-  if (!cotd || !cotd.chord || !cotd.shape) return '';
-  const { chord, shape, song } = cotd;
-  const known = chordKnownInList(chord, readKnownChordList());
-  const line = song
-    ? `Used in <a class="cotd-song-link" href="#/songs/${encodeURIComponent(song.id)}" data-cotd-song-link>${esc(song.title)}</a> by ${esc(song.artist)}.`
-    : esc(chordTip(shape));
-  return `
-    <div class="cotd-main">
-      <div class="cotd-copy">
-        <p class="eyebrow">Chord of the Day</p>
-        <h2 class="cotd-title" id="today-cotd-title" data-cotd-title>${esc(chord.name)}</h2>
-        <p class="cotd-meta" data-cotd-meta>${esc(chord.full)} · <b>${esc(shapeLabel(shape))}</b></p>
-        <div class="cotd-actions">
-          <button type="button" class="btn btn-secondary cotd-hear" data-cotd-hear aria-label="Hear ${esc(chord.name)} chord">${icon('play')} Hear it</button>
-          <button type="button" class="btn btn-secondary cotd-slow" data-cotd-slow aria-pressed="false" aria-label="Play ${esc(chord.name)} slowly, one note at a time from the lowest string to the highest">${icon('play')} <span data-slow-label>Play it slowly</span></button>
-          <button type="button" class="btn btn-secondary cotd-know${known ? ' is-known' : ''}" data-cotd-know data-cotd-known="${known ? 'true' : 'false'}" aria-pressed="${known ? 'true' : 'false'}" aria-label="${known ? `${esc(chord.name)} is in Chords I know. Tap to remove it.` : `I know this one: add ${esc(chord.name)} to Chords I know.`}">${known ? `${icon('check')} <span>Known</span>` : '<span>I know this one</span>'}</button>
-        </div>
-      </div>
-      <div class="cotd-diagram" data-cotd-diagram>${chordDiagram(shape.diagram)}</div>
-    </div>
-    <p class="cotd-line" data-cotd-line>${line}</p>`;
-}
-
 function songOfDayCardHTML(song, poolCount) {
   if (!song) return '';
   const meta = songOfDayMeta(song);
@@ -951,6 +926,8 @@ export function renderToday(view) {
       <p class="page-lede">Four small steps. Tap Done when you finish each one. No microphone needed.</p>
     </header>
 
+    ${chordOfDayCardHTML(cotd, { idPrefix: 'today-cotd', className: 'today-cotd-card' })}
+
     <section class="sheet today-practice-timer" aria-labelledby="today-timer-title" data-today-timer data-today-timer-state="idle">
       ${practiceTimerCardHTML(now)}
     </section>
@@ -1004,10 +981,6 @@ export function renderToday(view) {
     </div>
 
     ${todaySetlistCardHTML(setlistNextItems, 0)}
-
-    <section class="sheet today-cotd-card" aria-labelledby="today-cotd-title" data-cotd-card>
-      ${chordOfDayCardHTML(cotd)}
-    </section>
 
     <section class="sheet today-sotd-card" aria-labelledby="today-sotd-title" data-sotd-card>
       ${songOfDayCardHTML(sotd.song, sotd.pool.length)}
@@ -1318,89 +1291,7 @@ export function renderToday(view) {
   const logDoneBtn = logPanel ? logPanel.querySelector('[data-log-practice-done]') : null;
   const logCancelBtn = logPanel ? logPanel.querySelector('[data-log-practice-cancel]') : null;
   let logMinutes = 0;
-  const cotdCard = view.querySelector('[data-cotd-card]');
-  const cotdHear = cotdCard ? cotdCard.querySelector('[data-cotd-hear]') : null;
-  const cotdSlow = cotdCard ? cotdCard.querySelector('[data-cotd-slow]') : null;
-  function paintCotdSlow(playing) {
-    if (!cotdSlow || !cotd || !cotd.chord) return;
-    cotdSlow.classList.toggle('is-playing', playing);
-    cotdSlow.setAttribute('aria-pressed', playing ? 'true' : 'false');
-    cotdSlow.setAttribute('aria-label', playing
-      ? `Stop playing ${cotd.chord.name} slowly`
-      : `Play ${cotd.chord.name} slowly, one note at a time from the lowest string to the highest`);
-    const label = cotdSlow.querySelector('[data-slow-label]');
-    if (label) label.textContent = playing ? 'Stop' : 'Play it slowly';
-  }
-  function onCotdSlow() {
-    if (!cotd || !cotd.shape || !cotdSlow) return;
-    if (cotdSlow.classList.contains('is-playing')) {
-      stopSlowChord();
-      paintCotdSlow(false);
-      return;
-    }
-    const played = playChordSlowly(cotd.shape.diagram, {
-      onDone: () => paintCotdSlow(false)
-    });
-    paintCotdSlow(played);
-  }
-  if (cotdCard && cotdHear && cotd.shape) {
-    cotdHear.addEventListener('click', () => {
-      stopSlowChord();
-      const played = playChordShape(cotd.shape.diagram);
-      if (!played) {
-        showToast(store.getSoundOn()
-          ? 'This phone could not play the sound. Read the diagram instead.'
-          : 'Sound is off. Turn it on in Me to hear chords.');
-      }
-    });
-  }
-  if (cotdCard && cotdSlow && cotd.shape) {
-    cotdSlow.addEventListener('click', onCotdSlow);
-  }
-  const cotdKnow = cotdCard ? cotdCard.querySelector('[data-cotd-know]') : null;
-  function paintCotdKnow(known) {
-    if (!cotdKnow || !cotd || !cotd.chord) return;
-    const chord = cotd.chord;
-    cotdKnow.classList.toggle('is-known', known);
-    cotdKnow.classList.toggle('is-on', known);
-    cotdKnow.dataset.cotdKnown = known ? 'true' : 'false';
-    cotdKnow.setAttribute('aria-pressed', known ? 'true' : 'false');
-    cotdKnow.setAttribute('aria-label', known
-      ? `${chord.name} is in Chords I know. Tap to remove it.`
-      : `I know this one: add ${chord.name} to Chords I know.`);
-    cotdKnow.innerHTML = known ? `${icon('check')} <span>Known</span>` : '<span>I know this one</span>';
-  }
-  if (cotdCard && cotdKnow && cotd && cotd.chord) {
-    cotdKnow.addEventListener('click', () => {
-      const chord = cotd.chord;
-      let storedRaw = null;
-      try {
-        const raw = window.localStorage.getItem('loud.knownChords.v1');
-        if (raw !== null) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) storedRaw = parsed;
-          else if (parsed && Array.isArray(parsed.chords)) storedRaw = parsed.chords;
-        }
-      } catch {
-        storedRaw = null;
-      }
-      const stored = storedRaw === null
-        ? []
-        : storedRaw.filter((entry) => typeof entry === 'string' && entry.trim()).map((entry) => entry.trim());
-      const current = stored.length ? stored : readKnownChordList();
-      const known = chordKnownInList(chord, current);
-      const next = known
-        ? current.filter((entry) => !chordKnownInList(chord, [entry]))
-        : [...stored, chord.id];
-      const saved = store.setKnownChords(next);
-      paintCotdKnow(!known);
-      if (!saved) {
-        showToast('This browser did not let the app save that chord.', 'info');
-      } else {
-        showToast(known ? `${chord.name} removed from Chords I know.` : `${chord.name} added to Chords I know.`, 'ok');
-      }
-    });
-  }
+  const cleanupChordOfDay = bindChordOfDayCard(view, { cotd });
   const sotdCard = view.querySelector('[data-sotd-card]');
   if (sotdCard) {
     sotdCard.addEventListener('click', (event) => {
@@ -1891,8 +1782,7 @@ export function renderToday(view) {
     document.removeEventListener('visibilitychange', onTodayTimerVisibility);
     window.removeEventListener('focus', onTodayTimerVisible);
     window.removeEventListener('pageshow', onTodayTimerVisible);
-    stopSlowChord();
-    if (cotdSlow) cotdSlow.removeEventListener('click', onCotdSlow);
+    cleanupChordOfDay();
     window.removeEventListener('loud:known-chords', onPlayableKnownChange);
     window.removeEventListener('storage', onPlayableStorage);
     window.removeEventListener('storage', onTodayWeekStorage);

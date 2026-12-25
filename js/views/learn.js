@@ -13,6 +13,8 @@ import { hasLaneForLesson } from '../lane-lessons.js';
 import { getExtras, getPracticeIdea, recordLessonDone, recordManualPracticeDay, recordPracticeIdea } from '../extras.js';
 import { getToday, todayDoneCount, todayNextStep, TODAY_STEP_LABELS, TODAY_TOTAL } from '../today.js';
 import { bindLessonPrint, lessonPrintButtonMarkup } from '../lesson-print.js';
+import { getChordOfDay } from '../chord-of-day.js';
+import { bindChordOfDayCard, chordOfDayCardHTML } from '../chord-of-day-card.js';
 
 function pad(number) {
   return String(number).padStart(2, '0');
@@ -188,6 +190,7 @@ export function renderLearn(view) {
       : 'Play a step or a lane today.';
   const weekDots = extras.week.map((item) => `
     <span class="streak-day${item.done ? ' is-done' : ''}${item.today ? ' is-today' : ''}" title="${esc(item.label)}"></span>`).join('');
+  const cotd = getChordOfDay(new Date());
 
   const grades = [...new Set(LESSONS.map(gradeOf))].sort((a, b) => a - b);
   const gradeSummary = grades.map((grade) => ({ grade, ...gradeStats(grade) }));
@@ -241,6 +244,7 @@ export function renderLearn(view) {
 
   view.innerHTML = `
     ${topbar('Offline ready')}
+    ${chordOfDayCardHTML(cotd, { idPrefix: 'home-cotd', className: 'learn-cotd-card' })}
     <section class="sheet learn-search-card" aria-label="Search lessons" data-learn-search-card>
       <div class="song-search learn-search">
         <label class="song-search-label" for="lesson-search-input">Search lessons</label>
@@ -846,6 +850,8 @@ export function renderLearn(view) {
       showToast(result.saved ? 'Practice idea done! Saved on this phone.' : 'Practice idea done! This phone did not save it.', 'ok');
     });
   }
+
+  return bindChordOfDayCard(view, { cotd });
 }
 
 export function renderLesson(view, lesson) {
