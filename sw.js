@@ -170,7 +170,8 @@
 // v511 adds feature 216: Songs you can play now and Closest to playable on band pages, read only from loud.knownChords.v1. No new songs, files or storage keys.
 // v512 adds 100 new songs in song batch 213 (song expansion 215): Catalan rumba, Nigerian fuji, East German rock, Greek entekhno, and Brazilian brega.
 // v513 adds feature 217: Practice my hard spots at #/practice-hard-spots and #/learn/practice-hard-spots. It lists marked hard spots newest song first and walks them in memory, read only from loud.songNotes.v1. No new songs, storage keys, coins or badges.
-const CACHE_VERSION = 'loud-shell-v513';
+// v514 adds 100 new songs in song batch 214 (song expansion 216): Colombian bambuco, Russian bard song, German Liedermacher, Norwegian visesang, and Czech tramp and folk song.
+const CACHE_VERSION = 'loud-shell-v514';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -598,6 +599,8 @@ const APP_SHELL = [
   './js/song-expansion201-charts.js',
   './js/song-expansion202-defs.js',
   './js/song-expansion202-charts.js',
+  './js/song-expansion216-defs.js',
+  './js/song-expansion216-charts.js',
   './js/song-expansion215-defs.js',
   './js/song-expansion215-charts.js',
   './js/song-expansion214-defs.js',
