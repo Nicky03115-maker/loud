@@ -1,0 +1,55 @@
+name: Publish LOUD v515
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Publish
+        run: |
+          set -euo pipefail
+          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798225436.a86ea8e5e00f97f8/wuAwqcjXbLOA/v515.tar.gz" -o /tmp/v515.tar.gz
+          echo "2346d7930eae5e85a80738e7de9783a1  /tmp/v515.tar.gz" | md5sum -c -
+          test "$(stat -c%s /tmp/v515.tar.gz)" -eq 2353605
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/v515.tar.gz -C .
+          test ! -e .github
+          test "$(find . -path ./.git -prune -o -path ./README.md -prune -o -type f -print | wc -l)" -eq 641
+          grep -qF "const CACHE_VERSION = 'loud-shell-v515';" sw.js
+          ! grep -qF "loud-shell-v514" sw.js
+          ! grep -qF "loud-shell-v513" sw.js
+          test "$(grep -c "^  '\./" sw.js)" -eq 639
+          grep -qF "// v515 adds feature 218: one-press Check all six strings on the tuner at #/tools/tuner. It reuses the existing pitch tracker and in-tune leeway, keeps results in memory only, and stops the mic on Done, route change or hidden tab." sw.js
+          grep -qF "CHECK_RESULT_TEXT" js/tuner.js
+          grep -qF "const result = detectPitch(buffer, ctx.sampleRate, PITCH_OPTIONS);" js/tuner.js
+          grep -qF "tracker.update(result, now, store.getTunerOffset(target.number), store.getTunerInTuneRange())" js/tuner.js
+          grep -qF "data-tuner-check" js/views/tools.js
+          grep -qF "Check all six strings" js/views/tools.js
+          grep -qF "data-tuner-check-summary" js/views/tools.js
+          grep -qF ".tuner-check-panel" css/tuner.css
+          grep -qF "section === 'tuner'" js/app.js
+          echo "c74d2fc97fd9914d3e5494497316d81c  js/tuner.js" | md5sum -c -
+          echo "3524d29e567e3ae851cd12e34652a607  js/views/tools.js" | md5sum -c -
+          echo "cbe24a8711167121ea7b51f06620d0db  js/app.js" | md5sum -c -
+          echo "decdf2f0107a406f3ade65681df3ba  css/tuner.css" | md5sum -c -
+          echo "adc9cc0ac5bf8f907b1eab3316d6d9d6  sw.js" | md5sum -c -
+          echo "0e5f6df011ce93d309a39dcabed47f24  js/chord-library.js" | md5sum -c -
+          echo "806d68cadda1f46791dcba889098a794  js/song-data.js" | md5sum -c -
+          node --check js/tuner.js
+          node --check js/views/tools.js
+          node --check js/app.js
+          node --check sw.js
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v515"
+          git push origin HEAD:main
