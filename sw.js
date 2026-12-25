@@ -161,7 +161,8 @@
 // v502 adds 100 new songs in song batch 208 (song expansion 210): Champeta, Benga, Zouglou, Carimbó, and Xinyao.
 // v503 adds feature 212: a practice calendar month view on the Practice history page at #/practice-history, read only from loud.practiceLog.v1 and loud.songPractice.v1.
 // v504 adds 100 new songs in song batch 209 (song expansion 211): Dunedin sound and Flying Nun indie, Irish showbands and ceili dance, Miami bass, Son jarocho, and Hiplife and azonto.
-const CACHE_VERSION = 'loud-shell-v504';
+// v505 adds feature 213: chord progress, known filters and Next 5 to learn on the Chords page at #/tools/chords, read only from loud.knownChords.v1.
+const CACHE_VERSION = 'loud-shell-v505';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -217,6 +218,7 @@ const APP_SHELL = [
   './js/update-notice.js',
   './js/back-to-top.js',
   './js/chord-library.js',
+  './js/chord-progress.js',
   './js/chord-panel.js',
   './js/chord-goes-with.js',
   './js/chord-of-day.js',

@@ -5595,3 +5595,198 @@ html[data-theme="contrast"] .song-hard-spots-label {
     display: none !important;
   }
 }
+
+/* v505: chord progress, known filter and Next 5 to learn on the Chords page. */
+.chord-progress-panel {
+  box-sizing: border-box;
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card-2);
+}
+
+.chord-progress-line {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+
+.chord-progress-track {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.chord-progress-fill {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.chord-next-five {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.chord-next-five-title {
+  margin: 0;
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.chord-next-five-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chord-next-five-item {
+  display: flex;
+  min-width: 0;
+}
+
+.chord-next-five-btn {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  min-width: 44px;
+  min-height: 48px;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  appearance: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chord-next-five-btn:hover {
+  border-color: var(--orange);
+}
+
+.chord-next-five-btn:active {
+  transform: translateY(1px);
+}
+
+.chord-next-five-btn:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+.chord-next-five-name {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.chord-next-five-shapes {
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.chord-progress-done {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 12px;
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.chord-progress-filter {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.chord-progress-filter .song-field-label {
+  display: block;
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.chord-known-filter-row {
+  flex-wrap: wrap;
+  overflow: visible;
+  gap: 8px;
+  padding: 0;
+}
+
+.chord-progress-filter .chord-known-filter-btn {
+  padding: 8px 12px;
+}
+
+@media (max-width: 360px) {
+  .chord-progress-panel {
+    padding: 10px;
+  }
+
+  .chord-progress-line {
+    font-size: 18px;
+  }
+
+  .chord-known-filter-row {
+    gap: 6px;
+  }
+
+  .chord-progress-filter .chord-known-filter-btn {
+    flex: 0 0 auto;
+    min-width: 44px;
+    padding: 8px 6px;
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+
+  .chord-next-five-name {
+    font-size: 19px;
+  }
+}

@@ -20,6 +20,7 @@ import { chartChordNames, chordIdForKnown, chordKnownInList, knownChordSet, loos
 import { bindChordPrint, chordPrintButtonMarkup } from '../chord-print.js';
 import { isSmallHandChord } from '../small-hand.js';
 import { CHORD_WARMUPS } from '../chord-warmups.js';
+import { readSavedKnownChordIds, chordProgressState } from '../chord-progress.js';
 
 const TOOL_TABS = [
   { id: 'tuner', label: 'Tuner', icon: 'wave' },
@@ -64,6 +65,12 @@ const ROOT_FILTERS = [
   { id: 'A', label: 'A' },
   { id: 'Bb', label: 'Bb' },
   { id: 'B', label: 'B' }
+];
+
+const KNOWN_FILTERS = [
+  { id: 'all', label: 'All' },
+  { id: 'known', label: 'Known' },
+  { id: 'unknown', label: 'Not yet known' }
 ];
 
 const ROOT_TOKEN_ALIASES = {
@@ -922,6 +929,41 @@ function chordFilterButtonMarkup(attr, filter, activeId) {
   return `<button type="button" class="filter-btn v487-filter-btn${active ? ' is-active' : ''}" ${attr}="${esc(filter.id)}" aria-pressed="${active ? 'true' : 'false'}">${esc(filter.label)}</button>`;
 }
 
+function chordKnownFilterButtonMarkup(filter, activeId = 'all') {
+  const active = filter.id === activeId;
+  return `<button type="button" class="filter-btn v487-filter-btn chord-known-filter-btn${active ? ' is-active' : ''}" data-chord-known-filter="${esc(filter.id)}" aria-pressed="${active ? 'true' : 'false'}">${esc(filter.label)}</button>`;
+}
+
+function chordNextFiveStateMarkup(progress) {
+  if (!progress.next.length) {
+    return '<p class="chord-progress-done" data-chord-next-five-done>You know every chord.</p>';
+  }
+  const items = progress.next.map((chord) => {
+    const shapeCount = chord.shapes.length;
+    const shapeLabel = `${shapeCount} ${shapeCount === 1 ? 'shape' : 'shapes'}`;
+    return `<li class="chord-next-five-item"><button type="button" class="chord-next-five-btn" data-chord-next-five-item data-chord-next-five-id="${esc(chord.id)}" data-chord-next-five-name="${esc(chord.name)}" data-chord-next-five-shapes="${shapeCount}" aria-label="Open ${esc(chord.name)} shapes. ${esc(chord.full)}. ${esc(shapeLabel)}."><span class="chord-next-five-name">${esc(chord.name)}</span> <span class="chord-next-five-shapes">${esc(shapeLabel)}</span></button></li>`;
+  }).join('');
+  return `<div class="chord-next-five" data-chord-next-five data-chord-next-five-state="ready" role="group" aria-labelledby="chord-next-five-title">
+    <h3 class="chord-next-five-title" id="chord-next-five-title">Next 5 to learn</h3>
+    <ul class="chord-next-five-list" role="list">${items}</ul>
+  </div>`;
+}
+
+function chordProgressPanelMarkup(knownIds = readSavedKnownChordIds()) {
+  const progress = chordProgressState(knownIds);
+  const percentText = `${progress.percent.toFixed(2)}%`;
+  const knownButtons = KNOWN_FILTERS.map((filter) => chordKnownFilterButtonMarkup(filter, 'all')).join('');
+  return `<section class="chord-progress-panel" data-chord-progress-panel aria-label="Chord progress">
+    <p class="chord-progress-line" data-chord-progress-line aria-live="polite">${progress.knownCount} of ${progress.total} chords known</p>
+    <div class="chord-progress-track" data-chord-progress-track role="progressbar" aria-label="Chords known" aria-valuemin="0" aria-valuemax="${progress.total}" aria-valuenow="${progress.knownCount}" aria-valuetext="${progress.knownCount} of ${progress.total} chords known"><span class="chord-progress-fill" data-chord-progress-fill style="width: ${percentText}"></span></div>
+    <div data-chord-next-five-slot>${chordNextFiveStateMarkup(progress)}</div>
+    <div class="chord-progress-filter">
+      <span class="song-field-label" id="chord-known-label">Progress filter</span>
+      <div class="v487-filter-row chord-known-filter-row" role="group" aria-labelledby="chord-known-label" data-chord-known-filters>${knownButtons}</div>
+    </div>
+  </section>`;
+}
+
 function initialGoesWithChord() {
   const focusId = chordFocusFromHash();
   if (focusId) {
@@ -1010,6 +1052,7 @@ function chordsMarkup() {
         </div>
         ${chordPrintButtonMarkup()}
         <div class="v487-library-controls" data-chord-controls>
+          ${chordProgressPanelMarkup()}
           <div class="lib-search-row v487-search-row">
             <label class="song-field lib-search-field v487-search-field">
               <span class="song-field-label">Search</span>
@@ -1064,6 +1107,8 @@ function chordCountPhrase(chords, state) {
     const type = TYPE_FILTERS.find((item) => item.id === state.type);
     if (type) parts.push(type.noun || type.label.toLowerCase());
   }
+  if (state.known === 'known') parts.push('known');
+  else if (state.known === 'unknown') parts.push('not yet known');
   const label = parts.length ? ` ${parts.join(' ')}` : '';
   return `${count}${label} ${count === 1 ? 'chord' : 'chords'}`;
 }
@@ -1084,6 +1129,11 @@ function setupChordLibrary(view) {
   const chordReviewSlot = panel.querySelector('[data-chord-review-slot]');
   const typeButtons = Array.from(panel.querySelectorAll('[data-chord-type-filter]'));
   const rootButtons = Array.from(panel.querySelectorAll('[data-chord-root-filter]'));
+  const knownButtons = Array.from(panel.querySelectorAll('[data-chord-known-filter]'));
+  const progressLine = panel.querySelector('[data-chord-progress-line]');
+  const progressTrack = panel.querySelector('[data-chord-progress-track]');
+  const progressFill = panel.querySelector('[data-chord-progress-fill]');
+  const nextFiveSlot = panel.querySelector('[data-chord-next-five-slot]');
   const randomBtn = panel.querySelector('[data-chord-random]');
   const randomNote = panel.querySelector('[data-chord-random-note]');
   if (!holder || !summary || !countEl || !search || !leftyInput) return () => {};
@@ -1091,7 +1141,7 @@ function setupChordLibrary(view) {
   const cleanupChordPrint = bindChordPrint(panel);
   const modal = createChordPanelModal(view, { looseFallback: true });
   let openGoesWithChord = initialGoesWithChord();
-  const state = { query: '', type: 'all', root: 'all' };
+  const state = { query: '', type: 'all', root: 'all', known: 'all' };
   let chordLibraryDisposed = false;
   let deferredStarted = false;
   let pendingUnlockSignature = null;
@@ -1127,13 +1177,20 @@ function setupChordLibrary(view) {
       button.classList.toggle('is-active', active);
       button.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
+    knownButtons.forEach((button) => {
+      const active = button.dataset.chordKnownFilter === state.known;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
   }
 
-  function currentMatches() {
+  function currentMatches(knownSet = new Set(readSavedKnownChordIds())) {
     const tokens = searchTokens(state.query);
     const matches = CHORD_LIBRARY.filter((chord) => {
       if (state.type !== 'all' && chord.type !== state.type) return false;
       if (state.root !== 'all' && chord.root !== state.root) return false;
+      if (state.known === 'known' && !knownSet.has(chord.id)) return false;
+      if (state.known === 'unknown' && knownSet.has(chord.id)) return false;
       return tokens.length === 0 || chordMatchesQuery(chord, tokens);
     });
     if (!tokens.length) return matches;
@@ -1193,9 +1250,12 @@ function setupChordLibrary(view) {
       randomNote.hidden = true;
       randomNote.textContent = '';
     }
-    const chords = currentMatches();
+    const savedKnownIds = readSavedKnownChordIds();
+    const progress = chordProgressState(savedKnownIds);
+    renderChordProgress(progress);
+    const chords = currentMatches(progress.knownSet);
     const shapes = chordShapeCount(chords);
-    const hasFilter = Boolean(state.query.trim()) || state.type !== 'all' || state.root !== 'all';
+    const hasFilter = Boolean(state.query.trim()) || state.type !== 'all' || state.root !== 'all' || state.known !== 'all';
     if (countEl) countEl.textContent = chordCountPhrase(chords, state);
     if (summary) {
       summary.textContent = hasFilter
@@ -1203,7 +1263,7 @@ function setupChordLibrary(view) {
         : `Showing all ${CHORD_LIBRARY_STATS.names} chords · ${CHORD_LIBRARY_STATS.shapes} shapes`;
     }
     if (!chords.length) {
-      holder.innerHTML = '<p class="v487-empty-line" data-chord-empty="none" data-chord-empty-line role="status">No chords match these filters. Try a different search, type or root.</p>';
+      holder.innerHTML = '<p class="v487-empty-line" data-chord-empty="none" data-chord-empty-line role="status">No chords match these filters. Try a different search, type, root or progress filter.</p>';
       holder.dataset.chordCount = '0';
       holder.dataset.chordRenderState = 'ready';
       return;
@@ -1215,6 +1275,18 @@ function setupChordLibrary(view) {
       const row = findChordRow(focusAppliedId);
       if (row) row.classList.add('is-focused');
     }
+  }
+
+  function renderChordProgress(progress) {
+    const value = progress || chordProgressState(readSavedKnownChordIds());
+    if (progressLine) progressLine.textContent = `${value.knownCount} of ${value.total} chords known`;
+    if (progressFill) progressFill.style.width = `${value.percent.toFixed(2)}%`;
+    if (progressTrack) {
+      progressTrack.setAttribute('aria-valuenow', String(value.knownCount));
+      progressTrack.setAttribute('aria-valuemax', String(value.total));
+      progressTrack.setAttribute('aria-valuetext', `${value.knownCount} of ${value.total} chords known`);
+    }
+    if (nextFiveSlot) nextFiveSlot.innerHTML = chordNextFiveStateMarkup(value);
   }
 
   function renderNextChord(result = chordUnlockApi ? chordUnlockApi.getChordUnlocks(readActiveKnownChordList()) : null) {
@@ -1317,6 +1389,29 @@ function setupChordLibrary(view) {
     if (!ROOT_FILTERS.some((filter) => filter.id === id)) return;
     state.root = id;
     render();
+  }
+
+  function onKnownFilterClick(event) {
+    const button = event.currentTarget;
+    const id = button && button.dataset ? button.dataset.chordKnownFilter : '';
+    if (!KNOWN_FILTERS.some((filter) => filter.id === id)) return;
+    state.known = id;
+    render();
+  }
+
+  function onNextFiveClick(event) {
+    const target = event.target;
+    if (!target || typeof target.closest !== 'function') return;
+    const button = target.closest('[data-chord-next-five-item]');
+    if (!button || !nextFiveSlot || !nextFiveSlot.contains(button)) return;
+    event.preventDefault();
+    const chord = libraryChord(button.dataset.chordNextFiveId || '')
+      || CHORD_LIBRARY.find((item) => item.name === button.dataset.chordNextFiveName)
+      || null;
+    if (chord) {
+      setOpenGoesWithChord(chord);
+      modal.openPanel(chord.name, button);
+    }
   }
 
   function onLefty() {
@@ -1438,6 +1533,8 @@ function setupChordLibrary(view) {
   search.addEventListener('search', onSearch);
   typeButtons.forEach((button) => button.addEventListener('click', onTypeClick));
   rootButtons.forEach((button) => button.addEventListener('click', onRootClick));
+  knownButtons.forEach((button) => button.addEventListener('click', onKnownFilterClick));
+  if (nextFiveSlot) nextFiveSlot.addEventListener('click', onNextFiveClick);
   leftyInput.addEventListener('change', onLefty);
   if (randomBtn) randomBtn.addEventListener('click', onRandom);
   holder.addEventListener('click', onRowsClick);
@@ -1466,6 +1563,8 @@ function setupChordLibrary(view) {
     search.removeEventListener('search', onSearch);
     typeButtons.forEach((button) => button.removeEventListener('click', onTypeClick));
     rootButtons.forEach((button) => button.removeEventListener('click', onRootClick));
+    knownButtons.forEach((button) => button.removeEventListener('click', onKnownFilterClick));
+    if (nextFiveSlot) nextFiveSlot.removeEventListener('click', onNextFiveClick);
     leftyInput.removeEventListener('change', onLefty);
     if (randomBtn) randomBtn.removeEventListener('click', onRandom);
     holder.removeEventListener('click', onRowsClick);
