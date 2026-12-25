@@ -152,7 +152,8 @@
 // v493 adds feature 207: Chord of the day on the Home page and the Today page. No song or chord library data change.
 // v494 adds 100 new songs in song batch 204 (song expansion 206): Mongolian urtyn duu and morin khuur folk, Corsican polyphony and paghjella, Sardinian cantu a tenore and launeddas, Basque trikitixa and txalaparta folk, and Maltese għana and folk song.
 // v495 adds feature 208: What to practice next on the Home page and the Today page. No song or chord library data change.
-const CACHE_VERSION = 'loud-shell-v495';
+// v496 adds 100 new songs in song batch 205 (song expansion 207): Vaporwave and mallsoft, Midwest emo and tap guitar, Shoegaze and dream pop, Phonk and drift phonk, and Zydeco and Cajun dance hall.
+const CACHE_VERSION = 'loud-shell-v496';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -578,6 +579,8 @@ const APP_SHELL = [
   './js/song-expansion201-charts.js',
   './js/song-expansion202-defs.js',
   './js/song-expansion202-charts.js',
+  './js/song-expansion207-defs.js',
+  './js/song-expansion207-charts.js',
   './js/song-expansion206-defs.js',
   './js/song-expansion206-charts.js',
   './js/song-expansion205-defs.js',
