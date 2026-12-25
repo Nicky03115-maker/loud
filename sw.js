@@ -149,7 +149,8 @@
 // v489 adds Goes with to the chord library and chord shapes panel: three short progressions with tapped chord shapes, Play at the metronome tempo, and real song links.
 // v490 adds 100 new songs in song batch 202 (song expansion 204): Puerto Rican bomba and plena, Turkish fasil and Ottoman classical, Korean pansori and minyo, Bulgarian folk and women's choirs, and Javanese gamelan and Sundanese kacapi.
 // v491 adds Jump to a section on song pages: one row of section buttons in chart order, a current section that follows reading, horizontal scrolling on small screens and wrapping on wide screens.
-const CACHE_VERSION = 'loud-shell-v491';
+// v492 adds 100 new songs in song batch 203 (song expansion 205): Estonian runo-song and folk, Latvian dainas and folk, Lithuanian sutartines and folk, Welsh cerdd dant and folk song, and Irish sean-nos and tradition.
+const CACHE_VERSION = 'loud-shell-v492';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -573,6 +574,8 @@ const APP_SHELL = [
   './js/song-expansion201-charts.js',
   './js/song-expansion202-defs.js',
   './js/song-expansion202-charts.js',
+  './js/song-expansion205-defs.js',
+  './js/song-expansion205-charts.js',
   './js/song-expansion204-defs.js',
   './js/song-expansion204-charts.js',
   './js/song-expansion203-defs.js',
