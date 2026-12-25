@@ -164,6 +164,7 @@ function parseRoute() {
   }
   if (section === 'fretboard') return { name: 'fretboard', tab: 'tools' };
   if (section === 'scales' || (section === 'learn' && parts[1] === 'scales')) return { name: 'scales', tab: 'learn' };
+  if (section === 'tuner') return { name: 'tools', tool: 'tuner', tab: 'tools' };
   if (section === 'tools') return { name: 'tools', tool: parts[1] || 'tuner', tab: 'tools' };
   if (section === 'bands' || section === 'band') {
     if (parts[1]) return { name: 'band', id: parts[1], tab: 'songs' };

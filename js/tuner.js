@@ -13,6 +13,18 @@ import { primeAudio } from './mic.js';
 const PITCH_OPTIONS = { minFreq: 50, maxFreq: 1200 };
 const DETECT_EVERY_MS = 80;
 const TUNE_HOLD_MS = 1500;
+const CHECK_HOLD_MS = 1500;
+const CHECK_NO_READING_MS = 5000;
+const CHECK_MAX_MS = 12000;
+const CHECK_LITTLE_CENTS = 25;
+const CHECK_RESULT_TEXT = {
+  'in-tune': 'In tune',
+  'little-flat': 'A little flat',
+  'little-sharp': 'A little sharp',
+  'lot-flat': 'A lot flat',
+  'lot-sharp': 'A lot sharp',
+  none: 'No reading'
+};
 const FREEZE_MS = 3000;
 const WRONG_HINT_MS = 2200;
 const LOW_E_HELP = 'Low E is deep. Pluck nearer the bridge and hold the phone close to the body.';
@@ -93,6 +105,79 @@ function esc(value) {
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
+}
+
+function checkStringName(item) {
+  if (item.number === 1) return `High ${item.name}`;
+  if (item.number === 6) return `Low ${item.name}`;
+  return item.name;
+}
+
+function checkStringSay(item) {
+  if (item.number === 1) return `high ${item.name}`;
+  if (item.number === 6) return `low ${item.name}`;
+  return item.name;
+}
+
+function centsWord(value) {
+  return Math.abs(Math.round(value)) === 1 ? 'cent' : 'cents';
+}
+
+function formatCheckCents(value) {
+  const rounded = Math.round(value);
+  if (rounded === 0) return '0 cents';
+  return `${Math.abs(rounded)} ${centsWord(rounded)} ${rounded < 0 ? 'flat' : 'sharp'}`;
+}
+
+function checkResultKind(snap, cents) {
+  if (snap.inTune || cents === 0) return 'in-tune';
+  if (cents < 0) return Math.abs(cents) <= CHECK_LITTLE_CENTS ? 'little-flat' : 'lot-flat';
+  return Math.abs(cents) <= CHECK_LITTLE_CENTS ? 'little-sharp' : 'lot-sharp';
+}
+
+function checkSentence(result) {
+  const subject = `Your ${checkStringSay(result)} string`;
+  if (result.kind === 'none') return `${subject} had no clear reading. Pluck it and check again.`;
+  if (result.kind === 'in-tune') return `${subject} is in tune.`;
+  const amount = result.kind.startsWith('little-') ? 'a little' : 'a lot';
+  const cents = Math.abs(result.cents);
+  const direction = result.cents < 0 ? 'up' : 'down';
+  const side = result.cents < 0 ? 'flat' : 'sharp';
+  return `${subject} is ${cents} ${centsWord(cents)} ${side}. Tune it ${direction} ${amount}.`;
+}
+
+function joinCheckNames(results) {
+  const names = results.slice().sort((a, b) => b.number - a.number).map((item) => checkStringSay(item));
+  if (names.length <= 1) return names.join('');
+  if (names.length === 2) return `${names[0]} and ${names[1]}`;
+  return `${names.slice(0, -1).join(', ')}, and ${names[names.length - 1]}`;
+}
+
+function checkSummary(results) {
+  const inTune = results.filter((item) => item.kind === 'in-tune');
+  const ups = results.filter((item) => item.kind === 'little-flat' || item.kind === 'lot-flat');
+  const downs = results.filter((item) => item.kind === 'little-sharp' || item.kind === 'lot-sharp');
+  const none = results.filter((item) => item.kind === 'none');
+  if (inTune.length === results.length) return `All ${results.length} strings are in tune. Nothing to tune.`;
+  const parts = [`${inTune.length} ${inTune.length === 1 ? 'string' : 'strings'} in tune.`];
+  if (ups.length) parts.push(`Tune up your ${joinCheckNames(ups)}.`);
+  if (downs.length) parts.push(`Tune down your ${joinCheckNames(downs)}.`);
+  if (none.length) parts.push(`No reading for your ${joinCheckNames(none)}.`);
+  return parts.join(' ');
+}
+
+function checkRowMarkup(result) {
+  const resultText = CHECK_RESULT_TEXT[result.kind] || 'No reading';
+  const centsText = result.kind === 'none' ? '—' : formatCheckCents(result.cents);
+  return `
+    <li class="tuner-check-row" data-tuner-check-row="${result.number}" data-check-result="${result.kind}">
+      <div class="tuner-check-row-main">
+        <span class="tuner-check-row-name"><strong>${esc(checkStringName(result))}</strong><small>String ${result.number}</small></span>
+        <span class="tuner-check-row-result">${resultText}</span>
+        <span class="tuner-check-row-cents">${centsText}</span>
+      </div>
+      <p class="tuner-check-row-say">${esc(checkSentence(result))}</p>
+    </li>`;
 }
 
 function buildGuide(tuning) {
@@ -342,7 +427,22 @@ export function createTuner(root) {
     tuningSelect: scope.querySelector('[data-tuning-select]'),
     tuningDesc: scope.querySelector('[data-tuning-desc]'),
     tuningNotes: scope.querySelector('[data-tuning-notes]'),
-    jumps: scope.querySelector('[data-tuner-jumps]')
+    jumps: scope.querySelector('[data-tuner-jumps]'),
+    check: root.querySelector('[data-tuner-check]'),
+    checkPanel: root.querySelector('[data-tuner-check-panel]'),
+    checkLive: root.querySelector('[data-tuner-check-live]'),
+    checkReport: root.querySelector('[data-tuner-check-report]'),
+    checkStep: root.querySelector('[data-tuner-check-step]'),
+    checkProgress: root.querySelector('[data-tuner-check-progress]'),
+    checkTitle: root.querySelector('[data-tuner-check-title]'),
+    checkAsk: root.querySelector('[data-tuner-check-ask]'),
+    checkStatus: root.querySelector('[data-tuner-check-status]'),
+    checkDetail: root.querySelector('[data-tuner-check-detail]'),
+    checkSummary: root.querySelector('[data-tuner-check-summary]'),
+    checkRows: root.querySelector('[data-tuner-check-rows]'),
+    checkSkip: root.querySelector('[data-tuner-check-skip]'),
+    checkAgain: root.querySelector('[data-tuner-check-again]'),
+    checkDone: root.querySelector('[data-tuner-check-done]')
   };
 
   function guideFor(number) {
@@ -375,6 +475,20 @@ export function createTuner(root) {
   let wrongKey = '';
   let wrongAt = 0;
   let wrongDismissedKey = '';
+
+  // Feature 218: in-memory only check. Results are never saved.
+  const check = {
+    active: false,
+    phase: 'idle', // idle | starting | listening | report
+    index: 0,
+    results: [],
+    listenSince: 0,
+    holdSince: 0,
+    holdCents: 0,
+    wrongKey: '',
+    statusKey: '',
+    prevTarget: 1
+  };
 
   function currentTarget() {
     return guideFor(targetNumber);
@@ -461,10 +575,11 @@ export function createTuner(root) {
 
   function paintHeadstock(force = false) {
     if (!el.headstock) return;
-    const lit = autoMode ? autoHighlight : targetNumber;
+    const lit = check.active ? targetNumber : autoMode ? autoHighlight : targetNumber;
     const key = [
       leftHanded ? 'L' : 'R',
       autoMode ? 'A' : 'G',
+      check.active ? 'C' : 'N',
       tuning.id,
       lit,
       turnHint,
@@ -473,9 +588,11 @@ export function createTuner(root) {
     if (!force && key === lastHeadstockKey) return;
     lastHeadstockKey = key;
 
-    const status = autoMode
-      ? 'Auto mode.'
-      : lit ? `Now tuning string ${targetNumber}.` : 'Listening for any string.';
+    const status = check.active
+      ? `Checking string ${targetNumber}.`
+      : autoMode
+        ? 'Auto mode.'
+        : lit ? `Now tuning string ${targetNumber}.` : 'Listening for any string.';
     let turnText = '';
     if (lit && turnHint === 'ready') turnText = 'Turn the peg for the glowing string slowly to tune.';
     if (lit && turnHint === 'up') turnText = 'Turn the peg for the glowing string up to tune.';
@@ -909,6 +1026,7 @@ export function createTuner(root) {
   function onJumpClick(event) {
     const button = event.target.closest('[data-string-jump]');
     if (!button) return;
+    if (check.active) endCheck();
     jumpTo(Number(button.dataset.stringJump));
   }
 
@@ -951,6 +1069,7 @@ export function createTuner(root) {
   }
 
   function onAutoClick() {
+    if (check.active) endCheck();
     setAutoMode(!autoMode);
   }
 
@@ -1018,14 +1137,15 @@ export function createTuner(root) {
   function loop(now) {
     if (!running) return;
     raf = window.requestAnimationFrame(loop);
-    if (phase === 'complete' || phase === 'done' || phase === 'freeze') return;
+    if (!check.active && (phase === 'complete' || phase === 'done' || phase === 'freeze')) return;
     if (now - lastDetect < DETECT_EVERY_MS) return;
     lastDetect = now;
     if (!analyser || !ctx || !buffer) return;
 
     analyser.getFloatTimeDomainData(buffer);
     const result = detectPitch(buffer, ctx.sampleRate, PITCH_OPTIONS);
-    if (autoMode) loopAuto(result, now);
+    if (check.active) loopCheck(result, now);
+    else if (autoMode) loopAuto(result, now);
     else loopGuided(result, now);
   }
 
@@ -1051,7 +1171,359 @@ export function createTuner(root) {
     buffer = null;
   }
 
+  function hideCheckPanel() {
+    if (el.checkPanel) {
+      el.checkPanel.hidden = true;
+      el.checkPanel.dataset.state = 'closed';
+      el.checkPanel.dataset.tone = 'off';
+    }
+    if (el.check) {
+      el.check.classList.remove('is-active');
+      el.check.setAttribute('aria-pressed', 'false');
+      el.check.disabled = false;
+    }
+  }
+
+  function setCheckStatus(text, detail, tone, key) {
+    const nextKey = key || `${tone}|${text}|${detail}`;
+    if (check.statusKey === nextKey
+      && el.checkStatus && el.checkStatus.textContent === text
+      && el.checkDetail && el.checkDetail.textContent === detail) return;
+    check.statusKey = nextKey;
+    if (el.checkStatus) {
+      el.checkStatus.textContent = text;
+      el.checkStatus.dataset.tone = tone;
+    }
+    if (el.checkDetail) el.checkDetail.textContent = detail;
+    if (el.checkPanel) el.checkPanel.dataset.tone = tone;
+  }
+
+  function showCheckPrompt() {
+    const target = GUIDE[check.index] || GUIDE[0];
+    if (!target) return;
+    if (el.checkPanel) {
+      el.checkPanel.hidden = false;
+      el.checkPanel.dataset.state = 'listening';
+      el.checkPanel.dataset.tone = 'listening';
+    }
+    if (el.checkLive) el.checkLive.hidden = false;
+    if (el.checkReport) el.checkReport.hidden = true;
+    if (el.checkSkip) el.checkSkip.hidden = false;
+    if (el.checkAgain) el.checkAgain.hidden = true;
+    if (el.checkDone) el.checkDone.hidden = false;
+    if (el.checkStep) el.checkStep.textContent = `String ${target.number} of 6`;
+    if (el.checkProgress) el.checkProgress.textContent = `${check.results.length} of 6 checked`;
+    if (el.checkTitle) el.checkTitle.textContent = checkStringName(target);
+    if (el.checkAsk) el.checkAsk.textContent = `Play your ${checkStringSay(target)} string.`;
+    setCheckStatus('Listening...', 'Pluck the string and let it ring. Hold the note for a moment.', 'listening', `listen-${target.number}`);
+  }
+
+  function beginCheckSession() {
+    check.active = true;
+    check.phase = 'listening';
+    check.index = 0;
+    check.results = [];
+    check.holdSince = 0;
+    check.holdCents = 0;
+    check.wrongKey = '';
+    check.statusKey = '';
+    check.listenSince = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now();
+    if (el.check) {
+      el.check.classList.add('is-active');
+      el.check.setAttribute('aria-pressed', 'true');
+      el.check.disabled = false;
+    }
+    if (el.main) el.main.hidden = false;
+    if (el.complete) el.complete.hidden = true;
+    if (el.checkRows) el.checkRows.innerHTML = '';
+    if (el.checkSummary) el.checkSummary.textContent = '';
+    targetNumber = GUIDE[0].number;
+    tracker.setTarget(targetNumber);
+    tracker.reset();
+    autoTracker.reset();
+    setTurnHint('ready');
+    showCheckPrompt();
+    paintHeadstock(true);
+    paintJumps();
+  }
+
+  async function openAudioStream() {
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtor) throw new Error('no-audio');
+    const sessionCtx = new AudioCtor();
+    ctx = sessionCtx;
+    sessionCtx.resume().catch(() => {});
+    const sessionStream = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        echoCancellation: false,
+        noiseSuppression: false,
+        autoGainControl: false
+      },
+      video: false
+    });
+    if (ctx !== sessionCtx) {
+      // The user left or switched while the permission box was open.
+      sessionStream.getTracks().forEach((track) => track.stop());
+      return false;
+    }
+    stream = sessionStream;
+    await sessionCtx.resume().catch(() => {});
+    source = sessionCtx.createMediaStreamSource(stream);
+    analyser = sessionCtx.createAnalyser();
+    analyser.fftSize = 4096;
+    analyser.smoothingTimeConstant = 0;
+    source.connect(analyser);
+    buffer = new Float32Array(analyser.fftSize);
+    return true;
+  }
+
+  function audioErrorMessage(error) {
+    const name = error && error.name ? error.name : '';
+    if (name === 'NotAllowedError' || name === 'SecurityError') return 'The microphone is blocked. Allow it for this page in Safari, then try again.';
+    if (name === 'NotFoundError' || name === 'DevicesNotFoundError') return 'No microphone was found on this phone.';
+    if (error && error.message === 'no-audio') return 'This browser cannot play audio. Open the app in Safari and try again.';
+    return 'The tuner could not open the microphone. Try again.';
+  }
+
+  function finishCheckString(snap) {
+    if (!check.active || check.phase !== 'listening') return;
+    const target = GUIDE[check.index];
+    if (!target) return;
+    let result;
+    if (snap) {
+      const cents = Math.round(snap.cents);
+      result = { number: target.number, name: target.name, kind: checkResultKind(snap, cents), cents };
+    } else {
+      result = { number: target.number, name: target.name, kind: 'none', cents: null };
+    }
+    check.results[check.index] = result;
+    check.holdSince = 0;
+    check.holdCents = 0;
+    check.wrongKey = '';
+    check.index += 1;
+    if (check.index >= GUIDE.length) {
+      showCheckReport();
+      return;
+    }
+    targetNumber = GUIDE[check.index].number;
+    tracker.setTarget(targetNumber);
+    tracker.reset();
+    autoTracker.reset();
+    setTurnHint('ready');
+    check.listenSince = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now();
+    check.statusKey = '';
+    showCheckPrompt();
+    paintHeadstock(true);
+    paintJumps();
+  }
+
+  function loopCheck(result, now) {
+    if (!check.active || check.phase !== 'listening') return;
+    const target = GUIDE[check.index];
+    if (!target) return;
+    const snap = tracker.update(result, now, store.getTunerOffset(target.number), store.getTunerInTuneRange());
+    const elapsed = now - check.listenSince;
+    if (snap.wrong) {
+      check.holdSince = 0;
+      check.holdCents = 0;
+      if (elapsed >= CHECK_NO_READING_MS) {
+        finishCheckString(null);
+        return;
+      }
+      const wrongNumber = snap.wrong.number ?? snap.wrong.string;
+      const wrongItem = guideFor(wrongNumber);
+      setCheckStatus(
+        `That sounds like your ${checkStringSay(wrongItem)} string.`,
+        `Play your ${checkStringSay(target)} string.`,
+        'wrong',
+        `wrong-${wrongNumber}-${target.number}`
+      );
+      if (setTurnHint('ready')) paintHeadstock();
+      return;
+    }
+    if (!snap.locked) {
+      check.holdSince = 0;
+      check.holdCents = 0;
+      if (elapsed >= CHECK_NO_READING_MS) {
+        finishCheckString(null);
+        return;
+      }
+      setCheckStatus('Listening...', 'Pluck the string and let it ring. Hold the note for a moment.', 'listening', `listen-${target.number}`);
+      if (setTurnHint('ready')) paintHeadstock();
+      return;
+    }
+    if (elapsed >= CHECK_MAX_MS) {
+      finishCheckString(null);
+      return;
+    }
+    const cents = Math.round(snap.cents);
+    const centsText = formatCheckCents(cents);
+    const nextHint = snap.inTune ? 'hold' : cents < 0 ? 'up' : 'down';
+    if (setTurnHint(nextHint)) paintHeadstock();
+    if (!check.holdSince || Math.abs(cents - check.holdCents) > 12) check.holdSince = now;
+    check.holdCents = cents;
+    const tone = snap.inTune ? 'in-tune' : cents < 0 ? 'flat' : 'sharp';
+    const statusText = snap.inTune ? 'In tune. Hold steady.' : `${centsText}. Hold steady.`;
+    setCheckStatus(statusText, 'Hold the note for a moment.', tone, `read-${target.number}-${tone}-${cents}`);
+    if (now - check.holdSince >= CHECK_HOLD_MS) finishCheckString(snap);
+  }
+
+  function showCheckReport() {
+    check.phase = 'report';
+    check.holdSince = 0;
+    releaseAudio();
+    starting = false;
+    el.toggle.disabled = false;
+    el.toggle.textContent = 'Start tuner';
+    el.toggle.classList.remove('is-listening');
+    if (el.check) {
+      el.check.disabled = false;
+      el.check.classList.add('is-active');
+      el.check.setAttribute('aria-pressed', 'true');
+    }
+    setChip('off', 'MIC OFF');
+    setTurnHint('ready');
+    if (el.checkPanel) {
+      el.checkPanel.hidden = false;
+      el.checkPanel.dataset.state = 'report';
+      el.checkPanel.dataset.tone = 'report';
+    }
+    if (el.checkLive) el.checkLive.hidden = true;
+    if (el.checkReport) el.checkReport.hidden = false;
+    if (el.checkSkip) el.checkSkip.hidden = true;
+    if (el.checkAgain) el.checkAgain.hidden = false;
+    if (el.checkDone) el.checkDone.hidden = false;
+    if (el.checkSummary) el.checkSummary.textContent = checkSummary(check.results);
+    if (el.checkRows) el.checkRows.innerHTML = check.results.map((item) => checkRowMarkup(item)).join('');
+    paintHeadstock(true);
+  }
+
+  async function startCheckFlow() {
+    if (starting) return;
+    const wasActiveCheck = check.active;
+    if (running && !wasActiveCheck) stop();
+    if (!wasActiveCheck) check.prevTarget = targetNumber;
+    check.active = true;
+    check.phase = 'starting';
+    check.index = 0;
+    check.results = [];
+    check.holdSince = 0;
+    check.holdCents = 0;
+    check.wrongKey = '';
+    check.statusKey = '';
+    if (running) {
+      beginCheckSession();
+      return;
+    }
+    await openCheckAudio();
+  }
+
+  async function openCheckAudio() {
+    if (starting) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      check.active = false;
+      check.phase = 'idle';
+      hideCheckPanel();
+      showError('This browser cannot use the microphone. Open the app in Safari and try again.');
+      return;
+    }
+    starting = true;
+    el.toggle.disabled = true;
+    if (el.check) {
+      el.check.disabled = true;
+      el.check.classList.add('is-active');
+      el.check.setAttribute('aria-pressed', 'true');
+    }
+    setChip('starting', 'STARTING');
+    if (el.main) el.main.hidden = false;
+    if (el.complete) el.complete.hidden = true;
+    if (el.checkPanel) {
+      el.checkPanel.hidden = false;
+      el.checkPanel.dataset.state = 'starting';
+      el.checkPanel.dataset.tone = 'starting';
+    }
+    if (el.checkLive) el.checkLive.hidden = false;
+    if (el.checkReport) el.checkReport.hidden = true;
+    if (el.checkSkip) el.checkSkip.hidden = false;
+    if (el.checkAgain) el.checkAgain.hidden = true;
+    if (el.checkDone) el.checkDone.hidden = false;
+    const target = GUIDE[0];
+    if (el.checkStep) el.checkStep.textContent = `String ${target.number} of 6`;
+    if (el.checkProgress) el.checkProgress.textContent = '0 of 6 checked';
+    if (el.checkTitle) el.checkTitle.textContent = checkStringName(target);
+    if (el.checkAsk) el.checkAsk.textContent = `Play your ${checkStringSay(target)} string.`;
+    setCheckStatus('Opening mic...', 'Tap Allow when your phone asks.', 'starting', 'starting');
+    try {
+      const opened = await openAudioStream();
+      if (!opened || !check.active) {
+        starting = false;
+        if (check.active) {
+          endCheck({ silent: true });
+          showError('The tuner could not open the microphone. Try again.');
+        }
+        return;
+      }
+      starting = false;
+      running = true;
+      lastDetect = 0;
+      tracker.reset();
+      autoTracker.reset();
+      el.toggle.disabled = false;
+      el.toggle.textContent = 'Start tuner';
+      el.toggle.classList.remove('is-listening');
+      if (el.check) el.check.disabled = false;
+      setChip('on', 'MIC ON');
+      beginCheckSession();
+      raf = window.requestAnimationFrame(loop);
+    } catch (error) {
+      releaseAudio();
+      starting = false;
+      check.active = false;
+      check.phase = 'idle';
+      check.results = [];
+      check.index = 0;
+      hideCheckPanel();
+      showError(audioErrorMessage(error));
+    }
+  }
+
+  function endCheck(options = {}) {
+    const hadCheck = check.active || check.phase !== 'idle';
+    check.active = false;
+    check.phase = 'idle';
+    check.index = 0;
+    check.results = [];
+    check.holdSince = 0;
+    check.holdCents = 0;
+    check.wrongKey = '';
+    check.statusKey = '';
+    releaseAudio();
+    if (el.toggle) {
+      el.toggle.disabled = false;
+      el.toggle.textContent = 'Start tuner';
+      el.toggle.classList.remove('is-listening');
+    }
+    if (el.checkPanel) {
+      el.checkPanel.hidden = true;
+      el.checkPanel.dataset.state = 'closed';
+      el.checkPanel.dataset.tone = 'off';
+    }
+    if (el.check) {
+      el.check.classList.remove('is-active');
+      el.check.setAttribute('aria-pressed', 'false');
+      el.check.disabled = false;
+    }
+    if (options.silent) return;
+    tracker.setTarget(check.prevTarget);
+    tracker.reset();
+    autoTracker.reset();
+    targetNumber = check.prevTarget;
+    autoHighlight = 0;
+    if (hadCheck) showIdle();
+  }
+
   function stop() {
+    if (check.active) endCheck();
     clearTimers();
     releaseAudio();
     tracker.reset();
@@ -1112,35 +1584,11 @@ export function createTuner(root) {
     paintMeter('off');
 
     try {
-      const AudioCtor = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtor) throw new Error('no-audio');
-      ctx = new AudioCtor();
-      ctx.resume().catch(() => {});
-
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: false,
-          noiseSuppression: false,
-          autoGainControl: false
-        },
-        video: false
-      });
-
-      if (!ctx) {
-        // The user left the page while the permission box was open.
-        stream.getTracks().forEach((track) => track.stop());
-        stream = null;
+      const opened = await openAudioStream();
+      if (!opened) {
         starting = false;
         return;
       }
-
-      await ctx.resume().catch(() => {});
-      source = ctx.createMediaStreamSource(stream);
-      analyser = ctx.createAnalyser();
-      analyser.fftSize = 4096;
-      analyser.smoothingTimeConstant = 0;
-      source.connect(analyser);
-      buffer = new Float32Array(analyser.fftSize);
 
       starting = false;
       running = true;
@@ -1158,26 +1606,44 @@ export function createTuner(root) {
       raf = window.requestAnimationFrame(loop);
     } catch (error) {
       releaseAudio();
-      const name = error && error.name ? error.name : '';
-      let message = 'The tuner could not open the microphone. Try again.';
-      if (name === 'NotAllowedError' || name === 'SecurityError') {
-        message = 'The microphone is blocked. Allow it for this page in Safari, then try again.';
-      } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-        message = 'No microphone was found on this phone.';
-      } else if (error && error.message === 'no-audio') {
-        message = 'This browser cannot play audio. Open the app in Safari and try again.';
-      }
-      showError(message);
+      starting = false;
+      showError(audioErrorMessage(error));
     }
   }
 
+  function onCheckClick() {
+    startCheckFlow();
+  }
+
+  function onCheckSkip() {
+    if (!check.active || check.phase !== 'listening') return;
+    finishCheckString(null);
+  }
+
+  function onCheckAgain() {
+    if (starting) return;
+    startCheckFlow();
+  }
+
+  function onCheckDone() {
+    if (check.active) endCheck();
+    else hideCheckPanel();
+  }
+
   function onToggle() {
+    if (check.active) {
+      endCheck();
+      start();
+      return;
+    }
     if (running) stop();
     else start();
   }
 
   function onVisibility() {
-    if (document.hidden && (running || starting)) stop();
+    if (!document.hidden) return;
+    if (check.active) endCheck();
+    if (running || starting) stop();
   }
 
   function onAgain() {
@@ -1194,6 +1660,7 @@ export function createTuner(root) {
   function setTuning(nextId) {
     const next = getTuning(nextId);
     if (next.id === tuning.id) return;
+    if (check.active) endCheck();
     tuning = next;
     store.setTunerTuning(tuning.id);
     GUIDE = buildGuide(tuning);
@@ -1230,6 +1697,10 @@ export function createTuner(root) {
   el.toggle.addEventListener('click', onToggle);
   if (el.auto) el.auto.addEventListener('click', onAutoClick);
   if (el.again) el.again.addEventListener('click', onAgain);
+  if (el.check) el.check.addEventListener('click', onCheckClick);
+  if (el.checkSkip) el.checkSkip.addEventListener('click', onCheckSkip);
+  if (el.checkAgain) el.checkAgain.addEventListener('click', onCheckAgain);
+  if (el.checkDone) el.checkDone.addEventListener('click', onCheckDone);
   if (el.tuningSelect) el.tuningSelect.addEventListener('change', onTuningChange);
   document.addEventListener('visibilitychange', onVisibility);
   setupJumps();
@@ -1241,9 +1712,14 @@ export function createTuner(root) {
   return {
     destroy() {
       clearTimers();
+      if (check.active) endCheck({ silent: true });
       el.toggle.removeEventListener('click', onToggle);
       if (el.auto) el.auto.removeEventListener('click', onAutoClick);
       if (el.again) el.again.removeEventListener('click', onAgain);
+      if (el.check) el.check.removeEventListener('click', onCheckClick);
+      if (el.checkSkip) el.checkSkip.removeEventListener('click', onCheckSkip);
+      if (el.checkAgain) el.checkAgain.removeEventListener('click', onCheckAgain);
+      if (el.checkDone) el.checkDone.removeEventListener('click', onCheckDone);
       if (el.tuningSelect) el.tuningSelect.removeEventListener('change', onTuningChange);
       if (el.jumps) el.jumps.removeEventListener('click', onJumpClick);
       document.removeEventListener('visibilitychange', onVisibility);

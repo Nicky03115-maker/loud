@@ -171,7 +171,8 @@
 // v512 adds 100 new songs in song batch 213 (song expansion 215): Catalan rumba, Nigerian fuji, East German rock, Greek entekhno, and Brazilian brega.
 // v513 adds feature 217: Practice my hard spots at #/practice-hard-spots and #/learn/practice-hard-spots. It lists marked hard spots newest song first and walks them in memory, read only from loud.songNotes.v1. No new songs, storage keys, coins or badges.
 // v514 adds 100 new songs in song batch 214 (song expansion 216): Colombian bambuco, Russian bard song, German Liedermacher, Norwegian visesang, and Czech tramp and folk song.
-const CACHE_VERSION = 'loud-shell-v514';
+// v515 adds feature 218: one-press Check all six strings on the tuner at #/tools/tuner. It reuses the existing pitch tracker and in-tune leeway, keeps results in memory only, and stops the mic on Done, route change or hidden tab.
+const CACHE_VERSION = 'loud-shell-v515';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

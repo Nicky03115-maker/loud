@@ -171,7 +171,37 @@ function tunerMarkup() {
         <div class="tuner-actions">
           <button type="button" class="btn btn-primary btn-block" data-tuner-toggle>Start tuner</button>
           <button type="button" class="btn btn-secondary btn-block tuner-auto-btn" data-tuner-auto aria-pressed="false">${icon('wave')} <span data-tuner-auto-label>Auto tune</span></button>
+          <button type="button" class="btn btn-secondary btn-block tuner-check-btn" data-tuner-check aria-pressed="false">${icon('check')} <span>Check all six strings</span></button>
         </div>
+        <section class="tuner-check-panel" data-tuner-check-panel data-state="closed" data-tone="off" aria-label="Check all six strings" hidden>
+          <div class="tuner-check-live" data-tuner-check-live>
+            <div class="tuner-check-head">
+              <div>
+                <p class="eyebrow" data-tuner-check-step>String 1 of 6</p>
+                <h2 class="tuner-check-title" data-tuner-check-title>High E</h2>
+              </div>
+              <span class="tuner-check-count" data-tuner-check-progress>0 of 6 checked</span>
+            </div>
+            <p class="tuner-check-ask" data-tuner-check-ask>Play your high E string.</p>
+            <p class="tuner-check-status" data-tuner-check-status data-tone="listening" role="status" aria-live="polite">Listening...</p>
+            <p class="tuner-check-detail" data-tuner-check-detail>Pluck the string and let it ring. Hold the note for a moment.</p>
+          </div>
+          <div class="tuner-check-report" data-tuner-check-report hidden>
+            <div class="tuner-check-head">
+              <div>
+                <p class="eyebrow">Tuning report</p>
+                <h2 class="tuner-check-title">All six strings checked</h2>
+              </div>
+            </div>
+            <p class="tuner-check-summary" data-tuner-check-summary role="status" aria-live="polite"></p>
+            <ul class="tuner-check-rows" data-tuner-check-rows></ul>
+          </div>
+          <div class="tuner-check-actions">
+            <button type="button" class="btn btn-secondary tuner-check-skip" data-tuner-check-skip>Skip this string</button>
+            <button type="button" class="btn btn-secondary tuner-check-again" data-tuner-check-again hidden>Check again</button>
+            <button type="button" class="btn btn-primary tuner-check-done" data-tuner-check-done>Done</button>
+          </div>
+        </section>
       </div>
 
       ${referenceNotesMarkup()}
