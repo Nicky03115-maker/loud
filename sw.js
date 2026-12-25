@@ -176,7 +176,8 @@
 // v517 adds feature 219: a Chord Switch Helper at #/tools/chord-switch and #/chord-switch. It shows two chord shapes side by side with his saved shape, explains which fingers stay or move, and plays the change with a short gap. In memory only, read only from loud.chordShape.v1 and loud.knownChords.v1. No new storage key.
 // v518 adds 100 new songs in song batch 216 (song expansion 218): Scottish Gaelic folk and cèilidh, Lebanese tarab and dabke, Ukrainian folk and folk rock, Italian cantautori and ballad, and Russian chanson and blatnaya pesnya.
 // v519 adds feature 220: a one-bar Count-in (Off / 1 bar) next to Start click on the metronome page and in the Loop a section player, saved in existing keys with old fields kept. No new storage key.
-const CACHE_VERSION = 'loud-shell-v519';
+// v520 adds 100 new songs in song batch 217 (song expansion 219): Armenian folk and rabiz, Nigerian highlife, Congolese rumba and soukous, Tamil filmi and kuthu, and Sephardic Ladino song.
+const CACHE_VERSION = 'loud-shell-v520';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -606,6 +607,8 @@ const APP_SHELL = [
   './js/song-expansion201-charts.js',
   './js/song-expansion202-defs.js',
   './js/song-expansion202-charts.js',
+  './js/song-expansion219-defs.js',
+  './js/song-expansion219-charts.js',
   './js/song-expansion218-defs.js',
   './js/song-expansion218-charts.js',
   './js/song-expansion217-defs.js',
