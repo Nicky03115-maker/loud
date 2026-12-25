@@ -1037,6 +1037,14 @@ function chordsMarkup() {
         </span>
         <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
       </a>
+      <a class="trainer-tools-link" href="#/tools/chord-switch" data-chords-switch-link>
+        <span class="trainer-tools-icon" aria-hidden="true">${icon('tools')}</span>
+        <span class="trainer-tools-copy">
+          <strong>Chord Switch Helper</strong>
+          <span>See two chords side by side. Learn which fingers stay and which move.</span>
+        </span>
+        <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+      </a>
       <a class="trainer-tools-link" href="#/common-chord-changes" data-chords-common-changes-link>
         <span class="trainer-tools-icon" aria-hidden="true">${icon('flame')}</span>
         <span class="trainer-tools-copy">

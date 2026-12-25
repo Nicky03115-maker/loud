@@ -127,6 +127,16 @@
         location.replace((match[1] || '') + '/#/practice-hard-spots');
         return;
       }
+      match = path.match(/^(.*)\/tools\/chord-switch\/?$/);
+      if (match) {
+        location.replace((match[1] || '') + '/#/tools/chord-switch');
+        return;
+      }
+      match = path.match(/^(.*)\/chord-switch\/?$/);
+      if (match) {
+        location.replace((match[1] || '') + '/#/chord-switch');
+        return;
+      }
       var base = /^\/loud(\/|$)/.test(path) ? '/loud/' : '/';
       location.replace(base + '#/learn');
     })();

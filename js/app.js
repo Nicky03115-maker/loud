@@ -165,6 +165,9 @@ function parseRoute() {
   if (section === 'fretboard') return { name: 'fretboard', tab: 'tools' };
   if (section === 'scales' || (section === 'learn' && parts[1] === 'scales')) return { name: 'scales', tab: 'learn' };
   if (section === 'tuner') return { name: 'tools', tool: 'tuner', tab: 'tools' };
+  if (section === 'chord-switch' || (section === 'tools' && parts[1] === 'chord-switch')) {
+    return { name: 'chordSwitch', tab: 'tools' };
+  }
   if (section === 'tools') return { name: 'tools', tool: parts[1] || 'tuner', tab: 'tools' };
   if (section === 'bands' || section === 'band') {
     if (parts[1]) return { name: 'band', id: parts[1], tab: 'songs' };
@@ -405,6 +408,11 @@ async function renderRoute() {
     if (stale()) return;
     assignedCleanup = renderScales(view);
     title = 'Scale Trainer';
+  } else if (route.name === 'chordSwitch') {
+    const [{ renderChordSwitch }] = await loadRoute('./views/chord-switch.js');
+    if (stale()) return;
+    assignedCleanup = renderChordSwitch(view);
+    title = 'Chord Switch Helper';
   } else if (route.name === 'tools') {
     const [{ renderTools }] = await loadRoute('./views/tools.js');
     if (stale()) return;

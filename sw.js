@@ -173,7 +173,8 @@
 // v514 adds 100 new songs in song batch 214 (song expansion 216): Colombian bambuco, Russian bard song, German Liedermacher, Norwegian visesang, and Czech tramp and folk song.
 // v515 adds feature 218: one-press Check all six strings on the tuner at #/tools/tuner. It reuses the existing pitch tracker and in-tune leeway, keeps results in memory only, and stops the mic on Done, route change or hidden tab.
 // v516 adds 100 new songs in song batch 215 (song expansion 217): Peruvian vals criollo and música criolla, Ecuadorian pasillo and sanjuanito, Uruguayan candombe and murga, Malaysian pop and ballad, and Galician folk.
-const CACHE_VERSION = 'loud-shell-v516';
+// v517 adds feature 219: a Chord Switch Helper at #/tools/chord-switch and #/chord-switch. It shows two chord shapes side by side with his saved shape, explains which fingers stay or move, and plays the change with a short gap. In memory only, read only from loud.chordShape.v1 and loud.knownChords.v1. No new storage key.
+const CACHE_VERSION = 'loud-shell-v517';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -215,6 +216,7 @@ const APP_SHELL = [
   './css/common-chord-changes.css',
   './css/capo-helper.css',
   './css/barre-helper.css',
+  './css/chord-switch.css',
   './css/barre-strength.css',
   './css/notes-map.css',
   './css/strum-trainer.css',
@@ -238,6 +240,7 @@ const APP_SHELL = [
   './js/chord-warmups.js',
   './js/chord-listener.js',
   './js/chord-preview.js',
+  './js/chord-switch.js',
   './js/chord-backing.js',
   './js/chord-quiz.js',
   './js/chords-by-ear.js',
@@ -769,6 +772,7 @@ const APP_SHELL = [
   './js/views/common-chord-changes.js',
   './js/views/capo.js',
   './js/views/barre-help.js',
+  './js/views/chord-switch.js',
   './js/views/barre-strength.js',
   './js/views/notes-map.js',
   './js/views/chord-quiz.js',
@@ -931,6 +935,14 @@ self.addEventListener('fetch', (event) => {
     if (tuningsAlias || /\/tunings$/.test(aliasPath)) {
       const hash = tuningsAlias ? '#/learn/tunings' : '#/tunings';
       event.respondWith(Response.redirect(new URL(hash, self.registration.scope).href, 302));
+      return;
+    }
+    if (/\/tools\/chord-switch$/.test(aliasPath)) {
+      event.respondWith(Response.redirect(new URL('#/tools/chord-switch', self.registration.scope).href, 302));
+      return;
+    }
+    if (/\/chord-switch$/.test(aliasPath)) {
+      event.respondWith(Response.redirect(new URL('#/chord-switch', self.registration.scope).href, 302));
       return;
     }
     event.respondWith((async () => {

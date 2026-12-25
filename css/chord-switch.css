@@ -1,0 +1,323 @@
+/* Chord Switch Helper (#/tools/chord-switch). Theme-aware: colors come from app vars. */
+
+.cs-head {
+  margin-bottom: 14px;
+}
+
+.cs-title {
+  font-size: clamp(40px, 12vw, 58px);
+  line-height: 0.92;
+}
+
+.cs-panel {
+  min-width: 0;
+  padding: 14px;
+}
+
+.cs-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cs-field,
+.cs-shape-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.cs-field-label {
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.cs-select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card-2);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.cs-select:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.cs-select:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.cs-current-choice {
+  margin: 10px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.cs-current-choice strong {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.cs-stage {
+  padding-top: 12px;
+}
+
+.cs-shapes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-items: stretch;
+}
+
+.cs-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 8px 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+}
+
+.cs-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 18px;
+}
+
+.cs-side-label {
+  color: var(--orange-hot);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.cs-your-shape {
+  padding: 3px 5px;
+  border: 1px solid var(--accent-line);
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.cs-chord-name {
+  margin: 4px 0 1px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(22px, 7.2vw, 30px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+
+.cs-chord-full {
+  min-height: 16px;
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.cs-diagram {
+  width: 100%;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 2px 0 4px;
+}
+
+.cs-diagram .chord-svg {
+  display: block;
+  width: 100%;
+  max-width: 178px;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.cs-shape-field {
+  margin-top: auto;
+}
+
+.cs-shape-select {
+  padding-left: 6px;
+  padding-right: 4px;
+  font-size: 11.5px;
+}
+
+.cs-no-shape {
+  margin: 16px 0;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.cs-known-line {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border: 1px solid var(--accent-line);
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.cs-words {
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--orange);
+  border-radius: 14px;
+  background: var(--card-2);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.cs-sound-head {
+  margin-bottom: 10px;
+}
+
+.cs-sound-head h2 {
+  margin: 0 0 4px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(24px, 7.5vw, 32px);
+  font-weight: 800;
+  line-height: 0.96;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.cs-sound-copy {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.cs-sound-copy strong {
+  color: var(--ink);
+}
+
+.cs-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.cs-actions-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cs-actions .btn {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 10px;
+  font-size: 14px;
+  line-height: 1.1;
+  letter-spacing: 0.03em;
+  white-space: normal;
+}
+
+.cs-actions .btn .icon {
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+}
+
+.cs-play-status {
+  min-height: 34px;
+  margin: 10px 0 0;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.cs-hint {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.cs-note {
+  margin-top: 4px;
+}
+
+@media (max-width: 350px) {
+  .cs-panel {
+    padding: 11px;
+  }
+
+  .cs-card {
+    padding: 7px 5px 8px;
+  }
+
+  .cs-select {
+    padding-left: 7px;
+    padding-right: 5px;
+    font-size: 13px;
+  }
+
+  .cs-shape-select {
+    font-size: 11px;
+  }
+
+  .cs-words {
+    padding: 10px;
+    font-size: 14px;
+  }
+
+  .cs-actions .btn {
+    font-size: 13px;
+    padding-left: 7px;
+    padding-right: 7px;
+  }
+}
