@@ -2980,6 +2980,17 @@ background: #edf0f4;
   border-color: #1f2937;
   color: #111827;
 }
+html[data-theme="light"] .song-sections-link {
+  background: #f2f2f2;
+  border-color: rgba(0, 0, 0, 0.4);
+  color: #1a1a1a;
+}
+html[data-theme="light"] .song-sections-link.is-active,
+html[data-theme="light"] .song-sections-link.is-current {
+  background: #fdeee8;
+  border-color: #b8320a;
+  color: #962504;
+}
 html[data-theme="light"] .view button:disabled, html[data-theme="light"] .view .btn:disabled {
 opacity: 1;
 }

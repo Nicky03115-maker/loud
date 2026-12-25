@@ -1950,29 +1950,21 @@ function chordLinesFor(song) {
   }));
 }
 
-// Compact section jump menu at the top of the song page. The full follow-the-chords
-// panel already has its own section buttons, so this uses one Sections button and a
-// small list to keep the page short on small phones.
+// One-row section jump control at the top of the song page. Buttons follow the
+// chart order and use the chart's own section names. The row scrolls sideways on
+// small phones and wraps on wide screens.
 function songSectionsNavMarkup(song) {
   const sections = Array.isArray(song.sections)
     ? song.sections.filter((section) => section && typeof section.name === 'string' && section.name.trim())
     : [];
   if (!sections.length) return '';
-  const listId = `song-sections-list-${song.id}`;
   const items = sections.map((section, index) => {
     const name = section.name.trim();
-    return `<button type="button" class="btn btn-ghost song-sections-link" data-song-section-jump="${index}" data-song-section-target="song-section-${index}" aria-label="${esc(name)}">${esc(name)}</button>`;
+    return `<button type="button" class="song-sections-link" data-song-section-jump="${index}" data-song-section-index="${index}" data-song-section-name="${esc(name)}" data-song-section-target="song-section-${index}" aria-pressed="false" aria-label="Jump to ${esc(name)}">${esc(name)}</button>`;
   }).join('');
   return `
-    <nav class="song-sections-nav" data-song-sections aria-label="Jump to a song section">
-      <button type="button" class="btn btn-secondary song-sections-toggle" data-song-sections-toggle aria-expanded="false" aria-controls="${esc(listId)}">
-        <span>Sections</span>
-        <span class="song-sections-caret" aria-hidden="true">${icon('arrowRight')}</span>
-      </button>
-      <div class="song-sections-list" id="${esc(listId)}" data-song-sections-list hidden>
-        <p class="eyebrow">Jump to a section</p>
-        <div class="song-sections-links">${items}</div>
-      </div>
+    <nav class="song-sections-nav" data-song-sections aria-label="Jump to a section">
+      <div class="song-sections-row" data-song-sections-row role="group" aria-label="Song sections">${items}</div>
     </nav>`;
 }
 
@@ -2060,14 +2052,6 @@ function chordsInOrderMarkup(song) {
   const practisedSections = new Set(
     sections.filter((section) => store.isSectionPracticeDone(song.id, section.name)).map((section) => section.name)
   );
-  const jumpsMarkup = full ? `
-      <div class="wc-jumps" role="group" aria-label="Jump to a section">
-        ${sections.map((section, index) => {
-          const done = practisedSections.has(section.name);
-          const label = `${section.name}${section.repeat > 1 ? ` x${section.repeat}` : ''}${done ? ', practiced' : ''}`;
-          return `<button type="button" class="wc-jump${done ? ' is-practised' : ''}" data-wc-jump="${index}" aria-pressed="false" aria-label="${esc(label)}">${esc(section.name)}${section.repeat > 1 ? ` x${section.repeat}` : ''}${done ? `<span class="wc-jump-tick" aria-hidden="true">${icon('check')}</span>` : ''}</button>`;
-        }).join('')}
-      </div>` : '';
   const linesMarkup = lines.map((line, index) => {
     const done = line.isSectionStart && practisedSections.has(line.sectionName);
     const heading = full && line.isSectionStart ? `
@@ -2105,7 +2089,6 @@ function chordsInOrderMarkup(song) {
               <p class="section-copy">${esc(copy)}</p>
       <p class="chart-key-note" data-chart-key-note hidden></p>
       <p class="wc-easy-count" data-easy-count-line role="status" aria-live="polite"${easyOn ? '' : ' hidden'}>${easyOn ? esc(easyCountLine(easyChanged)) : ''}</p>
-      ${jumpsMarkup}
       ${chordStripMarkup(song)}
       <div class="wc-timeline" data-wc-timeline data-chords="${settings.chords ? 'on' : 'off'}" data-follow="off" data-easy-version="${easyOn ? 'on' : 'off'}" data-easy-changed="${easyChanged}" tabindex="0" aria-label="Chord changes timeline">
         <div class="wc-lines" data-wc-lines>${linesMarkup}</div>
@@ -2157,7 +2140,6 @@ function bindChordsInOrder(view, song) {
   const emptyEl = section.querySelector('[data-wc-empty]');
   const nowEl = section.querySelector('[data-wc-now]');
   const tempoEl = section.querySelector('[data-wc-tempo]');
-  const jumpBtns = [...section.querySelectorAll('[data-wc-jump]')];
   const sectionHeads = [...section.querySelectorAll('[data-wc-section-head]')];
   const lineEls = [...section.querySelectorAll('[data-wc-line]')];
   const followLineEl = section.querySelector('[data-wc-follow-line]');
@@ -2410,11 +2392,6 @@ function bindChordsInOrder(view, song) {
       tempoEl.textContent = `${tempo} BPM guide`;
     }
     if (full && line) {
-      jumpBtns.forEach((btn, i) => {
-        const on = i === line.sectionIndex;
-        btn.classList.toggle('is-active', on);
-        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      });
       sectionHeads.forEach((head) => {
         head.classList.toggle('is-current', Number(head.dataset.wcSectionHead) === line.sectionIndex);
       });
@@ -2518,15 +2495,14 @@ function bindChordsInOrder(view, song) {
     });
   });
 
-  jumpBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const sectionIndex = Number(btn.dataset.wcJump);
-      const target = lines.findIndex((line) => line.sectionIndex === sectionIndex);
-      if (target < 0) return;
-      setActive(target);
-      if (autoOn) scheduleAuto();
-    });
-  });
+  const onSectionJump = (event) => {
+    const sectionIndex = Number(event && event.detail && event.detail.index);
+    const target = lines.findIndex((line) => line.sectionIndex === sectionIndex);
+    if (target < 0) return;
+    setActive(target, { scroll: false });
+    if (autoOn) scheduleAuto();
+  };
+  view.addEventListener('loud:song-section-jump', onSectionJump);
 
   applyVisibility();
   paintEasy();
@@ -2534,6 +2510,7 @@ function bindChordsInOrder(view, song) {
 
   function cleanupChordsInOrder() {
     if (easyInput) easyInput.removeEventListener('change', onEasyInputChange);
+    view.removeEventListener('loud:song-section-jump', onSectionJump);
     clearAutoTimer();
     clearFollowVisuals();
     followOwner = null;
@@ -2681,45 +2658,167 @@ function bindSongChordStrip(view, song) {
   };
 }
 
-function bindSongSections(view) {
+function bindSongSections(view, song) {
   const nav = view.querySelector('[data-song-sections]');
   if (!nav) return () => {};
-  const toggle = nav.querySelector('[data-song-sections-toggle]');
-  const list = nav.querySelector('[data-song-sections-list]');
+  const row = nav.querySelector('[data-song-sections-row]');
   const links = [...nav.querySelectorAll('[data-song-section-jump]')];
-  if (!toggle || !list) return () => {};
-  const reduceMotion = typeof window.matchMedia === 'function'
-    && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!row || !links.length) return () => {};
+  const topbar = view.querySelector('.topline');
+  const chartSection = view.querySelector('#chords-in-order');
+  const timeline = chartSection ? chartSection.querySelector('[data-wc-timeline]') : null;
+  const strip = view.querySelector('[data-song-chord-strip]');
+  const lineEls = chartSection ? [...chartSection.querySelectorAll('[data-wc-line]')] : [];
+  const chartLines = chordLinesFor(song);
+  const lineSections = chartLines.map((line) => {
+    const value = Number(line && line.sectionIndex);
+    return Number.isFinite(value) ? value : 0;
+  });
+  let current = -1;
+  let raf = 0;
 
-  const setOpen = (open) => {
-    list.hidden = !open;
-    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-  };
+  function headerBottom() {
+    if (!topbar) return 0;
+    const rect = topbar.getBoundingClientRect();
+    if (!rect.height) return 0;
+    return Math.max(0, Math.min(window.innerHeight, rect.bottom));
+  }
 
-  const onToggle = () => setOpen(list.hidden);
-  const onLink = (event) => {
-    const index = Number(event.currentTarget.dataset.songSectionJump);
-    const section = view.querySelector(`[data-song-section-anchor="${index}"]`);
-    const fallback = view.querySelector('#chords-in-order');
-    const target = section && section.getClientRects().length ? section : fallback;
-    if (!target || typeof target.scrollIntoView !== 'function') return;
-    target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
-  };
-  const onKeyDown = (event) => {
-    if (event.key === 'Escape' && !list.hidden) {
-      setOpen(false);
-      toggle.focus();
+  function revealButton(btn) {
+    if (!btn || row.scrollWidth <= row.clientWidth + 1) return;
+    const rowRect = row.getBoundingClientRect();
+    const btnRect = btn.getBoundingClientRect();
+    const center = row.scrollLeft + (btnRect.left - rowRect.left) - (row.clientWidth - btnRect.width) / 2;
+    const max = Math.max(0, row.scrollWidth - row.clientWidth);
+    const left = Math.max(0, Math.min(max, center));
+    if (Math.abs(row.scrollLeft - left) <= 1) return;
+    if (typeof row.scrollTo === 'function') row.scrollTo({ left, behavior: 'auto' });
+    else row.scrollLeft = left;
+  }
+
+  function setCurrent(index, options = {}) {
+    if (!links.length) return;
+    const next = Math.max(0, Math.min(links.length - 1, Number(index) || 0));
+    if (next === current && !options.force) return;
+    current = next;
+    links.forEach((btn, i) => {
+      const on = i === current;
+      btn.classList.toggle('is-active', on);
+      btn.classList.toggle('is-current', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (on) btn.setAttribute('aria-current', 'true');
+      else btn.removeAttribute('aria-current');
+    });
+    const name = links[current].dataset.songSectionName || links[current].textContent.trim();
+    nav.dataset.songSectionCurrent = String(current);
+    nav.dataset.songSectionCurrentName = name;
+    if (options.reveal !== false) revealButton(links[current]);
+  }
+
+  function readingSectionIndex() {
+    if (!links.length) return 0;
+    if (!timeline || !lineEls.length) return 0;
+    const tRect = timeline.getBoundingClientRect();
+    if (tRect.height <= 0) return 0;
+    if (tRect.top >= window.innerHeight || tRect.bottom <= 0) return 0;
+    const hb = headerBottom();
+    if (tRect.bottom <= hb + 1) return links.length - 1;
+    const stripHeight = strip && !strip.hidden ? strip.getBoundingClientRect().height : 0;
+    const visibleTop = Math.max(tRect.top, hb + stripHeight + 4);
+    const visibleBottom = Math.min(tRect.bottom, window.innerHeight - 1);
+    if (visibleBottom <= visibleTop) return tRect.top < hb ? links.length - 1 : 0;
+    const span = visibleBottom - visibleTop;
+    let probe = visibleTop + Math.min(16, Math.max(0, span * 0.25));
+    if (probe >= visibleBottom) probe = Math.max(tRect.top + 1, visibleBottom - 1);
+    if (probe >= tRect.bottom) probe = tRect.bottom - 1;
+    if (probe <= tRect.top) probe = tRect.top + 1;
+    const rects = lineEls.map((el) => el.getBoundingClientRect());
+    let targetIndex = -1;
+    let firstBelow = -1;
+    let lastAbove = -1;
+    for (let i = 0; i < rects.length; i += 1) {
+      const rect = rects[i];
+      if (rect.bottom <= tRect.top || rect.top >= tRect.bottom) continue;
+      if (rect.top <= probe && rect.bottom > probe) {
+        targetIndex = i;
+        break;
+      }
+      if (rect.top > probe && (firstBelow < 0 || rect.top < rects[firstBelow].top)) firstBelow = i;
+      if (rect.bottom <= probe && (lastAbove < 0 || rect.bottom > rects[lastAbove].bottom)) lastAbove = i;
     }
-  };
+    if (targetIndex < 0) targetIndex = firstBelow >= 0 ? firstBelow : (lastAbove >= 0 ? lastAbove : 0);
+    const sectionIndex = lineSections[targetIndex];
+    if (!Number.isFinite(sectionIndex)) return 0;
+    return Math.max(0, Math.min(links.length - 1, sectionIndex));
+  }
 
-  toggle.addEventListener('click', onToggle);
-  links.forEach((link) => link.addEventListener('click', onLink));
-  nav.addEventListener('keydown', onKeyDown);
+  function scrollToSection(index) {
+    const head = view.querySelector(`[data-song-section-anchor="${index}"]`);
+    const hb = headerBottom();
+    let targetTop;
+    if (head && timeline && head.getClientRects().length) {
+      const tRect = timeline.getBoundingClientRect();
+      const headTopInContent = head.getBoundingClientRect().top - tRect.top + timeline.scrollTop;
+      const maxTimeline = Math.max(0, timeline.scrollHeight - timeline.clientHeight);
+      const nextTimeline = Math.max(0, Math.min(maxTimeline, headTopInContent - 10));
+      const previousBehavior = timeline.style.scrollBehavior;
+      timeline.style.scrollBehavior = 'auto';
+      timeline.scrollTop = nextTimeline;
+      timeline.style.scrollBehavior = previousBehavior;
+      const afterTop = timeline.getBoundingClientRect().top + (headTopInContent - nextTimeline);
+      targetTop = window.scrollY + afterTop - hb - 10;
+    } else if (head) {
+      targetTop = window.scrollY + head.getBoundingClientRect().top - hb - 10;
+    } else if (chartSection) {
+      targetTop = window.scrollY + chartSection.getBoundingClientRect().top - hb - 10;
+    } else {
+      return;
+    }
+    const maxWindow = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const top = Math.max(0, Math.min(maxWindow, Math.round(targetTop)));
+    window.scrollTo({ top, behavior: 'auto' });
+  }
+
+  function sync() {
+    raf = 0;
+    if (!view.isConnected) return;
+    setCurrent(readingSectionIndex());
+  }
+
+  function schedule() {
+    if (raf) return;
+    raf = window.requestAnimationFrame(sync);
+  }
+
+  function onClick(event) {
+    const btn = event.target && typeof event.target.closest === 'function'
+      ? event.target.closest('[data-song-section-jump]')
+      : null;
+    if (!btn || !nav.contains(btn)) return;
+    const index = Number(btn.dataset.songSectionJump);
+    if (!Number.isFinite(index)) return;
+    setCurrent(index, { force: true, reveal: true });
+    scrollToSection(index);
+    view.dispatchEvent(new CustomEvent('loud:song-section-jump', { detail: { index } }));
+  }
+
+  nav.addEventListener('click', onClick);
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  if (timeline) timeline.addEventListener('scroll', schedule, { passive: true });
+  if (chartSection) chartSection.addEventListener('change', schedule);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', schedule);
+  setCurrent(0, { force: true, reveal: false });
+  sync();
 
   return () => {
-    toggle.removeEventListener('click', onToggle);
-    links.forEach((link) => link.removeEventListener('click', onLink));
-    nav.removeEventListener('keydown', onKeyDown);
+    if (raf) window.cancelAnimationFrame(raf);
+    nav.removeEventListener('click', onClick);
+    window.removeEventListener('scroll', schedule);
+    window.removeEventListener('resize', schedule);
+    if (timeline) timeline.removeEventListener('scroll', schedule);
+    if (chartSection) chartSection.removeEventListener('change', schedule);
+    if (window.visualViewport) window.visualViewport.removeEventListener('resize', schedule);
   };
 }
 
@@ -5310,7 +5409,7 @@ export function renderSong(view, song, options = {}) {
   if (strumBtn) strumBtn.addEventListener('click', onStrumClick);
   const undo = createSongUndo(view);
   const cleanupVideo = bindVideo(view, song);
-  const cleanupSongSections = bindSongSections(view);
+  const cleanupSongSections = bindSongSections(view, song);
   const cleanupChordsInOrder = bindChordsInOrder(view, song);
   const cleanupChordStrip = bindSongChordStrip(view, song);
   const cleanupChordPanel = bindChordPanel(view, song);
