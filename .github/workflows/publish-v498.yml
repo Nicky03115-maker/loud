@@ -1,0 +1,106 @@
+name: Publish LOUD v498
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download and unpack v498
+        run: |
+          set -euo pipefail
+          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798188991.487c0a903a69e6cb/wWA7PKs950Qa/v498.tar.gz" -o /tmp/v498.tar.gz
+          echo "259a4c62292138a1539408270c34c709  /tmp/v498.tar.gz" | md5sum -c -
+          test "$(stat -c%s /tmp/v498.tar.gz)" -eq 2446562
+          test "$(tar -tzf /tmp/v498.tar.gz | grep -v '/$' | wc -l)" -eq 622
+          ! tar -tzf /tmp/v498.tar.gz | grep -q '^\./\.github'
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/v498.tar.gz -C .
+          test ! -e .github
+          test -f sw.js
+          test -f index.html
+          test -f 404.html
+          test -f js/song-expansion208-defs.js
+          test -f js/song-expansion208-charts.js
+          test -f js/song-expansion206-defs.js
+          test -f js/chord-of-day-card.js
+          test -f js/practice-next.js
+          grep -qF "import { EXPANSION208_DEFS, EXPANSION208_KEYS } from './song-expansion208-defs.js';" js/song-catalog.js
+          grep -qF "...EXPANSION208_DEFS, ...EXPANSION207_DEFS, ...EXPANSION206_DEFS" js/song-catalog.js
+          grep -qF "DEFS.push(...EXPANSION208_DEFS);" js/song-catalog.js
+          grep -qF "EXPANSION208_KEYS[def[0]] || EXPANSION207_KEYS[def[0]] || EXPANSION206_KEYS[def[0]]" js/song-catalog.js
+          grep -qF "import { EXPANSION208_CHARTS } from './song-expansion208-charts.js';" js/song-full-charts.js
+          grep -qF "Object.assign(FULL_CHARTS, EXPANSION208_CHARTS);" js/song-full-charts.js
+          grep -qF "import { EXPANSION208_DEFS } from '../song-expansion208-defs.js';" js/views/songs.js
+          grep -A1 "const RECENT_ADDED_FILES = \\[" js/views/songs.js | grep -qF "EXPANSION208_DEFS,"
+          grep -qF "./js/song-expansion208-defs.js" sw.js
+          grep -qF "./js/song-expansion208-charts.js" sw.js
+          grep -qF "const CACHE_VERSION = 'loud-shell-v498';" sw.js
+          ! grep -qF "const CACHE_VERSION = 'loud-shell-v497';" sw.js
+          grep -qF "// v498 adds 100 new songs in song batch 206 (song expansion 208): Afro-fusion and alté, Hyperpop and PC Music, Bedroom pop and DIY pop, Chiptune and bitpop, and Ethio-jazz and Ethiopian groove." sw.js
+          echo "0e5f6df011ce93d309a39dcabed47f24  js/chord-library.js" | md5sum -c -
+          echo "806d68cadda1f46791dcba889098a794  js/song-data.js" | md5sum -c -
+          ! grep -qE "localStorage|sessionStorage|indexedDB|document\\.cookie" js/song-expansion208-defs.js js/song-expansion208-charts.js
+          ! grep -qiE "\\b(coin|coins|badge|badges|lyrics?)\\b" js/song-expansion208-defs.js js/song-expansion208-charts.js
+          test "$(grep -c "^  '\\./" sw.js)" -eq 620
+          test "$(find . -path ./.git -prune -o -path ./README.md -prune -o -type f -print | wc -l)" -eq 622
+          node --check js/song-expansion208-defs.js
+          node --check js/song-expansion208-charts.js
+          node --check js/song-catalog.js
+          node --check js/song-full-charts.js
+          node --check js/views/songs.js
+          node --check sw.js
+          test ! -e .github
+
+      - name: Check page data
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import crypto from 'node:crypto';
+          import { SONGS } from './js/song-data.js';
+          import { FULL_CHARTS } from './js/song-full-charts.js';
+          import { CHORD_LIBRARY, CHORD_LIBRARY_STATS } from './js/chord-library.js';
+          import { artistKey } from './js/playlist.js';
+          import { EXPANSION208_DEFS, EXPANSION208_KEYS, EXPANSION208_LANES, EXPANSION208_ACTS } from './js/song-expansion208-defs.js';
+          import { EXPANSION208_CHARTS } from './js/song-expansion208-charts.js';
+          if (SONGS.length !== 20886) throw new Error('songs ' + SONGS.length);
+          if (Object.keys(FULL_CHARTS).length !== 20886) throw new Error('charts ' + Object.keys(FULL_CHARTS).length);
+          if (CHORD_LIBRARY.length !== 228 || CHORD_LIBRARY_STATS.shapes !== 831) throw new Error('chord library');
+          if (CHORD_LIBRARY_STATS.easyChords !== 228) throw new Error('easy chords');
+          if (new Set(SONGS.map((s) => artistKey(s.artist))).size !== 8783) throw new Error('bands');
+          const chordMd5 = crypto.createHash('md5').update(fs.readFileSync('./js/chord-library.js')).digest('hex');
+          if (chordMd5 !== '0e5f6df011ce93d309a39dcabed47f24') throw new Error('chord md5 ' + chordMd5);
+          const songDataMd5 = crypto.createHash('md5').update(fs.readFileSync('./js/song-data.js')).digest('hex');
+          if (songDataMd5 !== '806d68cadda1f46791dcba889098a794') throw new Error('song-data md5 ' + songDataMd5);
+          if (EXPANSION208_LANES.length !== 5 || EXPANSION208_ACTS.length !== 50 || EXPANSION208_DEFS.length !== 100) throw new Error('new counts');
+          if (Object.keys(EXPANSION208_KEYS).length !== 100 || Object.keys(EXPANSION208_CHARTS).length !== 100) throw new Error('new maps');
+          const ids = EXPANSION208_DEFS.map((d) => d[0]);
+          if (new Set(ids).size !== 100) throw new Error('duplicate new ids');
+          const newSet = new Set(ids);
+          if (SONGS.filter((s) => !newSet.has(s.id)).length !== 20786) throw new Error('old songs');
+          const sw = fs.readFileSync('./sw.js', 'utf8');
+          if (!sw.includes("const CACHE_VERSION = 'loud-shell-v498';")) throw new Error('sw cache');
+          if (sw.includes("const CACHE_VERSION = 'loud-shell-v497';")) throw new Error('sw old cache');
+          if (!sw.includes("'./js/practice-next.js'")) throw new Error('practice-next shell entry');
+          console.log('PAGE_DATA_OK', SONGS.length, 8783, CHORD_LIBRARY.length, CHORD_LIBRARY_STATS.shapes, 5, 50, 100, EXPANSION208_DEFS[0][0]);
+          JS
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v498"
+          git push origin HEAD:main
