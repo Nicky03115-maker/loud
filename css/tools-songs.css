@@ -1207,6 +1207,52 @@
   white-space: normal;
 }
 
+.section-loop-countin-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-width: 0;
+  margin: 0 0 12px;
+}
+
+.section-loop-countin-group {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.section-loop-countin-btn {
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card-2);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.section-loop-countin-btn.is-active {
+  background: var(--orange);
+  border-color: transparent;
+  color: var(--accent-ink, #1b0a02);
+}
+
+.section-loop-countin-btn:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}
+
 .section-loop-speed {
   display: grid;
   gap: 6px;
@@ -1451,6 +1497,28 @@
   cursor: pointer;
 }
 
+.tool-panel .metro-card .metro-start-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tool-panel .metro-card .metro-start-row [data-metro-toggle] {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}
+
+.tool-panel .metro-card .metro-start-row .metro-countin-row {
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+}
+
 .tool-panel .metro-card .metro-rhythm-row,
 .tool-panel .metro-card .metro-sound-row,
 .tool-panel .metro-card .metro-countin-row {
@@ -1460,6 +1528,12 @@
   justify-content: space-between;
   gap: 8px 12px;
   min-width: 0;
+}
+
+.tool-panel .metro-card .metro-start-row .metro-countin-group {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  gap: 6px;
 }
 
 .tool-panel .metro-card .metro-rhythm-group,

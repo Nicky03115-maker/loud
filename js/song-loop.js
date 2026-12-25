@@ -5,6 +5,8 @@
 // to 100 percent, never below the saved speed. The saved speed does not change
 // because of the ramp. Stopping or leaving resets to saved speed. v427 follows the
 // current chord in the main chart, inside the looped section only. Chords only.
+// v519 turns the old fixed 2-beat count-in into a saved Count-in control
+// (Off / 1 bar). One bar is 4 clicks at the section tempo, first click accented.
 
 import { store } from './store.js';
 import { icon } from './icons.js';
@@ -14,7 +16,7 @@ import { CHORD_LIBRARY } from './chord-library.js';
 import { playClick } from './metronome.js';
 
 const BEATS_PER_BAR = 4;
-const COUNT_IN_BEATS = 2;
+const COUNT_IN_BEATS = BEATS_PER_BAR;
 const MIN_SPEED = 50;
 const MAX_SPEED = 100;
 const RAMP_STEP = 5;
@@ -182,6 +184,7 @@ export function mountSectionLoop(container, song, options = {}) {
   let speedPercent = savedSpeedPercent;
   let rampOn = Boolean(savedSettings && savedSettings.speedRamp);
   let followOn = !savedSettings || savedSettings.followChords !== false;
+  let countInOn = Boolean(savedSettings && savedSettings.loopCountIn === true);
   let beatTimer = 0;
   let nextBeatAt = 0;
   let runToken = 0;
@@ -198,7 +201,7 @@ export function mountSectionLoop(container, song, options = {}) {
       data-phase="pick" data-section-index="-1" data-section-name="" data-active-index="0" data-active-chords=""
       data-passes="0" data-bpm="${songBpm}" data-song-bpm="${songBpm}" data-speed="${savedSpeedPercent}" data-saved-speed="${savedSpeedPercent}"
       data-ramp="${rampOn ? 'on' : 'off'}" data-ramp-pass="1" data-ramp-speed="${savedSpeedPercent}" data-at-full-speed="false"
-      data-countin="0" data-beat="1"
+      data-countin="0" data-countin-option="${countInOn ? '1' : '0'}" data-beat="1"
       aria-labelledby="section-loop-title">
       <div class="section-head">
         <div>
@@ -208,7 +211,7 @@ export function mountSectionLoop(container, song, options = {}) {
         <button type="button" class="btn btn-ghost section-loop-done" data-loop-done data-section-loop-done>Done</button>
       </div>
       <div class="section-loop-picker" data-loop-picker data-section-loop-picker>
-        <p class="section-copy">Pick a part of the song. LOUD counts in 2 beats, then loops those chords at the song tempo. Chords only.</p>
+        <p class="section-copy">Pick a part of the song. With Count-in on, LOUD plays one bar of clicks first. Then it loops those chords at the song tempo. Chords only.</p>
         <ul class="section-loop-list">
           ${sections.map((item) => `
             <li>
@@ -238,8 +241,8 @@ export function mountSectionLoop(container, song, options = {}) {
         </div>
         <div class="section-loop-countin" data-loop-countin data-section-loop-countin hidden>
           <div class="section-loop-countin-copy">
-            <p class="eyebrow">Count in</p>
-            <p class="section-loop-countin-text" data-loop-countin-text>2 beats before each pass</p>
+            <p class="eyebrow">Count-in</p>
+            <p class="section-loop-countin-text" data-loop-countin-text>1 bar before each pass</p>
           </div>
           <strong class="section-loop-countin-num" data-loop-countin-num aria-hidden="true">1</strong>
         </div>
@@ -279,6 +282,13 @@ export function mountSectionLoop(container, song, options = {}) {
         <div class="section-loop-actions">
           <button type="button" class="btn btn-primary section-loop-pause" data-loop-pause data-section-loop-pause>Pause</button>
         </div>
+        <div class="section-loop-countin-control" data-loop-countin-control>
+          <span class="eyebrow" id="section-loop-countin-label">Count-in</span>
+          <div class="section-loop-countin-group" role="group" aria-labelledby="section-loop-countin-label" data-loop-countin-group>
+            <button type="button" class="section-loop-countin-btn${countInOn ? '' : ' is-active'}" data-loop-countin-option="0" aria-pressed="${countInOn ? 'false' : 'true'}">Off</button>
+            <button type="button" class="section-loop-countin-btn${countInOn ? ' is-active' : ''}" data-loop-countin-option="1" aria-pressed="${countInOn ? 'true' : 'false'}">1 bar</button>
+          </div>
+        </div>
         <label class="section-loop-speed" for="section-loop-speed">
           <span class="section-loop-speed-head">
             <span class="eyebrow">Speed</span>
@@ -303,6 +313,7 @@ export function mountSectionLoop(container, song, options = {}) {
   const pickBtns = [...container.querySelectorAll('[data-loop-pick]')];
   const doneBtn = container.querySelector('[data-loop-done]');
   const pauseBtn = container.querySelector('[data-loop-pause]');
+  const countInOptionBtns = [...container.querySelectorAll('[data-loop-countin-option]')];
   const speedInput = container.querySelector('[data-loop-speed]');
   const speedLabel = container.querySelector('[data-loop-speed-label]');
   const rampToggleBtn = container.querySelector('[data-loop-ramp-toggle]');
@@ -443,8 +454,8 @@ export function mountSectionLoop(container, song, options = {}) {
         statusEl.textContent = 'Pick a section to loop.';
       } else if (phase === 'countin') {
         statusEl.textContent = passes === 0
-          ? 'Count in. The section starts after 2 beats.'
-          : `Count in. Pass ${passes + 1} starts after 2 beats.`;
+          ? 'Count in. The section starts after 1 bar.'
+          : `Count in. Pass ${passes + 1} starts after 1 bar.`;
       } else if (phase === 'playing') {
         statusEl.textContent = `Looping ${section.name}. Follow the chord blocks.`;
       } else {
@@ -476,6 +487,15 @@ export function mountSectionLoop(container, song, options = {}) {
     passesEl.textContent = String(passes);
     passesEl.setAttribute('aria-label', `Full passes: ${passes}`);
     stage.dataset.passes = String(passes);
+  }
+
+  function paintCountInOption() {
+    stage.dataset.countinOption = countInOn ? '1' : '0';
+    countInOptionBtns.forEach((button) => {
+      const selected = (button.dataset.loopCountinOption === '1') === countInOn;
+      button.classList.toggle('is-active', selected);
+      button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    });
   }
 
   function paintRamp() {
@@ -518,10 +538,10 @@ export function mountSectionLoop(container, song, options = {}) {
     if (showCountIn) {
       const beat = clamp(countInBeat || 1, 1, COUNT_IN_BEATS);
       countInNum.textContent = String(beat);
-      countInText.textContent = `2 beats before each pass · Beat ${beat} of 2`;
+      countInText.textContent = `1 bar before each pass · Beat ${beat} of ${COUNT_IN_BEATS}`;
       stage.dataset.countin = String(beat);
       stage.dataset.beat = String(beat);
-      beatEl.textContent = `Beat ${beat} of 2`;
+      beatEl.textContent = `Beat ${beat} of ${COUNT_IN_BEATS}`;
       beatDots.forEach((dot, index) => {
         dot.classList.toggle('is-current', index + 1 === beat);
         dot.classList.toggle('is-past', index + 1 < beat);
@@ -589,6 +609,7 @@ export function mountSectionLoop(container, song, options = {}) {
     setPhase(phase);
     paintPasses();
     paintSpeed();
+    paintCountInOption();
     paintBeat();
     paintActive();
   }
@@ -672,6 +693,30 @@ export function mountSectionLoop(container, song, options = {}) {
     });
   }
 
+  function startLoopNow() {
+    runToken += 1;
+    const token = runToken;
+    clearBeatTimer();
+    clearFollow(false, true);
+    closeAudio();
+    phase = 'playing';
+    pausedFrom = '';
+    countInBeat = 0;
+    currentBeat = 0;
+    activeBar = 0;
+    setPhase(phase);
+    paintActive();
+    paintBeat();
+    ensureAudio().then(() => {
+      if (disposed || token !== runToken || phase !== 'playing') return;
+      beatStartedAt = performance.now();
+      clickBeat(true, false);
+      pulseFollowClock();
+      nextBeatAt = performance.now() + beatDuration();
+      scheduleNextBeat();
+    });
+  }
+
   function beginPass() {
     phase = 'playing';
     pausedFrom = '';
@@ -689,7 +734,7 @@ export function mountSectionLoop(container, song, options = {}) {
       if (countInBeat < COUNT_IN_BEATS) {
         countInBeat += 1;
         paintBeat();
-        if (statusEl && passes > 0) statusEl.textContent = `Count in. Pass ${passes + 1} starts after 2 beats.`;
+        if (statusEl && passes > 0) statusEl.textContent = `Count in. Pass ${passes + 1} starts after 1 bar.`;
         clickBeat(false, false);
       } else {
         beginPass();
@@ -716,15 +761,27 @@ export function mountSectionLoop(container, song, options = {}) {
           paintRamp();
         }
         clearFollow(false, true);
-        phase = 'countin';
-        pausedFrom = '';
-        countInBeat = 1;
-        activeBar = -1;
-        currentBeat = 0;
-        setPhase(phase);
-        paintActive();
-        paintBeat();
-        clickBeat(true, false);
+        if (countInOn) {
+          phase = 'countin';
+          pausedFrom = '';
+          countInBeat = 1;
+          activeBar = -1;
+          currentBeat = 0;
+          setPhase(phase);
+          paintActive();
+          paintBeat();
+          clickBeat(true, false);
+        } else {
+          phase = 'playing';
+          pausedFrom = '';
+          countInBeat = 0;
+          activeBar = 0;
+          currentBeat = 0;
+          setPhase(phase);
+          paintActive();
+          paintBeat();
+          clickBeat(true, false);
+        }
       }
     } else {
       return;
@@ -848,7 +905,9 @@ export function mountSectionLoop(container, song, options = {}) {
     renderBars();
     paintPasses();
     paintSpeed();
-    startCountIn();
+    paintCountInOption();
+    if (countInOn) startCountIn();
+    else startLoopNow();
     if (typeof stage.scrollIntoView === 'function') {
       try { stage.scrollIntoView({ block: 'start', behavior: 'auto' }); } catch { /* ignore scroll */ }
     }
@@ -880,6 +939,54 @@ export function mountSectionLoop(container, song, options = {}) {
     setRamp(!rampOn);
   }
 
+  function setCountInOn(next) {
+    const value = next === true;
+    if (value === countInOn) {
+      paintCountInOption();
+      return;
+    }
+    countInOn = value;
+    if (song && song.id) store.setSongPlayAlong(song.id, { loopCountIn: countInOn });
+    paintCountInOption();
+    if (disposed) return;
+    if (!countInOn && (phase === 'countin' || (phase === 'paused' && pausedFrom === 'countin'))) {
+      runToken += 1;
+      const token = runToken;
+      clearBeatTimer();
+      clearFollow(false, true);
+      closeAudio();
+      beginPass();
+      ensureAudio().then(() => {
+        if (disposed || token !== runToken || phase !== 'playing') return;
+        beatStartedAt = performance.now();
+        clickBeat(true, false);
+        pulseFollowClock();
+        nextBeatAt = performance.now() + beatDuration();
+        scheduleNextBeat();
+      });
+    }
+  }
+
+  function onCountInOptionClick(event) {
+    setCountInOn(event.currentTarget.dataset.loopCountinOption === '1');
+  }
+
+  function onVisibilityChange() {
+    if (document.visibilityState === 'hidden') pausePlayback();
+  }
+
+  function onPageHide() {
+    pausePlayback();
+  }
+
+  function onBeforeUnload() {
+    pausePlayback();
+  }
+
+  function onRouteChange() {
+    pausePlayback();
+  }
+
   function onLeftHandedChange() {
     if (disposed) return;
     shapeCache.clear();
@@ -894,7 +1001,12 @@ export function mountSectionLoop(container, song, options = {}) {
   speedInput.addEventListener('input', onSpeedInput);
   speedInput.addEventListener('change', onSpeedInput);
   if (rampToggleBtn) rampToggleBtn.addEventListener('click', onRampClick);
+  countInOptionBtns.forEach((button) => button.addEventListener('click', onCountInOptionClick));
   window.addEventListener('loud:left-handed', onLeftHandedChange);
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  window.addEventListener('pagehide', onPageHide);
+  window.addEventListener('beforeunload', onBeforeUnload);
+  window.addEventListener('hashchange', onRouteChange);
 
   paintAll();
 
@@ -912,7 +1024,12 @@ export function mountSectionLoop(container, song, options = {}) {
     speedInput.removeEventListener('input', onSpeedInput);
     speedInput.removeEventListener('change', onSpeedInput);
     if (rampToggleBtn) rampToggleBtn.removeEventListener('click', onRampClick);
+    countInOptionBtns.forEach((button) => button.removeEventListener('click', onCountInOptionClick));
     window.removeEventListener('loud:left-handed', onLeftHandedChange);
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+    window.removeEventListener('pagehide', onPageHide);
+    window.removeEventListener('beforeunload', onBeforeUnload);
+    window.removeEventListener('hashchange', onRouteChange);
     if (container.contains(stage)) container.innerHTML = '';
   }
 

@@ -5,7 +5,7 @@ export const METRONOME_SIGNATURES = ['4/4', '3/4', '6/8'];
 export const METRONOME_BEATS = [4, 3, 6];
 export const METRONOME_RHYTHMS = ['quarter', 'eighth', 'triplet'];
 export const METRONOME_SOUNDS = ['plain', 'wood', 'drum'];
-export const METRONOME_COUNT_IN_OPTIONS = [0, 1, 2];
+export const METRONOME_COUNT_IN_OPTIONS = [0, 1];
 export const METRONOME_DEFAULTS = Object.freeze({
   bpm: 100,
   timeSignature: '4/4',
@@ -128,7 +128,7 @@ function cleanSound(value) {
 
 function cleanCountInBars(value) {
   const number = Math.round(Number(value));
-  return number === 1 || number === 2 ? number : 0;
+  return number === 1 ? 1 : 0;
 }
 
 // Each sound has its own waveform, pitch band and length so the three clicks are

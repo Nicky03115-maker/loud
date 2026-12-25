@@ -175,7 +175,8 @@
 // v516 adds 100 new songs in song batch 215 (song expansion 217): Peruvian vals criollo and música criolla, Ecuadorian pasillo and sanjuanito, Uruguayan candombe and murga, Malaysian pop and ballad, and Galician folk.
 // v517 adds feature 219: a Chord Switch Helper at #/tools/chord-switch and #/chord-switch. It shows two chord shapes side by side with his saved shape, explains which fingers stay or move, and plays the change with a short gap. In memory only, read only from loud.chordShape.v1 and loud.knownChords.v1. No new storage key.
 // v518 adds 100 new songs in song batch 216 (song expansion 218): Scottish Gaelic folk and cèilidh, Lebanese tarab and dabke, Ukrainian folk and folk rock, Italian cantautori and ballad, and Russian chanson and blatnaya pesnya.
-const CACHE_VERSION = 'loud-shell-v518';
+// v519 adds feature 220: a one-bar Count-in (Off / 1 bar) next to Start click on the metronome page and in the Loop a section player, saved in existing keys with old fields kept. No new storage key.
+const CACHE_VERSION = 'loud-shell-v519';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

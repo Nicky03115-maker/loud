@@ -182,7 +182,7 @@ function cleanMetronomeSound(value) {
 
 function cleanMetronomeCountInBars(value) {
   const number = Math.round(Number(value));
-  return number === 1 || number === 2 ? number : 0;
+  return number === 1 ? 1 : 0;
 }
 
 function cleanProgressionTrainer(value) {
@@ -377,7 +377,8 @@ function cleanSongPlayAlong(value) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) continue;
     const entry = {
       speed: cleanPlayAlongSpeed(raw.speed, 100),
-      countIn: raw.countIn !== false
+      countIn: raw.countIn !== false,
+      loopCountIn: raw.loopCountIn === true
     };
     if (raw.speedRamp === true) entry.speedRamp = true;
     if (raw.followChords === false) entry.followChords = false;
@@ -1940,8 +1941,14 @@ export const store = {
 
   getSongPlayAlong(songId) {
     const saved = songPractice.playAlong[String(songId || '')];
-    if (!saved) return { speed: 100, countIn: true, speedRamp: false, followChords: true };
-    return { speed: saved.speed, countIn: saved.countIn, speedRamp: saved.speedRamp === true, followChords: saved.followChords !== false };
+    if (!saved) return { speed: 100, countIn: true, speedRamp: false, followChords: true, loopCountIn: false };
+    return {
+      speed: saved.speed,
+      countIn: saved.countIn,
+      speedRamp: saved.speedRamp === true,
+      followChords: saved.followChords !== false,
+      loopCountIn: saved.loopCountIn === true
+    };
   },
 
   getSongEasyVersion(songId) {
@@ -1961,15 +1968,16 @@ export const store = {
     const id = String(songId || '');
     if (!id || id.length > 120) return false;
     const saved = songPractice.playAlong[id];
-    const current = saved ? { ...saved } : { speed: 100, countIn: true };
+    const current = saved ? { ...saved } : { speed: 100, countIn: true, loopCountIn: false };
     const source = patch && typeof patch === 'object' ? patch : {};
     const speed = source.speed === undefined ? current.speed : cleanPlayAlongSpeed(source.speed, current.speed);
     const countIn = source.countIn === undefined ? current.countIn : source.countIn !== false;
     const speedRamp = source.speedRamp === undefined ? current.speedRamp === true : source.speedRamp === true;
     const followChords = source.followChords === undefined ? current.followChords !== false : source.followChords !== false;
-    if (speed === 100 && countIn === true && !speedRamp && followChords) delete songPractice.playAlong[id];
+    const loopCountIn = source.loopCountIn === undefined ? current.loopCountIn === true : source.loopCountIn === true;
+    if (speed === 100 && countIn === true && !speedRamp && followChords && !loopCountIn) delete songPractice.playAlong[id];
     else {
-      const entry = { speed, countIn };
+      const entry = { speed, countIn, loopCountIn };
       if (speedRamp) entry.speedRamp = true;
       if (!followChords) entry.followChords = false;
       songPractice.playAlong[id] = entry;
