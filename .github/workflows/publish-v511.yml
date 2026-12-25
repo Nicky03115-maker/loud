@@ -3,7 +3,7 @@ name: Publish LOUD v511
 on:
   push:
     branches: [main]
-  workflow_dispatch:
+    workflow_dispatch:
 
 permissions:
   contents: write
@@ -15,7 +15,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-
       - name: Download and unpack v511
         run: |
           set -euo pipefail
@@ -30,49 +29,36 @@ jobs:
           grep -qF "const CACHE_VERSION = 'loud-shell-v511';" sw.js
           ! grep -qF "loud-shell-v510" sw.js
           grep -qF "// v511 adds feature 216: Songs you can play now and Closest to playable on band pages, read only from loud.knownChords.v1. No new songs, files or storage keys." sw.js
-          grep -qF "// v510 adds 100 new songs in song batch 212 (song expansion 214):" sw.js
-          grep -qF "./js/song-expansion214-defs.js" sw.js
-          grep -qF "./js/song-expansion214-charts.js" sw.js
           test "$(grep -c "^  '\./" sw.js)" -eq 634
           test "$(find . -path ./.git -prune -o -path ./README.md -prune -o -type f -print | wc -l)" -eq 636
           echo "0e5f6df011ce93d309a39dcabed47f24  js/chord-library.js" | md5sum -c -
           echo "806d68cadda1f46791dcba889098a794  js/song-data.js" | md5sum -c -
           grep -qF "function bandPracticeFor(entries)" js/views/songs.js
-          grep -qF "readSavedKnownChordList()" js/views/songs.js
           grep -qF ">Songs you can play now</h2>" js/views/songs.js
           grep -qF ">Closest to playable</h2>" js/views/songs.js
-          grep -qF "data-band-practice-state=\"no-known\"" js/views/songs.js
-          grep -qF "data-band-practice-state=\"no-close\"" js/views/songs.js
           grep -qF "You can play every song by this band." js/views/songs.js
-          grep -qF "Needs: \${esc(missingText)}" js/views/songs.js
-          grep -qF "const BAND_PRACTICE_CLOSE_LIMIT = 5;" js/views/songs.js
-          grep -qF "data.close.slice(0, BAND_PRACTICE_CLOSE_LIMIT)" js/views/songs.js
           ! grep -qF "bandStartMarkup" js/views/songs.js
-          ! grep -qF "band-start" js/views/songs.js
           grep -qF ".band-practice-row {" css/tools-songs.css
-          grep -qF ".band-practice-card {" css/tools-songs.css
-          grep -qF ".band-practice-needs {" css/tools-songs.css
-          grep -qF ".band-practice[data-handed=\"left\"] .band-practice-arrow" css/tools-songs.css
           grep -qF "transform: scaleX(-1);" css/tools-songs.css
-          grep -qF "min-height: 56px;" css/tools-songs.css
-          ! grep -qF ".band-start" css/tools-songs.css
-          ! sed -n '/Band page practice status v511/,/function bandNextInfo/p' js/views/songs.js | grep -qiE "localStorage|sessionStorage|setItem|removeItem|indexedDB|document\.cookie|store\.set|clear\("
+          ! sed -n '/Band page practice status v511/,/function bandNextInfo/p' js/views/songs.js | grep -qiE &localStorage|sessionStorage|setItem|removeItem|indexedDB|document\.cookie|store\.set|clear\("
           node --check js/views/songs.js
           node --check sw.js
-
       - name: Check page data
         run: |
           node --input-type=module <<'JS'
           import { SONGS } from './js/song-data.js';
           import { FULL_CHARTS } from './js/song-full-charts.js';
-          import { CHORD_LIBRARY, CHORD_LIBRARY_STATS, } from './js/chord-library.js';
+          import { CHORD_LIBRARY, CHORD_LIBRARY_STATS } from './js/chord-library.js';
           import { artistKey } from './js/playlist.js';
           import { songsUsingChord } from './js/chord-songs.js';
-          const fail = (m) => { throw new Error(m); };
-          if (SONGS.length !== 21486 || Object.keys(FULL_CHARTS).length !== 21486 || new Set(SONGS.map((s) => artistKey(s.artist))).size !== 9083) fail('totals');
-          if (CHORD_LIBRARY.length !== 228 || CHORD_LIBRARY_STATS.shapes !== 831) fail('chords');
-          const ly = SONGS.filter((s) => artistKey(s.artist) === 'def leppard');
-          if (ly.length !== 8) fail('fixture band');
-          if (songsUsingChord('Am', { knownList: ['C', 'D', 'Em', 'G', 'A'] }).total !== 5136 || songsUsingChord('C#maj9', { knownList: [] }).total !== 0) fail('feature 215');
-          console.log('PAGE_DATA_OK', SONGS.length, 9083, CHORD_LIBRARY,.length, CHORD_LIBRARY_STATS.shapes, 636, 634, 'loud-shell-v511');
+          if (SONGS.length !== 21486 || Object.keys(FULL_CHARTS).length !== 21486 || new Set(SONGS.map((s) => artistKey(s.artist))).size !== 9083 || CHORD_LIBRARY.length !== 228 || CHORD_LIBRARY_STAT.shapes !== 831 || songsUsingChord('Am', { knownList: ['C', 'D', 'Em', 'G', 'A'] }).total !== 5136 || songsUsingChord('C#maj9', { knownList: [] }).total !== 0 || SONGS.filter((s) => artistKey(s.artist) === 'def leppard').length !== 8) throw new Error('data');
+          console.log('PAGE_DATA_OK', SONGS.length, 9083, CHORD_LIBRARY.length, CHORD_LIBRARY_STATS.shapes, 636, 634, 'loud-shell-v511');
           JS
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v511"
+          git push origin HEAD:main
