@@ -1,0 +1,56 @@
+name: Publish LOUD v517
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Publish
+        run: |
+          set -euo pipefail
+          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798232404.871c6f360b949f38/wyAwqLQnlyGO/v517.tar.gz" -o /tmp/v517.tar.gz
+          echo "e6822fcc3733122b955205e6aaa8704f  /tmp/v517.tar.gz" | md5sum -c -
+          test "$(stat -c%s /tmp/v517.tar.gz)" -eq 2565484
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/v517.tar.gz -C .
+          test ! -e .github
+          test "$(find . -path ./.git -prune -o -path ./README.md -prune -o -type f -print | wc -l)" -eq 646
+          grep -qF "const CACHE_VERSION = 'loud-shell-v517';" sw.js
+          ! grep -qF "loud-shell-v516" sw.js
+          ! grep -qF "loud-shell-v515" sw.js
+          test "$(grep -c "^  '\./" sw.js)" -eq 644
+          grep -qF "./css/chord-switch.css" sw.js
+          grep -qF "./js/chord-switch.js" sw.js
+          grep -qF "./js/views/chord-switch.js" sw.js
+          grep -qF "// v517 adds feature 219: a Chord Switch Helper at #/tools/chord-switch and #/chord-switch." sw.js
+          grep -qF "Chord Switch Helper" js/views/chord-switch.js
+          grep -qF "export function renderChordSwitch" js/views/chord-switch.js
+          grep -qF "export function switchWords" js/chord-switch.js
+          grep -qF "data-chords-switch-link" js/views/tools.js
+          grep -qF "#/tools/chord-switch" js/views/tools.js
+          grep -qF "tools/chord-switch" 404.html
+          grep -qF "#/chord-switch" 404.html
+          grep -qF "chordSwitch" js/app.js
+          grep -qF "./css/chord-switch.css" index.html
+          echo "0e5f6df011ce93d309a39dcabed47f24  js/chord-library.js" | md5sum -c -
+          echo "806d68cadda1f46791dcba889098a794  js/song-data.js" | md5sum -c -
+          echo "e69c07cf84bced095cc5d412a1a8980e  js/song-notes.js" | md5sum -c -
+          node --check js/chord-switch.js
+          node --check js/views/chord-switch.js
+          node --check js/app.js
+          node --check js/views/tools.js
+          node --check sw.js
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v517"
+          git push origin HEAD:main
