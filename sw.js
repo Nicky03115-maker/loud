@@ -168,7 +168,8 @@
 // v509 adds feature 215: Songs that use this chord inside the shared chord shapes panel. No new songs, files or storage keys.
 // v510 adds 100 new songs in song batch 212 (song expansion 214): Okinawan shima-uta and island pop, Yugoslav new wave, Korean folk and protest songs, Jovem Guarda and Brazilian 1960s rock, and New Romantic.
 // v511 adds feature 216: Songs you can play now and Closest to playable on band pages, read only from loud.knownChords.v1. No new songs, files or storage keys.
-const CACHE_VERSION = 'loud-shell-v511';
+// v512 adds 100 new songs in song batch 213 (song expansion 215): Catalan rumba, Nigerian fuji, East German rock, Greek entekhno, and Brazilian brega.
+const CACHE_VERSION = 'loud-shell-v512';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -596,6 +597,8 @@ const APP_SHELL = [
   './js/song-expansion201-charts.js',
   './js/song-expansion202-defs.js',
   './js/song-expansion202-charts.js',
+  './js/song-expansion215-defs.js',
+  './js/song-expansion215-charts.js',
   './js/song-expansion214-defs.js',
   './js/song-expansion214-charts.js',
   './js/song-expansion213-defs.js',
