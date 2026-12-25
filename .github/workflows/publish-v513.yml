@@ -1,0 +1,63 @@
+name: Publish LOUD v513
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Publish
+        run: |
+          set -euo pipefail
+          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798219515.56d92f0d51066644/wxAtqE0bj5eQ/v513.tar.gz" -o /tmp/v513.tar.gz
+          echo "36e4399c37652361273a54599d9db83a  /tmp/v513.tar.gz" | md5sum -c -
+          test "$(stat -c%s /tmp/v513.tar.gz)" -eq 2534652
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/v513.tar.gz -C .
+          test ! -e .github
+          test "$(find . -path ./.git -prune -o -path ./README.md -prune -o -type f -print | wc -l)" -eq 639
+          grep -qF "const CACHE_VERSION = 'loud-shell-v513';" sw.js
+          ! grep -qF "loud-shell-v512" sw.js
+          ! grep -qF "loud-shell-v511" sw.js
+          test "$(grep -c "^  '\./" sw.js)" -eq 637
+          grep -qF "./js/views/practice-hard-spots.js" sw.js
+          grep -qF "// v513 adds feature 217: Practice my hard spots at #/practice-hard-spots and #/learn/practice-hard-spots." sw.js
+          grep -qF "practiceHardSpotsAlias" sw.js
+          grep -qF "Practice my hard spots" js/views/practice-hard-spots.js
+          grep -qF "export function renderPracticeHardSpots" js/views/practice-hard-spots.js
+          grep -qF "Mark a section as Hard on any song page and it will show up here." js/views/practice-hard-spots.js
+          grep -qF "You went through all your hard spots." js/views/practice-hard-spots.js
+          grep -qF "getAllSongNotes" js/views/practice-hard-spots.js
+          grep -qF "SONG_RECENCY_RANK" js/song-catalog.js
+          grep -qF "practiceHardSpots" js/app.js
+          grep -qF "section: query.get('section') || ''" js/app.js
+          grep -qF "data-learn-hard-spots-open>Practice my hard spots" js/views/learn.js
+          grep -qF "data-song-hard-practice>Practice my hard spots" js/views/songs.js
+          grep -qF ".phs-page" css/song-notes.css
+          grep -qF ".song-hard-spots-practice" css/song-notes.css
+          grep -qF "practice-hard-spots" 404.html
+          grep -qF "/#/learn/practice-hard-spots" 404.html
+          grep -qF "/#/practice-hard-spots" 404.html
+          echo "cfa7def58cb61200ee801fd63cd8434a  js/views/practice-hard-spots.js" | md5sum -c -
+          echo "e69c07cf84bced095cc5d412a1a8980e  js/song-notes.js" | md5sum -c -
+          echo "0e5f6df011ce93d309a39dcabed47f24  js/chord-library.js" | md5sum -c -
+          echo "806d68cadda1f46791dcba889098a794  js/song-data.js" | md5sum -c -
+          node --check js/views/practice-hard-spots.js
+          node --check js/app.js
+          node --check js/views/learn.js
+          node --check js/views/songs.js
+          node --check js/song-catalog.js
+          node --check sw.js
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v513"
+          git push origin HEAD:main
