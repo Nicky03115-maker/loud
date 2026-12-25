@@ -40,7 +40,7 @@ jobs:
           echo "c74d2fc97fd9914d3e5494497316d81c  js/tuner.js" | md5sum -c -
           echo "3524d29e567e3ae851cd12e34652a607  js/views/tools.js" | md5sum -c -
           echo "cbe24a8711167121ea7b51f06620d0db  js/app.js" | md5sum -c -
-          echo "decdf2f0107a406f3ade65681df3ba  css/tuner.css" | md5sum -c -
+          echo "decdf2f0107a40687f3ade65681df3ba  css/tuner.css" | md5sum -c -
           echo "adc9cc0ac5bf8f907b1eab3316d6d9d6  sw.js" | md5sum -c -
           echo "0e5f6df011ce93d309a39dcabed47f24  js/chord-library.js" | md5sum -c -
           echo "806d68cadda1f46791dcba889098a794  js/song-data.js" | md5sum -c -
