@@ -159,7 +159,8 @@
 // v500 adds 100 new songs in song batch 207 (song expansion 209): French musette and accordion waltz, Mexican cumbia and sonidero, Argentine cumbia villera, UK lovers rock and reggae soul, and swamp pop and bayou soul.
 // v501 adds feature 211: a seven-chord history row and a days-in-a-row line on the Chord of the day card, stored in the existing loud.chordOfDay.v1 key. No song or chord library data change.
 // v502 adds 100 new songs in song batch 208 (song expansion 210): Champeta, Benga, Zouglou, Carimbó, and Xinyao.
-const CACHE_VERSION = 'loud-shell-v502';
+// v503 adds feature 212: a practice calendar month view on the Practice history page at #/practice-history, read only from loud.practiceLog.v1 and loud.songPractice.v1.
+const CACHE_VERSION = 'loud-shell-v503';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -232,6 +233,7 @@ const APP_SHELL = [
   './js/progression-builder.js',
   './js/daily-plan.js',
   './js/practice-next.js',
+  './js/practice-calendar.js',
   './js/core-data.js',
   './js/data.js',
   './js/date-key.js',

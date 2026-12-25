@@ -8,9 +8,17 @@ import { showToast } from '../toast.js';
 import {
   formatPracticeDate,
   getPracticeHistoryData,
+  practiceDateKey,
   practiceKindLabel,
   writePracticeLog
 } from '../practice-timer.js';
+import {
+  buildPracticeMonth,
+  calendarCardMarkup,
+  calendarDetailMarkup,
+  getPracticeCalendarData,
+  shiftCalendarMonth
+} from '../practice-calendar.js';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -188,8 +196,13 @@ function barsMarkup(data) {
     </section>`;
 }
 
-function pageMarkup(now) {
+function pageMarkup(now, calendarState = {}) {
   const data = getPracticeHistoryData(now);
+  const calendarData = getPracticeCalendarData();
+  const calendarYear = Number.isInteger(calendarState.year) ? calendarState.year : now.getFullYear();
+  const calendarMonth = Number.isInteger(calendarState.month) ? calendarState.month : now.getMonth();
+  const calendarModel = buildPracticeMonth(calendarData, calendarYear, calendarMonth, data.todayKey);
+  const calendarSelected = typeof calendarState.selectedKey === 'string' ? calendarState.selectedKey : '';
   const hasHistory = data.entries.length > 0;
   const countLabel = `${data.entries.length} ${data.entries.length === 1 ? 'session' : 'sessions'}`;
   const listBody = hasHistory
@@ -217,6 +230,8 @@ function pageMarkup(now) {
       ${totalsMarkup(data)}
       ${barsMarkup(data)}
 
+      <div class="ph-cal-mount" data-cal-mount>${calendarCardMarkup(calendarModel, calendarData, calendarSelected)}</div>
+
       <section class="sheet ph-list-card" aria-labelledby="ph-list-title" data-history-list-card>
         <div class="section-head">
           <div>
@@ -231,8 +246,66 @@ function pageMarkup(now) {
 }
 
 export function renderPracticeHistory(view) {
+  const start = new Date();
+  let cursorYear = start.getFullYear();
+  let cursorMonth = start.getMonth();
+  let selectedKey = '';
+
+  function calendarParts() {
+    const now = new Date();
+    const data = getPracticeCalendarData();
+    const model = buildPracticeMonth(data, cursorYear, cursorMonth, practiceDateKey(now));
+    return { data, model };
+  }
+
+  function paintCalendar() {
+    const mount = view.querySelector('[data-cal-mount]');
+    if (!mount) return;
+    const { data, model } = calendarParts();
+    mount.innerHTML = calendarCardMarkup(model, data, selectedKey);
+  }
+
+  function bindCalendar() {
+    const mount = view.querySelector('[data-cal-mount]');
+    if (!mount) return;
+    mount.addEventListener('click', (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target) return;
+      const prevBtn = target.closest('[data-cal-prev]');
+      if (prevBtn) {
+        const next = shiftCalendarMonth(cursorYear, cursorMonth, -1);
+        cursorYear = next.year;
+        cursorMonth = next.month;
+        selectedKey = '';
+        paintCalendar();
+        return;
+      }
+      const nextBtn = target.closest('[data-cal-next]');
+      if (nextBtn) {
+        const next = shiftCalendarMonth(cursorYear, cursorMonth, 1);
+        cursorYear = next.year;
+        cursorMonth = next.month;
+        selectedKey = '';
+        paintCalendar();
+        return;
+      }
+      const dayBtn = target.closest('[data-cal-day]');
+      if (!dayBtn) return;
+      selectedKey = dayBtn.dataset.calDate || '';
+      const { data, model } = calendarParts();
+      mount.querySelectorAll('[data-cal-day]').forEach((button) => {
+        const on = button.dataset.calDate === selectedKey;
+        button.classList.toggle('is-selected', on);
+        button.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      const detail = mount.querySelector('[data-cal-detail]');
+      if (detail) detail.innerHTML = calendarDetailMarkup(model, data, selectedKey);
+    });
+  }
+
   function paint() {
-    view.innerHTML = pageMarkup(new Date());
+    view.innerHTML = pageMarkup(new Date(), { year: cursorYear, month: cursorMonth, selectedKey });
+    bindCalendar();
     const clearBtn = view.querySelector('[data-history-clear]');
     if (!clearBtn) return;
     clearBtn.addEventListener('click', () => {
@@ -243,6 +316,7 @@ export function renderPracticeHistory(view) {
         return;
       }
       showToast('Practice history cleared.', 'ok');
+      selectedKey = '';
       paint();
     });
   }
