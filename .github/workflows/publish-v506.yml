@@ -1,0 +1,87 @@
+name: Publish LOUD v506
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download and unpack v506
+        run: |
+          set -euo pipefail
+          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798203797.5c4477208f6746f9/wXApqyKtZ0zR/v506.tar.gz" -o /tmp/v506.tar.gz
+          echo "f363a6231153cfb9942a7af7cbf9aa7c  /tmp/v506.tar.gz" | md5sum -c -
+          test "$(stat -c%s /tmp/v506.tar.gz)" -eq 2493268
+          test "$(tar -tzf /tmp/v506.tar.gz | grep -v '/$' | wc -l)" -eq 632
+          ! tar -tzf /tmp/v506.tar.gz | grep -q '\.github'
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/v506.tar.gz -C .
+          test ! -e .github
+          grep -qF "const CACHE_VERSION = 'loud-shell-v506';" sw.js
+          ! grep -qF "const CACHE_VERSION = 'loud-shell-v505';" sw.js
+          grep -qF "// v505 adds feature 213: chord progress, known filters and Next 5 to learn on the Chords page at #/tools/chords, read only from loud.knownChords.v1." sw.js
+          grep -qF "// v506 adds 100 new songs in song batch 210 (song expansion 212): Motown and Detroit soul, Memphis soul and Stax, G-funk and West Coast rap, Isicathamiya and mbube, and Carnatic kirtan and bhajan." sw.js
+          grep -qF "./js/chord-progress.js" sw.js
+          grep -qF "./js/song-expansion212-defs.js" sw.js
+          grep -qF "./js/song-expansion212-charts.js" sw.js
+          grep -qF "./js/song-expansion211-defs.js" sw.js
+          test "$(grep -c "^  '\./" sw.js)" -eq 630
+          test "$(find . -path ./.git -prune -o -path ./README.md -prune -o -type f -print | wc -l)" -eq 632
+          echo "0e5f6df011ce93d309a39dcabed47f24  js/chord-library.js" | md5sum -c -
+          echo "806d68cadda1f46791dcba889098a794  js/song-data.js" | md5sum -c -
+          grep -qF "import { EXPANSION212_DEFS, EXPANSION212_KEYS } from './song-expansion212-defs.js';" js/song-catalog.js
+          grep -qF "import { EXPANSION212_CHARTS } from './song-expansion212-charts.js';" js/song-full-charts.js
+          grep -qF "import { EXPANSION212_DEFS } from '../song-expansion212-defs.js';" js/views/songs.js
+          grep -qF "export const EXPANSION212_LANES" js/song-expansion212-defs.js
+          grep -qF "export const EXPANSION212_ACTS" js/song-expansion212-defs.js
+          grep -qF "export const EXPANSION212_DEFS" js/song-expansion212-defs.js
+          grep -qF "export const EXPANSION212_CHARTS" js/song-expansion212-charts.js
+          ! grep -qE "localStorage|sessionStorage|loud\.|indexedDB" js/song-expansion212-defs.js js/song-expansion212-charts.js
+          ! grep -qiE "\b(lyrics?|coins?|badges?)\b" js/song-expansion212-defs.js js/song-expansion212-charts.js
+          node --check js/song-expansion212-defs.js
+          node --check js/song-expansion212-charts.js
+          node --check js/song-catalog.js
+          node --check js/song-full-charts.js
+          node --check js/views/songs.js
+          node --check sw.js
+
+      - name: Check page data
+        run: |
+          node --input-type=module <<'JS'
+          import { SONGS } from './js/song-data.js';
+          import { FULL_CHARTS } from './js/song-full-charts.js';
+          import { CHORD_LIBRARY, CHORD_LIBRARY_STATS } from './js/chord-library.js';
+          import { artistKey } from './js/playlist.js';
+          import { EXPANSION212_DEFS, EXPANSION212_LANES, EXPANSION212_ACTS } from './js/song-expansion212-defs.js';
+          if (SONGS.length !== 21286 || Object.keys(FULL_CHARTS).length !== 21286) throw new Error('songs/charts');
+          if (new Set(SONGS.map((s) => artistKey(s.artist))).size !== 8983) throw new Error('bands');
+          if (CHORD_LIBRARY.length !== 228 || CHORD_LIBRARY_STATS.shapes !== 831) throw new Error('chords');
+          if (EXPANSION212_LANES.length !== 5 || EXPANSION212_ACTS.length !== 50 || EXPANSION212_DEFS.length !== 100) throw new Error('expansion 212 counts');
+          const chordNames = new Set(CHORD_LIBRARY.map((c) => c.name));
+          for (const def of EXPANSION212_DEFS) {
+            if (def[3] !== 'standard') throw new Error('tuning ' + def[0]);
+            const chart = FULL_CHARTS[def[0]];
+            if (!chart || chart.sections.length !== 11) throw new Error('chart ' + def[0]);
+            for (const sec of chart.sections) for (const bar of sec.bars) for (const chord of bar) if (!chordNames.has(chord)) throw new Error('chord ' + def[0] + ' ' + chord);
+          }
+          console.log('PAGE_DATA_OK', SONGS.length, 8983, CHORD_LIBRARY.length, CHORD_LIBRARY_STATS.shapes, EXPANSION212_LANES.length, EXPANSION212_ACTS.length, EXPANSION212_DEFS.length);
+          JS
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v506"
+          git push origin HEAD:main
