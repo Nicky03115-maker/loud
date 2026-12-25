@@ -15,6 +15,7 @@ import { getToday, todayDoneCount, todayNextStep, TODAY_STEP_LABELS, TODAY_TOTAL
 import { bindLessonPrint, lessonPrintButtonMarkup } from '../lesson-print.js';
 import { getChordOfDay } from '../chord-of-day.js';
 import { bindChordOfDayCard, chordOfDayCardHTML } from '../chord-of-day-card.js';
+import { bindPracticeNext, getPracticeNext, practiceNextMarkup } from '../practice-next.js';
 
 function pad(number) {
   return String(number).padStart(2, '0');
@@ -171,6 +172,7 @@ export function renderLearn(view) {
   const todayLine = allDone
     ? 'You finished every lesson. Choose a ready song from Songs and run it in the lane.'
     : `Today: ${esc(nextLesson.subtitle)}. Do it slowly 3 times, then tick it off.`;
+  const practiceNext = getPracticeNext(new Date());
   const extras = getExtras();
   const practiceIdea = getPracticeIdea();
   const todayPlan = getToday();
@@ -245,6 +247,20 @@ export function renderLearn(view) {
   view.innerHTML = `
     ${topbar('Offline ready')}
     ${chordOfDayCardHTML(cotd, { idPrefix: 'home-cotd', className: 'learn-cotd-card' })}
+    <section class="learn-lane-card learn-today-card${todayPlanAllDone ? ' is-done' : ''}" aria-labelledby="learn-today-title" data-learn-today-card>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Today · ${esc(day)}</p>
+          <h2 id="learn-today-title">Today's practice</h2>
+        </div>
+        <span class="tag tag-yellow">${todayPlanAllDone ? `${icon('check')} All done` : `${todayPlanDone} of ${TODAY_TOTAL} done`}</span>
+      </div>
+      ${practiceNextMarkup(practiceNext, { idPrefix: 'home-practice-next' })}
+      <p class="learn-today-line">${todayPlanAllDone ? `You finished all ${TODAY_TOTAL} steps today. Great job.` : todayPlanNext ? `Next: ${esc(TODAY_STEP_LABELS[todayPlanNext])}. Four small steps: tune, warm up, learn and play.` : 'Four small steps to get you playing today.'}</p>
+      <div class="progress learn-today-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${TODAY_TOTAL}" aria-valuenow="${todayPlanDone}" aria-label="Today's practice progress"><span style="width:${todayPlanPercent}%"></span></div>
+      <a class="btn btn-primary btn-block" href="#/today" data-learn-today-open>Open Today ${icon('arrowRight')}</a>
+    </section>
+
     <section class="sheet learn-search-card" aria-label="Search lessons" data-learn-search-card>
       <div class="song-search learn-search">
         <label class="song-search-label" for="lesson-search-input">Search lessons</label>
@@ -350,19 +366,6 @@ export function renderLearn(view) {
       </div>
       <p>Four short blocks: warm up the hands, a chord change drill, one song and a quiet finish. The screen tells you what to do now and how long is left.</p>
       <a class="btn btn-primary btn-block" href="#/practice-session" data-learn-practice-session>Start 10-minute session ${icon('arrowRight')}</a>
-    </section>
-
-    <section class="learn-lane-card learn-today-card${todayPlanAllDone ? ' is-done' : ''}" aria-labelledby="learn-today-title" data-learn-today-card>
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">Today · ${esc(day)}</p>
-          <h2 id="learn-today-title">Today's practice</h2>
-        </div>
-        <span class="tag tag-yellow">${todayPlanAllDone ? `${icon('check')} All done` : `${todayPlanDone} of ${TODAY_TOTAL} done`}</span>
-      </div>
-      <p class="learn-today-line">${todayPlanAllDone ? `You finished all ${TODAY_TOTAL} steps today. Great job.` : todayPlanNext ? `Next: ${esc(TODAY_STEP_LABELS[todayPlanNext])}. Four small steps: tune, warm up, learn and play.` : 'Four small steps to get you playing today.'}</p>
-      <div class="progress learn-today-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${TODAY_TOTAL}" aria-valuenow="${todayPlanDone}" aria-label="Today's practice progress"><span style="width:${todayPlanPercent}%"></span></div>
-      <a class="btn btn-primary btn-block" href="#/today" data-learn-today-open>Open Today ${icon('arrowRight')}</a>
     </section>
 
     <section class="sheet daily-card${practiceIdea.done ? ' is-done' : ''}" data-practice-idea aria-labelledby="practice-idea-title">
@@ -851,7 +854,12 @@ export function renderLearn(view) {
     });
   }
 
-  return bindChordOfDayCard(view, { cotd });
+  const cleanupChordOfDay = bindChordOfDayCard(view, { cotd });
+  const cleanupPracticeNext = bindPracticeNext(view, practiceNext);
+  return () => {
+    cleanupChordOfDay();
+    cleanupPracticeNext();
+  };
 }
 
 export function renderLesson(view, lesson) {

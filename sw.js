@@ -151,7 +151,8 @@
 // v491 adds Jump to a section on song pages: one row of section buttons in chart order, a current section that follows reading, horizontal scrolling on small screens and wrapping on wide screens.
 // v493 adds feature 207: Chord of the day on the Home page and the Today page. No song or chord library data change.
 // v494 adds 100 new songs in song batch 204 (song expansion 206): Mongolian urtyn duu and morin khuur folk, Corsican polyphony and paghjella, Sardinian cantu a tenore and launeddas, Basque trikitixa and txalaparta folk, and Maltese għana and folk song.
-const CACHE_VERSION = 'loud-shell-v494';
+// v495 adds feature 208: What to practice next on the Home page and the Today page. No song or chord library data change.
+const CACHE_VERSION = 'loud-shell-v495';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -223,6 +224,7 @@ const APP_SHELL = [
   './js/capo-helper.js',
   './js/progression-builder.js',
   './js/daily-plan.js',
+  './js/practice-next.js',
   './js/core-data.js',
   './js/data.js',
   './js/date-key.js',

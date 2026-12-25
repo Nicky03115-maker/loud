@@ -631,3 +631,80 @@ html[data-theme='light'] .log-minute.is-active {
     transition: none;
   }
 }
+
+
+/* What to practice next: extra block inside the daily plan cards (v495) */
+
+.practice-next-root {
+  min-width: 0;
+  margin: 0 0 12px;
+}
+
+.practice-next-card {
+  min-width: 0;
+  margin: 0;
+  padding: 11px;
+  border: 1px solid var(--accent-line);
+  border-radius: 14px;
+  background: linear-gradient(160deg, var(--accent-soft), var(--card-2) 65%);
+}
+
+.practice-next-eyebrow {
+  margin: 0 0 4px;
+  color: var(--orange-hot);
+  font-size: 11.5px;
+  line-height: 1.2;
+}
+
+.practice-next-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin: 0 0 9px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.practice-next-pick {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.practice-next-reason {
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.practice-next-action {
+  min-height: 46px;
+  padding: 10px 12px;
+  gap: 6px;
+  font-size: 16px;
+  white-space: normal;
+  touch-action: manipulation;
+}
+
+.practice-next-action .icon {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+}
+
+.practice-next-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+html[data-theme='contrast'] .practice-next-card {
+  border-color: var(--ink);
+  background: var(--card-2);
+}

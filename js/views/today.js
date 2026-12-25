@@ -19,6 +19,7 @@ import { SONGS } from '../song-data.js';
 import { CHORD_LIBRARY } from '../chord-library.js';
 import { getChordOfDay } from '../chord-of-day.js';
 import { bindChordOfDayCard, chordOfDayCardHTML } from '../chord-of-day-card.js';
+import { bindPracticeNext, getPracticeNext, practiceNextMarkup } from '../practice-next.js';
 import { chartChordNames, chordKnownInList, chordNameForKnown, createKnownChordsMatcher, looseChordName, readActiveKnownChordList, readKnownChordList, readSavedKnownChordList } from '../known-chords-filter.js';
 import {
   getToday,
@@ -878,6 +879,7 @@ function todaySetlistCardHTML(items, index) {
 
 export function renderToday(view) {
   const now = new Date();
+  const practiceNext = getPracticeNext(now);
   let tipOffset = 0;
   let state = getToday(now);
   let doneCount = todayDoneCount(state);
@@ -928,6 +930,11 @@ export function renderToday(view) {
 
     ${chordOfDayCardHTML(cotd, { idPrefix: 'today-cotd', className: 'today-cotd-card' })}
 
+    <section class="sheet daily-plan-card" aria-labelledby="today-daily-plan-title" data-daily-plan-card>
+      ${practiceNextMarkup(practiceNext, { idPrefix: 'today-practice-next' })}
+      ${dailyPlanCardHTML(dailyPlan, now)}
+    </section>
+
     <section class="sheet today-practice-timer" aria-labelledby="today-timer-title" data-today-timer data-today-timer-state="idle">
       ${practiceTimerCardHTML(now)}
     </section>
@@ -966,10 +973,6 @@ export function renderToday(view) {
           <p data-today-celebrate-line></p>
         </div>
       </div>
-    </section>
-
-    <section class="sheet daily-plan-card" aria-labelledby="today-daily-plan-title" data-daily-plan-card>
-      ${dailyPlanCardHTML(dailyPlan, now)}
     </section>
 
     <section class="sheet today-week-card" aria-labelledby="today-week-title" data-today-week data-today-week-total-minutes="${todayWeek.minutes}" data-today-week-total-days="${todayWeek.days}" data-today-week-empty="${todayWeek.hasEntries ? 'false' : 'true'}">
@@ -1292,6 +1295,7 @@ export function renderToday(view) {
   const logCancelBtn = logPanel ? logPanel.querySelector('[data-log-practice-cancel]') : null;
   let logMinutes = 0;
   const cleanupChordOfDay = bindChordOfDayCard(view, { cotd });
+  const cleanupPracticeNext = bindPracticeNext(view, practiceNext);
   const sotdCard = view.querySelector('[data-sotd-card]');
   if (sotdCard) {
     sotdCard.addEventListener('click', (event) => {
@@ -1783,6 +1787,7 @@ export function renderToday(view) {
     window.removeEventListener('focus', onTodayTimerVisible);
     window.removeEventListener('pageshow', onTodayTimerVisible);
     cleanupChordOfDay();
+    cleanupPracticeNext();
     window.removeEventListener('loud:known-chords', onPlayableKnownChange);
     window.removeEventListener('storage', onPlayableStorage);
     window.removeEventListener('storage', onTodayWeekStorage);
