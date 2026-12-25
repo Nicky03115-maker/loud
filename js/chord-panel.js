@@ -6,12 +6,67 @@ import { CHORD_LIBRARY } from './chord-library.js';
 import { chordDiagram } from './diagrams.js';
 import { bindChordHearControls, chordHearControlsMarkup, stopHearChord } from './chord-preview.js';
 import { bindGoesWith, goesWithMarkup, stopGoesWithPlayback } from './chord-goes-with.js';
-import { looseChordName } from './known-chords-filter.js';
+import { looseChordName, readSavedKnownChordList } from './known-chords-filter.js';
 import { normalizeChordName } from './song-tools.js';
 import { store } from './store.js';
 import { esc } from './ui.js';
 
 const LIB_BY_NAME = new Map(CHORD_LIBRARY.map((chord) => [chord.name, chord]));
+const PANEL_SONG_INITIAL = 8;
+const PANEL_SONG_STEP = 10;
+let chordSongsModulePromise = null;
+
+function loadChordSongsModule() {
+  if (!chordSongsModulePromise) {
+    chordSongsModulePromise = import('./chord-songs.js').catch((error) => {
+      chordSongsModulePromise = null;
+      throw error;
+    });
+  }
+  return chordSongsModulePromise;
+}
+
+function chordPanelSongsMarkup(chordName) {
+  return `<section class="chord-panel-songs" data-chord-panel-songs data-chord-panel-songs-state="loading" data-chord-panel-songs-chord="${esc(chordName)}" data-chord-panel-songs-total="0" data-chord-panel-songs-shown="0" data-chord-panel-songs-expanded="false" aria-label="Songs that use this chord">
+    <div class="section-head chord-panel-songs-head">
+      <div>
+        <p class="eyebrow">Songs that use this chord</p>
+        <h2 class="chord-panel-songs-title">Songs with ${esc(chordName)}</h2>
+      </div>
+      <span class="tag tag-ghost chord-panel-songs-tag">${esc(chordName)}</span>
+    </div>
+    <div class="chord-panel-songs-body" data-chord-panel-songs-body>
+      <p class="chord-panel-songs-loading" data-chord-panel-songs-loading>Loading songs...</p>
+    </div>
+  </section>`;
+}
+
+function chordPanelCountLine(total, chordName) {
+  return `${Number(total).toLocaleString('en-US')} ${total === 1 ? 'song uses' : 'songs use'} ${chordName}`;
+}
+
+function paintChordPanelSongs(section, songsState) {
+  if (!section || !songsState) return;
+  const body = section.querySelector('[data-chord-panel-songs-body]');
+  if (!body) return;
+  const total = songsState.rows.length;
+  const visible = Math.min(total, Math.max(PANEL_SONG_INITIAL, songsState.visible || PANEL_SONG_INITIAL));
+  songsState.visible = visible;
+  section.dataset.chordPanelSongsState = 'ready';
+  section.dataset.chordPanelSongsTotal = String(total);
+  section.dataset.chordPanelSongsShown = String(visible);
+  section.dataset.chordPanelSongsExpanded = String(visible > PANEL_SONG_INITIAL && total > PANEL_SONG_INITIAL ? 'true' : 'false');
+  if (!total) {
+    body.innerHTML = '<p class="chord-panel-songs-empty" data-chord-panel-songs-empty>No song in the library uses this chord yet.</p>';
+    return;
+  }
+  const shown = songsState.rows.slice(0, visible);
+  const rowsHtml = shown.map(({ song, unknownCount }) => `<li class="chord-panel-songs-item"><a class="chord-panel-songs-row" href="#/songs/${encodeURIComponent(song.id)}" data-chord-panel-song="${esc(song.id)}" data-chord-panel-song-title="${esc(song.title)}" data-chord-panel-song-unknown="${unknownCount}"><span class="chord-panel-songs-copy"><span class="chord-panel-songs-song">${esc(song.title)}</span><span class="chord-panel-songs-artist">${esc(song.artist)}</span></span><span class="chord-panel-songs-unknown">${unknownCount} unknown</span></a></li>`).join('');
+  const more = visible < total
+    ? `<button type="button" class="chord-panel-songs-more" data-chord-panel-songs-more aria-label="Show more songs with ${esc(songsState.chordName)}">Show more</button>`
+    : '';
+  body.innerHTML = `<p class="chord-panel-songs-count" data-chord-panel-songs-count>${esc(chordPanelCountLine(total, songsState.chordName))}</p><ul class="chord-panel-songs-list" data-chord-panel-songs-list>${rowsHtml}</ul>${more}`;
+}
 
 function chordPanelVersionLabel(shape, index = 0) {
   if (!shape) return `Shape ${index + 1}`;
@@ -106,6 +161,7 @@ export function createChordPanelModal(view, options = {}) {
   let cleanupHear = null;
   let cleanupGoesWith = null;
   let restoreTrigger = null;
+  let songRequestSeq = 0;
 
   function closePanel(restoreFocus = true) {
     if (!backdrop) return;
@@ -123,6 +179,7 @@ export function createChordPanelModal(view, options = {}) {
     }
     document.removeEventListener('keydown', onDocKeyDown, true);
     window.removeEventListener('loud:left-handed', onLeftHanded);
+    window.removeEventListener('loud:known-chords', refreshPanelSongs);
     window.removeEventListener('storage', onStorage);
     backdrop.remove();
     backdrop = null;
@@ -161,8 +218,18 @@ export function createChordPanelModal(view, options = {}) {
     });
   }
 
+  function refreshPanelSongs() {
+    if (!backdrop || !state || !state.songs || !state.songs.songsUsingChord) return;
+    const songsState = state.songs;
+    const result = songsState.songsUsingChord(songsState.chordName, { knownList: readSavedKnownChordList() });
+    songsState.rows = result.songs;
+    const section = backdrop.querySelector('[data-chord-panel-songs]');
+    paintChordPanelSongs(section, songsState);
+  }
+
   function onStorage(event) {
     if (!backdrop) return;
+    if (event.key === 'loud.knownChords.v1' || event.key === null) refreshPanelSongs();
     if (event.key !== 'loud.leftHanded.v1' && event.key !== null) return;
     onLeftHanded();
   }
@@ -187,7 +254,11 @@ export function createChordPanelModal(view, options = {}) {
     const easyInfo = song && getEasyInfo ? getEasyInfo(song, origName) : null;
     const content = chordPanelContent(name, chord, capo, Boolean(easyInfo && easyInfo.status === 'changed'));
     const goesWithHtml = chord ? goesWithMarkup(chord.name, { surface: 'panel', capo }) : '';
-    state = { name, chord, capo, diagrams: content.diagrams };
+    const songChordName = chord ? chord.name : name;
+    const songsHtml = chordPanelSongsMarkup(songChordName);
+    const songsState = { chordName: songChordName, rows: [], visible: PANEL_SONG_INITIAL, songsUsingChord: null };
+    const songsRequest = ++songRequestSeq;
+    state = { name, chord, capo, diagrams: content.diagrams, songs: songsState };
     restoreTrigger = trigger || null;
     const node = document.createElement('div');
     node.className = 'chord-panel-backdrop';
@@ -201,7 +272,7 @@ export function createChordPanelModal(view, options = {}) {
         </div>
         <button type="button" class="chord-panel-close" data-chord-panel-close aria-label="Close chord shapes">Close</button>
       </header>
-      <div class="chord-panel-body" data-chord-panel-body>${content.html}${goesWithHtml}</div>
+      <div class="chord-panel-body" data-chord-panel-body>${content.html}${goesWithHtml}${songsHtml}</div>
     </section>`;
     document.body.appendChild(node);
     backdrop = node;
@@ -214,7 +285,54 @@ export function createChordPanelModal(view, options = {}) {
       });
     }
     node.addEventListener('click', (event) => {
-      if (event.target === node) closePanel(true);
+      if (event.target === node) {
+        closePanel(true);
+        return;
+      }
+      const target = event.target;
+      if (!target || typeof target.closest !== 'function') return;
+      const moreBtn = target.closest('[data-chord-panel-songs-more]');
+      if (moreBtn && node.contains(moreBtn)) {
+        event.preventDefault();
+        const activeSongs = state && state.songs;
+        if (!activeSongs) return;
+        activeSongs.visible = Math.min(activeSongs.rows.length, (activeSongs.visible || PANEL_SONG_INITIAL) + PANEL_SONG_STEP);
+        const section = node.querySelector('[data-chord-panel-songs]');
+        paintChordPanelSongs(section, activeSongs);
+        const nextMore = node.querySelector('[data-chord-panel-songs-more]');
+        if (nextMore) {
+          try { nextMore.focus({ preventScroll: true }); } catch { /* focus stays where it is */ }
+        }
+        return;
+      }
+      const songLink = target.closest('[data-chord-panel-song]');
+      if (songLink && node.contains(songLink)) {
+        event.preventDefault();
+        const href = songLink.getAttribute('href') || '';
+        closePanel(false);
+        if (href) {
+          try { window.location.hash = href; } catch { window.location.href = href; }
+        }
+      }
+    });
+    loadChordSongsModule().then((module) => {
+      if (!backdrop || backdrop !== node || !state || state.songs !== songsState || songsRequest !== songRequestSeq) return;
+      songsState.songsUsingChord = module.songsUsingChord;
+      const result = module.songsUsingChord(songChordName, { knownList: readSavedKnownChordList() });
+      songsState.chordName = result.chordName || songChordName;
+      songsState.rows = result.songs;
+      paintChordPanelSongs(node.querySelector('[data-chord-panel-songs]'), songsState);
+    }).catch(() => {
+      if (!backdrop || backdrop !== node || !state || state.songs !== songsState || songsRequest !== songRequestSeq) return;
+      songsState.rows = [];
+      const section = node.querySelector('[data-chord-panel-songs]');
+      if (section) {
+        section.dataset.chordPanelSongsState = 'ready';
+        section.dataset.chordPanelSongsTotal = '0';
+        section.dataset.chordPanelSongsShown = '0';
+        const body = section.querySelector('[data-chord-panel-songs-body]');
+        if (body) body.innerHTML = '<p class="chord-panel-songs-empty" data-chord-panel-songs-empty>No song in the library uses this chord yet.</p>';
+      }
     });
     cleanupHear = bindChordHearControls(node, {
       getDiagram: (group) => {
@@ -231,6 +349,7 @@ export function createChordPanelModal(view, options = {}) {
       : null;
     document.addEventListener('keydown', onDocKeyDown, true);
     window.addEventListener('loud:left-handed', onLeftHanded);
+    window.addEventListener('loud:known-chords', refreshPanelSongs);
     window.addEventListener('storage', onStorage);
     if (closeBtn && typeof closeBtn.focus === 'function') {
       try { closeBtn.focus({ preventScroll: true }); } catch { /* focus stays where it is */ }
