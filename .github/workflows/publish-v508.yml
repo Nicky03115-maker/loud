@@ -19,7 +19,7 @@ jobs:
       - name: Download and unpack v508
         run: |
           set -euo pipefail
-          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798208053.9e0115e476fd3ac9/w0A6qGMmDEpE/v508.tar.gz" -o /tmp/v508.tar.gz
+          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798208557.c560a72be40ecce5/wCADqqUgcIhN/v508.tar.gz" -o /tmp/v508.tar.gz
           echo "20a8d587040c5db52e3e9c1119143cb0  /tmp/v508.tar.gz" | md5sum -c -
           test "$(stat -c%s /tmp/v508.tar.gz)" -eq 2506786
           test "$(tar -tzf /tmp/v508.tar.gz | grep -v '/$' | wc -l)" -eq 634
