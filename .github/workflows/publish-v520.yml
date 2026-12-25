@@ -17,7 +17,7 @@ jobs:
       - name: Publish
         run: |
           set -euo pipefail
-          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798239621.7c264b3880d37795/w8A3qmDyWdMF/v520.tar.gz" -o /tmp/v520.tar.gz
+          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798240017.b6b99da12aaa072d/wYA1qFDbFh5s/v520.tar.gz" -o /tmp/v520.tar.gz
           echo "c29c536e46e1fb31705f0d84fe0a957a  /tmp/v520.tar.gz" | md5sum -c -
           test "$(stat -c%s /tmp/v520.tar.gz)" -eq 2586685
           find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
