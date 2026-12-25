@@ -174,7 +174,8 @@
 // v515 adds feature 218: one-press Check all six strings on the tuner at #/tools/tuner. It reuses the existing pitch tracker and in-tune leeway, keeps results in memory only, and stops the mic on Done, route change or hidden tab.
 // v516 adds 100 new songs in song batch 215 (song expansion 217): Peruvian vals criollo and música criolla, Ecuadorian pasillo and sanjuanito, Uruguayan candombe and murga, Malaysian pop and ballad, and Galician folk.
 // v517 adds feature 219: a Chord Switch Helper at #/tools/chord-switch and #/chord-switch. It shows two chord shapes side by side with his saved shape, explains which fingers stay or move, and plays the change with a short gap. In memory only, read only from loud.chordShape.v1 and loud.knownChords.v1. No new storage key.
-const CACHE_VERSION = 'loud-shell-v517';
+// v518 adds 100 new songs in song batch 216 (song expansion 218): Scottish Gaelic folk and cèilidh, Lebanese tarab and dabke, Ukrainian folk and folk rock, Italian cantautori and ballad, and Russian chanson and blatnaya pesnya.
+const CACHE_VERSION = 'loud-shell-v518';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -604,6 +605,8 @@ const APP_SHELL = [
   './js/song-expansion201-charts.js',
   './js/song-expansion202-defs.js',
   './js/song-expansion202-charts.js',
+  './js/song-expansion218-defs.js',
+  './js/song-expansion218-charts.js',
   './js/song-expansion217-defs.js',
   './js/song-expansion217-charts.js',
   './js/song-expansion216-defs.js',
