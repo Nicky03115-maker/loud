@@ -5,7 +5,7 @@ permalink: /sw.js
 // v537 adds feature 236: Breathe for singing at #/tools/breathe-for-singing and #/breathe-for-singing. It has three breathing patterns, 4, 8 or 12 rounds, an in-memory timer, an optional soft metronome click, a plain result and no new storage key.
 // v538 adds 100 new songs in song batch 226 (song expansion 228): Maltese għana fil-għoli and tal-fatt, Corsican paghjella and lamentu, Sardinian cantu a ballu seriu and muttos, Sao Tome puita and ussua, and Kashmiri chakri and Kashmiri sufi song.{% endcapture %}{% capture o227 %}  './js/song-expansion227-defs.js',
 {% endcapture %}{% capture n227 %}  './js/song-expansion228-defs.js',
-  './js/song-expansion-228-charts.js',
+  './js/song-expansion228-charts.js',
   './js/song-expansion227-defs.js',
 {% endcapture %}{% capture o225 %}  './js/song-expansion225-defs.js',
 {% endcapture %}{% capture n225 %}  './js/song-expansion226-defs.js',
