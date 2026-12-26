@@ -1,0 +1,47 @@
+// Catalog definitions for the 100 songs added in song expansion 229 (song batch 227).
+// Five new scene lanes, 50 fresh acts, 100 songs. All lane names, aliases, acts, titles and pairs
+// were checked against the 22,886-song v539 catalog: 0 existing lane, act, title, pair or id hits.
+// Candidate acts and titles already in the catalog were dropped and replaced from the same scenes
+// (5 acts and 9 titles).
+// Older country-wide band lanes BLZ and SUR cover Belize and Suriname, but no lane name or alias
+// repeats. The BRS code was already used by a Bristol trip-hop lane, so Bahamian rake and scrape
+// uses BAH. The other candidate codes are new. Every song uses a real act name and a real
+// released or traditional song title.
+// Every song is in standard tuning for standard guitar with open chord
+// shapes, a few seventh and barre shapes, and open-chord Easy versions.
+// Chords only. No sung text or word cues. Every chord is already in the
+// chord library. Every chart has 11 sections in song order.
+
+const SCENE_SONGS = [
+  { code: `BAH`, name: `Bahamian rake and scrape`, blurb: `Bahamian rake and scrape, with saw scraped with a screwdriver or knife, goatskin drum and call-and-response singing.`,
+    actNotes: {
+    [`Ophie & Da Websites`]: `Cat Island rake-n-scrape trio led by Cleophas "Ophie" Webb, recorded by Smithsonian Folkways.`,
+    [`Bo Hog & Da Rooters`]: `Cat Island rake-n-scrape band led by Alfred "Bo Hog" Johnson, recorded by Smithsonian Folkways.`,
+    [`Thomas Cartwright and the Boys`]: `Rake-and-scrape band from Clarence Town, Long Island, recorded by Smithsonian Folkways.`,
+    [`Fresh Creek Dance Band`]: `Andros dance band recorded by Samuel Charters in 1958 and heard on Music of the Bahamas.`,
+    [`Nat Saunders`]: `Bimini banjo player and singer heard on Folkways recordings of Bahamian rake and scrape.`,
+    [`Geno D`]: `Bahamian rake-and-scrape singer known for Gal If I Had You and U Get Swing.`,
+    [`The Falcons`]: `Bahamian rake-n-scrape act heard on the Best of the Best island compilation series.`,
+    [`Ed Moxey's Rake 'n Scrape`]: `Bahamian rake-n-scrape band led by saw player Ed Moxey on Smithsonian Folkways recordings.`,
+    [`Ancient Man`]: `Bahamian rake-and-scrape singer and performer known for Call the Fire Engine.`,
+    [`Stileet`]: `Bahamian rake-and-scrape artist known for We Rakin N' We Scrapin and Pie.`
+    },
+    acts: [
+    [`Ophie & Da Websites`, [[`Da River`, 102, 2, `G`], [`When Ya Mama Send You to School`, 111, 2, `D`]]],
+    [`Bo Hog & Da Rooters`, [[`For My Own Things`, 107, 2, `C`], [`Da Gaulin`, 87, 3, `Em`]]],
+    [`Thomas Cartwright and the Boys`, [[`Watermelon Is Spoilin' on the Vine`, 112, 3, `Am`], [`Nobody's Darling but Mine`, 92, 2, `G`]]],
+    [`Fresh Creek Dance Band`, [[`Mama, Bake a Johnny Cake, Christmas Coming`, 88, 2, `D`], [`Gal, You Want to Go Back to Scambo`, 97, 2, `C`]]],
+    [`Nat Saunders`, [[`Girl, If I Write You`, 93, 3, `Em`], [`Lynn`, 102, 3, `Am`]]],
+    [`Geno D`, [[`Gal If I Had You`, 98, 2, `G`], [`U Get Swing`, 107, 2, `D`]]],
+    [`The Falcons`, [[`Stealin' Love`, 103, 2, `C`], [`I'm Addicted`, 112, 3, `Em`]]],
+    [`Ed Moxey's Rake 'n Scrape`, [[`Big Belly Man Polka`, 108, 3, `Am`], [`The Timestable`, 88, 2, `G`]]],
+    [`Ancient Man`, [[`I Ain't Askin' fa Much`, 84, 2, `D`], [`Call the Fire Engine`, 93, 2, `C`]]],
+    [`Stileet`, [[`We Rakin N' We Scrapin`, 89, 3, `Em`], [`Pie`, 98, 3, `Am`]]]
+    ] },
+  { code: `BLB`, name: `Belizean brukdown`, blurb: `Belizean brukdown, with boom-and-chime bass, accordion, banjo, cowbell and Creole call-and-response song.`,
+    actNotes: {
+    [`Mini-Musical Female Duet`]: `Belizean Kriol duo of Debbie Perriott and Jennifer Middleton on the Brukdon: Shine Eye Gal collection.`,
+    [`Brad Pattico`]: `Belizean brukdown singer, bandleader and drummer known for Tata Daniel and Rice & Beans.`,
+    [`Leela Vernon`]: `Belizean singer known as the Queen of Brukdown, with southern buru-style songs and dance.`,
+    [`Cocono Bwai`]: `Belizean brukdown singer known as the Prince of Brukdong and winner of the 2016 National Song Competition.`,
+    [`Bella Carib`]: `Belizean brukdown singer reviving boom-and-chime style Cre

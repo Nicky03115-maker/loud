@@ -1,0 +1,50 @@
+nown for the album Endless Songs from Bhutan.`,
+    [`Bhutan Balladeers`]: `Bhutanese folk song ensemble known for the album Your Face Is Like the Moon, Your Eyes Are Stars.`,
+    [`Drimpon Sonam Dorji`]: `Bhutanese court singer and dance master heard on Songs of the Third King's Court.`,
+    [`Aum Tshewang Lham`]: `Bhutanese court singer heard on Songs of the Third King's Court.`,
+    [`Aup Bumtap Tawla`]: `Bhutanese court singer heard on Songs of the Third King's Court.`,
+    [`Aum Lemo & Friends`]: `Bhutanese folk singers from Trongsa recorded by the University of Virginia oral archive.`,
+    [`Jampel Yangzom`]: `Bhutanese singer known for the album Traditional Songs of Bhutan.`,
+    [`Aum Thinlem`]: `Bhutanese court singer heard on Songs of the Third King's Court.`,
+    [`Ani Lham`]: `Bhutanese court singer heard on Songs of the Third King's Court.`
+    },
+    acts: [
+    [`Kheng Sonam Dorji`, [[`Dungai Nanggo Nigma`, 79, 2, `Em`], [`Atta Sonam Dorji`, 88, 2, `Am`]]],
+    [`Jigme Drukpa`, [[`Dranyen Lamdren`, 84, 3, `G`], [`Ah Ri La Yo`, 93, 3, `D`]]],
+    [`Bhutan Balladeers`, [[`The Day You Were Born`, 89, 2, `C`], [`I Was Unhappy in My Marriage`, 98, 2, `Em`]]],
+    [`Drimpon Sonam Dorji`, [[`Changla Chichang Nichang`, 94, 2, `Am`], [`Reja Samten Ling La`, 76, 3, `G`]]],
+    [`Aum Tshewang Lham`, [[`Chumay Phari Yapchen Yumchen`, 72, 3, `D`], [`Namlay Sharwai Karma`, 81, 2, `C`]]],
+    [`Aup Bumtap Tawla`, [[`Paro Kyichu Lhakhang`, 77, 2, `Em`], [`Namkha Yuyee Phodrang`, 86, 2, `Am`]]],
+    [`Aum Lemo & Friends`, [[`Sunggi Khuju Ngomo`, 82, 3, `G`], [`Wa Wa`, 91, 2, `D`]]],
+    [`Jampel Yangzom`, [[`Shorchok gungthang lamo`, 87, 2, `C`], [`Gangseng karmo`, 96, 2, `Em`]]],
+    [`Aum Thinlem`, [[`Gaylo Gaylo Zhenbee Dawa`, 92, 2, `Am`], [`Sam Yeeki Salamo`, 74, 3, `G`]]],
+    [`Ani Lham`, [[`Shar Gungsa Lhamoi`, 97, 2, `D`], [`Ganglay Joenbay Senchen Karmo`, 79, 2, `C`]]]
+    ] },
+  { code: `ABF`, name: `Assamese Bihu and Assamese folk song`, blurb: `Assamese Bihu and Assamese folk song, with dhol drum, pepa hornpipe, gagana, toka and quick call-and-response dance songs.`,
+    actNotes: {
+    [`Anima Choudhury`]: `Veteran Assamese singer known for Bihu, folk and Biyanam recordings.`,
+    [`Rudra Baruah (Luit Konwar)`]: `Assamese composer, singer and songwriter known as the pioneer of folk-rooted Assamese song.`,
+    [`Lokeswar Deka`]: `Assamese Bihu singer heard on classic Saregama Bihu song collections.`,
+    [`Sharat Sharma`]: `Veteran Assamese Bihu singer known for the 1978 song Dneoe Di Sarile.`,
+    [`Naren Das`]: `Assamese folk and Bihu singer heard on Saregama Assamese Folk Songs.`,
+    [`Snehalata Das`]: `Assamese traditional and folk singer heard on Saregama folk anthologies.`,
+    [`Nilima Khatoon`]: `Assamese vocalist known for O Moy Kino Karo and folk song recordings.`,
+    [`Papon (Angaraag Mahanta)`]: `Assamese singer and producer with folk and Bihu albums such as Rong Phool and Kirili.`,
+    [`Zublee Baruah`]: `Assamese folk-fusion singer and producer known for the Maati folk albums.`,
+    [`Deeplina Deka`]: `Assamese singer with a large Bihu catalog, known for Uri Uri Jai and Rati Bihu.`
+    },
+    acts: [
+    [`Anima Choudhury`, [[`Jiyori`, 93, 2, `Am`], [`Patgabharu`, 102, 2, `G`]]],
+    [`Rudra Baruah (Luit Konwar)`, [[`Bijulir Akharere`, 98, 2, `D`], [`Poka Dhanor Maje Maje`, 107, 3, `C`]]],
+    [`Lokeswar Deka`, [[`Joa Beli Bohagat`, 103, 3, `Em`], [`Hai Hai E Bole`, 112, 2, `Am`]]],
+    [`Sharat Sharma`, [[`Dneoe Di Sarile`, 108, 2, `G`], [`Phulite Keteki`, 117, 2, `D`]]],
+    [`Naren Das`, [[`Nak Dangarer Beta Ta`, 113, 3, `C`], [`Kinno Maya Jal Patila`, 91, 3, `Em`]]],
+    [`Snehalata Das`, [[`Beb Kaati Jaba Naru`, 118, 2, `Am`], [`Mor Naam Radha`, 96, 2, `G`]]],
+    [`Nilima Khatoon`, [[`O Moy Kino Karo`, 92, 2, `D`], [`Motliya Botaho Jake`, 101, 3, `C`]]],
+    [`Papon (Angaraag Mahanta)`, [[`Bihu Jujonaa 1`, 97, 3, `Em`], [`Pak Pak`, 106, 2, `Am`]]],
+    [`Zublee Baruah`, [[`Bagurumba`, 102, 2, `G`], [`Oi Laang Laang`, 111, 2, `D`]]],
+    [`Deeplina Deka`, [[`Dolisa`, 107, 3, `C`], [`Uri Uri Jai`, 116, 3, `Em`]]]
+    ] }
+];
+const P = (i, v, p, c, b, so, o) => ({ i, v, p, c, b, so, o });
+const
