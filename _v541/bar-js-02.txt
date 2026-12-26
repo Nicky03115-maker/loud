@@ -1,0 +1,108 @@
+| libShapes[0] || null;
+  if (libShape) {
+    return {
+      name,
+      full: lib.full || (raw && raw.full) || name,
+      diagram: {
+        ...libShape.diagram,
+        name,
+        variant: libShape.isEasy ? 'Easy' : libShape.label || '',
+        frets: libShape.frets,
+        fingers: libShape.fingers,
+        barre: libShape.barre || null,
+        startFret: libShape.startFret
+      }
+    };
+  }
+  if (!raw) return { name, full: name, diagram: null };
+  const easy = easyChordFor(raw);
+  const shape = easy || raw;
+  return {
+    name,
+    full: raw.full || name,
+    diagram: {
+      ...shape,
+      name,
+      variant: shape.variant || (easy ? 'Easy' : ''),
+      tuning: raw.tuning || shape.tuning
+    }
+  };
+}
+
+function plainFretText(frets) {
+  if (!Array.isArray(frets)) return '';
+  return frets.filter((fret) => Number.isFinite(Number(fret)) && Number(fret) >= 0).join('·');
+}
+
+function fretTextFor(song, name) {
+  const hints = song && song.fretHints;
+  if (hints && hints[name]) return String(hints[name]);
+  const rawList = song && Array.isArray(song.chords) ? song.chords : [];
+  const raw = rawList.find((chord) => chord && chord.name === name) || null;
+  if (raw) {
+    if (raw.fretText) return String(raw.fretText);
+    const fromRaw = plainFretText(raw.frets);
+    if (fromRaw) return fromRaw;
+  }
+  const shape = chordShapeFor(song, name);
+  const frets = shape && shape.diagram ? shape.diagram.frets : null;
+  return plainFretText(frets);
+}
+
+export function mountBarByBar(container, song, options = {}) {
+  const noop = () => {};
+  if (!container) return Object.assign(noop, { setChords: noop });
+  const sections = buildBarByBarSections(song);
+  if (!sections.length) {
+    container.innerHTML = '<section class="sheet song-section song-bar-by-bar"><p class="section-copy">No chart bars are saved for this song yet.</p></section>';
+    return Object.assign(noop, { setChords: noop });
+  }
+
+  const lines = [];
+  sections.forEach((section) => {
+    section.bars.forEach((bar) => {
+      bar.globalIndex = lines.length;
+      lines.push(bar);
+    });
+  });
+  const songBpm = clamp(Math.round(Number(song && song.bpm) || 100), 40, 220);
+  const beatMs = 60000 / songBpm;
+  const onClose = typeof options.onClose === 'function' ? options.onClose : noop;
+  let mapChord = typeof options.mapChord === 'function' ? options.mapChord : (name) => name;
+
+  let disposed = false;
+  let currentIndex = 0;
+  let clickOn = false;
+  let clickBeat = 0;
+  let clickTimer = 0;
+  let clickRunToken = 0;
+  let clickAudio = null;
+  let nextClickAt = 0;
+  let audioToken = 0;
+  const shapeCache = new Map();
+
+  const clickId = `bar-by-bar-click-${String((song && song.id) || 'song').replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  container.innerHTML = `
+    <section class="sheet song-section song-bar-by-bar" data-bar-by-bar-stage data-bar-phase="open"
+      data-click="off" data-bar-audio="idle" data-song-id="${esc((song && song.id) || '')}"
+      data-handed="${store.getLeftHanded() ? 'left' : 'right'}" aria-labelledby="bar-by-bar-title">
+      <div class="section-head bar-by-bar-head">
+        <div>
+          <p class="eyebrow">Chord step-through</p>
+          <h2 id="bar-by-bar-title">Bar by bar</h2>
+        </div>
+        <button type="button" class="btn btn-ghost bar-by-bar-close" data-bar-close>Close</button>
+      </div>
+      <p class="section-copy">Step through one bar at a time. Chords only.</p>
+      <p class="bar-by-bar-where" data-bar-where role="status" aria-live="polite"></p>
+      <div class="bar-by-bar-now" data-bar-now aria-live="polite"></div>
+      <ol class="bar-by-bar-window" data-bar-window aria-label="Bar window"></ol>
+      <div class="bar-by-bar-controls">
+        <button type="button" class="btn btn-secondary bar-by-bar-back" data-bar-back>Back</button>
+        <button type="button" class="btn btn-secondary bar-by-bar-next" data-bar-next>Next</button>
+      </div>
+      <div class="bar-by-bar-actions">
+        <button type="button" class="btn btn-primary bar-by-bar-hear" data-bar-hear aria-pressed="false">Hear this bar</button>
+        <label class="switch-row bar-by-bar-click-switch" for="${esc(clickId)}">
+          <span class="switch-copy">
+     
