@@ -171,6 +171,9 @@ function parseRoute() {
   if (section === 'chord-check' || (section === 'tools' && parts[1] === 'chord-check')) {
     return { name: 'chordCheck', tab: 'tools' };
   }
+  if (section === 'sing-it-back' || (section === 'tools' && parts[1] === 'sing-it-back')) {
+    return { name: 'singItBack', tab: 'sing' };
+  }
   if (section === 'tools') return { name: 'tools', tool: parts[1] || 'tuner', tab: 'tools' };
   if (section === 'bands' || section === 'band') {
     if (parts[1]) return { name: 'band', id: parts[1], tab: 'songs' };
@@ -421,6 +424,11 @@ async function renderRoute() {
     if (stale()) return;
     assignedCleanup = renderChordCheck(view);
     title = 'Chord check';
+  } else if (route.name === 'singItBack') {
+    const [{ renderSingItBack }] = await loadRoute('./views/sing-it-back.js');
+    if (stale()) return;
+    assignedCleanup = renderSingItBack(view);
+    title = 'Sing it back';
   } else if (route.name === 'tools') {
     const [{ renderTools }] = await loadRoute('./views/tools.js');
     if (stale()) return;
@@ -483,8 +491,10 @@ async function renderRoute() {
     }
   } else if (route.name === 'sing') {
     const [{ renderSing }] = await loadRoute('./views/sing.js');
+    const { mountSingItBackLink } = await import('./sing-it-back.js');
     if (stale()) return;
     assignedCleanup = renderSing(view);
+    mountSingItBackLink(view);
     title = 'Sing';
   } else if (route.name === 'myProgress') {
     const [{ renderMyProgress }] = await loadRoute('./views/my-progress.js');
