@@ -18,3 +18,6 @@ exclude:
   - v537-sw.js
   - v538-sw.js
   - v539-sw.js
+  - v540-songs-view.js
+  - v540-sw.js
+  - index.html
