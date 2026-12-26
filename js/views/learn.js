@@ -16,6 +16,7 @@ import { bindLessonPrint, lessonPrintButtonMarkup } from '../lesson-print.js';
 import { getChordOfDay } from '../chord-of-day.js';
 import { bindChordOfDayCard, chordOfDayCardHTML } from '../chord-of-day-card.js';
 import { bindPracticeNext, getPracticeNext, practiceNextMarkup } from '../practice-next.js';
+import { bindDailyCheckIn, dailyCheckInHTML } from '../daily-check-in.js';
 
 function pad(number) {
   return String(number).padStart(2, '0');
@@ -246,6 +247,7 @@ export function renderLearn(view) {
 
   view.innerHTML = `
     ${topbar('Offline ready')}
+    ${dailyCheckInHTML()}
     ${chordOfDayCardHTML(cotd, { idPrefix: 'home-cotd', className: 'learn-cotd-card' })}
     <section class="learn-lane-card learn-today-card${todayPlanAllDone ? ' is-done' : ''}" aria-labelledby="learn-today-title" data-learn-today-card>
       <div class="section-head">
@@ -855,9 +857,11 @@ export function renderLearn(view) {
     });
   }
 
+  const cleanupDailyCheckIn = bindDailyCheckIn(view);
   const cleanupChordOfDay = bindChordOfDayCard(view, { cotd });
   const cleanupPracticeNext = bindPracticeNext(view, practiceNext);
   return () => {
+    cleanupDailyCheckIn();
     cleanupChordOfDay();
     cleanupPracticeNext();
   };

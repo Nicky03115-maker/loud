@@ -128,6 +128,26 @@ export function shapeLabel(shape) {
   return shape.position || shape.label || 'Shape';
 }
 
+// Read-only helper for the Daily check-in. Uses the existing loud.chordOfDay.v1
+// value without writing, without changing the daily pick, and without a new key.
+export function readSavedChordOfDay() {
+  const missing = { status: 'missing', chord: null, shape: null };
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return missing;
+    const raw = window.localStorage.getItem(COTD_KEY);
+    if (!raw) return missing;
+    const data = JSON.parse(raw);
+    if (!data || typeof data !== 'object' || typeof data.id !== 'string') return missing;
+    const chord = CHORD_BY_ID.get(data.id) || CHORD_BY_NAME.get(data.id) || null;
+    if (!chord) return missing;
+    const shape = pickShape(chord);
+    if (!shape) return { status: 'no-shape', chord, shape: null };
+    return { status: 'ready', chord, shape };
+  } catch {
+    return missing;
+  }
+}
+
 export function chordTip(shape) {
   if (shape && shape.tip) return shape.tip;
   if (shape && shape.barre) return 'Press finger 1 across the barre. Keep your other fingers curved.';
