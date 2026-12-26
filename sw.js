@@ -184,7 +184,8 @@
 // v525 adds feature 224: Check these chords on every song page. It runs the song's first chart chords (up to 6) through the shared Chord check mic flow, with named chord steps, Next chord and a plain named summary. In memory only. No new storage key.
 // v526 adds 100 new songs in song batch 220 (song expansion 222): Bengali Baul song, Tibetan folk song and dranyi, Kazakh dombra küy and Kazakh folk song, Tunisian malouf and stambeli, and Filipino kundiman and harana.
 // v527 adds feature 226: Daily check-in on Home. It tunes all six strings low E first, then checks the chord of the day with the shared Chord check session. In memory only. No new storage key.
-const CACHE_VERSION = 'loud-shell-v527';
+// v528 adds 100 new songs in song batch 221 (song expansion 223): Azerbaijani ashiq song and mugham, Iraqi maqam and Iraqi song, Rajasthani Manganiyar and Langa folk, Cretan lyra and mantinades, and Ivorian coupé-décalé.
+const CACHE_VERSION = 'loud-shell-v528';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -620,6 +621,8 @@ const APP_SHELL = [
   './js/song-expansion201-charts.js',
   './js/song-expansion202-defs.js',
   './js/song-expansion202-charts.js',
+  './js/song-expansion223-defs.js',
+  './js/song-expansion223-charts.js',
   './js/song-expansion222-defs.js',
   './js/song-expansion222-charts.js',
   './js/song-expansion221-defs.js',
