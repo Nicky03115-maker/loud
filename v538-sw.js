@@ -1,0 +1,24 @@
+---
+permalink: /sw.js
+---
+{% capture old %}{% include_relative sw.js %}{% endcapture %}{% capture c536o %}// v536 adds 100 new songs in song batch 225 (song expansion 227): Burundian whisper song and inanga song, Mauritian sega and sega tambour, Seychelles moutya and kontredans, Sierra Leone palm wine music and maringa, and Nubian song.{% endcapture %}{% capture c536n %}// v536 adds 100 new songs in song batch 225 (song expansion 227): Burundian whisper song and inanga song, Mauritian sega and sega tambour, Seychelles moutya and kontredans, Sierra Leone palm wine music and maringa, and Nubian song.
+// v537 adds feature 236: Breathe for singing at #/tools/breathe-for-singing and #/breathe-for-singing. It has three breathing patterns, 4, 8 or 12 rounds, an in-memory timer, an optional soft metronome click, a plain result and no new storage key.
+// v538 adds 100 new songs in song batch 226 (song expansion 228): Maltese għana fil-għoli and tal-fatt, Corsican paghjella and lamentu, Sardinian cantu a ballu seriu and muttos, Sao Tome puita and ussua, and Kashmiri chakri and Kashmiri sufi song.{% endcapture %}{% capture o227 %}  './js/song-expansion227-defs.js',
+{% endcapture %}{% capture n227 %}  './js/song-expansion228-defs.js',
+  './js/song-expansion-228-charts.js',
+  './js/song-expansion227-defs.js',
+{% endcapture %}{% capture o225 %}  './js/song-expansion225-defs.js',
+{% endcapture %}{% capture n225 %}  './js/song-expansion226-defs.js',
+  './js/song-expansion226-charts.js',
+  './js/song-expansion225-defs.js',
+{% endcapture %}{% capture cssO %}  './css/find-your-range.css',
+{% endcapture %}{% capture cssN %}  './css/find-your-range.css',
+  './css/breathe-for-singing.css',
+{% endcapture %}{% capture jsO %}  './js/find-your-range.js',
+{% endcapture %}{% capture jsN %}  './js/find-your-range.js',
+  './js/breathe-for-singing.js',
+  './js/breathe-for-singing-session.js',
+{% endcapture %}{% capture viewO %}  './js/views/find-your-range.js',
+{% endcapture %}{% capture viewN %}  './js/views/find-your-range.js',
+  './js/views/breathe-for-singing.js',
+{% endcapture %}{{ old | replace: 'loud-shell-v536', 'loud-shell-v538' | replace: c536o, c536n | replace: o227, n227 | replace: o225, n225 | replace: cssO, cssN | replace: jsO, jsN | replace: viewO, viewN }}
