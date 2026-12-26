@@ -44,4 +44,4 @@ const SCENE_SONGS = [
     [`Brad Pattico`]: `Belizean brukdown singer, bandleader and drummer known for Tata Daniel and Rice & Beans.`,
     [`Leela Vernon`]: `Belizean singer known as the Queen of Brukdown, with southern buru-style songs and dance.`,
     [`Cocono Bwai`]: `Belizean brukdown singer known as the Prince of Brukdong and winner of the 2016 National Song Competition.`,
-    [`Bella Carib`]: `Belizean brukdown singer reviving boom-and-chime style Cre
+    [`Bella Carib`]: `Belizean brukdown singer reviving boom-and-chime style Cr
