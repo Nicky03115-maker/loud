@@ -6,3 +6,5 @@ exclude:
   - v534-song-catalog.js
   - v534-song-full-charts.js
   - v534-songs-view.js
+  - v535-app.js
+  - v534-sw.js
