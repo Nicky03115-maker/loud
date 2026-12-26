@@ -1,0 +1,5 @@
+      if (hearChordsCleanup && typeof hearChordsCleanup.setCapo === 'function') {
+        hearChordsCleanup.setCapo(() => sectionLoopCapo);
+      }
+    }
+  };@@V542@@
