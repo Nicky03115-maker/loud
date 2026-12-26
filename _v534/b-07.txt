@@ -1,0 +1,16 @@
+mental sanjuanitos and albazos on Órgano y Ritmo.`,
+    [`Los Huayanay`]: `Ecuadorian folk ensemble with a large recorded catalog of sanjuanitos, albazos and Andean songs.`,
+    [`Los Cuatro del Altiplano`]: `Ecuadorian vocal quartet known for the album Música Tradicional de Ecuador with genre-tagged sanjuanitos and albazos.`,
+    [`Dúo Los Inolvidables`]: `Ecuadorian duo with bandoneón known for the 1976 album Promesas de Amor.`,
+    [`Eduardo Zurita`]: `Ecuadorian guitarist and singer known for sanjuanitos and albazos on the Serie Ecuatorianísima.`,
+    [`Dúo Lara Chávez`]: `Ecuadorian duo from Cayambe known for sanjuanitos and albazos on the album Brisas del Mojanda.`
+    },
+    acts: [
+    [`Los Corazas`, [[`Caminando a Mi Chocita`, 109, 3, `D`], [`La Forasterita`, 118, 2, `C`]]],
+    [`Conjunto Equinoccial`, [[`Guachaleñita`, 114, 2, `Em`], [`Cayambeño Carnaval`, 123, 3, `Am`]]],
+    [`Los Hnos. Hallo`, [[`La Fiesta de Mi Casa`, 119, 3, `G`], [`Lejos de Mi Tierra`, 95, 2, `D`]]],
+    [`Manuel Guzmán y su Acordeón`, [[`Te Vengo a Ver`, 124, 2, `C`], [`Huerfanito Soy`, 100, 2, `Em`]]],
+    [`Sergio Salazar`, [[`Chicha de Jora`, 96, 3, `Am`], [`Me Voy, Me Voy`, 105, 3, `G`]]],
+    [`Los Huayanay`, [[`Ponchito Negro`, 101, 2, `D`], [`Mama Doña`, 110, 2, `C`]]],
+    [`Los Cuatro del Altiplano`, [[`Manungo`, 106, 2, `Em`], [`Chamizas`, 115, 2, `Am`]]],
+    [`Dúo Los Inolvidables

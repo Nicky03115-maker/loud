@@ -1,0 +1,14 @@
+`, [[`Por un Amor Que Se Fue`, 111, 3, `G`], [`Los Ruiseñores`, 120, 3, `D`]]],
+    [`Eduardo Zurita`, [[`Chichichay`, 116, 2, `C`], [`Bailemos Guambrita`, 92, 2, `Em`]]],
+    [`Dúo Lara Chávez`, [[`Dos Corazones`, 121, 2, `Am`], [`Azules Ilusiones`, 97, 3, `G`]]]
+    ] },
+  { code: `GRA`, name: `Gujarati garba and raas`, blurb: `Gujarati garba and raas, with clapping circles, dhol drums, bright shehnai lines and call-and-response singing.`,
+    actNotes: {
+    [`Atul Purohit`]: `Gujarati garba singer from Vadodara known for a relaxed tran taali style and the song Tara Vina Shyam.`,
+    [`Falguni Pathak`]: `Gujarati singer from Mumbai known as the Queen of Dandiya for decades of Navratri concerts and garba-pop hits.`,
+    [`Hemant Chauhan`]: `Gujarati folk singer from Rajkot known for prachin garba and devotional songs on cassette and album.`,
+    [`Praful Dave`]: `Gujarati folk and dayro singer with a long catalog of Navratri garba recordings.`,
+    [`Diwaliben Bhil`]: `Gujarati tribal folk singer from Saurashtra known for garba, bhajan and film songs and awarded the Padma Shri.`,
+    [`Karsan Sagathia`]: `Gujarati folk and raas singer known for Ras Garba recordings and film garba songs.`,
+    [`Bhikhudan Gadhvi`]: `Gujarati folk singer and songwriter from Saurashtra known for dayro and garba and awarded the Padma Shri.`,
+    [`Kirtidan Gadhvi`]: `Gujarati folk singer known as
