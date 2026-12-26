@@ -1,0 +1,50 @@
+ [`Bedad Chum Gumut Setha`, 99, 3, `G`]]],
+    [`Ghulam Nabi Shah (Bulbul)`, [[`Tresh Chete Shah Kule Jigar Phule Lu Lu`, 95, 2, `D`], [`In Cheshime Lu Sun Wuchan Wate Hai`, 104, 2, `C`]]],
+    [`Gulzar Ahmad Ganai`, [[`Maenzi Raat`, 100, 2, `Em`], [`Yousuf Nama`, 80, 3, `Am`]]],
+    [`Mohammad Yousuf Wani`, [[`Chu Saaqi Manz`, 105, 3, `G`], [`Tanai Chusyo Diwaan Naalo`, 85, 2, `D`]]],
+    [`Gulzar Ahmed Mir`, [[`Chu Samanei Kareth`, 81, 2, `C`], [`Eid Aayi Tai Bouzi Laetiye`, 90, 2, `Em`]]]
+    ] }
+];
+const P = (i, v, p, c, b, so, o) => ({ i, v, p, c, b, so, o });
+const BASE_PATTERNS = {
+  [`G`]: P(`G G C G`, `G C G D`, `Em C D D`, `C G D Em`, `Em C D D`, `G C D Em`, `G D G G`),
+  [`D`]: P(`D D G D`, `D G D A`, `Bm G A A`, `G D A Bm`, `Bm G A A`, `D G A Bm`, `D A D D`),
+  [`C`]: P(`C C G C`, `C F G C`, `Am F G G`, `F C G Am`, `Dm Am F G`, `C F G C`, `C G C C`),
+  [`Em`]: P(`Em Em C Em`, `Em C G D`, `Am C D D`, `C G D Em`, `Am Em B7 B7`, `Em C G D`, `Em D Em Em`),
+  [`Am`]: P(`Am Am F Am`, `Am Dm G Am`, `F C G G`, `C G Am F`, `Dm Am E E`, `Am F G Am`, `Am G Am Am`)
+};
+const LANE_CODES = [`MGH`, `CPG`, `SBM`, `SPU`, `KCS`];
+export const EXPANSION228_PATTERNS = Object.fromEntries(
+  LANE_CODES.flatMap((code) => Object.entries(BASE_PATTERNS).map(([kind, p]) => [code + '_' + kind, p]))
+);
+export const EXPANSION228_LANES = SCENE_SONGS.map(({ code, name, blurb }) => ({ code, name, blurb }));
+export const EXPANSION228_ACTS = SCENE_SONGS.flatMap((scene) =>
+  scene.acts.map(([artist]) => ({ name: artist, lane: scene.name, description: scene.actNotes[artist] || '' }))
+);
+const KEY_INFO = { G: `G C D G`, D: `D G A D`, C: `C F G C`, Em: `Em C D Em`, Am: `Am Dm G Am` };
+const HARD_OPEN = { 2: `A steady strum with clean chord changes and room to breathe.`, 3: `A driving strum with steady changes and tight timing.` };
+const LEARN_OPEN = { 2: `Loop the verse chords slowly. Keep the beat steady.`, 3: `Start at half speed. Loop the verse chords before the chorus.` };
+const KEY_BY_KIND = { G: `G major`, D: `D major`, C: `C major`, Em: `E minor`, Am: `A minor` };
+const ROWS = [
+  [`gukulari-ensemble-il-maltija`, `Il-Maltija`, `Ġukulari Ensemble`, 84, 3, `G`],
+  [`gukulari-ensemble-il-parata`, `Il-Parata`, `Ġukulari Ensemble`, 93, 2, `D`],
+  [`emmanuel-mercieca-is-semenza-il-gwerra-l-kbira`, `Il-Gwerra l-Kbira`, `Emmanuel Mercieca (is-Semenza)`, 89, 2, `C`],
+  [`emmanuel-mercieca-is-semenza-g-anja-maltija-il-bormliza`, `Għanja Maltija (Il-Bormliża)`, `Emmanuel Mercieca (is-Semenza)`, 98, 2, `Em`],
+  [`emmanuele-cilia-x-a-na-sbie-min-jaf-jarana`, `X'Aħna Sbieħ Min Jaf Jarana`, `Emmanuele Cilia`, 94, 3, `Am`],
+  [`emmanuele-cilia-l-istorja-ta-arturo-u-maria`, `L-Istorja ta' Arturo u Maria`, `Emmanuele Cilia`, 103, 3, `G`],
+  [`walter-cachia-matteu-callus`, `Matteu Callus`, `Walter Cachia`, 99, 2, `D`],
+  [`walter-cachia-g-id-lil-mama`, `Għid Lil Mama`, `Walter Cachia`, 83, 2, `C`],
+  [`antonio-teuma-castelletti-stedina-g-as-sfin`, `Stedina għas-Sfin`, `Antonio Teuma Castelletti`, 104, 2, `Em`],
+  [`antonio-teuma-castelletti-rivali-ta-im-abba`, `Rivali ta' Imħabba`, `Antonio Teuma Castelletti`, 88, 3, `Am`],
+  [`guzeppi-xuereb-ix-xudi-ta-t-it-tieka`, `Ix-Xudi taħt it-Tieka`, `Ġużeppi Xuereb`, 84, 3, `G`],
+  [`guzeppi-xuereb-g-anja-tax-xudi-u-tonina`, `Għanja tax-Xudi u Tonina`, `Ġużeppi Xuereb`, 93, 2, `D`],
+  [`christabelle-scerri-il-bizzilla`, `Il-Bizzilla`, `Christabelle Scerri`, 89, 2, `C`],
+  [`christabelle-scerri-marija-ta-wied-il-g-ajn`, `Marija ta' Wied il-Għajn`, `Christabelle Scerri`, 98, 2, `Em`],
+  [`kantilena-x-ubidu`, `X'Ubidù?!`, `Kantilena`, 94, 3, `Am`],
+  [`kantilena-ba-ar`, `Baħħar`, `Kantilena`, 103, 3, `G`],
+  [`walter-micallef-wara-l-ajt`, `Wara l-Ħajt`, `Walter Micallef`, 99, 2, `D`],
+  [`walter-micallef-min-hi`, `Min Hi?`, `Walter Micallef`, 83, 2, `C`],
+  [`nafra-folk-ensemble-alel`, `Ħalel`, `NAFRA Folk Ensemble`, 104, 2, `Em`],
+  [`nafra-folk-ensemble-tlaqna`, `Tlaqna`, `NAFRA Folk Ensemble`, 88, 3, `Am`],
+  [`le-ch-ur-d-hommes-de-sartene-alcudina`, `Alcudina`, `Le Chœur d'Hommes de Sartène`, 88, 2, `D`],
+  [`le-ch-ur-d-hommes-de-sartene-lamentu-di-gesu`, `Lamentu di Gesua, `Le Chœur d'Hommes de 
