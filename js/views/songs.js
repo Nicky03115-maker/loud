@@ -10,6 +10,8 @@ import { bindRunnerStrip, prepareRunnerForSong, runnerStripMarkup, setlistPlan }
 import { chordGrid, detailTopbar, difficultyPips, esc, topbar } from '../ui.js';
 import { CHORD_LIBRARY } from '../chord-library.js';
 import { createChordPanelModal } from '../chord-panel.js';
+import { defaultShapeIndex, shapeList } from '../chord-switch.js';
+import { mountSongChordCheck, songChordCheckMarkup } from '../song-chord-check.js';
 import { chordDiagram } from '../diagrams.js';
 import { chartChordNames, chordIdForKnown, chordKnownInList, chordNameForKnown, createKnownChordsMatcher, looseChordName, readSavedKnownChordList } from '../known-chords-filter.js';
 import { icon } from '../icons.js';
@@ -715,6 +717,31 @@ function libraryShapeCountForChord(name) {
   return chord && Array.isArray(chord.shapes) ? chord.shapes.length : 0;
 }
 
+const SONG_CHORD_CHECK_LIMIT = 6;
+
+// First-appearance chart chords for the song page mic check, up to 6.
+// Uses the same saved-shape preference as the Chord check page.
+function songChordCheckSteps(song) {
+  const rawNames = songChartChordNames(song);
+  const steps = [];
+  for (const raw of rawNames) {
+    const chord = libraryChordForChartName(raw);
+    if (!chord) continue;
+    const shapes = shapeList(chord);
+    if (!shapes.length) continue;
+    const savedShapeId = store.getChordShape(chord.name);
+    const shapeIndex = defaultShapeIndex(chord, savedShapeId);
+    const shape = shapes[shapeIndex] || shapes[0];
+    steps.push({ name: raw, chord, shape, shapeIndex, savedShapeId });
+    if (steps.length >= SONG_CHORD_CHECK_LIMIT) break;
+  }
+  return {
+    steps,
+    total: rawNames.length,
+    limited: rawNames.length > SONG_CHORD_CHECK_LIMIT
+  };
+}
+
 function chordSummaryRowMarkup(entry) {
   const shapeCount = libraryShapeCountForChord(entry.name);
   const countText = `${entry.count} ${entry.count === 1 ? 'time' : 'times'}`;
@@ -733,7 +760,7 @@ function chordSummaryRowMarkup(entry) {
   </li>`;
 }
 
-function chordSummaryMarkup(song) {
+function chordSummaryMarkup(song, chordCheckData = null) {
   const entries = chartChordSummaryEntries(song);
   if (!entries.length) return '';
   const otherTuning = !songUsesStandardTuning(song);
@@ -744,6 +771,7 @@ function chordSummaryMarkup(song) {
   const toggle = entries.length > CHORD_SUMMARY_VISIBLE_LIMIT
     ? `<button type="button" class="btn btn-secondary chord-summary-toggle" data-chord-summary-toggle aria-expanded="false">Show all ${entries.length} chords</button>`
     : '';
+  const checkBlock = songChordCheckMarkup(chordCheckData || songChordCheckSteps(song));
   return `
     <section class="sheet song-chord-summary" data-chord-summary data-chord-summary-expanded="false" aria-labelledby="chord-summary-title">
       <div class="chord-summary-head">
@@ -756,6 +784,7 @@ function chordSummaryMarkup(song) {
       ${tuningNote}
       <ol class="chord-summary-list" data-chord-summary-list>${visible}</ol>
       ${toggle}
+      ${checkBlock}
     </section>`;
 }
 
@@ -5545,6 +5574,7 @@ export function renderSong(view, song, options = {}) {
   const setStrip = setMode ? prepareRunnerForSong(song) : '';
   const inSetAtTop = setStrip !== '';
   const practiceOrder = learnStepsMarkup(song, practiceSections);
+  const songChordCheck = songChordCheckSteps(song);
 
   view.innerHTML = `
     ${detailTopbar(inSetAtTop ? '#/setlist' : '#/songs', inSetAtTop ? 'My setlist' : 'Songs', `<span class="tag tag-hero${song.firstWeek ? ' tag-firstweek' : ''}">${esc(topTag)}</span>`)}
@@ -5649,7 +5679,7 @@ export function renderSong(view, song, options = {}) {
 
       ${chordsInOrderMarkup(song)}
 
-      ${chordSummaryMarkup(song)}
+      ${chordSummaryMarkup(song, songChordCheck)}
 
       ${songsWithChordsMarkup(song)}
 
@@ -5769,6 +5799,7 @@ export function renderSong(view, song, options = {}) {
   const cleanupChordsInOrder = bindChordsInOrder(view, song);
   const cleanupChordStrip = bindSongChordStrip(view, song);
   const cleanupChordPanel = bindChordPanel(view, song);
+  const cleanupSongChordCheck = mountSongChordCheck(view.querySelector('[data-song-chord-check]'), songChordCheck);
   const cleanupSectionPractice = bindSectionPractice(view);
   let sectionLoopCleanup = null;
   let sectionLoopLoading = false;
@@ -6059,6 +6090,7 @@ export function renderSong(view, song, options = {}) {
     }
     cleanupVideo();
     cleanupSongSections();
+    cleanupSongChordCheck();
     cleanupChordPanel();
     cleanupChordStrip();
     cleanupChordsInOrder();

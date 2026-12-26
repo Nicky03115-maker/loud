@@ -181,7 +181,8 @@
 // v522 adds 100 new songs in song batch 218 (song expansion 220): Swiss Appenzell yodel and folk, Albanian iso-polyphony and folk song, Guatemalan marimba and son guatemalteco, Kurdish dengbêj and folk song, and Taiwanese Hokkien and Hakka folk.
 // v523 adds feature 222: Chord check with the mic at #/tools/chord-check and #/chord-check. It reuses the tuner pitch detection and in-tune leeway, uses his saved chord shape, and keeps every result in memory only. No new storage key.
 // v524 adds 100 new songs in song batch 219 (song expansion 221): Nepali lok geet and dohori, Sri Lankan baila, Māori waiata and Māori contemporary song, Angolan semba and kizomba, and Mozambican marrabenta.
-const CACHE_VERSION = 'loud-shell-v524';
+// v525 adds feature 224: Check these chords on every song page. It runs the song's first chart chords (up to 6) through the shared Chord check mic flow, with named chord steps, Next chord and a plain named summary. In memory only. No new storage key.
+const CACHE_VERSION = 'loud-shell-v525';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -250,6 +251,7 @@ const APP_SHELL = [
   './js/chord-preview.js',
   './js/chord-switch.js',
   './js/chord-check.js',
+  './js/chord-check-session.js',
   './js/chord-backing.js',
   './js/chord-quiz.js',
   './js/chords-by-ear.js',
@@ -306,6 +308,7 @@ const APP_SHELL = [
   './js/song-tools.js',
   './js/song-toolkit.js',
   './js/song-hear-chords.js',
+  './js/song-chord-check.js',
   './js/song-play-along.js',
   './js/song-print.js',
   './js/progress-print.js',

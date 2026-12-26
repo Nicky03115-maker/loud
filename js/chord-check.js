@@ -139,3 +139,40 @@ export function summarizeChordCheck(results = []) {
   }
   return { right, text };
 }
+
+// One song chord is right when every unmuted string was played right.
+// A skipped or missing unmuted string means the chord still needs work.
+export function chordCheckChordVerdict(results = [], shape = null) {
+  let hasUnmuted = false;
+  for (let index = 0; index < 6; index += 1) {
+    const expected = expectedForString(shape, index);
+    if (!expected || expected.muted) continue;
+    hasUnmuted = true;
+    if (!results[index] || results[index].status !== 'right') return 'needsWork';
+  }
+  return hasUnmuted ? 'right' : 'needsWork';
+}
+
+// Plain named summary for a song chord check, for example
+// "G, D and Em are right. A needs work."
+export function summarizeChordCheckChords(chords = []) {
+  const rows = Array.isArray(chords) ? chords.filter((row) => row && row.name) : [];
+  const right = rows.filter((row) => row.status === 'right').map((row) => row.name);
+  const work = rows.filter((row) => row.status !== 'right').map((row) => row.name);
+  let text = '';
+  if (right.length) {
+    text += `${listWords(right)} ${right.length === 1 ? 'is' : 'are'} right.`;
+  }
+  if (work.length) {
+    if (text) text += ' ';
+    text += `${listWords(work)} ${work.length === 1 ? 'needs' : 'need'} work.`;
+  }
+  if (!text) text = 'No chords to check.';
+  return {
+    right: right.length,
+    needsWork: work.length,
+    rightNames: right,
+    needsWorkNames: work,
+    text
+  };
+}

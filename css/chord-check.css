@@ -392,3 +392,165 @@
 .cc-footnote {
   margin-top: 12px;
 }
+
+/* ------------------------------------------------------------------ */
+/* v525 Feature 224: Check these chords panel on every song page      */
+/* ------------------------------------------------------------------ */
+
+.song-chord-check {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin-top: 4px;
+}
+
+.song-chord-check [hidden] {
+  display: none !important;
+}
+
+.song-chord-check-btn {
+  width: 100%;
+  min-height: 48px;
+  touch-action: manipulation;
+}
+
+.song-chord-check-btn:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.song-chord-check-help {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.song-chord-check-panel {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  overflow-wrap: anywhere;
+}
+
+.sc-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sc-head > div {
+  min-width: 0;
+}
+
+.sc-head .eyebrow {
+  margin: 0 0 4px;
+}
+
+.sc-title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(22px, 6vw, 28px);
+  font-weight: 800;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.sc-lede {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.sc-steps-wrap {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.sc-steps-label {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.sc-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sc-chord-step {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 28px;
+  padding: 4px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card-2);
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.sc-chord-step[data-state="current"],
+.sc-chord-step[data-state="right"] {
+  border-color: var(--orange);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.sc-chord-step[data-state="needs-work"] {
+  border-color: var(--yellow, var(--line-strong));
+  color: var(--muted);
+}
+
+.sc-stage-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+@media (min-width: 600px) {
+  .sc-stage-grid {
+    grid-template-columns: minmax(0, 160px) minmax(0, 1fr);
+  }
+}
+
+.sc-string-title {
+  font-size: clamp(22px, 6.4vw, 30px);
+}
+
+.sc-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.sc-actions .sc-btn-start {
+  grid-column: 1 / -1;
+}
+
+.sc-footnote {
+  margin: 0;
+}
