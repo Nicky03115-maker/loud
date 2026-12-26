@@ -1,0 +1,128 @@
+esc(frets)}</span>
+        </span>`;
+      }).join('');
+    }
+    if (windowEl) {
+      const cells = win.bars.map((item) => cellMarkup(item, item.globalIndex === currentIndex)).join('');
+      windowEl.innerHTML = cells;
+    }
+    if (backBtn) backBtn.disabled = currentIndex <= 0;
+    if (nextBtn) nextBtn.disabled = currentIndex >= lines.length - 1;
+    const atEnd = currentIndex >= lines.length - 1;
+    if (endEl) {
+      endEl.hidden = !atEnd;
+      endEl.textContent = atEnd ? 'That was the last bar.' : '';
+    }
+    if (stage) {
+      stage.dataset.currentGlobal = String(currentIndex);
+      stage.dataset.currentBar = String(bar.localIndex + 1);
+      stage.dataset.currentLocal = String(bar.localIndex + 1);
+      stage.dataset.currentBarTotal = String(win.total);
+      stage.dataset.sectionIndex = String(bar.sectionIndex);
+      stage.dataset.sectionName = bar.sectionName;
+      stage.dataset.windowStart = String(win.start + 1);
+      stage.dataset.windowCount = String(win.bars.length);
+      stage.dataset.currentChords = names.join(' · ');
+      stage.dataset.atEnd = atEnd ? 'true' : 'false';
+    }
+  }
+
+  function clearClickTimer() {
+    if (clickTimer) {
+      window.clearTimeout(clickTimer);
+      clickTimer = 0;
+    }
+  }
+
+  function closeClickAudio() {
+    if (!clickAudio) return;
+    const ctx = clickAudio;
+    clickAudio = null;
+    try {
+      if (typeof ctx.close === 'function') ctx.close().catch(() => {});
+    } catch { /* audio is optional */ }
+  }
+
+  async function ensureClickAudio() {
+    if (clickAudio && clickAudio.state !== 'closed') {
+      if (clickAudio.state === 'suspended') {
+        try { await clickAudio.resume(); } catch { /* scheduling still tries */ }
+      }
+      return clickAudio;
+    }
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    try {
+      clickAudio = new Ctx();
+      if (clickAudio.state === 'suspended') {
+        try { await clickAudio.resume(); } catch { /* scheduling still tries */ }
+      }
+      return clickAudio;
+    } catch {
+      clickAudio = null;
+      return null;
+    }
+  }
+
+  function clickSettings() {
+    const settings = typeof store.getMetronomeSettings === 'function' ? store.getMetronomeSettings() : {};
+    const sound = settings && settings.sound ? settings.sound : store.getMetronomeSound();
+    const rawVolume = settings ? Number(settings.volume) : 100;
+    const volume = Number.isFinite(rawVolume) ? clamp(rawVolume / 100, 0, 1) : 1;
+    return { sound, volume };
+  }
+
+  function clickTick(token) {
+    if (disposed || !clickOn || token !== clickRunToken) return;
+    const accent = clickBeat === 0;
+    if (clickAudio && clickAudio.state !== 'closed' && store.getSoundOn()) {
+      const { sound, volume } = clickSettings();
+      try {
+        playClick(clickAudio, clickAudio.currentTime + 0.01, accent, false, volume, sound);
+      } catch { /* the click is optional */ }
+    }
+    clickBeat = (clickBeat + 1) % BEATS_PER_BAR;
+    nextClickAt = Math.max(nextClickAt + beatMs, performance.now() + 4);
+    scheduleClickTick(token);
+  }
+
+  function scheduleClickTick(token) {
+    if (disposed || !clickOn || token !== clickRunToken) return;
+    const delay = Math.max(0, nextClickAt - performance.now());
+    clickTimer = window.setTimeout(() => {
+      clickTimer = 0;
+      if (disposed || !clickOn || token !== clickRunToken) return;
+      clickTick(token);
+    }, delay);
+  }
+
+  function pulseClickBar() {
+    clearClickTimer();
+    clickRunToken += 1;
+    const token = clickRunToken;
+    clickBeat = 0;
+    if (!clickOn || disposed) return;
+    ensureClickAudio().then((audio) => {
+      if (disposed || !clickOn || token !== clickRunToken) return;
+      if (!audio || audio.state === 'closed') return;
+      nextClickAt = performance.now() + 20;
+      scheduleClickTick(token);
+    });
+  }
+
+  function paintClick() {
+    if (clickInput) clickInput.checked = clickOn;
+    if (stage) stage.dataset.click = clickOn ? 'on' : 'off';
+  }
+
+  function stopClick() {
+    clickOn = false;
+    clickRunToken += 1;
+    clearClickTimer();
+    closeClickAudio();
+    paintClick();
+  }
+
+  function setClickOn(next) {
+    if (disposed) return;
+    const va
