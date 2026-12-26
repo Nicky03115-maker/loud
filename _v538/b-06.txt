@@ -1,0 +1,51 @@
+ Lemblá`, `Conjunto Victoria`, 115, 3, `Am`],
+  [`conjunto-victoria-tudo-povo-bi-tende`, `Tudo povo bi tendê`, `Conjunto Victoria`, 95, 3, `G`],
+  [`xinha-tudu-cua-cu-decu-fe`, `Tudu cua cu deçu fé`, `Xinha`, 91, 2, `D`],
+  [`xinha-fia-n-guion`, `Fia n'guion`, `Xinha`, 100, 2, `C`],
+  [`conjunto-mindelo-taji-ocedo`, `Taji océdo`, `Conjunto Mindelo`, 96, 2, `Em`],
+  [`conjunto-mindelo-toni-fada-quintino`, `Toni Fada Quintino`, `Conjunto Mindelo`, 105, 3, `Am`],
+  [`tiny-das-neves-e-conjunto-sol-d-africa-cladenco-pade-cluco`, `Cladênço padê cluço`, `Tiny das Neves e Conjunto Sol d'África`, 101, 3, `G`],
+  [`tiny-das-neves-e-conjunto-sol-d-africa-afria-e`, `Áfria é`, `Tiny das Neves e Conjunto Sol d'África`, 110, 2, `D`],
+  [`izek-costa-nocentxi`, `Nocêntxi`, `Izék Costa`, 106, 2, `C`],
+  [`izek-costa-macu`, `Mácu`, `Izék Costa`, 115, 2, `Em`],
+  [`orquestras-rizoma-puita-cua-tela`, `Puita cuá Tela`, `Orquestras RIZOMA`, 111, 3, `Am`],
+  [`orquestras-rizoma-codo-doncom`, `Códo Dónçom`, `Orquestras RIZOMA`, 91, 3, `G`],
+  [`kalu-mendes-cacharamba`, `Cacharamba`, `Kalu Mendes`, 116, 2, `D`],
+  [`kalu-mendes-leve-leve`, `Léve-Léve`, `Kalu Mendes`, 96, 2, `C`],
+  [`ustad-ghulam-ahmad-sofi-sheshrang`, `Sheshrang`, `Ustad Ghulam Ahmad Sofi`, 94, 3, `Am`],
+  [`ustad-ghulam-ahmad-sofi-afsoos-duniya`, `Afsoos Duniya`, `Ustad Ghulam Ahmad Sofi`, 103, 3, `G`],
+  [`ustad-ghulam-hassan-sofi-rozu-rozy`, `Rozu Rozy`, `Ustad Ghulam Hassan Sofi`, 99, 2, `D`],
+  [`ustad-ghulam-hassan-sofi-awaaz-vatchina`, `Awaaz Vatchina`, `Ustad Ghulam Hassan Sofi`, 108, 2, `C`],
+  [`ghulam-mohammad-dar-kral-koor`, `Kral Koor`, `Ghulam Mohammad Dar`, 104, 2, `Em`],
+  [`ghulam-mohammad-dar-akanandun`, `Akanandun`, `Ghulam Mohammad Dar`, 84, 3, `Am`],
+  [`gopi-nath-gupa-bacha-varivian-sute-vara-chas-no`, `Varivian Sute Vara Chas No`, `Gopi Nath (Gupa Bacha)`, 80, 3, `G`],
+  [`gopi-nath-gupa-bacha-gura-gura-karyo`, `Gura Gura Karyo`, `Gopi Nath (Gupa Bacha)`, 89, 2, `D`],
+  [`abdul-ahad-neyma-chandan-kul`, `Chandan Kul`, `Abdul Ahad Neyma`, 85, 2, `C`],
+  [`abdul-ahad-neyma-dastan-e-mursalan`, `Dastan-e-Mursalan`, `Abdul Ahad Neyma`, 94, 2, `Em`],
+  [`abdul-rahim-bhat-waale-baer-zulfi-kham-baeliyay`, `Waale Baer Zulfi Kham Baeliyay`, `Abdul Rahim Bhat`, 90, 3, `Am`],
+  [`abdul-rahim-bhat-bedad-chum-gumut-setha`, `Bedad Chum Gumut Setha`, `Abdul Rahim Bhat`, 99, 3, `G`],
+  [`ghulam-nabi-shah-bulbul-tresh-chete-shah-kule-jigar-phule-lu-lu`, `Tresh Chete Shah Kule Jigar Phule Lu Lua, `Ghulam Nabi Shah (Bulbul)`, 95, 2, `D`],
+  [`ghulam-nabi-shah-bulbul-in-cheshime-lu-sun-wuchan-wate-hai`, `In Cheshime Lu Sun Wuchan Wate Hai`, `Ghulam Nabi Shah (Bulbul)`, 104, 2, `C`],
+  [`gulzar-ahmad-ganai-maenzi-raat`, `Maenzi Raat`, `Gulzar Ahmad Ganai`, 100, 2, `Em`],
+  [`gulzar-ahmad-ganai-yousuf-nama`, `Yousuf Nama`, `Gulzar Ahmad Ganai`, 80, 3, `Am`],
+  [`mohammad-yousuf-wani-chu-saaqi-manz`, `Chu Saaqi Manz`, `Mohammad Yousuf Wani`, 105, 3, `G`],
+  [`mohammad-yousuf-wani-tanai-chusyo-diwaan-naalo`, `Tanai Chusyo Diwaan Naalo`, `Mohammad Yousuf Wani`, 85, 2, `D`],
+  [`gulzar-ahmed-mir-chu-samanei-kareth`, `Chu Samanei Kareth`, `Gulzar Ahmed Mir`, 81, 2, `C`],
+  [`gulzar-ahmed-mir-eid-aayi-tai-bouzi-laetiye`, `Eid Aayi Tai Bouzi Laetiye`, `Gulzar Ahmed Mir`, 90, 2, `Em`]
+];
+export const EXPANSION228_DEFS = ROWS.map(([id, title, artist, bpm, level, kind]) => {
+  const pattern = SCENE_SONGS.find((scene) => scene.acts.some(([a]) => a === artist)).code + '_' + kind;
+  const p = EXPANSION228_PATTERNS[pattern];
+  if (!p) throw new Error('Unknown pattern in ' + id + ': ' + pattern);
+  const info = { key: KEY_BY_KIND[kind], easy: KEY_INFO[kind] };
+  if (!info.key || !info.easy) throw new Error('Unknown key info in ' + id + ': ' + kind);
+  const repeat = bpm <= 100 ? 'REP80' : 'REP88';
+  const code = pattern.split('_')[0];
+  return [
+    id, title, artist, 'standard', level, p.v + ' | ' + p.p + ' | ' + p.c + ' | ' + p.v, info.easy, bpm,
+    HARD_OPEN[level], LEARN_OPEN[level],
+    { key: info.key, pattern, repeat, note: code + '_OPEN' }
+  ];
+});
+export const EXPANSION228_KEYS = Object.fromEntries(
+  ROWS.map((row, index) => [row[0], EXPANSION228_DEFS[index][10].
