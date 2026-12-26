@@ -1,0 +1,316 @@
+/* Sing it back (#/tools/sing-it-back). Theme-aware: colors come from app vars. */
+
+.sib-page {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sib-page [hidden] {
+  display: none !important;
+}
+
+.sib-head {
+  margin-bottom: 14px;
+}
+
+.sib-title {
+  font-size: clamp(40px, 12vw, 58px);
+  line-height: 0.92;
+}
+
+.sib-link {
+  min-height: 44px;
+  padding: 10px 0;
+}
+
+.sib-panel {
+  min-width: 0;
+  padding: 14px;
+}
+
+.sib-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sib-step {
+  color: var(--orange-hot);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.sib-mic-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 24px;
+  padding: 3px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card-2);
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.08em;
+}
+
+.sib-mic-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+
+.sib-page[data-sib-mic="on"] .sib-mic-chip {
+  border-color: var(--orange);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.sib-page[data-sib-mic="on"] .sib-mic-dot {
+  background: var(--orange);
+}
+
+.sib-page[data-sib-mic="starting"] .sib-mic-chip {
+  color: var(--ink);
+}
+
+.sib-stage {
+  min-width: 0;
+}
+
+.sib-note-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  min-width: 0;
+}
+
+@media (min-width: 480px) {
+  .sib-note-row {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+  }
+}
+
+.sib-note-copy {
+  min-width: 0;
+}
+
+.sib-label {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.sib-note {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(56px, 20vw, 86px);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+}
+
+.sib-ask {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.35;
+  min-width: 0;
+}
+
+@media (min-width: 480px) {
+  .sib-ask {
+    max-width: 28ch;
+    text-align: right;
+  }
+}
+
+.sib-rail {
+  list-style: none;
+  display: flex;
+  gap: 4px;
+  margin: 12px 0 4px;
+  padding: 0;
+  min-width: 0;
+}
+
+.sib-page[data-handed="left"] .sib-rail {
+  flex-direction: row-reverse;
+}
+
+.sib-rail-note {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 4px 2px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.sib-rail-note[data-state="current"] {
+  border-color: var(--orange);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.sib-rail-note[data-state="matched"] {
+  border-color: var(--orange);
+  color: var(--ink);
+}
+
+.sib-rail-note[data-state="off"] {
+  border-color: var(--line-strong);
+  color: var(--ink-soft);
+}
+
+.sib-rail-note[data-state="skipped"] {
+  border-style: dashed;
+  color: var(--muted);
+}
+
+.sib-handed-note {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.sib-status {
+  margin: 10px 0 0;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card-2);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.sib-page[data-sib-phase="playing"] .sib-status,
+.sib-page[data-sib-phase="listening"] .sib-status,
+.sib-page[data-sib-phase="starting"] .sib-status {
+  border-left-color: var(--orange);
+  background: var(--accent-soft);
+}
+
+.sib-readout {
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card-2);
+  min-width: 0;
+}
+
+.sib-page[data-sib-result="in-tune"] .sib-readout {
+  border-color: var(--orange);
+  background: var(--accent-soft);
+}
+
+.sib-line {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(22px, 7vw, 30px);
+  font-weight: 800;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.sib-cents {
+  margin: 6px 0 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.sib-cents:empty {
+  display: none;
+}
+
+.sib-summary {
+  margin-top: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  min-width: 0;
+}
+
+.sib-summary-line {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(24px, 8vw, 34px);
+  font-weight: 800;
+  line-height: 1.02;
+}
+
+.sib-hint {
+  margin: 8px 0 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.sib-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+@media (max-width: 350px) {
+  .sib-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.sib-btn {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 8px;
+  white-space: normal;
+  line-height: 1.15;
+}
+
+.sib-footnote {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.sib-tone-host[hidden] { display: none; }
