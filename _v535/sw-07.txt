@@ -1,0 +1,83 @@
+#/learn/notes' : '#/notes';
+      event.respondWith(Response.redirect(new URL(hash, self.registration.scope).href, 302));
+      return;
+    }
+    const strumAlias = aliasPath.match(/\/learn\/strum$/);
+    if (strumAlias || /\/strum$/.test(aliasPath)) {
+      const hash = strumAlias ? '#/learn/strum' : '#/strum';
+      event.respondWith(Response.redirect(new URL(hash, self.registration.scope).href, 302));
+      return;
+    }
+    const fingerpickAlias = aliasPath.match(/\/learn\/fingerpick$/);
+    if (fingerpickAlias || /\/fingerpick$/.test(aliasPath)) {
+      const hash = fingerpickAlias ? '#/learn/fingerpick' : '#/fingerpick';
+      event.respondWith(Response.redirect(new URL(hash, self.registration.scope).href, 302));
+      return;
+    }
+    const fingerIndependenceAlias = aliasPath.match(/\/learn\/finger-independence$/);
+    if (fingerIndependenceAlias || /\/finger-independence$/.test(aliasPath)) {
+      const hash = fingerIndependenceAlias ? '#/learn/finger-independence' : '#/finger-independence';
+      event.respondWith(Response.redirect(new URL(hash, self.registration.scope).href, 302));
+      return;
+    }
+    const findChordAlias = aliasPath.match(/\/learn\/find-chord$/);
+    if (findChordAlias || /\/find-chord$/.test(aliasPath)) {
+      const hash = findChordAlias ? '#/learn/find-chord' : '#/find-chord';
+      event.respondWith(Response.redirect(new URL(hash, self.registration.scope).href, 302));
+      return;
+    }
+    const findProgressionAlias = aliasPath.match(/\/learn\/find-progression$/);
+    if (findProgressionAlias || /\/find-progression$/.test(aliasPath)) {
+      const hash = findProgressionAlias ? '#/learn/find-progression' : '#/find-progression';
+      event.respondWith(Response.redirect(new URL(hash, self.registration.scope).href, 302));
+      return;
+    }
+    const practiceHardSpotsAlias = aliasPath.match(/\/learn\/practice-hard-spots$/);
+    if (practiceHardSpotsAlias || /\/practice-hard-spots$/.test(aliasPath)) {
+      const hash = practiceHardSpotsAlias ? '#/learn/practice-hard-spots' : '#/practice-hard-spots';
+      event.respondWith(Response.redirect(new URL(hash, self.registration.scope).href, 302));
+      return;
+    }
+    const scalesAlias = aliasPath.match(/\/learn\/scales$/);
+    if (scalesAlias || /\/scales$/.test(aliasPath)) {
+      const hash = scalesAlias ? '#/learn/scales' : '#/scales';
+      event.respondWith(Response.redirect(new URL(hash, self.registration.scope).href, 302));
+      return;
+    }
+    const gearCheckAlias = aliasPath.match(/\/learn\/gear-check$/);
+    if (gearCheckAlias || /\/gear-check$/.test(aliasPath)) {
+      const hash = gearCheckAlias ? '#/learn/gear-check' : '#/gear-check';
+      event.respondWith(Response.redirect(new URL(hash, self.registration.scope).href, 302));
+      return;
+    }
+    const tuningsAlias = aliasPath.match(/\/learn\/tunings$/);
+    if (tuningsAlias || /\/tunings$/.test(aliasPath)) {
+      const hash = tuningsAlias ? '#/learn/tunings' : '#/tunings';
+      event.respondWith(Response.redirect(new URL(hash, self.registration.scope).href, 302));
+      return;
+    }
+    if (/\/tools\/chord-switch$/.test(aliasPath)) {
+      event.respondWith(Response.redirect(new URL('#/tools/chord-switch', self.registration.scope).href, 302));
+      return;
+    }
+    if (/\/chord-switch$/.test(aliasPath)) {
+      event.respondWith(Response.redirect(new URL('#/chord-switch', self.registration.scope).href, 302));
+      return;
+    }
+    if (/\/tools\/chord-check$/.test(aliasPath)) {
+      event.respondWith(Response.redirect(new URL('#/tools/chord-check', self.registration.scope).href, 302));
+      return;
+    }
+    if (/\/chord-check$/.test(aliasPath)) {
+      event.respondWith(Response.redirect(new URL('#/chord-check', self.registration.scope).href, 302));
+      return;
+    }
+    if (/\/tools\/sing-it-back$/.test(aliasPath)) {
+      event.respondWith(Response.redirect(new URL('#/tools/sing-it-back', self.registration.scope).href, 302));
+      return;
+    }
+    if (/\/sing-it-back$/.test(aliasPath)) {
+      event.respondWith(Response.redirect(new URL('#/sing-it-back', self.registration.scope).href, 302));
+      return;
+    }
+    if (/\/tools\/find-your-range$/.test(a
