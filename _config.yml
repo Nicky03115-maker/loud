@@ -3,3 +3,6 @@ exclude:
   - js/song-full-charts.js
   - js/views/songs.js
   - sw.js
+  - v534-song-catalog.js
+  - v534-song-full-charts.js
+  - v534-songs-view.js
