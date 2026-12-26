@@ -1,0 +1,8 @@
+3, `C`],
+  [`luc-donat-saint-joseph-papa-bon-dieu`, `Saint-Joseph (Papa Bon Dieu)`, `Luc Donat`, 105, 2, `Em`],
+  [`luc-donat-l-amour-le-doux`, `L'Amour lé doux`, `Luc Donat`, 85, 2, `Am`],
+  [`maxime-laope-la-rosee-tombee`, `La rosée tombée`, `Maxime Laope`, 110, 2, `G`],
+  [`maxime-laope-madina`, `Madina`, `Maxime Laope`, 90, 2, `D`],
+  [`kayambe-kaskavel`, `Kaskavèl`, `Kayambé`, 86, 3, `C`],
+  [`kayambe-galang`, `Galang`, `Kayambé`, 95, 3, `Em`],
+  [`davy-sicard-granper-te-si-mon-zepol`
