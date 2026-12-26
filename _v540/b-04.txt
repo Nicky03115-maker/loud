@@ -1,0 +1,47 @@
+ BASE_PATTERNS = {
+  [`G`]: P(`G G C G`, `G C G D`, `Em C D D`, `C G D Em`, `Em C D D`, `G C D Em`, `G D G G`),
+  [`D`]: P(`D D G D`, `D G D A`, `Bm G A A`, `G D A Bm`, `Bm G A A`, `D G A Bm`, `D A D D`),
+  [`C`]: P(`C C G C`, `C F G C`, `Am F G G`, `F C G Am`, `Dm Am F G`, `C F G C`, `C G C C`),
+  [`Em`]: P(`Em Em C Em`, `Em C G D`, `Am C D D`, `C G D Em`, `Am Em B7 B7`, `Em C G D`, `Em D Em Em`),
+  [`Am`]: P(`Am Am F Am`, `Am Dm G Am`, `F C G G`, `C G Am F`, `Dm Am E E`, `Am F G Am`, `Am G Am Am`)
+};
+const LANE_CODES = [`BAH`, `BLB`, `SKK`, `BTZ`, `ABF`];
+export const EXPANSION229_PATTERNS = Object.fromEntries(
+  LANE_CODES.flatMap((code) => Object.entries(BASE_PATTERNS).map(([kind, p]) => [code + '_' + kind, p]))
+);
+export const EXPANSION229_LANES = SCENE_SONGS.map(({ code, name, blurb }) => ({ code, name, blurb }));
+export const EXPANSION229_ACTS = SCENE_SONGS.flatMap((scene) =>
+  scene.acts.map(([artist]) => ({ name: artist, lane: scene.name, description: scene.actNotes[artist] || '' }))
+);
+const KEY_INFO = { G: `G C D G`, D: `D G A D`, C: `C F G C`, Em: `Em C D Em`, Am: `Am Dm G Am` };
+const HARD_OPEN = { 2: `A steady strum with clean chord changes and room to breathe.`, 3: `A driving strum with steady changes and tight timing.` };
+const LEARN_OPEN = { 2: `Loop the verse chords slowly. Keep the beat steady.`, 3: `Start at half speed. Loop the verse chords before the chorus.` };
+const KEY_BY_KIND = { G: `G major`, D: `D major`, C: `C major`, Em: `E minor`, Am: `A minor` };
+const ROWS = [
+  [`ophie-and-da-websites-da-river`, `Da River`, `Ophie & Da Websites`, 102, 2, `G`],
+  [`ophie-and-da-websites-when-ya-mama-send-you-to-school`, `When Ya Mama Send You to School`, `Ophie & Da Websites`, 111, 2, `D`],
+  [`bo-hog-and-da-rooters-for-my-own-things`, `For My Own Things`, `Bo Hog & Da Rooters`, 107, 2, `C`],
+  [`bo-hog-and-da-rooters-da-gaulin`, `Da Gaulin`, `Bo Hog & Da Rooters`, 87, 3, `Em`],
+  [`thomas-cartwright-and-the-boys-watermelon-is-spoilin-on-the-vine`, `Watermelon Is Spoilin' on the Vine`, `Thomas Cartwright and the Boys`, 112, 3, `Am`],
+  [`thomas-cartwright-and-the-boys-nobody-s-darling-but-mine`, `Nobody's Darling but Mine`, `Thomas Cartwright and the Boys`, 92, 2, `G`],
+  [`fresh-creek-dance-band-mama-bake-a-johnny-cake-christmas-coming`, `Mama, Bake a Johnny Cake, Christmas Coming`, `Fresh Creek Dance Band`, 88, 2, `D`],
+  [`fresh-creek-dance-band-gal-you-want-to-go-back-to-scambo`, `Gal, You Want to Go Back to Scambo`, `Fresh Creek Dance Band`, 97, 2, `C`],
+  [`nat-saunders-girl-if-i-write-you`, `Girl, If I Write You`, `Nat Saunders`, 93, 3, `Em`],
+  [`nat-saunders-lynn`, `Lynn`, `Nat Saunders`, 102, 3, `Am`],
+  [`geno-d-gal-if-i-had-you`, `Gal If I Had You`, `Geno D`, 98, 2, `G`],
+  [`geno-d-u-get-swing`, `U Get Swing`, `Geno D`, 107, 2, `D`],
+  [`the-falcons-stealin-love`, `Stealin' Love`, `The Falcons`, 103, 2, `C`],
+  [`the-falcons-i-m-addicted`, `I'm Addicted`, `The Falcons`, 112, 3, `Em`],
+  [`ed-moxey-s-rake-n-scrape-big-belly-man-polka`, `Big Belly Man Polka`, `Ed Moxey's Rake 'n Scrape`, 108, 3, `Am`],
+  [`ed-moxey-s-rake-n-scrape-the-timestable`, `The Timestable`, `Ed Moxey's Rake 'n Scrape`, 88, 2, `G`],
+  [`ancient-man-i-ain-t-askin-fa-much`, `I Ain't Askin' fa Much`, `Ancient Man`, 84, 2, `D`],
+  [`ancient-man-call-the-fire-engine`, `Call the Fire Engine`, `Ancient Man`, 93, 2, `C`],
+  [`stileet-we-rakin-n-we-scrapin`, `We Rakin N' We Scrapin`, `Stileet`, 89, 3, `Em`],
+  [`stileet-pie`, `Pie`, `Stileet`, 98, 3, `Am`],
+  [`mini-musical-female-duet-go-mango-walk`, `Go Mango Walk`, `Mini-Musical Female Duet`, 110, 2, `D`],
+  [`mini-musical-female-duet-people-who-have-bad-mind`, `People Who Have Bad Mind`, `Mini-Musical Female Duet`, 90, 2, `C`],
+  [`brad-pattico-boil-di-cabbage-don`, `Boil Di Cabbage Don`, `Brad Pattico`, 86, 3, `Em`],
+  [`brad-pattico-tata-daniel`, `Tata Daniel`, `Brad Pattico`, 95, 3, `Am`],
+  [`leela-vernon-ah-wah-know-who-seh-creole-no-gah-no-culture`, `Ah Wah Know Who Seh Creole No Gah No Culture`, `Leela Vernon`, 91, 2, `G`],
+  [`leela-vernon-balahu`, `Balahu`, `Leela Vernon`, 100, 2, `D`],
+  [`cocono-bwai-border-to-border`, `Border to Border`, `Cocono Bwai`, 96, 2, `C`],
