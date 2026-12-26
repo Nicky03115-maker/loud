@@ -180,7 +180,8 @@
 // v521 adds feature 221: 4/4, 3/4, 2/4 and 6/8 time signatures on the metronome, accent on beat 1, six even clicks in 6/8 and a small beat light row that mirrors in left-handed mode. No new storage key.
 // v522 adds 100 new songs in song batch 218 (song expansion 220): Swiss Appenzell yodel and folk, Albanian iso-polyphony and folk song, Guatemalan marimba and son guatemalteco, Kurdish dengbêj and folk song, and Taiwanese Hokkien and Hakka folk.
 // v523 adds feature 222: Chord check with the mic at #/tools/chord-check and #/chord-check. It reuses the tuner pitch detection and in-tune leeway, uses his saved chord shape, and keeps every result in memory only. No new storage key.
-const CACHE_VERSION = 'loud-shell-v523';
+// v524 adds 100 new songs in song batch 219 (song expansion 221): Nepali lok geet and dohori, Sri Lankan baila, Māori waiata and Māori contemporary song, Angolan semba and kizomba, and Mozambican marrabenta.
+const CACHE_VERSION = 'loud-shell-v524';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -612,6 +613,8 @@ const APP_SHELL = [
   './js/song-expansion201-charts.js',
   './js/song-expansion202-defs.js',
   './js/song-expansion202-charts.js',
+  './js/song-expansion221-defs.js',
+  './js/song-expansion221-charts.js',
   './js/song-expansion220-defs.js',
   './js/song-expansion220-charts.js',
   './js/song-expansion219-defs.js',
