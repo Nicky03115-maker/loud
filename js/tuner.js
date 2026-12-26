@@ -17,6 +17,7 @@ const CHECK_HOLD_MS = 1500;
 const CHECK_NO_READING_MS = 5000;
 const CHECK_MAX_MS = 12000;
 const CHECK_LITTLE_CENTS = 25;
+const EAR_TONE_MS = 4000;
 const CHECK_RESULT_TEXT = {
   'in-tune': 'In tune',
   'little-flat': 'A little flat',
@@ -127,6 +128,35 @@ function formatCheckCents(value) {
   const rounded = Math.round(value);
   if (rounded === 0) return '0 cents';
   return `${Math.abs(rounded)} ${centsWord(rounded)} ${rounded < 0 ? 'flat' : 'sharp'}`;
+}
+
+function ordinalWord(number) {
+  const words = { 1: '1st', 2: '2nd', 3: '3rd', 4: '4th', 5: '5th', 6: '6th' };
+  return words[number] || `${number}th`;
+}
+
+function earReadLine(ordinal) {
+  return `Tune the ${ordinal} string by ear. Tap Check when you are ready.`;
+}
+
+function earResultSentence(ordinal, kind) {
+  if (kind === 'in-tune') return `The ${ordinal} string is in tune.`;
+  if (kind === 'low') return `The ${ordinal} string is a little low. Turn the peg up a little.`;
+  if (kind === 'high') return `The ${ordinal} string is a little high. Turn the peg down a little.`;
+  return `No clear reading for the ${ordinal} string. Tap Try again.`;
+}
+
+function earCentsSentence(cents) {
+  const abs = Math.abs(cents);
+  return `It is ${abs} ${centsWord(abs)} ${cents < 0 ? 'low' : 'high'}.`;
+}
+
+function earOffLineText(off) {
+  if (!off.length) return 'No strings are still off.';
+  const names = off.map((item) => `the ${ordinalWord(item.number)} string`);
+  if (names.length === 1) return `Strings still off: ${names[0]}.`;
+  if (names.length === 2) return `Strings still off: ${names[0]} and ${names[1]}.`;
+  return `Strings still off: ${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}.`;
 }
 
 function checkResultKind(snap, cents) {
@@ -243,6 +273,83 @@ export function referenceNotesMarkup() {
       </section>`;
 }
 
+function disconnectTone(entry) {
+  if (!entry) return;
+  try { entry.osc.disconnect(); } catch { /* already gone */ }
+  try { entry.gain.disconnect(); } catch { /* already gone */ }
+  if (entry.filter) {
+    try { entry.filter.disconnect(); } catch { /* already gone */ }
+  }
+}
+
+function stopTone(entry) {
+  if (!entry) return;
+  const now = typeof entry.ctx.currentTime === 'number' ? entry.ctx.currentTime : 0;
+  try {
+    const gainParam = entry.gain.gain;
+    if (typeof gainParam.cancelScheduledValues === 'function') gainParam.cancelScheduledValues(now);
+    gainParam.setValueAtTime(0.0001, now);
+  } catch { /* stop below is enough */ }
+  try { entry.osc.stop(now); } catch { try { entry.osc.stop(); } catch { /* already stopped */ } }
+  disconnectTone(entry);
+}
+
+// One shared reference tone voice for the tuner: the Hear buttons and the
+// by-ear routine both use this exact tone setup.
+function startReferenceTone(frequency) {
+  if (!Number.isFinite(frequency) || frequency <= 0) return null;
+
+  // Called inside the tap so iPhone Safari unlocks audio on the first press.
+  const ctx = primeAudio();
+  if (!ctx || typeof ctx.createOscillator !== 'function' || typeof ctx.createGain !== 'function') return null;
+
+  let osc = null;
+  let gain = null;
+  let filter = null;
+  try {
+    if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+      const resumed = ctx.resume();
+      if (resumed && typeof resumed.catch === 'function') resumed.catch(() => {});
+    }
+
+    const now = typeof ctx.currentTime === 'number' ? ctx.currentTime : 0;
+    osc = ctx.createOscillator();
+    gain = ctx.createGain();
+    if (typeof ctx.createBiquadFilter === 'function') {
+      filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(Math.max(900, Math.min(3200, frequency * 8)), now);
+      if (filter.Q && typeof filter.Q.setValueAtTime === 'function') filter.Q.setValueAtTime(0.7, now);
+    }
+
+    osc.type = 'triangle';
+    osc.frequency.value = frequency;
+    osc.frequency.setValueAtTime(frequency, now);
+
+    // Short fade in, then a steady level until the tone is stopped.
+    const attack = 0.03;
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.18, now + attack);
+
+    osc.connect(gain);
+    if (filter) {
+      gain.connect(filter);
+      filter.connect(ctx.destination);
+    } else {
+      gain.connect(ctx.destination);
+    }
+
+    osc.start(now);
+    return { ctx, osc, gain, filter };
+  } catch {
+    if (osc) { try { osc.disconnect(); } catch { /* already gone */ } }
+    if (gain) { try { gain.disconnect(); } catch { /* already gone */ } }
+    if (filter) { try { filter.disconnect(); } catch { /* already gone */ } }
+    return null;
+  }
+}
+
 export function createReferenceNotes(root) {
   if (!root) return { destroy() {} };
   const buttons = Array.from(root.querySelectorAll('[data-reference-note]'));
@@ -260,15 +367,6 @@ export function createReferenceNotes(root) {
     button.setAttribute('aria-pressed', 'false');
   }
 
-  function disconnect(entry) {
-    if (!entry) return;
-    try { entry.osc.disconnect(); } catch { /* already gone */ }
-    try { entry.gain.disconnect(); } catch { /* already gone */ }
-    if (entry.filter) {
-      try { entry.filter.disconnect(); } catch { /* already gone */ }
-    }
-  }
-
   // Stop the one active tone before any other tone can start.
   function stopActive() {
     if (!active) return;
@@ -276,14 +374,7 @@ export function createReferenceNotes(root) {
     active = null;
     clearButton(entry.button);
     setStatus('Ready');
-    const now = typeof entry.ctx.currentTime === 'number' ? entry.ctx.currentTime : 0;
-    try {
-      const gainParam = entry.gain.gain;
-      if (typeof gainParam.cancelScheduledValues === 'function') gainParam.cancelScheduledValues(now);
-      gainParam.setValueAtTime(0.0001, now);
-    } catch { /* stop below is enough */ }
-    try { entry.osc.stop(now); } catch { try { entry.osc.stop(); } catch { /* already stopped */ } }
-    disconnect(entry);
+    stopTone(entry);
   }
 
   function play(button) {
@@ -300,68 +391,25 @@ export function createReferenceNotes(root) {
     const label = button.dataset.note || 'string';
     if (!Number.isFinite(frequency) || frequency <= 0) return;
 
-    // Called inside the tap so iPhone Safari unlocks audio on the first press.
-    const ctx = primeAudio();
-    if (!ctx || typeof ctx.createOscillator !== 'function' || typeof ctx.createGain !== 'function') return;
-
-    let osc = null;
-    let gain = null;
-    let filter = null;
-    try {
-      if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
-        const resumed = ctx.resume();
-        if (resumed && typeof resumed.catch === 'function') resumed.catch(() => {});
-      }
-
-      const now = typeof ctx.currentTime === 'number' ? ctx.currentTime : 0;
-      osc = ctx.createOscillator();
-      gain = ctx.createGain();
-      if (typeof ctx.createBiquadFilter === 'function') {
-        filter = ctx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(Math.max(900, Math.min(3200, frequency * 8)), now);
-        if (filter.Q && typeof filter.Q.setValueAtTime === 'function') filter.Q.setValueAtTime(0.7, now);
-      }
-
-      osc.type = 'triangle';
-      osc.frequency.value = frequency;
-      osc.frequency.setValueAtTime(frequency, now);
-
-      // Short fade in, then a steady level until the tone is stopped.
-      const attack = 0.03;
-      gain.gain.cancelScheduledValues(now);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.18, now + attack);
-
-      osc.connect(gain);
-      if (filter) {
-        gain.connect(filter);
-        filter.connect(ctx.destination);
-      } else {
-        gain.connect(ctx.destination);
-      }
-
-      osc.start(now);
-
-      const entry = { ctx, osc, gain, filter, button };
-      active = entry;
-      button.classList.add('is-playing');
-      button.setAttribute('aria-pressed', 'true');
-      setStatus(`Playing ${label}`);
-      osc.addEventListener('ended', () => {
-        if (active === entry) {
-          active = null;
-          clearButton(button);
-          setStatus('Ready');
-        }
-        disconnect(entry);
-      }, { once: true });
-    } catch {
-      if (osc) { try { osc.disconnect(); } catch { /* already gone */ } }
-      if (gain) { try { gain.disconnect(); } catch { /* already gone */ } }
-      if (filter) { try { filter.disconnect(); } catch { /* already gone */ } }
+    const tone = startReferenceTone(frequency);
+    if (!tone) {
       setStatus('Ready');
+      return;
     }
+
+    const entry = { ...tone, button };
+    active = entry;
+    button.classList.add('is-playing');
+    button.setAttribute('aria-pressed', 'true');
+    setStatus(`Playing ${label}`);
+    tone.osc.addEventListener('ended', () => {
+      if (active === entry) {
+        active = null;
+        clearButton(button);
+        setStatus('Ready');
+      }
+      disconnectTone(entry);
+    }, { once: true });
   }
 
   function onClick(event) {
@@ -442,7 +490,24 @@ export function createTuner(root) {
     checkRows: root.querySelector('[data-tuner-check-rows]'),
     checkSkip: root.querySelector('[data-tuner-check-skip]'),
     checkAgain: root.querySelector('[data-tuner-check-again]'),
-    checkDone: root.querySelector('[data-tuner-check-done]')
+    checkDone: root.querySelector('[data-tuner-check-done]'),
+    earBtn: root.querySelector('[data-tuner-ear]'),
+    earPanel: root.querySelector('[data-tuner-ear-panel]'),
+    earLive: root.querySelector('[data-tuner-ear-live]'),
+    earSummary: root.querySelector('[data-tuner-ear-summary]'),
+    earStep: root.querySelector('[data-tuner-ear-step]'),
+    earTitle: root.querySelector('[data-tuner-ear-title]'),
+    earStatus: root.querySelector('[data-tuner-ear-status]'),
+    earLine: root.querySelector('[data-tuner-ear-line]'),
+    earCents: root.querySelector('[data-tuner-ear-cents]'),
+    earPlay: root.querySelector('[data-tuner-ear-play]'),
+    earCheck: root.querySelector('[data-tuner-ear-check]'),
+    earSkip: root.querySelector('[data-tuner-ear-skip]'),
+    earTry: root.querySelector('[data-tuner-ear-try]'),
+    earNext: root.querySelector('[data-tuner-ear-next]'),
+    earSummaryLine: root.querySelector('[data-tuner-ear-summary-line]'),
+    earOffLine: root.querySelector('[data-tuner-ear-off-line]'),
+    earDone: root.querySelector('[data-tuner-ear-done]')
   };
 
   function guideFor(number) {
@@ -488,6 +553,21 @@ export function createTuner(root) {
     wrongKey: '',
     statusKey: '',
     prevTarget: 1
+  };
+
+  // Feature 230: in-memory only by-ear routine. Nothing is saved.
+  const ear = {
+    active: false,
+    phase: 'idle', // idle | tune | checking | result | summary
+    index: 0,
+    results: [],
+    tone: null,
+    toneTimer: 0,
+    listenSince: 0,
+    holdSince: 0,
+    holdCents: 0,
+    checkId: 0,
+    error: ''
   };
 
   function currentTarget() {
@@ -1026,6 +1106,7 @@ export function createTuner(root) {
   function onJumpClick(event) {
     const button = event.target.closest('[data-string-jump]');
     if (!button) return;
+    if (ear.active) endEar();
     if (check.active) endCheck();
     jumpTo(Number(button.dataset.stringJump));
   }
@@ -1069,6 +1150,7 @@ export function createTuner(root) {
   }
 
   function onAutoClick() {
+    if (ear.active) endEar();
     if (check.active) endCheck();
     setAutoMode(!autoMode);
   }
@@ -1137,14 +1219,16 @@ export function createTuner(root) {
   function loop(now) {
     if (!running) return;
     raf = window.requestAnimationFrame(loop);
-    if (!check.active && (phase === 'complete' || phase === 'done' || phase === 'freeze')) return;
+    if (ear.active && ear.phase !== 'checking') return;
+    if (!ear.active && !check.active && (phase === 'complete' || phase === 'done' || phase === 'freeze')) return;
     if (now - lastDetect < DETECT_EVERY_MS) return;
     lastDetect = now;
     if (!analyser || !ctx || !buffer) return;
 
     analyser.getFloatTimeDomainData(buffer);
     const result = detectPitch(buffer, ctx.sampleRate, PITCH_OPTIONS);
-    if (check.active) loopCheck(result, now);
+    if (ear.active) loopEar(result, now);
+    else if (check.active) loopCheck(result, now);
     else if (autoMode) loopAuto(result, now);
     else loopGuided(result, now);
   }
@@ -1283,6 +1367,431 @@ export function createTuner(root) {
     if (name === 'NotFoundError' || name === 'DevicesNotFoundError') return 'No microphone was found on this phone.';
     if (error && error.message === 'no-audio') return 'This browser cannot play audio. Open the app in Safari and try again.';
     return 'The tuner could not open the microphone. Try again.';
+  }
+
+  // -----------------------------------------------------------------------
+  // Feature 230: Tune it by ear, then check it. In memory only.
+  // -----------------------------------------------------------------------
+
+  function setEarStatus(text, tone) {
+    if (!el.earStatus) return;
+    el.earStatus.textContent = text;
+    el.earStatus.dataset.tone = tone || 'off';
+  }
+
+  function hideEarCents() {
+    if (!el.earCents) return;
+    el.earCents.textContent = '';
+    el.earCents.hidden = true;
+  }
+
+  function stopEarTone() {
+    if (ear.toneTimer) {
+      window.clearTimeout(ear.toneTimer);
+      ear.toneTimer = 0;
+    }
+    if (!ear.tone) return;
+    const tone = ear.tone;
+    ear.tone = null;
+    stopTone(tone);
+  }
+
+  function playEarTone() {
+    if (!ear.active || ear.phase !== 'tune') return;
+    stopEarTone();
+    const target = GUIDE[ear.index];
+    if (!target || !Number.isFinite(target.frequency)) return;
+    const tone = startReferenceTone(target.frequency);
+    if (!tone) {
+      setEarStatus('No sound', 'error');
+      return;
+    }
+    ear.tone = tone;
+    if (el.earPanel) el.earPanel.dataset.tone = 'playing';
+    setEarStatus('Playing tone', 'playing');
+    ear.toneTimer = window.setTimeout(() => {
+      ear.toneTimer = 0;
+      if (!ear.active || ear.phase !== 'tune' || ear.tone !== tone) return;
+      stopEarTone();
+      if (el.earPanel) el.earPanel.dataset.tone = 'off';
+      setEarStatus('Tone done', 'ready');
+    }, EAR_TONE_MS);
+  }
+
+  function showEarPrompt() {
+    const target = GUIDE[ear.index];
+    if (!target) return;
+    const ordinal = ordinalWord(target.number);
+    ear.error = '';
+    ear.holdSince = 0;
+    ear.holdCents = 0;
+    if (el.earPanel) {
+      el.earPanel.hidden = false;
+      el.earPanel.dataset.state = 'tune';
+      el.earPanel.dataset.tone = 'off';
+    }
+    if (el.earLive) el.earLive.hidden = false;
+    if (el.earSummary) el.earSummary.hidden = true;
+    if (el.earStep) el.earStep.textContent = `String ${target.number} of 6`;
+    if (el.earTitle) el.earTitle.textContent = `Listen to the ${ordinal} string`;
+    if (el.earLine) el.earLine.textContent = earReadLine(ordinal);
+    hideEarCents();
+    if (el.earPlay) { el.earPlay.hidden = false; el.earPlay.disabled = false; }
+    if (el.earCheck) { el.earCheck.hidden = false; el.earCheck.disabled = false; }
+    if (el.earSkip) { el.earSkip.hidden = false; el.earSkip.disabled = false; }
+    if (el.earTry) el.earTry.hidden = true;
+    if (el.earNext) el.earNext.hidden = true;
+    setEarStatus('Ready to listen', 'off');
+  }
+
+  function showEarChecking() {
+    const target = GUIDE[ear.index];
+    if (!target) return;
+    const ordinal = ordinalWord(target.number);
+    if (el.earPanel) {
+      el.earPanel.hidden = false;
+      el.earPanel.dataset.state = 'checking';
+      el.earPanel.dataset.tone = 'listening';
+    }
+    if (el.earLive) el.earLive.hidden = false;
+    if (el.earSummary) el.earSummary.hidden = true;
+    if (el.earLine) el.earLine.textContent = `Listening to the ${ordinal} string...`;
+    hideEarCents();
+    if (el.earPlay) { el.earPlay.hidden = false; el.earPlay.disabled = true; }
+    if (el.earCheck) { el.earCheck.hidden = false; el.earCheck.disabled = true; }
+    if (el.earSkip) { el.earSkip.hidden = false; el.earSkip.disabled = false; }
+    if (el.earTry) el.earTry.hidden = true;
+    if (el.earNext) el.earNext.hidden = true;
+    setEarStatus('Listening...', 'listening');
+  }
+
+  function showEarError(message) {
+    if (!ear.active) return;
+    ear.phase = 'tune';
+    ear.error = message;
+    if (el.earPanel) {
+      el.earPanel.hidden = false;
+      el.earPanel.dataset.state = 'tune';
+      el.earPanel.dataset.tone = 'error';
+    }
+    if (el.earLive) el.earLive.hidden = false;
+    if (el.earSummary) el.earSummary.hidden = true;
+    if (el.earLine) el.earLine.textContent = message;
+    hideEarCents();
+    if (el.earPlay) { el.earPlay.hidden = false; el.earPlay.disabled = false; }
+    if (el.earCheck) { el.earCheck.hidden = false; el.earCheck.disabled = false; }
+    if (el.earSkip) { el.earSkip.hidden = false; el.earSkip.disabled = false; }
+    if (el.earTry) el.earTry.hidden = true;
+    if (el.earNext) el.earNext.hidden = true;
+    setEarStatus('MIC OFF', 'error');
+  }
+
+  function paintEarResult(result) {
+    const ordinal = ordinalWord(result.number);
+    if (el.earPanel) {
+      el.earPanel.hidden = false;
+      el.earPanel.dataset.state = 'result';
+      el.earPanel.dataset.tone = result.kind === 'in-tune' ? 'in-tune' : result.kind === 'low' ? 'flat' : result.kind === 'high' ? 'sharp' : 'none';
+    }
+    if (el.earLive) el.earLive.hidden = false;
+    if (el.earSummary) el.earSummary.hidden = true;
+    if (el.earLine) el.earLine.textContent = earResultSentence(ordinal, result.kind);
+    if (el.earCents) {
+      if (result.kind !== 'in-tune' && Number.isFinite(result.cents)) {
+        el.earCents.textContent = earCentsSentence(result.cents);
+        el.earCents.hidden = false;
+      } else {
+        el.earCents.textContent = '';
+        el.earCents.hidden = true;
+      }
+    }
+    if (el.earPlay) el.earPlay.hidden = true;
+    if (el.earCheck) el.earCheck.hidden = true;
+    if (el.earSkip) el.earSkip.hidden = true;
+    if (el.earTry) { el.earTry.hidden = false; el.earTry.disabled = false; }
+    if (el.earNext) { el.earNext.hidden = false; el.earNext.disabled = false; }
+    setEarStatus(result.kind === 'in-tune' ? 'In tune' : 'Checked', result.kind === 'in-tune' ? 'in-tune' : result.kind === 'low' ? 'flat' : result.kind === 'high' ? 'sharp' : 'none');
+  }
+
+  function showEarSummary() {
+    stopEarTone();
+    ear.phase = 'summary';
+    ear.holdSince = 0;
+    ear.holdCents = 0;
+    if (el.earPanel) {
+      el.earPanel.hidden = false;
+      el.earPanel.dataset.state = 'summary';
+      el.earPanel.dataset.tone = 'report';
+    }
+    if (el.earLive) el.earLive.hidden = true;
+    if (el.earSummary) el.earSummary.hidden = false;
+    if (el.earPlay) el.earPlay.hidden = true;
+    if (el.earCheck) el.earCheck.hidden = true;
+    if (el.earSkip) el.earSkip.hidden = true;
+    if (el.earTry) el.earTry.hidden = true;
+    if (el.earNext) el.earNext.hidden = true;
+    const results = GUIDE.map((target, index) => ear.results[index] || { number: target.number, kind: 'none', cents: null });
+    const tuned = results.filter((item) => item.kind === 'in-tune').length;
+    const off = results.filter((item) => item.kind !== 'in-tune');
+    if (el.earSummaryLine) el.earSummaryLine.textContent = `You tuned ${tuned} of ${GUIDE.length} strings by ear.`;
+    if (el.earOffLine) el.earOffLine.textContent = earOffLineText(off);
+    setEarStatus('Summary', 'report');
+  }
+
+  async function startEarCheck() {
+    if (!ear.active || ear.phase !== 'tune' || starting) return;
+    stopEarTone();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showEarError('This browser cannot use the microphone. Open the app in Safari and try again.');
+      return;
+    }
+    ear.checkId += 1;
+    const checkId = ear.checkId;
+    ear.phase = 'checking';
+    ear.error = '';
+    starting = true;
+    showEarChecking();
+    setChip('starting', 'STARTING');
+    setEarStatus('Opening mic...', 'starting');
+    try {
+      const opened = await openAudioStream();
+      if (!opened) {
+        if (ear.active && ear.phase === 'checking' && ear.checkId === checkId) {
+          starting = false;
+          releaseAudio();
+          setChip('off', 'MIC OFF');
+          showEarError('The tuner could not open the microphone. Try again.');
+        }
+        return;
+      }
+      if (!ear.active || ear.phase !== 'checking' || ear.checkId !== checkId) {
+        releaseAudio();
+        return;
+      }
+      starting = false;
+      running = true;
+      lastDetect = 0;
+      const target = GUIDE[ear.index];
+      if (!target) { releaseAudio(); return; }
+      tracker.setTarget(target.number);
+      tracker.reset();
+      autoTracker.reset();
+      ear.listenSince = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now();
+      ear.holdSince = 0;
+      ear.holdCents = 0;
+      setChip('on', 'MIC ON');
+      showEarChecking();
+      raf = window.requestAnimationFrame(loop);
+    } catch (error) {
+      releaseAudio();
+      starting = false;
+      setChip('off', 'MIC OFF');
+      if (ear.active) showEarError(audioErrorMessage(error));
+    }
+  }
+
+  function loopEar(result, now) {
+    if (!ear.active || ear.phase !== 'checking') return;
+    const target = GUIDE[ear.index];
+    if (!target) return;
+    const snap = tracker.update(result, now, store.getTunerOffset(target.number), store.getTunerInTuneRange());
+    const elapsed = now - ear.listenSince;
+    if (snap.wrong) {
+      ear.holdSince = 0;
+      ear.holdCents = 0;
+      if (elapsed >= CHECK_NO_READING_MS) finishEarCheck(null);
+      return;
+    }
+    if (!snap.locked) {
+      ear.holdSince = 0;
+      ear.holdCents = 0;
+      if (elapsed >= CHECK_NO_READING_MS) finishEarCheck(null);
+      return;
+    }
+    if (elapsed >= CHECK_MAX_MS) {
+      finishEarCheck(null);
+      return;
+    }
+    const cents = Math.round(snap.cents);
+    if (!ear.holdSince || Math.abs(cents - ear.holdCents) > 12) ear.holdSince = now;
+    ear.holdCents = cents;
+    if (now - ear.holdSince >= CHECK_HOLD_MS) finishEarCheck(snap);
+  }
+
+  function finishEarCheck(snap) {
+    if (!ear.active || ear.phase !== 'checking') return;
+    const target = GUIDE[ear.index];
+    if (!target) return;
+    let result;
+    if (snap) {
+      const cents = Math.round(snap.cents);
+      const inTune = Boolean(snap.inTune) || cents === 0;
+      const kind = inTune ? 'in-tune' : cents < 0 ? 'low' : 'high';
+      result = { number: target.number, name: target.name, kind, cents };
+    } else {
+      result = { number: target.number, name: target.name, kind: 'none', cents: null };
+    }
+    ear.results[ear.index] = result;
+    ear.holdSince = 0;
+    ear.holdCents = 0;
+    ear.phase = 'result';
+    paintEarResult(result);
+  }
+
+  function startEar() {
+    if (starting || ear.active) return;
+    if (check.active) endCheck();
+    if (running) stop();
+    if (ear.active || starting) return;
+    stopEarTone();
+    ear.active = true;
+    ear.phase = 'tune';
+    ear.index = 0;
+    ear.results = GUIDE.map(() => null);
+    ear.holdSince = 0;
+    ear.holdCents = 0;
+    ear.checkId += 1;
+    ear.error = '';
+    if (el.main) el.main.hidden = true;
+    if (el.complete) el.complete.hidden = true;
+    if (el.checkPanel) { el.checkPanel.hidden = true; el.checkPanel.dataset.state = 'closed'; el.checkPanel.dataset.tone = 'off'; }
+    setChip('off', 'MIC OFF');
+    if (el.mode) el.mode.textContent = 'Tune by ear';
+    if (el.earBtn) {
+      el.earBtn.classList.add('is-active');
+      el.earBtn.setAttribute('aria-pressed', 'true');
+    }
+    tracker.reset();
+    autoTracker.reset();
+    showEarPrompt();
+    playEarTone();
+  }
+
+  function endEar(options = {}) {
+    const hadEar = ear.active || ear.phase !== 'idle';
+    ear.active = false;
+    ear.phase = 'idle';
+    ear.index = 0;
+    ear.results = [];
+    ear.holdSince = 0;
+    ear.holdCents = 0;
+    ear.error = '';
+    ear.checkId += 1;
+    stopEarTone();
+    if (!hadEar) return;
+    releaseAudio();
+    starting = false;
+    if (el.earPanel) {
+      el.earPanel.hidden = true;
+      el.earPanel.dataset.state = 'closed';
+      el.earPanel.dataset.tone = 'off';
+    }
+    if (el.earLive) el.earLive.hidden = false;
+    if (el.earSummary) el.earSummary.hidden = true;
+    if (el.earTry) el.earTry.hidden = true;
+    if (el.earNext) el.earNext.hidden = true;
+    if (el.earBtn) {
+      el.earBtn.classList.remove('is-active');
+      el.earBtn.setAttribute('aria-pressed', 'false');
+      el.earBtn.disabled = false;
+    }
+    if (el.toggle) {
+      el.toggle.disabled = false;
+      el.toggle.textContent = 'Start tuner';
+      el.toggle.classList.remove('is-listening');
+    }
+    setChip('off', 'MIC OFF');
+    if (el.main) el.main.hidden = false;
+    if (el.complete) el.complete.hidden = true;
+    if (!options.silent) showIdle();
+  }
+
+  function onEarClick() {
+    if (ear.active) endEar();
+    else startEar();
+  }
+
+  function onEarPlay() {
+    if (!ear.active || ear.phase !== 'tune' || starting) return;
+    if (ear.error) {
+      const target = GUIDE[ear.index];
+      if (target) {
+        ear.error = '';
+        if (el.earLine) el.earLine.textContent = earReadLine(ordinalWord(target.number));
+        if (el.earPanel) el.earPanel.dataset.tone = 'off';
+      }
+    }
+    playEarTone();
+  }
+
+  function onEarCheck() {
+    if (!ear.active || ear.phase !== 'tune' || starting) return;
+    startEarCheck();
+  }
+
+  function onEarSkip() {
+    if (!ear.active || starting) return;
+    if (ear.phase !== 'tune' && ear.phase !== 'checking') return;
+    stopEarTone();
+    if (running) releaseAudio();
+    setChip('off', 'MIC OFF');
+    const target = GUIDE[ear.index];
+    if (!target) return;
+    ear.results[ear.index] = { number: target.number, name: target.name, kind: 'skipped', cents: null };
+    ear.index += 1;
+    if (ear.index >= GUIDE.length) {
+      showEarSummary();
+      return;
+    }
+    showEarPrompt();
+    playEarTone();
+  }
+
+  function onEarTry() {
+    if (!ear.active || ear.phase !== 'result' || starting) return;
+    stopEarTone();
+    if (running) releaseAudio();
+    setChip('off', 'MIC OFF');
+    ear.results[ear.index] = null;
+    ear.phase = 'tune';
+    ear.error = '';
+    ear.holdSince = 0;
+    ear.holdCents = 0;
+    const target = GUIDE[ear.index];
+    if (target) {
+      tracker.setTarget(target.number);
+      tracker.reset();
+      autoTracker.reset();
+    }
+    showEarPrompt();
+    playEarTone();
+  }
+
+  function onEarNext() {
+    if (!ear.active || ear.phase !== 'result' || starting) return;
+    stopEarTone();
+    ear.index += 1;
+    if (ear.index >= GUIDE.length) {
+      showEarSummary();
+      return;
+    }
+    if (running) releaseAudio();
+    setChip('off', 'MIC OFF');
+    ear.phase = 'tune';
+    ear.error = '';
+    const target = GUIDE[ear.index];
+    if (target) {
+      tracker.setTarget(target.number);
+      tracker.reset();
+      autoTracker.reset();
+    }
+    showEarPrompt();
+    playEarTone();
+  }
+
+  function onEarDone() {
+    if (!ear.active || ear.phase !== 'summary') return;
+    endEar();
   }
 
   function finishCheckString(snap) {
@@ -1523,6 +2032,10 @@ export function createTuner(root) {
   }
 
   function stop() {
+    if (ear.active) {
+      endEar();
+      return;
+    }
     if (check.active) endCheck();
     clearTimers();
     releaseAudio();
@@ -1612,6 +2125,7 @@ export function createTuner(root) {
   }
 
   function onCheckClick() {
+    if (ear.active) endEar();
     startCheckFlow();
   }
 
@@ -1631,6 +2145,11 @@ export function createTuner(root) {
   }
 
   function onToggle() {
+    if (ear.active) {
+      endEar();
+      start();
+      return;
+    }
     if (check.active) {
       endCheck();
       start();
@@ -1642,8 +2161,13 @@ export function createTuner(root) {
 
   function onVisibility() {
     if (!document.hidden) return;
+    if (ear.active) endEar();
     if (check.active) endCheck();
     if (running || starting) stop();
+  }
+
+  function onPageLeave() {
+    if (ear.active) endEar();
   }
 
   function onAgain() {
@@ -1660,6 +2184,7 @@ export function createTuner(root) {
   function setTuning(nextId) {
     const next = getTuning(nextId);
     if (next.id === tuning.id) return;
+    if (ear.active) endEar();
     if (check.active) endCheck();
     tuning = next;
     store.setTunerTuning(tuning.id);
@@ -1701,8 +2226,17 @@ export function createTuner(root) {
   if (el.checkSkip) el.checkSkip.addEventListener('click', onCheckSkip);
   if (el.checkAgain) el.checkAgain.addEventListener('click', onCheckAgain);
   if (el.checkDone) el.checkDone.addEventListener('click', onCheckDone);
+  if (el.earBtn) el.earBtn.addEventListener('click', onEarClick);
+  if (el.earPlay) el.earPlay.addEventListener('click', onEarPlay);
+  if (el.earCheck) el.earCheck.addEventListener('click', onEarCheck);
+  if (el.earSkip) el.earSkip.addEventListener('click', onEarSkip);
+  if (el.earTry) el.earTry.addEventListener('click', onEarTry);
+  if (el.earNext) el.earNext.addEventListener('click', onEarNext);
+  if (el.earDone) el.earDone.addEventListener('click', onEarDone);
   if (el.tuningSelect) el.tuningSelect.addEventListener('change', onTuningChange);
   document.addEventListener('visibilitychange', onVisibility);
+  window.addEventListener('pagehide', onPageLeave);
+  window.addEventListener('beforeunload', onPageLeave);
   setupJumps();
   paintTuning();
   tracker.setTarget(targetNumber);
@@ -1712,6 +2246,8 @@ export function createTuner(root) {
   return {
     destroy() {
       clearTimers();
+      if (ear.active) endEar({ silent: true });
+      stopEarTone();
       if (check.active) endCheck({ silent: true });
       el.toggle.removeEventListener('click', onToggle);
       if (el.auto) el.auto.removeEventListener('click', onAutoClick);
@@ -1720,9 +2256,18 @@ export function createTuner(root) {
       if (el.checkSkip) el.checkSkip.removeEventListener('click', onCheckSkip);
       if (el.checkAgain) el.checkAgain.removeEventListener('click', onCheckAgain);
       if (el.checkDone) el.checkDone.removeEventListener('click', onCheckDone);
+      if (el.earBtn) el.earBtn.removeEventListener('click', onEarClick);
+      if (el.earPlay) el.earPlay.removeEventListener('click', onEarPlay);
+      if (el.earCheck) el.earCheck.removeEventListener('click', onEarCheck);
+      if (el.earSkip) el.earSkip.removeEventListener('click', onEarSkip);
+      if (el.earTry) el.earTry.removeEventListener('click', onEarTry);
+      if (el.earNext) el.earNext.removeEventListener('click', onEarNext);
+      if (el.earDone) el.earDone.removeEventListener('click', onEarDone);
       if (el.tuningSelect) el.tuningSelect.removeEventListener('change', onTuningChange);
       if (el.jumps) el.jumps.removeEventListener('click', onJumpClick);
       document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', onPageLeave);
+      window.removeEventListener('beforeunload', onPageLeave);
       releaseAudio();
     }
   };

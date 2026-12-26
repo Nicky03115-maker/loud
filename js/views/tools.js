@@ -172,6 +172,7 @@ function tunerMarkup() {
           <button type="button" class="btn btn-primary btn-block" data-tuner-toggle>Start tuner</button>
           <button type="button" class="btn btn-secondary btn-block tuner-auto-btn" data-tuner-auto aria-pressed="false">${icon('wave')} <span data-tuner-auto-label>Auto tune</span></button>
           <button type="button" class="btn btn-secondary btn-block tuner-check-btn" data-tuner-check aria-pressed="false">${icon('check')} <span>Check all six strings</span></button>
+          <button type="button" class="btn btn-secondary btn-block tuner-ear-btn" data-tuner-ear aria-pressed="false">${icon('wave')} <span>Tune by ear</span></button>
         </div>
         <section class="tuner-check-panel" data-tuner-check-panel data-state="closed" data-tone="off" aria-label="Check all six strings" hidden>
           <div class="tuner-check-live" data-tuner-check-live>
@@ -200,6 +201,34 @@ function tunerMarkup() {
             <button type="button" class="btn btn-secondary tuner-check-skip" data-tuner-check-skip>Skip this string</button>
             <button type="button" class="btn btn-secondary tuner-check-again" data-tuner-check-again hidden>Check again</button>
             <button type="button" class="btn btn-primary tuner-check-done" data-tuner-check-done>Done</button>
+          </div>
+        </section>
+        <section class="tuner-ear-panel" data-tuner-ear-panel data-state="closed" data-tone="off" aria-label="Tune by ear" hidden>
+          <div class="tuner-ear-live" data-tuner-ear-live>
+            <div class="tuner-ear-head">
+              <div>
+                <p class="eyebrow" data-tuner-ear-step>String 1 of 6</p>
+                <h2 class="tuner-ear-title" data-tuner-ear-title>Listen to the 1st string</h2>
+              </div>
+              <span class="tuner-ear-status" data-tuner-ear-status data-tone="off" role="status" aria-live="polite">Ready to listen</span>
+            </div>
+            <p class="tuner-ear-line" data-tuner-ear-line role="status" aria-live="polite">Tune the 1st string by ear. Tap Check when you are ready.</p>
+            <p class="tuner-ear-cents" data-tuner-ear-cents hidden></p>
+            <div class="tuner-ear-actions">
+              <button type="button" class="btn btn-secondary tuner-ear-play" data-tuner-ear-play>Play again</button>
+              <button type="button" class="btn btn-primary tuner-ear-check" data-tuner-ear-check>Check</button>
+              <button type="button" class="btn btn-secondary tuner-ear-skip" data-tuner-ear-skip>Skip this string</button>
+              <button type="button" class="btn btn-secondary tuner-ear-try" data-tuner-ear-try hidden>Try again</button>
+              <button type="button" class="btn btn-primary tuner-ear-next" data-tuner-ear-next hidden>Next string</button>
+            </div>
+          </div>
+          <div class="tuner-ear-summary" data-tuner-ear-summary hidden>
+            <p class="eyebrow">Tune by ear</p>
+            <p class="tuner-ear-summary-line" data-tuner-ear-summary-line role="status" aria-live="polite"></p>
+            <p class="tuner-ear-off-line" data-tuner-ear-off-line></p>
+            <div class="tuner-ear-actions">
+              <button type="button" class="btn btn-primary tuner-ear-done" data-tuner-ear-done>Done</button>
+            </div>
           </div>
         </section>
       </div>

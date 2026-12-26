@@ -187,7 +187,8 @@
 // v528 adds 100 new songs in song batch 221 (song expansion 223): Azerbaijani ashiq song and mugham, Iraqi maqam and Iraqi song, Rajasthani Manganiyar and Langa folk, Cretan lyra and mantinades, and Ivorian coupé-décalé.
 // v529 adds feature 228: How to play it steps for each shape in the chord shapes panel. Built from the shape data already in the app. No new data file, route or storage key.
 // v530 adds 100 new songs in song batch 222 (song expansion 224): Sicilian folk song, Belarusian folk and bard song, Uzbek Shashmaqom and Uzbek song, Macedonian folk song and newly composed folk, and Slovak folk song and fujara.
-const CACHE_VERSION = 'loud-shell-v530';
+// v531 adds feature 230: Tune by ear on the tuner at #/tools/tuner. One button starts a six-string by-ear routine with a 4-second reference tone, Check with the shared pitch detection and in-tune leeway, plain result lines, and a memory-only summary. No new storage key.
+const CACHE_VERSION = 'loud-shell-v531';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

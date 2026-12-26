@@ -913,3 +913,207 @@ html[data-theme='contrast'] .reference-note-status.is-playing {
     font-size: 14px;
   }
 }
+
+/* Feature 230: Tune it by ear, then check it. */
+.tuner-ear-btn {
+  margin-top: 8px;
+}
+
+.tuner-ear-btn.is-active {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--orange-hot);
+}
+
+.tuner-ear-btn:focus-visible,
+.tuner-ear-actions .btn:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.tuner-ear-panel {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-top: 12px;
+  padding: 14px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  background: linear-gradient(180deg, var(--card-2), var(--card));
+  color: var(--ink);
+  display: grid;
+  gap: 10px;
+}
+
+.tuner-ear-live,
+.tuner-ear-summary {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tuner-ear-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tuner-ear-head > div {
+  min-width: 0;
+}
+
+.tuner-ear-head .eyebrow,
+.tuner-ear-summary .eyebrow {
+  margin: 0 0 2px;
+  color: var(--orange-hot);
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.tuner-ear-status {
+  flex: 0 1 auto;
+  margin: 1px 0 0;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card-2);
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.tuner-ear-status[data-tone='playing'],
+.tuner-ear-status[data-tone='listening'] {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--orange-hot);
+}
+
+.tuner-ear-status[data-tone='in-tune'] {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.tuner-ear-status[data-tone='flat'] {
+  border-color: var(--orange-hot);
+  color: var(--orange-hot);
+}
+
+.tuner-ear-status[data-tone='sharp'] {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.tuner-ear-status[data-tone='error'] {
+  border-color: var(--line);
+  color: var(--ink-soft);
+}
+
+.tuner-ear-title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.tuner-ear-line {
+  margin: 0;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.tuner-ear-cents {
+  margin: 0;
+  color: var(--orange-hot);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.tuner-ear-summary-line {
+  margin: 0;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.tuner-ear-off-line {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.tuner-ear-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+.tuner-ear-actions .btn {
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 8px;
+  font-size: 15px;
+  line-height: 1.2;
+  white-space: normal;
+}
+
+html[data-theme='contrast'] .tuner-ear-panel {
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme='contrast'] .tuner-ear-line,
+html[data-theme='contrast'] .tuner-ear-title,
+html[data-theme='contrast'] .tuner-ear-summary-line {
+  color: #111111;
+}
+
+html[data-theme='contrast'] .tuner-ear-off-line,
+html[data-theme='contrast'] .tuner-ear-status {
+  color: #333333;
+}
+
+@media (max-width: 360px) {
+  .tuner-ear-panel {
+    padding: 12px 10px;
+  }
+  .tuner-ear-head {
+    gap: 6px;
+  }
+  .tuner-ear-title {
+    font-size: 22px;
+  }
+  .tuner-ear-line {
+    font-size: 15px;
+  }
+  .tuner-ear-summary-line {
+    font-size: 16px;
+  }
+  .tuner-ear-actions {
+    gap: 6px;
+    grid-template-columns: repeat(auto-fit, minmax(106px, 1fr));
+  }
+  .tuner-ear-actions .btn {
+    padding: 9px 6px;
+    font-size: 14px;
+  }
+}
