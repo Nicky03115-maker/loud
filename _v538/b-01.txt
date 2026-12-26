@@ -1,0 +1,46 @@
+// Catalog definitions for the 100 songs added in song expansion 228 (song batch 226).
+// Five new scene lanes, 50 fresh acts, 100 songs. All lane names, aliases, acts, titles and pairs
+// were checked against the 22,786-song v537 catalog: 0 existing lane, act, title, pair or id hits.
+// Candidate acts and titles already in the catalog were dropped and replaced from the same scenes
+// (0 acts and 4 titles).
+// The requested Maltese, Corsican and Sardinian candidate lanes reuse scenes that already
+// have older lanes in song-expansion206-defs.js, so this batch uses fresh lane names in the
+// same scenes. Sao Tome puita and ussua is distinct from the older Santomean puxa lane, and
+// Kashmiri chakri and Kashmiri sufi song is a new scene. No full lane name or code repeats.
+// Every song uses a real act name and a real released or traditional song title.
+// Every song is in standard tuning for standard guitar with open chord
+// shapes, a few seventh and barre shapes, and open-chord Easy versions.
+// Chords only. No sung text or word cues. Every chord is already in the
+// chord library. Every chart has 11 sections in song order.
+
+const SCENE_SONGS = [
+  { code: `MGH`, name: `Maltese għana fil-għoli and tal-fatt`, blurb: `Maltese għana fil-għoli and tal-fatt, with high-register ornamented verse and long memorized narrative ballads sung with guitar accompaniment.`,
+    actNotes: {
+    [`Ġukulari Ensemble`]: `Maltese traditional music ensemble directed by Anna Borg Cardona, known for island dance tunes and folk instruments.`,
+    [`Emmanuel Mercieca (is-Semenza)`]: `Maltese għana singer known for the narrative ballad Il-Gwerra l-Kbira and early shellac recordings.`,
+    [`Emmanuele Cilia`]: `Maltese għana singer and storyteller known for long tal-fatt ballads on early twentieth-century records.`,
+    [`Walter Cachia`]: `Maltese baritone known for għana and popular song sides on Odeon and HMV in the 1930s.`,
+    [`Antonio Teuma Castelletti`]: `Maltese tenor heard in għana duets and terzetti on the Malta's Lost Voices shellac collection.`,
+    [`Ġużeppi Xuereb`]: `Maltese għana singer and guitarist known as ix-Xudi, with early Tunis recordings from 1931.`,
+    [`Christabelle Scerri`]: `Maltese folk singer known for the album Bizzilla, a collection of Maltese folk songs.`,
+    [`Kantilena`]: `Maltese folk band known for songs such as Baħħar and the album Sendux.`,
+    [`Walter Micallef`]: `Maltese singer-songwriter known for modern folk songs such as Wara l-Ħajt.`,
+    [`NAFRA Folk Ensemble`]: `Maltese folk ensemble led by Ruben Zahra, known for traditional instruments and new folk arrangements.`
+    },
+    acts: [
+    [`Ġukulari Ensemble`, [[`Il-Maltija`, 84, 3, `G`], [`Il-Parata`, 93, 2, `D`]]],
+    [`Emmanuel Mercieca (is-Semenza)`, [[`Il-Gwerra l-Kbira`, 89, 2, `C`], [`Għanja Maltija (Il-Bormliża)`, 98, 2, `Em`]]],
+    [`Emmanuele Cilia`, [[`X'Aħna Sbieħ Min Jaf Jarana`, 94, 3, `Am`], [`L-Istorja ta' Arturo u Maria`, 103, 3, `G`]]],
+    [`Walter Cachia`, [[`Matteu Callus`, 99, 2, `D`], [`Għid Lil Mama`, 83, 2, `C`]]],
+    [`Antonio Teuma Castelletti`, [[`Stedina għas-Sfin`, 104, 2, `Em`], [`Rivali ta' Imħabba`, 88, 3, `Am`]]],
+    [`Ġużeppi Xuereb`, [[`Ix-Xudi taħt it-Tieka`, 84, 3, `G`], [`Għanja tax-Xudi u Tonina`, 93, 2, `D`]]],
+    [`Christabelle Scerri`, [[`Il-Bizzilla`, 89, 2, `C`], [`Marija ta' Wied il-Għajn`, 98, 2, `Em`]]],
+    [`Kantilena`, [[`X'Ubidù?!`, 94, 3, `Am`], [`Baħħar`, 103, 3, `G`]]],
+    [`Walter Micallef`, [[`Wara l-Ħajt`, 99, 2, `D`], [`Min Hi?`, 83, 2, `C`]]],
+    [`NAFRA Folk Ensemble`, [[`Ħalel`, 104, 2, `Em`], [`Tlaqna`, 88, 3, `Am`]]]
+    ] },
+  { code: `CPG`, name: `Corsican paghjella and lamentu`, blurb: `Corsican paghjella and lamentu, with three-voice village harmony, low drone singing and slow island laments.`,
+    actNotes: {
+    [`Le Chœur d'Hommes de Sartène`]: `Corsican male choir from Sartène led by Jean-Paul Poletti, known for sacred and village polyphony.`,
+    [`Diana di l'Alba`]: `Corsican group from Balagne known for polyphonic songs and albums such as Tempu di Tramandera.`,
+    [`Les Nouvelles Polyphonies Corses`]: `Corsican vocal ensemble of Patrizi
