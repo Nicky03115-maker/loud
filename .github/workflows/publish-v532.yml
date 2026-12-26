@@ -1,0 +1,84 @@
+name: Publish LOUD v532
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Publish
+        run: |
+          set -euo pipefail
+          curl -L --fail -s -A "Mozilla/5.0" "https://pomf2.lain.la/f/xrht5zfu.tar.gz" -o /tmp/v532.tar.gz
+          echo "06354e0b63ce7f2bc2c6d75eb9a6016a  /tmp/v532.tar.gz" | md5sum -c -
+          test "$(stat -c%s /tmp/v532.tar.gz)" -eq 2673597
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/v532.tar.gz -C .
+          test ! -e .github
+          test "$(find . -path ./.git -prune -o -path ./README.md -prune -o -type f -print | wc -l)" -eq 669
+          grep -qF "const CACHE_VERSION = 'loud-shell-v532';" sw.js
+          ! grep -qF "loud-shell-v531" sw.js
+          ! grep -qF "loud-shell-v530" sw.js
+          ! grep -qF "loud-shell-v529" sw.js
+          grep -qF "// v532 adds 100 new songs in song batch 223 (song expansion 225): Garifuna punta, Panamanian típico and mejorana, French Antillean biguine and zouk, Angolan kuduro, and Cape Verdean funaná." sw.js
+          test "$(grep -c "^  '\.\/" sw.js)" -eq 667
+          grep -qF "./js/song-expansion225-defs.js" sw.js
+          grep -qF "./js/song-expansion225-charts.js" sw.js
+          grep -qF "./js/song-expansion224-defs.js" sw.js
+          grep -qF "./js/song-expansion223-defs.js" sw.js
+          grep -qF "./js/tuner.js" sw.js
+          grep -qF "./js/chord-panel.js" sw.js
+          grep -qF "./js/daily-check-in.js" sw.js
+          grep -qF "EXPANSION225_DEFS" js/song-catalog.js
+          grep -qF "EXPANSION225_CHARTS" js/song-full-charts.js
+          grep -qF "EXPANSION225_DEFS" js/views/songs.js
+          grep -qF "Garifuna punta" js/song-expansion225-defs.js
+          grep -qF "Panamanian típico and mejorana" js/song-expansion225-defs.js
+          grep -qF "French Antillean biguine and zouk" js/song-expansion225-defs.js
+          grep -qF "Angolan kuduro" js/song-expansion225-defs.js
+          grep -qF "Cape Verdean funaná" js/song-expansion225-defs.js
+          grep -qF "EXPANSION225_CHARTS" js/song-expansion225-charts.js
+          grep -qF "data-tuner-ear" js/views/tools.js
+          grep -qF "HOW_FINGER_ORDER" js/chord-panel.js
+          echo "5535d3d0c60f48e3bf71ace2e1edecb1  sw.js" | md5sum -c -
+          echo "bcc4a5081ee7522b615660ccad77704a  js/song-expansion225-defs.js" | md5sum -c -
+          echo "a58822dd9dbe88bc8bb383d1e77c733d  js/song-expansion225-charts.js" | md5sum -c -
+          echo "6b21d945aa65d55d26558f6a6aa6def1  js/song-catalog.js" | md5sum -c -
+          echo "16d6d3f2443586c22f8d9a86a6f0f4b1  js/song-full-charts.js" | md5sum -c -
+          echo "7d3811992b864ca7aa10b2dd728be649  js/views/songs.js" | md5sum -c -
+          echo "0e5f6df011ce93d309a39dcabed47f24  js/chord-library.js" | md5sum -c -
+          echo "7ef85d719b42a41890632da69fb31ad5  js/chord-panel.js" | md5sum -c -
+          echo "62440ec7a62ddea7fe1f5915712e879f  css/tools-songs.css" | md5sum -c -
+          echo "fd54224ae6381081a5a5baaefffae9fe  js/daily-check-in.js" | md5sum -c -
+          echo "7b1e0eb409bbd0ab34a1b4066a958065  css/daily-check-in.css" | md5sum -c -
+          echo "53d7cdd1f5da239ec1bd2fa23f84bdaf  index.html" | md5sum -c -
+          echo "806d68cadda1f46791dcba889098a794  js/song-data.js" | md5sum -c -
+          echo "a30b448fdad60172f24863330440ab0d  js/tuner.js" | md5sum -c -
+          echo "f6f6fd178ae932ae72f284b55f0e9dbf  js/views/tools.js" | md5sum -c -
+          echo "ccca2b7ec1b0927e492df548d15f85af  js/store.js" | md5sum -c -
+          echo "6ca3c827570a1ef4edf1efc81e780ecc  js/app.js" | md5sum -c -
+          echo "8c1f0dd480535bcfe13bb98beceacb13  js/song-expansion224-defs.js" | md5sum -c -
+          echo "960fd2a9329792b07e0e0c813f2fedf7  js/song-expansion224-charts.js" | md5sum -c -
+          echo "21d2c5a2b27b8552f9b5a4332b6a46d7  js/song-expansion223-defs.js" | md5sum -c -
+          echo "d0ce837a8f8e1b7b69c5f1cb536f5705  js/song-expansion223-charts.js" | md5sum -c -
+          echo "62fe8abd5186b97f9f89ff0a37279f82  js/song-expansion222-defs.js" | md5sum -c -
+          echo "e571962b66a6d3193e0be2144fb52742  js/song-expansion222-charts.js" | md5sum -c -
+          node --check sw.js
+          node --check js/song-expansion225-defs.js
+          node --check js/song-expansion225-charts.js
+          node --check js/song-catalog.js
+          node --check js/song-full-charts.js
+          node --check js/views/songs.js
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v532"
+          git push origin HEAD:main
