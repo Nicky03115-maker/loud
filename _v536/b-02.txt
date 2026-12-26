@@ -1,0 +1,48 @@
+]: `Mauritian sega tipik group from Cité Barkly led by Alain Muneean, with a ravanne school.`,
+    [`Menwar`]: `Mauritian sega and sagaï singer, ravanne player and instrument maker from Port Louis.`,
+    [`Zenerasion Cassambo`]: `Mauritian sega tipik group of the second Cassambo generation from Petite-Rivière.`,
+    [`Catherine Velienne`]: `Mauritian sega singer and songwriter known for 1969 singles about women at work and equality.`,
+    [`Mario Justin`]: `Mauritian sega tipik-rooted singer and bandleader.`,
+    [`Nancy Desrougère`]: `Mauritian sega tipik singer from Petite-Rivière known as the Diva Sega.`
+    },
+    acts: [
+    [`Ti Frère`, [[`Roseda`, 101, 2, `D`], [`Papitou`, 110, 3, `C`]]],
+    [`Serge Lebrasse`, [[`Madame Eugène`, 106, 3, `Em`], [`Quelle nouvelle mademoiselle`, 115, 2, `Am`]]],
+    [`Michel Legris`, [[`Dalma Dalma`, 111, 2, `G`], [`Mo Capitan`, 91, 2, `D`]]],
+    [`Josiane Cassambo`, [[`Tangalé`, 116, 3, `C`], [`Ena dix pié divan mo laporte`, 96, 3, `Em`]]],
+    [`ABAIM`, [[`Zoana Mo P'ti Ser`, 92, 2, `Am`], [`Twa Mo Papa`, 101, 2, `G`]]],
+    [`Menwar`, [[`Pop Lékonomi`, 97, 2, `D`], [`Sizann`, 106, 3, `C`]]],
+    [`Zenerasion Cassambo`, [[`Tangat`, 102, 3, `Em`], [`Ah les touristes`, 111, 2, `Am`]]],
+    [`Catherine Velienne`, [[`Séga fraternelle`, 107, 2, `G`], [`Marsan sorbet`, 116, 2, `D`]]],
+    [`Mario Justin`, [[`Rosana`, 112, 3, `C`], [`Marilaine`, 92, 3, `Em`]]],
+    [`Nancy Desrougère`, [[`Misye Olivier`, 88, 2, `Am`], [`Zegui machine`, 97, 2, `G`]]]
+    ] },
+  { code: `SMK`, name: `Seychelles moutya and kontredans`, blurb: `Seychelles moutya and kontredans, with goatskin moutya drums, Creole call-and-response and the old kanmtole dance suite.`,
+    actNotes: {
+    [`Fek Arive`]: `Seychelles moutya band from Beau Vallon and La Digue, long led by singer and drummer Norville Ernesta.`,
+    [`Anse Boileau Camtolé Band`]: `Seychelles kanmtole and kontredans band from Anse Boileau, Mahé, recorded in the 1980s.`,
+    [`Brian Matombé`]: `Seychellois kontredans caller and multi-instrumentalist from Anse Boileau, member of Leve Tradisyon.`,
+    [`Rosario Band`]: `Seychelles kanmtole and sega band with guitarist and composer France Oreddy.`,
+    [`John Wirtz`]: `Seychellois violinist and singer known for kanmtole dance music and sega.`,
+    [`Jacob Marie`]: `Seychellois moutya and kanmtole musician from La Digue known as Ton Pa, player of the bonm drum.`,
+    [`SMS`]: `Seychelles moutya revival group of Joseph Sinon, Clive Camille and Elijah, with the album Moutya Des Seychelles.`,
+    [`Keven Valentin`]: `Seychellois percussionist and bandleader of the moutya, sega and tsinge album Koze Lapo.`,
+    [`Masezarin`]: `Seychelles moutya and traditional song group from La Digue led by the Ladouce family.`,
+    [`Serge Camille`]: `Seychellois moutya singer heard on Festival Kreol recordings.`
+    },
+    acts: [
+    [`Fek Arive`, [[`Madelenn`, 99, 3, `C`], [`Lorennza`, 108, 2, `Em`]]],
+    [`Anse Boileau Camtolé Band`, [[`Valse de Rose`, 104, 2, `Am`], [`Ayo mon manman`, 86, 2, `G`]]],
+    [`Brian Matombé`, [[`Bal Kontredans`, 82, 2, `D`], [`Kontredans Avan 4`, 91, 3, `C`]]],
+    [`Rosario Band`, [[`Lo Sa Zil Diego`, 87, 2, `Em`], [`Kan Mon Ti Kit Mahe`, 96, 2, `Am`]]],
+    [`John Wirtz`, [[`Nou Dans Sega`, 92, 2, `G`], [`Zil Mae Sesel`, 101, 2, `D`]]],
+    [`Jacob Marie`, [[`Moi Wilison`, 97, 3, `C`], [`Lulu Lumulaka`, 106, 3, `Em`]]],
+    [`SMS`, [[`Pa Pour Li`, 102, 2, `Am`], [`Frizolenn`, 84, 2, `G`]]],
+    [`Keven Valentin`, [[`Koze Lapo`, 107, 2, `D`], [`Bisiklet Sou`, 89, 3, `C`]]],
+    [`Masezarin`, [[`Madilo`, 85, 3, `Em`], [`Kaloupilon`, 94, 2, `Am`]]],
+    [`Serge Camille`, [[`Leko Moutia`, 90, 2, `G`], [`Pti Mimi`, 99, 2, `D`]]]
+    ] },
+  { code: `SPM`, name: `Sierra Leone palm wine music and maringa`, blurb: `Sierra Leone palm wine music and maringa, with picked guitar lines, Kru seamen roots and Krio song from Freetown.`,
+    actNotes: {
+    [`Famous Scrubbs & His Band`]: `Sierra Leonean maringa and calypso bandleader of the Freetown shellac era, with vocalist F. O. Macfoy on Decca.`,
+    [`Ralph Wright and his Rhythm Boys`]: `Sierra Leonean maringa bandleader, multi-instrum
