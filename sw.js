@@ -179,7 +179,8 @@
 // v520 adds 100 new songs in song batch 217 (song expansion 219): Armenian folk and rabiz, Nigerian highlife, Congolese rumba and soukous, Tamil filmi and kuthu, and Sephardic Ladino song.
 // v521 adds feature 221: 4/4, 3/4, 2/4 and 6/8 time signatures on the metronome, accent on beat 1, six even clicks in 6/8 and a small beat light row that mirrors in left-handed mode. No new storage key.
 // v522 adds 100 new songs in song batch 218 (song expansion 220): Swiss Appenzell yodel and folk, Albanian iso-polyphony and folk song, Guatemalan marimba and son guatemalteco, Kurdish dengbêj and folk song, and Taiwanese Hokkien and Hakka folk.
-const CACHE_VERSION = 'loud-shell-v522';
+// v523 adds feature 222: Chord check with the mic at #/tools/chord-check and #/chord-check. It reuses the tuner pitch detection and in-tune leeway, uses his saved chord shape, and keeps every result in memory only. No new storage key.
+const CACHE_VERSION = 'loud-shell-v523';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -222,6 +223,7 @@ const APP_SHELL = [
   './css/capo-helper.css',
   './css/barre-helper.css',
   './css/chord-switch.css',
+  './css/chord-check.css',
   './css/barre-strength.css',
   './css/notes-map.css',
   './css/strum-trainer.css',
@@ -246,6 +248,7 @@ const APP_SHELL = [
   './js/chord-listener.js',
   './js/chord-preview.js',
   './js/chord-switch.js',
+  './js/chord-check.js',
   './js/chord-backing.js',
   './js/chord-quiz.js',
   './js/chords-by-ear.js',
@@ -784,6 +787,7 @@ const APP_SHELL = [
   './js/views/capo.js',
   './js/views/barre-help.js',
   './js/views/chord-switch.js',
+  './js/views/chord-check.js',
   './js/views/barre-strength.js',
   './js/views/notes-map.js',
   './js/views/chord-quiz.js',
@@ -954,6 +958,14 @@ self.addEventListener('fetch', (event) => {
     }
     if (/\/chord-switch$/.test(aliasPath)) {
       event.respondWith(Response.redirect(new URL('#/chord-switch', self.registration.scope).href, 302));
+      return;
+    }
+    if (/\/tools\/chord-check$/.test(aliasPath)) {
+      event.respondWith(Response.redirect(new URL('#/tools/chord-check', self.registration.scope).href, 302));
+      return;
+    }
+    if (/\/chord-check$/.test(aliasPath)) {
+      event.respondWith(Response.redirect(new URL('#/chord-check', self.registration.scope).href, 302));
       return;
     }
     event.respondWith((async () => {

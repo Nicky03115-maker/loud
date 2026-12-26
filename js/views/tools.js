@@ -1048,6 +1048,14 @@ function chordsMarkup() {
         </span>
         <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
       </a>
+      <a class="trainer-tools-link" href="#/tools/chord-check" data-chords-chord-check-link>
+        <span class="trainer-tools-icon" aria-hidden="true">${icon('wave')}</span>
+        <span class="trainer-tools-copy">
+          <strong>Chord check</strong>
+          <span>Pick a chord, play one string at a time, and use the mic to see if each note is right.</span>
+        </span>
+        <span class="trainer-tools-arrow" aria-hidden="true">${icon('arrowRight')}</span>
+      </a>
       <a class="trainer-tools-link" href="#/common-chord-changes" data-chords-common-changes-link>
         <span class="trainer-tools-icon" aria-hidden="true">${icon('flame')}</span>
         <span class="trainer-tools-copy">
