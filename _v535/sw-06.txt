@@ -131,4 +131,4 @@ self.addEventListener('fetch', (event) => {
     const aliasPath = url.pathname.replace(/\/+$/, '');
     const notesAlias = aliasPath.match(/\/learn\/notes$/);
     if (notesAlias || /\/notes$/.test(aliasPath)) {
-      const hash = notesAlias ? "
+      const hash = notesAlias ? '
