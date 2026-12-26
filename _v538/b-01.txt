@@ -23,7 +23,7 @@ const SCENE_SONGS = [
     [`Antonio Teuma Castelletti`]: `Maltese tenor heard in għana duets and terzetti on the Malta's Lost Voices shellac collection.`,
     [`Ġużeppi Xuereb`]: `Maltese għana singer and guitarist known as ix-Xudi, with early Tunis recordings from 1931.`,
     [`Christabelle Scerri`]: `Maltese folk singer known for the album Bizzilla, a collection of Maltese folk songs.`,
-    [`Kantilena`]: `Maltese folk band known for songs such as Baħħar and the album Sendux.`,
+    [`Kantilena`]: `Maltese folk band known for songs such as Baħħar and the album Senduq.`,
     [`Walter Micallef`]: `Maltese singer-songwriter known for modern folk songs such as Wara l-Ħajt.`,
     [`NAFRA Folk Ensemble`]: `Maltese folk ensemble led by Ruben Zahra, known for traditional instruments and new folk arrangements.`
     },
