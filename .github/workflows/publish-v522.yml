@@ -1,0 +1,64 @@
+name: Publish LOUD v522
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Publish
+        run: |
+          set -euo pipefail
+          curl -L --fail -s -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798245317.efa8147743a7caba/wIAVq4GGJhan/v522.tar.gz" -o /tmp/v522.tar.gz
+          echo "186f2e0f8dc7d3409b8dc17d4e83103b  /tmp/v522.tar.gz" | md5sum -c -
+          test "$(stat -c%s /tmp/v522.tar.gz)" -eq 2595924
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/v522.tar.gz -C .
+          test ! -e .github
+          test "$(find . -path ./.git -prune -o -path ./README.md -prune -o -type f -print | wc -l)" -eq 652
+          grep -qF "const CACHE_VERSION = 'loud-shell-v522';" sw.js
+          ! grep -qF "loud-shell-v521" sw.js
+          ! grep -qF "loud-shell-v520" sw.js
+          ! grep -qF "loud-shell-v519" sw.js
+          test "$(grep -c "^  '\./" sw.js)" -eq 650
+          grep -qF "./js/song-expansion220-defs.js" sw.js
+          grep -qF "./js/song-expansion220-charts.js" sw.js
+          grep -qF "// v522 adds 100 new songs in song batch 218 (song expansion 220): Swiss Appenzell yodel and folk, Albanian iso-polyphony and folk song, Guatemalan marimba and son guatemalteco, Kurdish dengbêj and folk song, and Taiwanese Hokkien and Hakka folk." sw.js
+          grep -qF "EXPANSION220_DEFS" js/song-expansion220-defs.js
+          grep -qF "EXPANSION220_KEYS" js/song-expansion220-defs.js
+          for lane in "Swiss Appenzell yodel and folk" "Albanian iso-polyphony and folk song" "Guatemalan marimba and son guatemalteco" "Kurdish dengbêj and folk song" "Taiwanese Hokkien and Hakka folk"; do grep -qF "$lane" js/song-expansion220-defs.js; done
+          grep -qF "EXPANSION220_CHARTS" js/song-expansion220-charts.js
+          grep -qF "Standard tuning, no capo" js/song-expansion220-charts.js
+          grep -qF "EXPANSION220_DEFS" js/song-catalog.js
+          grep -qF "EXPANSION220_KEYS" js/song-catalog.js
+          grep -qF "EXPANSION220_CHARTS" js/song-full-charts.js
+          grep -qF "EXPANSION220_DEFS" js/views/songs.js
+          echo "e33408fb71b99e44cec0ad8fc2072d0f  js/song-expansion220-defs.js" | md5sum -c -
+          echo "f4319afc365a5efe20bbb0fb89ff6e6a  js/song-expansion220-charts.js" | md5sum -c -
+          echo "59a3e1e07e475cdf74c3ce18d04a46d3  js/song-catalog.js" | md5sum -c -
+          echo "653c0667322cb299a1d42f40a79316e1  js/song-full-charts.js" | md5sum -c -
+          echo "1fe7540dbbf1d4b7b74ccdae0daa85ba  js/views/songs.js" | md5sum -c -
+          echo "22fdf6673e3f87f4b424757f9a89a84f  sw.js" | md5sum -c -
+          echo "0e5f6df011ce93d309a39dcabed47f24  js/chord-library.js" | md5sum -c -
+          echo "806d68cadda1f46791dcba889098a794  js/song-data.js" | md5sum -c -
+          echo "e69c07cf84bced095cc5d412a1a8980e  js/song-notes.js" | md5sum -c -
+          echo "3720f52e3302cac3f6fca66e780f6a42  js/tap-tempo.js" | md5sum -c -
+          node --check js/song-expansion220-defs.js
+          node --check js/song-expansion220-charts.js
+          node --check js/song-catalog.js
+          node --check js/song-full-charts.js
+          node --check js/views/songs.js
+          node --check sw.js
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v522"
+          git push origin HEAD:main
