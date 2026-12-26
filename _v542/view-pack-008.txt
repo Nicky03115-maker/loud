@@ -1,0 +1,12 @@
+mountBarByBar(barByBarPanel, song, {
+        mapChord: sectionLoopChordMap,
+        onClose: () => closeBarByBar(true)
+      });
+      barByBarBtn.setAttribute('aria-expanded', 'true');
+      barByBarBtn.setAttribute('aria-busy', 'false');
+      barByBarLoading = false;
+      const motion = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      barByBarPanel.scrollIntoView({ block: 'start', behavior: motion });
+    } catch {
+      barByBarLoading = false;
+      
