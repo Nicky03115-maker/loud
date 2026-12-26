@@ -1,0 +1,5 @@
+abar and Creole song, with kayamb, roulèr, sati, acoustic strings, call-and-response singing and island story songs.`,
+    actNotes: {
+    [`Ziskakan`]: `Maloya group founded in 1979 around Gilbert Pounia; its album Péï Bato Fou was the island's first double album.`,
+    [`Granmoun Lélé`]: `Saint-Benoît maloya elder whose 1993 debut Namouniman sold more than 20,000 copies.`,
+    [`Firmin Viry`]: `Cane cutter born in 1935 at Ligne Paradis who recorded the first traditional maloya album in 1

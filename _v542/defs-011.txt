@@ -1,0 +1,8 @@
+e, heard on the ECM album The Suspended Harp of Babel.`
+    },
+    acts: [
+    [`Eesti Filharmoonia Kammerkoor`, [[`Mu isamaa on minu arm`, 93, 3, `D`], [`Ei saa mitte vaiki olla`, 75, 3, `C`]]],
+    [`Eesti Rahvusmeeskoor (RAM)`, [[`Päike vajus pärnapuule`, 98, 2, `Em`], [`Näärisokk`, 80, 2, `Am`]]],
+    [`Eesti Raadio Segakoor`, [[`Mu süda`, 76, 2, `G`], [`Põhjavaim`, 85, 2, `D`]]],
+    [`EKE Inseneride Meeskoor`, [[`Isamaa mälestus`, 81, 3, `C`], [`Kostke laulud`, 90, 2, `Em`]]],
+    [
