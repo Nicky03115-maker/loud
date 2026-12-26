@@ -20,4 +20,8 @@ exclude:
   - v539-sw.js
   - v540-songs-view.js
   - v540-sw.js
+  - v540-song-catalog.js
+  - v540-song-full-charts.js
+  - v541-songs-view.js
+  - v541-sw.js
   - index.html
