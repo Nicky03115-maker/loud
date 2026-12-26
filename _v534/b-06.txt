@@ -1,0 +1,16 @@
+jamila`, 105, 3, `Em`], [`Sikitriko`, 87, 2, `Am`]]],
+    [`Orchestre Asmumo`, [[`Ufitina na Uzidi`, 83, 2, `G`], [`Mwana wa Baraka`, 92, 2, `D`]]],
+    [`Taanchik`, [[`Hubil Anziz`, 88, 3, `C`], [`Antri`, 97, 2, `Em`]]],
+    [`Moindjie Tabibou`, [[`Ougoina`, 93, 2, `Am`], [`Ungwana Udja`, 102, 2, `G`]]],
+    [`Belle Lumière`, [[`Dzinyo`, 98, 2, `D`], [`Tsozi`, 107, 3, `C`]]],
+    [`Sambeco`, [[`Sambe`, 103, 2, `Em`], [`Ulanga`, 85, 2, `Am`]]],
+    [`Mwezi Waq.`], [[`Undroni Blues`, 108, 2, `G`], [`Mwana Djini`, 90, 2, `D`]]],
+    [`Dadiposlim`], [[`Sikomi`, 86, 3, `C`], [`Fitina`, 95, 3, `Em`]]]
+    ] },
+  { code: `SJA`, name: `Ecuadorian sanjuanito and albazo`, blurb: `Ecuadorian sanjuanito and albazo, with bright accordion and guitar lines, close vocal harmony and lively highland dance beats.`,
+    actNotes: {
+    [`Los Corazas`]: `Ecuadorian vocal and instrumental ensemble known for the 1971 album Aires de Mi Tierra.`,
+    [`Conjunto Equinoccial`]: `Ecuadorian conjunto from the Cayambe area known for the album Sanjuanitos Cayambeños Vol. 2.`,
+    [`Los Hnos. Hallo`]: `Ecuadorian sanjuanito group known for the 1984 album Super Sanjuaneros arranged by Polibio Mayorga.`,
+    [`Manuel Guzmán y su Acordeón`]: `Ecuadorian accordion-led act from Cayambe known for the album El Acordeón Mágico de Cayambe.`,
+    [`Sergio Salazar`]: `Ecuadorian organ and keyboard player known for instru
