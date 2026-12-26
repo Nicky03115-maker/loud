@@ -1,0 +1,50 @@
+`, 93, 3, `G`], [`Mabruk`, 102, 3, `D`]]],
+    [`High Dam Band`, [[`Rango`, 98, 2, `C`], [`Ya Helw`, 107, 2, `Em`]]]
+    ] }
+];
+const P = (i, v, p, c, b, so, o) => ({ i, v, p, c, b, so, o });
+const BASE_PATTERNS = {
+  [`G`]: P(`G G C G`, `G C G D`, `Em C D D`, `C G D Em`, `Em C D D`, `G C D Em`, `G D G G`),
+  [`D`]: P(`D D G D`, `D G D A`, `Bm G A A`, `G D A Bm`, `Bm G A A`, `D G A Bm`, `D A D D`),
+  [`C`]: P(`C C G C`, `C F G C`, `Am F G G`, `F C G Am`, `Dm Am F G`, `C F G C`, `C G C C`),
+  [`Em`]: P(`Em Em C Em`, `Em C G D`, `Am C D D`, `C G D Em`, `Am Em B7 B7`, `Em C G D`, `Em D Em Em`),
+  [`Am`]: P(`Am Am F Am`, `Am Dm G Am`, `F C G G`, `C G Am F`, `Dm Am E E`, `Am F G Am`, `Am G Am Am`)
+};
+const LANE_CODES = [`BWI`, `MST`, `SMK`, `SPM`, `NUB`];
+export const EXPANSION227_PATTERNS = Object.fromEntries(
+  LANE_CODES.flatMap((code) => Object.entries(BASE_PATTERNS).map(([kind, p]) => [code + '_' + kind, p]))
+);
+export const EXPANSION227_LANES = SCENE_SONGS.map(({ code, name, blurb }) => ({ code, name, blurb }));
+export const EXPANSION227_ACTS = SCENE_SONGS.flatMap((scene) =>
+  scene.acts.map(([artist]) => ({ name: artist, lane: scene.name, description: scene.actNotes[artist] || '' }))
+);
+const KEY_INFO = { G: `G C D G`, D: `D G A D`, C: `C F G C`, Em: `Em C D Em`, Am: `Am Dm G Am` };
+const HARD_OPEN = { 2: `A steady strum with clean chord changes and room to breathe.`, 3: `A driving strum with steady changes and tight timing.` };
+const LEARN_OPEN = { 2: `Loop the verse chords slowly. Keep the beat steady.`, 3: `Start at half speed. Loop the verse chords before the chorus.` };
+const KEY_BY_KIND = { G: `G major`, D: `D major`, C: `C major`, Em: `E minor`, Am: `A minor` };
+const ROWS = [
+  [`joseph-torobeka-raba-izo-ntama`, `Raba Izo Ntama`, `Joseph Torobeka`, 91, 2, `G`],
+  [`joseph-torobeka-zibiri-zibiri`, `Zibiri Zibiri`, `Joseph Torobeka`, 100, 2, `D`],
+  [`francis-bitagoye-ngaho-ngaho`, `Ngaho Ngaho`, `Francis Bitagoye`, 96, 3, `C`],
+  [`francis-bitagoye-ari-hehe`, `Ari Hehe`, `Francis Bitagoye`, 80, 3, `Em`],
+  [`mathias-mujiriro-helena-wanje`, `Helena Wanje`, `Mathias Mujiriro`, 101, 2, `Am`],
+  [`mathias-mujiriro-hore-mama-wararaye`, `Hore Mama Wararaye`, `Mathias Mujiriro`, 85, 2, `G`],
+  [`gaspard-mvukiye-uraberewe-liberi`, `Uraberewe Liberi`, `Gaspard Mvukiye`, 81, 2, `D`],
+  [`gaspard-mvukiye-ndege-irahinda`, `Ndege Irahinda`, `Gaspard Mvukiye`, 90, 3, `C`],
+  [`augustin-ndabagumije-n-amayugi-ha`, `N'amayugi Ha`, `Augustin Ndabagumije`, 86, 3, `Em`],
+  [`augustin-ndabagumije-rugereka`, `Rugereka`, `Augustin Ndabagumije`, 95, 2, `Am`],
+  [`jean-habyarimana-and-jean-nzigiye-ndabe-ga-ma`, `Ndabe Ga Ma`, `Jean Habyarimana & Jean Nzigiye`, 91, 2, `G`],
+  [`jean-habyarimana-and-jean-nzigiye-kugira-inama`, `Kugira Inama`, `Jean Habyarimana & Jean Nzigiye`, 100, 2, `D`],
+  [`pierre-ntibarangerageza-and-guidon-nzigiyimana-horere-dawe`, `Horere Dawe`, `Pierre Ntibarangerageza & Guidon Nzigiyimana`, 96, 3, `C`],
+  [`pierre-ntibarangerageza-and-guidon-nzigiyimana-isederi`, `Isederi`, `Pierre Ntibarangerageza & Guidon Nzigiyimana`, 80, 2, `Em`],
+  [`anaclet-bazirinyakamwe-rufuku`, `Rufuku`, `Anaclet Bazirinyakamwe`, 101, 2, `Am`],
+  [`anaclet-bazirinyakamwe-abantu-barakuza-amajambo`, `Abantu Barakuza Amajambo`, `Anaclet Bazirinyakamwe`, 85, 2, `G`],
+  [`prudencienne-namukobwa-and-emelyne-nzeyimana-yambu-yambu`, `Yambu Yambu`, `Prudencienne Namukobwa & Emelyne Nzeyimana`, 81, 2, `D`],
+  [`prudencienne-namukobwa-and-emelyne-nzeyimana-ego-yego`, `Ego Yego`, `Prudencienne Namukobwa & Emelyne Nzeyimana`, 90, 3, `C`],
+  [`domine-mbomirema-and-brigitte-nkwirikiye-ego-yego-nyakubaho`, `Ego Yego Nyakubaho`, `Domine Mbomirema & Brigitte Nkwirikiye`, 86, 2, `Em`],
+  [`domine-mbomirema-and-brigitte-nkwirikiye-eh-shasa`, `Eh, Shasa`, `Domine Mbomirema & Brigitte Nkwirikiye`, 95, 2, `Am`],
+  [`ti-frere-roseda`, `Roseda`, `Ti Frère`, 101, 2, `D`],
+  [`ti-frere-papitou`, `Papitou`, `Ti Frère`, 110, 3, `C`],
+  [`serge-lebrasse-madame-eugene`, `Madame Eugène`, `Serge Lebrasse`, 106, 3, `Em`],
+  [`serge-lebrasse-quelle-nouvelle-mademoiselle`, `Quelle nouvelle mademoiselle`, `Serge Lebrasse`, 115, 2, `Am`],
+  [`michel-legris-dalma-dalma`, `Da

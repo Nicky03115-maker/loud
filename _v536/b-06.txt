@@ -1,0 +1,47 @@
+ntie Maria`, `Madinka Mucktarr and his Quartet`, 112, 3, `Am`],
+  [`sami-kamara-and-his-black-diamonds-enjo-ma`, `Enjo Ma`, `Sami Kamara and his Black Diamonds`, 108, 2, `G`],
+  [`sami-kamara-and-his-black-diamonds-oda`, `Oda`, `Sami Kamara and his Black Diamonds`, 90, 2, `D`],
+  [`seydu-sumbuyaye`, `Sumbuyaye`, `Seydu`, 86, 2, `C`],
+  [`seydu-fine-fine-tiro`, `Fine Fine Tiro`, `Seydu`, 95, 2, `Em`],
+  [`salia-koroma-ganene-bimbe`, `Ganene Bimbe`, `Salia Koroma`, 91, 3, `Am`],
+  [`salia-koroma-mendi-gendeh`, `Mendi Gendeh`, `Salia Koroma`, 100, 2, `G`],
+  [`tity-kamara-and-her-bondo-group-orbutie-or-geerana`, `Orbutie Or Geerana`, `Tity Kamara and her Bondo Group`, 96, 2, `D`],
+  [`tity-kamara-and-her-bondo-group-ta-deh-deh-kor`, `Ta Deh Deh Kor`, `Tity Kamara and her Bondo Group`, 105, 2, `C`],
+  [`ghazi-said-babur-kusuna`, `Babur Kusuna`, `Ghazi Said`, 107, 2, `Am`],
+  [`ghazi-said-ay-fagoureen`, `Ay Fagoureen`, `Ghazi Said`, 89, 3, `G`],
+  [`ahmed-mounib-eskalelo`, `Eskalelo`, `Ahmed Mounib`, 85, 3, `D`],
+  [`ahmed-mounib-al-balsam-al-shafi`, `Al-Balsam Al-Shafi`, `Ahmed Mounib`, 94, 2, `C`],
+  [`farah-el-masry-woo-sessour-wo-aman-n-assa`, `Woo Sessour Wo Aman-n-assa`, `Farah El Masry`, 90, 2, `Em`],
+  [`farah-el-masry-donyan-hawal`, `Donyan Hawal`, `Farah El Masry`, 99, 2, `Am`],
+  [`eissa-tamim-ashri-gurrandi-anilinna`, `Ashri Gurrandi Anilinna`, `Eissa Tamim`, 95, 3, `G`],
+  [`eissa-tamim-marjarka-konj-innila`, `Marjarka Konj Innila`, `Eissa Tamim`, 104, 3, `D`],
+  [`adil-bata-minqawiya`, `Minqawiya`, `Adil Bata`, 100, 2, `C`],
+  [`adil-bata-wansto-wo-masto`, `Wansto Wo Masto`, `Adil Bata`, 109, 2, `Em`],
+  [`fikry-el-kashef-gurrandi-suda`, `Gurrandi Suda`, `Fikry El Kashef`, 105, 2, `Am`],
+  [`fikry-el-kashef-shalawiye`, `Shalawiye`, `Fikry El Kashef`, 87, 3, `G`],
+  [`nuba-nour-ensemble-dessy-leimouni`, `Dessy Leimouni`, `Nuba Nour Ensemble`, 110, 3, `D`],
+  [`nuba-nour-ensemble-dessy-brama`, `Dessy Brama`, `Nuba Nour Ensemble`, 92, 2, `C`],
+  [`hassan-el-saghir-safire-buna`, `Safire Buna`, `Hassan El Saghir`, 88, 2, `Em`],
+  [`hassan-el-saghir-marhaba`, `Marhaba`, `Hassan El Saghir`, 97, 2, `Am`],
+  [`ali-hassan-kuban-sukkar-sukkar-sukkar`, `Sukkar, Sukkar, Sukkar`, `Ali Hassan Kuban`, 93, 3, `G`],
+  [`ali-hassan-kuban-mabruk`, `Mabruk`, `Ali Hassan Kuban`, 102, 3, `D`],
+  [`high-dam-band-rango`, `Rango`, `High Dam Band`, 98, 2, `C`],
+  [`high-dam-band-ya-helw`, `Ya Helw`, `High Dam Band`, 107, 2, `Em`]
+];
+export const EXPANSION227_DEFS = ROWS.map(([id, title, artist, bpm, level, kind]) => {
+  const pattern = SCENE_SONGS.find((scene) => scene.acts.some(([a]) => a === artist)).code + '_' + kind;
+  const p = EXPANSION227_PATTERNS[pattern];
+  if (!p) throw new Error('Unknown pattern in ' + id + ': ' + pattern);
+  const info = { key: KEY_BY_KIND[kind], easy: KEY_INFO[kind] };
+  if (!info.key || !info.easy) throw new Error('Unknown key info in ' + id + ': ' + kind);
+  const repeat = bpm <= 100 ? 'REP80' : 'REP88';
+  const code = pattern.split('_')[0];
+  return [
+    id, title, artist, 'standard', level, p.v + ' | ' + p.p + ' | ' + p.c + ' | ' + p.v, info.easy, bpm,
+    HARD_OPEN[level], LEARN_OPEN[level],
+    { key: info.key, pattern, repeat, note: code + '_OPEN' }
+  ];
+});
+export const EXPANSION227_KEYS = Object.fromEntries(
+  ROWS.map((row, index) => [row[0], EXPANSION227_DEFS[index][10].key])
+);
