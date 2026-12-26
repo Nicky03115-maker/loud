@@ -9,8 +9,12 @@ exclude:
   - v536-song-catalog.js
   - v536-song-full-charts.js
   - v536-songs-view.js
+  - v538-song-catalog.js
+  - v538-song-full-charts.js
+  - v538-songs-view.js
   - v535-app.js
   - v537-app.js
   - v534-sw.js
   - v537-sw.js
   - v538-sw.js
+  - v539-sw.js
