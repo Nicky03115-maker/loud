@@ -178,7 +178,8 @@
 // v519 adds feature 220: a one-bar Count-in (Off / 1 bar) next to Start click on the metronome page and in the Loop a section player, saved in existing keys with old fields kept. No new storage key.
 // v520 adds 100 new songs in song batch 217 (song expansion 219): Armenian folk and rabiz, Nigerian highlife, Congolese rumba and soukous, Tamil filmi and kuthu, and Sephardic Ladino song.
 // v521 adds feature 221: 4/4, 3/4, 2/4 and 6/8 time signatures on the metronome, accent on beat 1, six even clicks in 6/8 and a small beat light row that mirrors in left-handed mode. No new storage key.
-const CACHE_VERSION = 'loud-shell-v521';
+// v522 adds 100 new songs in song batch 218 (song expansion 220): Swiss Appenzell yodel and folk, Albanian iso-polyphony and folk song, Guatemalan marimba and son guatemalteco, Kurdish dengbêj and folk song, and Taiwanese Hokkien and Hakka folk.
+const CACHE_VERSION = 'loud-shell-v522';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -608,6 +609,8 @@ const APP_SHELL = [
   './js/song-expansion201-charts.js',
   './js/song-expansion202-defs.js',
   './js/song-expansion202-charts.js',
+  './js/song-expansion220-defs.js',
+  './js/song-expansion220-charts.js',
   './js/song-expansion219-defs.js',
   './js/song-expansion219-charts.js',
   './js/song-expansion218-defs.js',
