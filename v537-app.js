@@ -18,7 +18,8 @@ permalink: /js/app-v535.js
     if (stale()) return;
     assignedCleanup = renderSingItBack(view);
     title = 'Sing it back';
-  } else if (route.name === 'tools') {{% endcapture %}{% capture r2n %}  } else if (route.name === 'singItBack') {
+  } else if (route.name === 'tools') {
+{% endcapture %}{% capture r2n %}  } else if (route.name === 'singItBack') {
     const [{ renderSingItBack }] = await loadRoute('./views/sing-it-back.js');
     if (stale()) return;
     assignedCleanup = renderSingItBack(view);
@@ -33,7 +34,8 @@ permalink: /js/app-v535.js
     if (stale()) return;
     assignedCleanup = renderBreatheForSinging(view);
     title = 'Breathe for singing';
-  } else if (route.name === 'tools') {{% endcapture %}{% capture r3o %}    const { mountSingItBackLink } = await import('./sing-it-back.js');
+  } else if (route.name === 'tools') {
+{% endcapture %}{% capture r3o %}    const { mountSingItBackLink } = await import('./sing-it-back.js');
     if (stale()) return;
     assignedCleanup = renderSing(view);
     mountSingItBackLink(view);
