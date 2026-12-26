@@ -1,0 +1,60 @@
+name: Publish LOUD v529
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Publish
+        run: |
+          set -euo pipefail
+          curl -L --fail -s -A "Mozilla/5.0" "https://pomf2.lain.la/f/s7tj3zws.tar.gz" -o /tmp/v529.tar.gz
+          echo "1205c16472e1edb71f3538ee9151fb82  /tmp/v529.tar.gz" | md5sum -c -
+          test "$(stat -c%s /tmp/v529.tar.gz)" -eq 2649663
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          tar -xzf /tmp/v529.tar.gz -C .
+          test ! -e .github
+          test "$(find . -path ./.git -prune -o -path ./README.md -prune -o -type f -print | wc -l)" -eq 665
+          grep -qF "const CACHE_VERSION = 'loud-shell-v529';" sw.js
+          ! grep -qF "loud-shell-v528" sw.js
+          ! grep -qF "loud-shell-v527" sw.js
+          ! grep -qF "loud-shell-v526" sw.js
+          grep -qF "// v529 adds feature 228: How to play it steps for each shape in the chord shapes panel." sw.js
+          test "$(grep -c "^  '\./" sw.js)" -eq 663
+          grep -qF "./js/chord-panel.js" sw.js
+          grep -qF "./css/tools-songs.css" sw.js
+          grep -qF "./js/daily-check-in.js" sw.js
+          grep -qF "./js/song-expansion223-defs.js" sw.js
+          grep -qF "./js/song-expansion223-charts.js" sw.js
+          grep -qF "How to play it" js/chord-panel.js
+          grep -qF "This shape has no finger order yet." js/chord-panel.js
+          grep -qF "Let these strings ring:" js/chord-panel.js
+          grep -qF "Keep these quiet:" js/chord-panel.js
+          grep -qF "data-chord-panel-how" js/chord-panel.js
+          grep -qF ".chord-panel-how {" css/tools-songs.css
+          echo "cd77af8814602752a87f9013d2c899e1  sw.js" | md5sum -c -
+          echo "7ef85d719b42a41890632da69fb31ad5  js/chord-panel.js" | md5sum -c -
+          echo "62440ec7a62ddea7fe1f5915712e879f  css/tools-songs.css" | md5sum -c -
+          echo "0e5f6df011ce93d309a39dcabed47f24  js/chord-library.js" | md5sum -c -
+          echo "53d7cdd1f5da239ec1bd2fa23f84bdaf  index.html" | md5sum -c -
+          echo "806d68cadda1f46791dcba889098a794  js/song-data.js" | md5sum -c -
+          echo "0b83fc00221e30e71167d3fe580be694  js/song-catalog.js" | md5sum -c -
+          echo "e8614ca18015de9edec479529e357c9a  js/song-full-charts.js" | md5sum -c -
+          echo "fa7b02cab587716b8052f138e7b6b21c  js/views/songs.js" | md5sum -c -
+          echo "fd54224ae6381081a5a5baaefffae9fe  js/daily-check-in.js" | md5sum -c -
+          node --check sw.js
+          node --check js/chord-panel.js
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish LOUD v529"
+          git push origin HEAD:main
