@@ -1,0 +1,7 @@
+mantis`, 84, 2, `Am`],
+  [`vox-clamantis-kui-suur-on-meie-vaesus`, `Kui suur on meie vaesus`, `Vox Clamantis`, 93, 2, `G`],
+  [`baek-ji-young-like-being-hit-by-a-bullet`, `Like Being Hit by a Bullet`, `Baek Ji-young`, 89, 3, `C`],
+  [`baek-ji-young-that-woman`, `That Woman`, `Baek Ji-young`, 69, 2, `Em`],
+  [`kim-bum-soo-last-love`, `Last Love`, `Kim Bum-soo`, 94, 2, `Am`],
+  [`kim-bum-soo-once-upon-a-day`, `Once Upon a Day`, `Kim Bum-soo`, 74, 2, `G`],
+  [`shin-seung-hun-invisible-love`, `Invis

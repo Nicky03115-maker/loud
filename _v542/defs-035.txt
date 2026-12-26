@@ -1,0 +1,6 @@
+egakoor`, 85, 2, `D`],
+  [`eke-inseneride-meeskoor-isamaa-malestus`, `Isamaa mälestus`, `EKE Inseneride Meeskoor`, 81, 3, `C`],
+  [`eke-inseneride-meeskoor-kostke-laulud`, `Kostke laulud`, `EKE Inseneride Meeskoor`, 90, 2, `Em`],
+  [`ttu-akadeemiline-meeskoor-see-on-eesti-laul`, `See on eesti laul`, `TTÜ Akadeemiline Meeskoor`, 86, 2, `Am`],
+  [`ttu-akadeemiline-meeskoor-rukkivihud-rehe-all`, `Rukkivihud rehe all`, `TTÜ Akadeemiline Meeskoor`, 95, 2, `G`],
+  [`tallinna-kammerkoor-tuljak`, `Tu

@@ -1,0 +1,8 @@
+-fel-hyn-da-ni-fod`, `Fel hyn 'da ni fod`, `Bwncath`, 98, 3, `C`],
+  [`bwncath-barti-ddu`, `Barti Ddu`, `Bwncath`, 107, 3, `Em`],
+  [`plu-tir-a-golau`, `Tir a Golau`, `Plu`, 103, 2, `Am`],
+  [`plu-byd-o-wydr`, `Byd O Wydr`, `Plu`, 83, 2, `G`],
+  [`gwilym-bowen-rhys-coed-glyn-cynon`, `Coed Glyn Cynon`, `Gwilym Bowen Rhys`, 108, 2, `D`],
+  [`gwilym-bowen-rhys-fy-neryn-brith`, `Fy Neryn Brith`, `Gwilym Bowen Rhys`, 88, 3, `C`],
+  [`meinir-gwilym-waliau`, `Waliau`, `Meinir Gwilym`, 84, 3, `Em`],
+  [
