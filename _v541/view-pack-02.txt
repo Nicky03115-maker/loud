@@ -1,0 +1,75 @@
+  if (sectionLoopBtn) sectionLoopBtn.addEventListener('click', onSectionLoopClick);
+  const barByBarBtn = view.querySelector('[data-song-bar-by-bar-open]');
+  const barByBarPanel = view.querySelector('[data-song-bar-by-bar-panel]');
+  const closeBarByBar = (moveFocus = false) => {
+    if (barByBarCleanup) {
+      try { barByBarCleanup(); } catch { /* ignore cleanup errors */ }
+      barByBarCleanup = null;
+    }
+    if (barByBarPanel) {
+      barByBarPanel.hidden = true;
+      barByBarPanel.innerHTML = '';
+    }
+    if (barByBarBtn) {
+      barByBarBtn.setAttribute('aria-expanded', 'false');
+      barByBarBtn.setAttribute('aria-busy', 'false');
+      if (moveFocus) barByBarBtn.focus();
+    }
+    barByBarLoading = false;
+  };
+  const onBarByBarClick = async () => {
+    if (!barByBarBtn || !barByBarPanel || songDisposed) return;
+    stopHearChords();
+    if (barByBarCleanup) {
+      closeBarByBar(true);
+      return;
+    }
+    if (barByBarLoading) return;
+    barByBarLoading = true;
+    barByBarBtn.setAttribute('aria-busy', 'true');
+    try {
+      const { mountBarByBar } = await import('../song-bar-by-bar.js');
+      if (songDisposed || !view.isConnected || !view.contains(barByBarPanel)) {
+        barByBarLoading = false;
+        barByBarBtn.setAttribute('aria-busy', 'false');
+        return;
+      }
+      barByBarPanel.hidden = false;
+      barByBarCleanup = mountBarByBar(barByBarPanel, song, {
+        mapChord: sectionLoopChordMap,
+        onClose: () => closeBarByBar(true)
+      });
+      barByBarBtn.setAttribute('aria-expanded', 'true');
+      barByBarBtn.setAttribute('aria-busy', 'false');
+      barByBarLoading = false;
+      const motion = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      barByBarPanel.scrollIntoView({ block: 'start', behavior: motion });
+    } catch {
+      barByBarLoading = false;
+      barByBarBtn.setAttribute('aria-busy', 'false');
+      if (!songDisposed && barByBarPanel) {
+        barByBarPanel.hidden = false;
+        barByBarPanel.innerHTML = '<section class="sheet song-section song-bar-by-bar"><p class="fineprint">Bar by bar could not load. Refresh the page and try again.</p></section>';
+      }
+    }
+  };
+  if (barByBarBtn) barByBarBtn.addEventListener('click', onBarByBarClick);
+  const waitFor = async (test, tries = 40) => {@@V541@@    if (target.closest('[data-song-play-along-panel]')
+      || target.closest('[data-song-section-loop-panel]')
+      || target.closest('[data-hear-play]')
+      || target.closest('[data-hear-strum]')
+      || target.closest('[data-song-practice-open]')
+      || target.closest('[data-song-play-along-open]')
+      || target.closest('[data-song-section-loop-open]')) {@@V541@@    if (target.closest('[data-song-play-along-panel]')
+      || target.closest('[data-song-section-loop-panel]')
+      || target.closest('[data-song-bar-by-bar-panel]')
+      || target.closest('[data-hear-play]')
+      || target.closest('[data-hear-strum]')
+      || target.closest('[data-song-practice-open]')
+      || target.closest('[data-song-play-along-open]')
+      || target.closest('[data-song-section-loop-open]')
+      || target.closest('[data-song-bar-by-bar-open]')) {@@V541@@    closeSectionLoop(false);
+    view.removeEventListener('pointerdown', onViewPointerDown, true);@@V541@@    if (barByBarBtn) barByBarBtn.removeEventListener('click', onBarByBarClick);
+    closeBarByBar(false);
+    closeSectionLoop(false);
+    view.removeEventListener('pointerdown', onViewPointerDown, true);@@V541@@
