@@ -1,0 +1,3 @@
+oop-open]')
+      || target.closest('[data-song-bar-by-bar-open]')) {@@V542@@    closeSectionLoop(false);
+    view.removeEventListener('pointerdown', onViewPointerDown, true);@@V542@@    if (barByBarBtn) barByBarBtn.removeEventListener('click', onBar

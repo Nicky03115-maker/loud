@@ -1,0 +1,1 @@
+view.removeEventListener('pointerdown', onViewPointerDown, true);@@V542@@
