@@ -1,0 +1,6 @@
+---
+permalink: /js/song-full-charts.js
+---
+import { EXPANSION226_CHARTS } from './song-expansion226-charts.js';
+{% capture old %}{% include_relative js/song-full-charts.js %}{% endcapture %}{% capture oldA %}Object.assign(FULL_CHARTS, EXPANSION225_CHARTS);{% endcapture %}{% capture newA %}Object.assign(FULL_CHARTS, EXPANSION226_CHARTS);
+Object.assign(FULL_CHARTS, EXPANSION225_CHARTS);{% endcapture %}{{ old | replace: oldA, newA }}

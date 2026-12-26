@@ -1,0 +1,5 @@
+exclude:
+  - js/song-catalog.js
+  - js/song-full-charts.js
+  - js/views/songs.js
+  - sw.js
