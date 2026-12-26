@@ -188,7 +188,8 @@
 // v529 adds feature 228: How to play it steps for each shape in the chord shapes panel. Built from the shape data already in the app. No new data file, route or storage key.
 // v530 adds 100 new songs in song batch 222 (song expansion 224): Sicilian folk song, Belarusian folk and bard song, Uzbek Shashmaqom and Uzbek song, Macedonian folk song and newly composed folk, and Slovak folk song and fujara.
 // v531 adds feature 230: Tune by ear on the tuner at #/tools/tuner. One button starts a six-string by-ear routine with a 4-second reference tone, Check with the shared pitch detection and in-tune leeway, plain result lines, and a memory-only summary. No new storage key.
-const CACHE_VERSION = 'loud-shell-v531';
+// v532 adds 100 new songs in song batch 223 (song expansion 225): Garifuna punta, Panamanian típico and mejorana, French Antillean biguine and zouk, Angolan kuduro, and Cape Verdean funaná.
+const CACHE_VERSION = 'loud-shell-v532';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',
@@ -624,6 +625,8 @@ const APP_SHELL = [
   './js/song-expansion201-charts.js',
   './js/song-expansion202-defs.js',
   './js/song-expansion202-charts.js',
+  './js/song-expansion225-defs.js',
+  './js/song-expansion225-charts.js',
   './js/song-expansion224-defs.js',
   './js/song-expansion224-charts.js',
   './js/song-expansion223-defs.js',

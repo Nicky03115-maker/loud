@@ -76,6 +76,7 @@ import { EXPANSION199_DEFS } from '../song-expansion199-defs.js';
 import { EXPANSION200_DEFS } from '../song-expansion200-defs.js';
 import { EXPANSION201_DEFS } from '../song-expansion201-defs.js';
 import { EXPANSION202_DEFS } from '../song-expansion202-defs.js';
+import { EXPANSION225_DEFS } from '../song-expansion225-defs.js';
 import { EXPANSION224_DEFS } from '../song-expansion224-defs.js';
 import { EXPANSION223_DEFS } from '../song-expansion223-defs.js';
 import { EXPANSION222_DEFS } from '../song-expansion222-defs.js';
@@ -245,6 +246,7 @@ const BROWSER = {
 // Recently added: the newest songs from the latest song-expansion files, newest first.
 // Add each new expansion at the front. Inside a file, later rows were added later.
 const RECENT_ADDED_FILES = [
+  EXPANSION225_DEFS,
   EXPANSION224_DEFS,
   EXPANSION223_DEFS,
   EXPANSION222_DEFS,
