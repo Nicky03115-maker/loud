@@ -1,0 +1,6 @@
+ bass; these guitar charts outline the chord movement.",
+  "GYD_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Guyanese gospel and bhajan singers usually use voice, harmonium or keyboard, guitar, bass, drums and tabla; these guitar charts outline the chord movement."
+};
+
+const REP80 = { intro: 1, verse: 3, pre: 2, chorus: 3, bridge: 2, solo: 2, final: 3, outro: 1 };
+const REP88 = { intro: 2, verse: 3, pr
