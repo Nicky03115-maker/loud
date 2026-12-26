@@ -1,0 +1,9 @@
+luences.`,
+    [`Lowri Evans`]: `Bilingual Welsh folk and Americana singer-songwriter with several albums and EPs.`
+    },
+    acts: [
+    [`9Bach`, [[`Lliwiau`, 93, 2, `G`], [`Llwynog`, 102, 2, `D`]]],
+    [`Bwncath`, [[`Fel hyn 'da ni fod`, 98, 3, `C`], [`Barti Ddu`, 107, 3, `Em`]]],
+    [`Plu`, [[`Tir a Golau`, 103, 2, `Am`], [`Byd O Wydr`, 83, 2, `G`]]],
+    [`Gwilym Bowen Rhys`, [[`Coed Glyn Cynon`, 108, 2, `D`], [`Fy Neryn Brith`, 88, 3, `C`]]],
+    [`Meinir Gwilym`, [[`Waliau`, 84, 3, `Em

@@ -1,0 +1,5 @@
+ beats.`,
+    [`Bwncath`]: `Caernarfon contemporary folk band formed in 2014, blending soft folk tones with modern pop.`,
+    [`Plu`]: `Snowdonia sibling trio playing alternative Welsh-language pop-folk with close three-part harmonies.`,
+    [`Gwilym Bowen Rhys`]: `Bethel-born singer and multi-instrumentalist whose albums blend traditional Welsh material with contemporary folk and bluegrass colors.`,
+    [`Meinir Gwilym`]: `Anglesey singer-songwriter whose music mixes folk, Celtic, pop and rock.

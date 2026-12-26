@@ -1,0 +1,6 @@
+// Catalog definitions for the 100 songs added in song expansion 230 (song batch 228).
+// Five new scene lanes, 50 fresh acts, 100 songs. All lane names, aliases, acts, titles and pairs
+// were checked against the 22,986-song v541 catalog: 0 existing lane, act, title, pair or id hits.
+// All five suggested candidate lanes already exist in older expansions (Welsh cerdd dant and folk
+// song, Estonian runo-song and folk, Korean pansori and minyo, Reunion maloya, and the older
+// Guyanese and Trini
