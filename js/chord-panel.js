@@ -99,6 +99,153 @@ function chordPanelDiagramFor(shape, name, capo = 0) {
   return diagram;
 }
 
+// Plain words for the shared shapes panel. Built only from the shape frets,
+// fingers and barre, so every chord uses the same rules and Nicky's labels.
+const HOW_STRING_NAMES = ['low E', 'A', 'D', 'G', 'B', 'high E'];
+const HOW_FINGER_ORDER = { T: 0, 1: 1, 2: 2, 3: 3, 4: 4 };
+
+function howOrdinal(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return String(value);
+  const lastTwo = Math.abs(number) % 100;
+  const lastOne = Math.abs(number) % 10;
+  if (lastTwo >= 11 && lastTwo <= 13) return `${number}th`;
+  if (lastOne === 1) return `${number}st`;
+  if (lastOne === 2) return `${number}nd`;
+  if (lastOne === 3) return `${number}rd`;
+  return `${number}th`;
+}
+
+function howFingerLabel(value) {
+  const raw = value === null || value === undefined ? '' : String(value).trim();
+  if (!raw || raw === '0') return '';
+  const label = raw.toUpperCase() === 'T' ? 'T' : raw;
+  return Object.prototype.hasOwnProperty.call(HOW_FINGER_ORDER, label) ? label : '';
+}
+
+function howFingerText(label) {
+  return label === 'T' ? 'T (thumb)' : label;
+}
+
+function howListText(names) {
+  if (names.length <= 1) return names[0] || '';
+  if (names.length === 2) return `${names[0]} and ${names[1]}`;
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+function howBarreStep(barre) {
+  if (!barre) return '';
+  const fret = Number(barre.fret);
+  const from = Number(barre.from);
+  const to = Number(barre.to);
+  if (!Number.isInteger(fret) || fret < 1) return '';
+  if (!Number.isInteger(from) || !Number.isInteger(to) || from < 1 || to < 1 || from > 6 || to > 6) return '';
+  const highString = Math.max(from, to);
+  const lowString = Math.min(from, to);
+  const names = [];
+  for (let stringNo = highString; stringNo >= lowString; stringNo -= 1) {
+    names.push(HOW_STRING_NAMES[6 - stringNo]);
+  }
+  if (!names.length) return '';
+  const finger = howFingerLabel(barre.finger) || '1';
+  const across = names.length === 6
+    ? 'all six strings'
+    : (names.length === 1 ? `the ${names[0]} string` : `the ${howListText(names)} strings`);
+  return `Lay finger ${howFingerText(finger)} flat across ${across} at the ${howOrdinal(fret)} fret.`;
+}
+
+function chordPanelHowMarkup(shape, diagram, name, index) {
+  const source = shape || {};
+  const frets = Array.isArray(diagram && diagram.frets)
+    ? diagram.frets
+    : (Array.isArray(source.frets) ? source.frets : []);
+  const fingers = Array.isArray(diagram && diagram.fingers) && diagram.fingers.length === 6
+    ? diagram.fingers
+    : (Array.isArray(source.fingers) ? source.fingers : []);
+  const attributes = `data-chord-panel-how data-chord-panel-how-shape="${index}" data-chord-panel-how-chord="${esc(name)}"`;
+
+  const hasFingerData = frets.length === 6
+    && fingers.length === 6
+    && fingers.some((finger, stringIndex) => frets[stringIndex] > 0 && Boolean(howFingerLabel(finger)));
+  if (!hasFingerData) {
+    return `<section class="chord-panel-how is-empty" ${attributes} data-chord-panel-how-state="empty" aria-label="How to play it">
+      <p class="chord-panel-how-empty" data-chord-panel-how-empty>This shape has no finger order yet.</p>
+    </section>`;
+  }
+
+  const barre = (diagram && diagram.barre) || source.barre || null;
+  const steps = [];
+  const barreStep = howBarreStep(barre);
+  if (barreStep) steps.push(barreStep);
+
+  const coveredByBarre = new Set();
+  if (barre) {
+    const barreFret = Number(barre.fret);
+    const barreFrom = Math.max(Number(barre.from), Number(barre.to));
+    const barreTo = Math.min(Number(barre.from), Number(barre.to));
+    for (let stringIndex = 0; stringIndex < 6; stringIndex += 1) {
+      const stringNo = 6 - stringIndex;
+      if (frets[stringIndex] === barreFret && stringNo >= barreTo && stringNo <= barreFrom) {
+        coveredByBarre.add(stringIndex);
+      }
+    }
+  }
+
+  const fingerGroups = new Map();
+  for (let stringIndex = 0; stringIndex < 6; stringIndex += 1) {
+    const fret = frets[stringIndex];
+    if (!(fret > 0) || coveredByBarre.has(stringIndex)) continue;
+    const label = howFingerLabel(fingers[stringIndex]);
+    if (!label) continue;
+    if (!fingerGroups.has(label)) fingerGroups.set(label, []);
+    fingerGroups.get(label).push({
+      stringNo: 6 - stringIndex,
+      stringName: HOW_STRING_NAMES[stringIndex],
+      fret
+    });
+  }
+
+  const orderedLabels = [...fingerGroups.keys()]
+    .sort((a, b) => HOW_FINGER_ORDER[a] - HOW_FINGER_ORDER[b]);
+  for (const label of orderedLabels) {
+    const entries = fingerGroups.get(label).slice().sort((a, b) => b.stringNo - a.stringNo);
+    const fingerText = howFingerText(label);
+    const sameFret = entries.every((entry) => entry.fret === entries[0].fret);
+    const nextToStrings = entries.every((entry, entryIndex) => (
+      entryIndex === 0 || Math.abs(entry.stringNo - entries[entryIndex - 1].stringNo) === 1
+    ));
+    if (entries.length > 1 && sameFret && nextToStrings) {
+      const names = entries.map((entry) => entry.stringName);
+      steps.push(`Lay finger ${fingerText} flat across the ${howListText(names)} strings at the ${howOrdinal(entries[0].fret)} fret.`);
+    } else {
+      for (const entry of entries) {
+        steps.push(`Put finger ${fingerText} on the ${howOrdinal(entry.fret)} fret of the ${entry.stringName} string.`);
+      }
+    }
+  }
+
+  const soundingNames = [];
+  const quietNames = [];
+  for (let stringIndex = 0; stringIndex < 6; stringIndex += 1) {
+    if (frets[stringIndex] >= 0) soundingNames.push(HOW_STRING_NAMES[stringIndex]);
+    else if (frets[stringIndex] === -1) quietNames.push(HOW_STRING_NAMES[stringIndex]);
+  }
+  const stepRows = steps
+    .map((step, stepIndex) => `<li class="chord-panel-how-step" data-chord-panel-how-step="${stepIndex}">${esc(step)}</li>`)
+    .join('');
+  const article = /^[AEF]/i.test(String(name || '').trim()) ? 'an' : 'a';
+  const quietRow = quietNames.length
+    ? `<p class="chord-panel-how-line chord-panel-how-quiet" data-chord-panel-how-quiet>Keep these quiet: ${esc(quietNames.join(', '))}</p>`
+    : '';
+  return `<section class="chord-panel-how" ${attributes} data-chord-panel-how-state="ready" aria-label="How to play it">
+    <h4 class="chord-panel-how-title" data-chord-panel-how-title>How to play it</h4>
+    <ol class="chord-panel-how-list" data-chord-panel-how-list>${stepRows}</ol>
+    <p class="chord-panel-how-line chord-panel-how-ring" data-chord-panel-how-ring>Let these strings ring: ${esc(soundingNames.join(', '))}</p>
+    ${quietRow}
+    <p class="chord-panel-how-line chord-panel-how-chord" data-chord-panel-how-chord-line>That is ${esc(article)} ${esc(name)} chord.</p>
+  </section>`;
+}
+
 // The shape the panel shows for this chord: your saved shape when there is one,
 // otherwise the easy shape that comes first in the library.
 function chordPanelCurrentIndex(chord, easyPreferred = false) {
@@ -129,6 +276,7 @@ function chordPanelContent(name, chord, capo = 0, easyPreferred = false) {
           ${current ? '<span class="chord-panel-current" data-current-shape-mark>Current shape</span>' : ''}
         </div>
         <div class="chord-panel-diagram" data-chord-panel-diagram="${index}">${diagram ? chordDiagram(diagram) : ''}</div>
+        ${chordPanelHowMarkup(shape, diagram, name, index)}
         <p class="chord-panel-legend" role="group" aria-label="Finger labels: T thumb, 1 index, 2 middle, 3 ring, 4 pinky"><span><b>T</b> thumb</span><span><b>1</b> index</span><span><b>2</b> middle</span><span><b>3</b> ring</span><span><b>4</b> pinky</span></p>
         ${diagram ? chordHearControlsMarkup({ name, chordId: chord ? chord.id : '', shapeIndex: index, surface: 'song-panel' }) : ''}
       </article>`;

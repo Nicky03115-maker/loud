@@ -185,7 +185,8 @@
 // v526 adds 100 new songs in song batch 220 (song expansion 222): Bengali Baul song, Tibetan folk song and dranyi, Kazakh dombra küy and Kazakh folk song, Tunisian malouf and stambeli, and Filipino kundiman and harana.
 // v527 adds feature 226: Daily check-in on Home. It tunes all six strings low E first, then checks the chord of the day with the shared Chord check session. In memory only. No new storage key.
 // v528 adds 100 new songs in song batch 221 (song expansion 223): Azerbaijani ashiq song and mugham, Iraqi maqam and Iraqi song, Rajasthani Manganiyar and Langa folk, Cretan lyra and mantinades, and Ivorian coupé-décalé.
-const CACHE_VERSION = 'loud-shell-v528';
+// v529 adds feature 228: How to play it steps for each shape in the chord shapes panel. Built from the shape data already in the app. No new data file, route or storage key.
+const CACHE_VERSION = 'loud-shell-v529';
 // Tuner theme tint, highlights and moving arrow.
 const APP_SHELL = [
   './',

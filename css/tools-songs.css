@@ -3854,6 +3854,84 @@ html[data-theme="contrast"] .song-sort-option.is-active {
   margin-top: 0;
 }
 
+.chord-panel-how {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  margin: 2px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+
+.chord-panel-how-title {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px 10px 2px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.chord-panel-how-list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chord-panel-how-step,
+.chord-panel-how-line,
+.chord-panel-how-empty {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.chord-panel-how-chord:last-child {
+  border-bottom: 0;
+}
+
+.chord-panel-how-ring,
+.chord-panel-how-quiet {
+  color: var(--ink-soft);
+}
+
+.chord-panel-how-chord {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.chord-panel-how-empty {
+  justify-content: flex-start;
+  padding: 8px 10px;
+  border-bottom: 0;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
 .chord-panel-empty {
   margin: 2px 0;
   padding: 16px 12px;
