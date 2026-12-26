@@ -1,0 +1,7 @@
+eggae and soca singer heard on the compilation album Prophecies.`,
+    [`Shawn English`]: `Guyanese gospel singer known for songs such as Blinded and Awesome God.`,
+    [`Curtela Lewis`]: `Nabaclis gospel singer who won the Vision of Genesis 39 Global Gospel Talent Search in Canada.`
+    },
+    acts: [
+    [`Shri Prakash Gossai`, [[`Aye Bhi Akhela, Jaaye Bhi Akhela`, 78, 2, `Am`], [`Yaha Kasta Haran`, 87, 2, `G`]]],
+    [`Pandit Rajin Balgobind`, [[`Aagaya Bansariwala`, 83, 2, `D`], [`Shiva Shan

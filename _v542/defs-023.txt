@@ -1,0 +1,6 @@
+d steady congregational choruses.`,
+    actNotes: {
+    [`Shri Prakash Gossai`]: `Guyanese pandit and devotional singer with several released albums, including Durga Bhajans and Nirmal Bhajans.`,
+    [`Pandit Rajin Balgobind`]: `Guyanese pandit and singer known for reviving folk-style devotional singing on Guyanese radio.`,
+    [`Pt. Chunelall Narine (with Manisha)`]: `Guyanese pandit and singer heard with Manisha on Guyanese bhajan radio.`,
+    [`Chinapa Virasawmi`]: `Madrasi Tamil devotional s

@@ -1,0 +1,6 @@
+pou Rico`, 89, 2, `Am`]]],
+    [`Granmoun Lélé`, [[`Namouniman`, 85, 2, `G`], [`Bien de fon`, 94, 3, `D`]]],
+    [`Firmin Viry`, [[`Valet, valet, prêtez-moi vos fusils`, 90, 2, `C`], [`Somin grands bois`, 99, 2, `Em`]]],
+    [`Françoise Guimbert`, [[`Tantine Zaza`, 95, 2, `Am`], [`Ça y gâte pas`, 104, 2, `G`]]],
+    [`Michou`, [[`Maloya ton tisane`, 100, 3, `D`], [`Tombé levé`, 109, 3, `C`]]],
+    [`Luc Donat`, [[`Saint-Joseph (Papa Bon Dieu)`, 105, 2, `Em`], [`L'Amour lé doux`, 85, 2, 

@@ -1,0 +1,8 @@
+atMap((code) => Object.entries(BASE_PATTERNS).map(([kind, p]) => [code + '_' + kind, p]))
+);
+export const EXPANSION230_LANES = SCENE_SONGS.map(({ code, name, blurb }) => ({ code, name, blurb }));
+export const EXPANSION230_ACTS = SCENE_SONGS.flatMap((scene) =>
+  scene.acts.map(([artist]) => ({ name: artist, lane: scene.name, description: scene.actNotes[artist] || '' }))
+);
+const KEY_INFO = { G: `G C D G`, D: `D G A D`, C: `C F G C`, Em: `Em C D Em`, Am: `Am Dm G Am` };
+const HARD_OPEN = { 2: `A s
