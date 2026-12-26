@@ -1,0 +1,18 @@
+ chorus.` };
+const KEY_BY_KIND = { G: `G major`, D: `D major`, C: `C major`, Em: `E minor`, Am: `A minor` };
+const ROWS = [
+  [`paulo-kafeero-walumbe-zzaaya`, `Walumbe Zzaaya`, `Paulo Kafeero`, 91, 3, `G`],
+  [`paulo-kafeero-kampala-mu-kooti`, `Kampala Mu Kooti`, `Paulo Kafeero`, 100, 2, `D`],
+  [`herman-basudde-bus-dunia`, `Bus Dunia`, `Herman Basudde`, 96, 2, `C`],
+  [`herman-basudde-mukyala-mugerwa`, `Mukyala Mugerwa`, `Herman Basudde`, 105, 2, `Em`],
+  [`christopher-ssebadduka-omukazi-malaya`, `Omukazi Malaya`, `Christopher Ssebadduka`, 101, 2, `Am`],
+  [`christopher-ssebadduka-nakawama`, `Nakawama`, `Christopher Ssebadduka`, 85, 3, `G`],
+  [`fred-masagazi-atanawa-musolo`, `Atanawa Musolo`, `Fred Masagazi`, 106, 2, `D`],
+  [`fred-masagazi-noonya-lukia`, `Noonya Lukia`, `Fred Masagazi`, 90, 2, `C`],
+  [`elly-wamala-nabutono`, `Nabutono`, `Elly Wamala`, 86, 2, `Em`],
+  [`elly-wamala-josephine`, `Josephine`, `Elly Wamala`, 95, 2, `Am`],
+  [`minsuseela-ssegamwenge-ssekono-tawanyizika`, `Ssekono Tawanyizika`, `Minsuseela Ssegamwenge`, 91, 3, `G`],
+  [`minsuseela-ssegamwenge-bamugamba-ng-anyooma`, `Bamugamba Ng'anyooma`, `Minsuseela Ssegamwenge`, 100, 3, `D`],
+  [`dan-mugula-enkomerero`, `Enkomerero`, `Dan Mugula`, 96, 2, `C`],
+  [`dan-mugula-omulogo-n-omusezi`, `Omulogo N'Omusezi`, `Dan Mugula`, 105, 2, `Em`],
+  [`matia-luyima-amaka-ga-ssepiriya`, `Amaka Ga Ssepiriya`, `Matia Lu
