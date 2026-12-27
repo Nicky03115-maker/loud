@@ -1,0 +1,10 @@
+the Mari Republic, heard on a 1972 Melodiya album of Mari folk songs.`,
+    [`Ida Krylova`]: `Meadow Mari singer who recorded four Mari folk songs for a 1972 Melodiya mini-album.`,
+    [`A. Andrianov`]: `Mari singer heard on Melodiya's 1971 album of Mari songs, where both tracks are marked as folk songs.`
+    },
+    acts: [
+    [`Shordan Ensemble`, [[`Tavay Tavas, Sad Tavas`, 104, 3, `Am`], [`Tavan Tuti - Pyl Tuti`, 80, 2, `G`]]],
+    [`Atai Ensemble`, [[`Savas Terem Masharne`, 76, 2, `D`], [`Ulmi Ultta`, 85, 3, `C`]]],
+    [`Sur En Ensemble`, [[`Avatat, Avatat Pirn Kokkuk`, 81, 2, `Em`], [`Atal Shyve Pite Asla`, 90, 2, `Am`]]],
+    [`Narspi Ensemble of Verkhneignashkino Village`, [[`Cemert Cecki Curalsan`, 86, 2, `G`], [`Cere Yurri`, 95, 2, `D`]]],
+    [`Merchen Ensemble of Tolbazy Villag

@@ -1,0 +1,11 @@
+-teru-nishizama-upopo-1`, `Upopo (1)`, `Kiyo Kurokawa & Teru Nishizama`, 88, 2, `D`],
+  [`kiyo-kurokawa-and-teru-nishizama-iyuta-upopo`, `Iyuta-upopo`, `Kiyo Kurokawa & Teru Nishizama`, 68, 2, `C`],
+  [`yoshi-shikato-kamuy-yukar`, `Kamuy-yukar`, `Yoshi Shikato`, 93, 2, `Em`],
+  [`yoshi-shikato-yukar`, `Yukar`, `Yoshi Shikato`, 73, 2, `Am`],
+  [`sato-huse-sinotcha-tus`, `Sinotcha / Tus`, `Sato Huse`, 69, 2, `G`],
+  [`sato-huse-tus`, `Tus`, `Sato Huse`, 78, 2, `D`],
+  [`akino-fuchise-rimse`, `Rimse`, `Akino Fuchise`, 74, 2, `C`],
+  [`akino-fuchise-yaysama-1`, `Yaysama (1)`, `Akino Fuchise`, 83, 3, `Em`],
+  [`umeko-ando-ihunke`, `Ihunke`, `Umeko Ando`, 79, 2, `Am`],
+  [`umeko-ando-pekanpe-uk`, `Pekanpe Uk`, `Umeko Ando`, 88, 2, `G`],
+  [`marewrew-honkaya-boat-rowing-song`, `Honkaya - Boat Row

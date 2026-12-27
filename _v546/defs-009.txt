@@ -1,0 +1,10 @@
+ong anthology.`,
+    [`Ayano Uema`]: `Okinawan utasha who sings traditional shimauta alongside new songs on her Nippon Columbia album Taminouta.`,
+    [`Genji Kuniyoshi`]: `Leading Miyako-jima min'yo singer born in 1930, first to broadcast Irabu Toogani nationwide.`,
+    [`Yasukatsu Oshima`]: `Ishigaki-born Yaeyama utasha and singer-songwriter whose debut album mixes Yaeyama min'yo with originals.`,
+    [`Yukichi Yamazato`]: `Celebrated Yaeyama min'yo master who also appeared in the film Nabbie's Love.`,
+    [`Ikue Asazaki`]: `Kakeroma-born Amami shimauta utasha born in 1935 and widely regarded as the genre's elder figurehead.`,
+    [`Kazuhei Takeshita`]: `Amami Oshima shimauta singer billed by Victor as a legendary voice of the genre.`
+    },
+    acts: [
+    [`Seijin Noborikawa`, [[`Yagan

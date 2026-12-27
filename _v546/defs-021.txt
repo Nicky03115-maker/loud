@@ -1,0 +1,11 @@
+ 84, 3, `G`],
+  [`rosa-wille-and-tuukakkormiut-maniitsuliarluta`, `Maniitsuliarluta`, `Rosa Wille & Tuukakkormiut`, 93, 2, `D`],
+  [`the-eskimos-a-e-sakssak`, `A-E-Sakssak`, `The Eskimos`, 89, 2, `C`],
+  [`the-eskimos-williams-polka`, `Williams Polka`, `The Eskimos`, 98, 3, `Em`],
+  [`peter-gronvold-and-gaaba-jensen-tuluttooq`, `Tuluttooq`, `Peter Grønvold & Gaaba Jensen`, 94, 2, `Am`],
+  [`peter-gronvold-and-gaaba-jensen-nusuttarlungulu`, `Nusuttarlungulu`, `Peter Grønvold & Gaaba Jensen`, 74, 2, `G`],
+  [`tura-ya-moya-aia`, `Aia`, `Tura Ya Moya`, 99, 2, `D`],
+  [`tura-ya-moya-ammalerisaar`, `Ammalerisaar`, `Tura Ya Moya`, 79, 2, `C`],
+  [`varna-gl-eqqissineq`, `Eqqissineq`, `VARNA GL`, 75, 3, `Em`],
+  [`varna-gl-sarsuanera`, `Sarsuanera`, `VARNA GL`, 84, 3, `Am`],
+  [`kiyo-kurokawa-and

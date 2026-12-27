@@ -1,0 +1,5 @@
+const CACHE_VERSION = 'loud-shell-v545@@V546@@// v546 adds 100 new songs in song batch 230 (song expansion 232): Greenlandic drum song and kalattuut, Ainu yukar and upopo, Ryukyu sanshin and island folk song, Sakha olonkho and folk song, and Chuvash and Mari folk song.
+const CACHE_VERSION = 'loud-shell-v546@@V546@@202-charts.js',
+@@V546@@202-charts.js',
+  './js/song-expansion232-defs.js',
+  './js/song-expansion232-charts.js',

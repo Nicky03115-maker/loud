@@ -1,0 +1,7 @@
+ archival album Yakutskiy Folklor.`,
+    [`Nikolay Osipov`]: `Traditional Yakut singer who occupies side two of the 1983 Melodiya folklore album Yakutskiy Folklor.`,
+    [`Choir of Yakut Television and Radio`]: `Yakut radio and television choir led by Fevronia Baisheva, heard on Melodiya's 1982 album of Yakut choral songs.`,
+    [`State Vocal Ensemble Tuymaada`]: `State vocal ensemble founded in Yakutsk in 1987 and led by Svetlana Ivanova, known for polyphonic Yakut folk song arrangements.`,
+    [`Elena Charpykova`]: `Yakut folk-song singer and improviser with her own 1971 Melodiya album of folk-melody songs.`,
+    [`Matvey Lobanov`]: `Yakut singer and melodist, lead soloist on Melodiya's 1971 album of Yakut soloists.`,
+    [`Khatylaev Duet`]: `Yakut ethnomusicologists Klavdia and German K
