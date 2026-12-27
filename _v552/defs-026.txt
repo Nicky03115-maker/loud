@@ -1,0 +1,9 @@
+gd-dunjingarav-uuliin-magtaal", "Bogd Dunjingarav Uuliin Magtaal", "Duo Temuzhin", 88, 2, "Am"],
+  ["duo-temuzhin-jeven-goliin-ayalguu", "Jeven Goliin Ayalguu", "Duo Temuzhin", 62, 3, "G"],
+  ["khusugtun-jangar", "Jangar", "Khusugtun", 64, 2, "G"],
+  ["khusugtun-tes-gol", "Tes Gol", "Khusugtun", 69, 3, "D"],
+  ["tserendavaa-and-tsogtgerel-mongol-gerin-magtaal", "Mongol Gerin Magtaal", "Tserendavaa & Tsogtgerel", 71, 3, "D"],
+  ["tserendavaa-and-tsogtgerel-khogno-khan-magtaal", "Khögnö Khan Magtaal", "Tserendavaa & Tsogtgerel", 76, 2, "C"],
+  ["dorvon-berkh-xoomij-magtaal", "Xöömij Magtaal", "Dörvön Berkh", 78, 2, "C"],
+  ["dorvon-berkh-xurdan-morini-magtaal", "Xurdan Morini Magtaal", "Dörvön Berkh", 83, 3, "Em"],
+  ["baatarjav-erdenetsogt-tsuuryn-shuteltseet-ayalguu", "Tsuuryn Shü

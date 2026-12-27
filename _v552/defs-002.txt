@@ -1,0 +1,12 @@
+ collides with RAJ Rajasthani Manganiyar and
+//   Langa folk (expansion 223), so swapped for a fresh Rajasthani Bhopa and ravanhatta folk
+//   song lane from the same region and scene.
+// - Basque trikitixa and bertsolari song: collides with BTF Basque trikitixa and txalaparta
+//   folk (expansion 206), so swapped for a fresh Basque txistu and dantza folk song lane from
+//   the same region and scene.
+// - Albanian iso-polyphony: collides with ALB Albanian iso-polyphony and folk song
+//   (expansion 220), so swapped for a fresh Albanian kaba and saze song lane from the same
+//   region and scene.
+// Candidate acts and titles already in the catalog were dropped and replaced from the same
+// scenes: 1 title on the Tongan lane (Piu Mei Langi - Lile) was replaced by
+// Kaliopasi Fe'iloakitau K

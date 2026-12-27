@@ -1,0 +1,9 @@
+", 105, 2, "C"],
+  ["sikaoma-o-e-halamangaono-lupepau-u", "Lupepau'u", "Sikaoma 'o e Halamangaono", 68, 3, "C"],
+  ["sikaoma-o-e-halamangaono-tangi-mei-tu-aliku", "Tangi Mei Tu'Aliku", "Sikaoma 'o e Halamangaono", 73, 2, "Em"],
+  ["lolohea-brothers-lose", "Lose", "Lolohea Brothers", 75, 2, "Em"],
+  ["lolohea-brothers-nofoa-si-i-tonga", "Nofoā Si'i Tonga", "Lolohea Brothers", 80, 3, "Am"],
+  ["the-old-timers-dateline-hotel", "Dateline Hotel", "The Old Timers", 82, 2, "Am"],
+  ["the-old-timers-faikava-kanokupolu", "Faikava Kanokupolu", "The Old Timers", 87, 3, "G"],
+  ["kaliopasi-fe-iloakitau-kaho-and-the-combined-villages-of-lifuka-ko-e-lakalaka-lofia", "Ko e Lakalaka Lofia", "Kaliopasi Fe'iloakitau Kaho and the Combined Villages of Lifuka", 89, 3, "G"],
+  ["kaliopasi-fe-iloakitau-kaho-and

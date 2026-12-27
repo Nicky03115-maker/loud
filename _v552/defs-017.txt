@@ -1,0 +1,8 @@
+te drones and the slow-to-fast turns of southern Albanian dance music.",
+    actNotes: {
+    ["Tirana Folk Ensemble"]: "Albanian national folk ensemble heard on ARC recordings of kaba laments and dances from Korça and Prespa.",
+    ["Saz'iso"]: "Southern Albanian saze ensemble whose album At Least Wave Your Handkerchief At Me features kaba and songs.",
+    ["Sazet e Përmetit"]: "Përmet saze ensemble carrying the clarinet-led kaba and urban folk songs of southern Albania.",
+    ["Josif Shukollari"]: "Përmet saze master and daulle player heard on recent kaba and southern Albanian dance recordings.",
+    ["Demka & Hajro"]: "Korça saze family group from the 1920s and 1930s known for violin-led kaba recordings.",
+    ["Selim Leskoviku"]: "Leskovik clarinet master whose lament kaba became a

@@ -1,0 +1,11 @@
+// Full chord charts for the 100 songs in song-expansion235-defs.js.
+// Chords only. No sung text or word cues.
+// Every chart has 11 sections in song order. Each section has 8 written bars and is played
+// once or twice, so every section runs 8 bars or 16 bars with four beats per bar.
+// All charts are in standard tuning with no capo.
+
+import { EXPANSION235_DEFS, EXPANSION235_PATTERNS } from './song-expansion235-defs.js';
+
+const NOTES = {
+  "TLB_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Tongan lakalaka and string band records often use group voices, ukulele, guitar, nose flute, nafa drums and claps; these guitar charts outline the chord movement.",
+  "MGT_OPEN": "Standard tuning, no capo, for
