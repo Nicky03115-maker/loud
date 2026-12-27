@@ -1,0 +1,11 @@
+k Songs.",
+    ["Abdukerim Osman Chimani"]: "Muqam scholar and performer whose chamber reading of Muqam Nava appears on Ocora.",
+    ["Makit Dolan Muqam Troupe"]: "Dolan muqam ensemble from Makit County heard on the Wind Music album The Uyghur Muqam.",
+    ["Shadiyana"]: "Uyghur folk ensemble heard on the PAN Records album Bu Dunya: This World."
+    },
+    acts: [
+    ["Turdi Akhun", [["Ushshaq Muqam", 76, 2, "D"], ["Muqam Ushaq Muqaddima", 81, 3, "C"]]],
+    ["Abliz Shakir", [["Nawa Muqaddima", 83, 3, "C"], ["Mushawrek Muqam", 88, 2, "Em"]]],
+    ["Sanubar Tursun", [["Ademler Ulugh", 90, 3, "Em"], ["Yar Ishigide Tursa", 95, 2, "Am"]]],
+    ["Hesenjan Tursun", [["Woy Bala", 97, 2, "Am"], ["Bidering", 102, 3, "G"]]],
+    ["Abdulla Majnun", [["Shadiana", 104, 2, "G"], ["Charigah", 109, 3, "D

@@ -1,0 +1,10 @@
+yo Layla", "Sharero Band", 117, 2, "D"],
+  ["sharero-band-waakaa-helaa", "Waakaa Helaa", "Sharero Band", 122, 3, "C"],
+  ["xaliimo-khaliif-magool-shimbir-yohou", "Shimbir Yohou", "Xaliimo Khaliif Magool", 124, 2, "C"],
+  ["xaliimo-khaliif-magool-kii-dhab-ah-jacaylkuna", "Kii Dhab ah Jacaylkuna", "Xaliimo Khaliif Magool", 86, 3, "Em"],
+  ["axmed-cali-cigaal-qalanjooy", "Qalanjooy", "Axmed Cali Cigaal", 88, 3, "Em"],
+  ["axmed-cali-cigaal-baabulaha-libaax", "Baabulaha Libaax", "Axmed Cali Cigaal", 93, 2, "Am"],
+  ["aamina-cabdullaahi-sharacale", "Sharacale", "Aamina Cabdullaahi", 95, 2, "Am"],
+  ["aamina-cabdullaahi-ama-saydhi-wacadkaa", "Ama Saydhi Wacadkaa", "Aamina Cabdullaahi", 100, 3, "G"],
+  ["sahra-dawo-yabaal", "Yabaal", "Sahra Dawo", 102, 3, "G"],
+  ["sahra-dawo-gorof", "Gorof", "Sa

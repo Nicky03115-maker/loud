@@ -1,0 +1,8 @@
+: {
+    ["Ensemble Tengir-Too"]: "Bishkek ensemble led by Nurlanbek Nyshanov, heard on Music of Central Asia Vol. 1: Mountain Music of Kyrgyzstan.",
+    ["Nurlanbek Nyshanov"]: "Naryn-born komuz player, composer and founder of Tengir-Too, recorded on Smithsonian Folkways.",
+    ["Nurak Abdrakhmanov"]: "Komuz virtuoso and teacher born in 1947, known for the En Belghi notation method.",
+    ["Zainidin Imanaliev"]: "Akyn singer and komuz player who carries songs by Atai Ogonbaev on Mountain Music of Kyrgyzstan.",
+    ["Ruslan Jumabaev"]: "Leading Naryn komuz soloist recorded by Smithsonian Folkways and on The Silk Road: A Musical Caravan.",
+    ["Salamat Sadikova"]: "Batken-born singer and komuz player known as the voice of Kyrgyzstan, with a long album catalog.",
+    ["Dinara Kadyrkulova & N

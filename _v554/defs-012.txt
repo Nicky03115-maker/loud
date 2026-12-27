@@ -1,0 +1,9 @@
+], ["Wa Seed Ana Lak Min Al Khodan", 97, 2, "Em"]]],
+    ["Ali Abu Bakr Ba Sharahil", [["Ya man atayah", 99, 2, "Em"], ["Azim al-shan", 65, 3, "Am"]]],
+    ["Molatif Hamidi", [["Al-Bar'ah al-Harithiyya", 67, 3, "Am"], ["Bar'a ma'a al-Hadrami", 72, 2, "G"]]],
+    ["Yaman Dandanah wa Tarab", [["Bar'a Folklory min al-Turath al-Sha'bi 1", 74, 3, "G"], ["Bar'a Folklory min al-Turath al-Sha'bi 2", 79, 2, "D"]]],
+    ["Mohammed bin Shamikh", [["Ataha rasuli", 81, 2, "D"], ["Ana wa Khilli tradina", 86, 3, "C"]]]
+    ] },
+  { code: "SDH", name: "Somali dhaanto and heello song", blurb: "Somali dhaanto and heello songs, with rolling dhaanto dance beats, long heello poems, kaban and oud lines, and sweet call-and-response voices.",
+    actNotes: {
+    ["Cabdillaahi Maxamuud Qarshi"]: "Heello pioneer an

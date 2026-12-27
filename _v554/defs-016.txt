@@ -1,0 +1,8 @@
+  ["PK Chishala"]: "Kalindula bandleader and singer known for the album Church Elder and a large Zambian catalog.",
+    ["Paul Ngozi"]: "Zamrock guitarist and Ngozi Family leader who later moved toward kalindula.",
+    ["Mashabe Band"]: "Kalindula band heard on the 1987 Zambia Music Parlour album Mandela.",
+    ["Serenje Kalindula Band"]: "Kalindula band heard on the Kariba album Abakali Bakali and several 1980s singles.",
+    ["Alfred Chisala Kalusha Jr"]: "Kalindula singer and bandleader heard on the Kariba album Itumba.",
+    ["Amayenge"]: "Long-running Zambian kalindula band formed in the late 1970s and still led by Chris Chali.",
+    ["Five Revolutions"]: "Ndola Zamrock band from the 1970s with tracks on Zambush and Welcome To Zamrock.",
+    ["Masasu Band"]: "Copperbelt kalindula and 
