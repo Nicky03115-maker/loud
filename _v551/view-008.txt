@@ -1,0 +1,19 @@
+re>
+            </div>
+            <ul class="rtt-key" aria-label="Fret number key">
+              <li><strong>0</strong><span>open</span></li>
+              <li><strong>1</strong><span>first fret</span></li>
+              <li><strong>3</strong><span>third fret</span></li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="sheet rtt-step" data-rtt-step="3">
+          <div class="rtt-step-head">
+            <span class="rtt-step-n" aria-hidden="true">3</span>
+            <h2>Chord names sit over the bar.</h2>
+          </div>
+          <p class="rtt-sentence">A chord name sits over the bar and lasts for that bar unless another name appears.</p>
+          <div class="rtt-picture">
+            <div class="rtt-bar-chart" data-rtt-bar-chart>
+              <div class=

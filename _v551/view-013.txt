@@ -1,0 +1,19 @@
+/div>
+          </div>
+          <ol class="rtt-walk" data-rtt-walk aria-label="How to read this bar">
+            <li>The chord name over this bar is ${esc(example.chord)}.</li>
+            <li>The e and A lines show 0, so play those strings open.</li>
+            <li>The B, G and D lines show 2, so press fret 2 on those strings.</li>
+          </ol>
+        </article>
+      </section>
+
+      <section class="sheet rtt-checks" data-rtt-checks aria-labelledby="rtt-checks-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Quick checks</p>
+            <h2 id="rtt-checks-title">Three quick checks</h2>
+          </div>
+          <span class="tag tag-yellow">${icon('check')} 3 questions</span>
+        </div>
+        <p class="section-copy">Tap one answer fo
