@@ -1,0 +1,19 @@
+: 'outside',
+        text: `String ${stringNo}, ${place}: ${name}, not in this chord`
+      });
+      continue;
+    }
+    strings.push({
+      string: stringNo,
+      fret,
+      state: fret === 0 ? 'open' : 'fretted',
+      text: `String ${stringNo}, ${place}: ${name}, the ${tone.role}`
+    });
+  }
+  return {
+    ok: info.ok,
+    state: info.ok ? 'ready' : 'fallback',
+    chordName: info.chordName,
+    strings
+  };
+}

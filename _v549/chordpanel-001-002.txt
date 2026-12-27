@@ -1,0 +1,12 @@
+me)}">
+      <p class="chord-panel-notes-line" data-chord-panel-notes-line>${esc(info.line)}</p>
+    </section>`;
+  }
+  const jobs = info.entries.map((entry) => `<li class="chord-panel-note-job" data-chord-panel-note-job="${esc(entry.role)}" data-chord-panel-note-name="${esc(entry.name)}">${esc(entry.name)} is the ${esc(entry.role)}</li>`).join('');
+  return `<section class="chord-panel-notes" data-chord-panel-notes data-chord-panel-notes-state="ready" data-chord-panel-notes-chord="${esc(chordName)}" aria-label="Notes in ${esc(chordName)}">
+    <p class="chord-panel-notes-line" data-chord-panel-notes-line>${esc(info.line)}</p>
+    <ul class="chord-panel-note-jobs" data-chord-panel-note-jobs>${jobs}</ul>
+  </section>`;
+}
+
+// Note each string plays in this shape, under How to play it. String

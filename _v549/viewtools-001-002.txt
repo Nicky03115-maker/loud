@@ -1,0 +1,5 @@
+${esc(chord.full)}.@@V549@@const noteInfo = chordNoteInfo(chord);
+  const noteJobsLine = noteInfo.ok ? noteInfo.jobs.join(' · ') : '';
+  return `<button type="button" class="v487-chord-row" data-chord-card="${esc(chord.id)}" data-chord-row data-chord-id="${esc(chord.id)}" data-chord-name="${esc(chord.name)}" data-chord-alias="${esc(alias)}" data-chord-full="${esc(chord.full)}" data-chord-type="${esc(chord.type)}" data-chord-root="${esc(chord.root)}" data-chord-shapes="${shapeCount}" aria-label="Open ${esc(chord.name)} shapes. ${esc(chord.full)}. ${esc(noteInfo.line)}@@V549@@el.js';
+@@V549@@el.js';
+import { chordNoteInfo } from '../chord-notes.js';

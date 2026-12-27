@@ -1,0 +1,5 @@
+f-day-card.js',
+@@V549@@f-day-card.js',
+  './js/chord-notes.js',
+@@V549@@const CACHE_VERSION = 'loud-shell-v548@@V549@@// v549 adds feature 248: What notes are in it. Every chord shapes panel and chord library row now names the notes in each chord, the job of each note, and the note each string plays in each shape. Notes work from the chord recipe and stay in memory. No new storage key.
+const CACHE_VERSION = 'loud-shell-v549

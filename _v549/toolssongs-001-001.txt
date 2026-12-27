@@ -1,0 +1,43 @@
+rd-count {
+    font-size: 12px;
+@@V549@@rd-count {
+    font-size: 12px;
+  }
+
+  .v487-chord-note-jobs {
+    font-size: 11px;
+@@V549@@  .v487-chord-count {
+@@V549@@  .v487-chord-count,
+  .v487-chord-notes {
+@@V549@@  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+@@V549@@  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.v487-chord-notes {
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.v487-chord-notes.is-fallback {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.v487-chord-note-jobs {
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 500;
+  line

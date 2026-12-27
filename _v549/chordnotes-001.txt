@@ -1,0 +1,17 @@
+// What notes are in it (feature 248): pure music-theory helpers for the chord
+// shapes panel and chord library rows. Works from the chord recipe (root plus
+// intervals) and standard tuning. No DOM, audio or storage. Every note uses the
+// same spelling the library chose for the chord: flats for F, Eb, Ab and Bb,
+// sharps for C#, F# and the natural roots.
+
+import { LIBRARY_TYPES } from './chord-library.js';
+import { NOTE_NAMES } from './tuner-engine.js';
+
+const FLAT_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+// Open strings from thick string 6 to thin string 1 (standard tuning).
+const OPEN_PCS = [4, 9, 2, 7, 11, 4];
+const TYPE_BY_ID = Object.fromEntries(LIBRARY_TYPES.map((type) => [type.id, type]));
+const ROLE_ORDER = {
+  root: 0,
+  third: 1,
+  second: 2,
