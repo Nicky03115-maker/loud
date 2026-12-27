@@ -1,0 +1,40 @@
+Ilham Shakirov`, [[`Kara urman`, 87, 3, `C`], [`Sarman`, 96, 2, `Em`]]],
+    [`Rashid Vagapov`, [[`Galiyabanu`, 92, 2, `Am`], [`Raykhan`, 101, 3, `G`]]],
+    [`Kadim Almet`, [[`Ak kalfak`, 97, 2, `D`], [`Ay, bylbylym`, 106, 2, `C`]]],
+    [`ZAKARIA`, [[`Nižgar taqmaqlary`, 102, 2, `Em`], [`Yar-Yar`, 74, 2, `Am`]]],
+    [`Aq Bure`, [[`Ilche baga`, 107, 3, `G`], [`Tañ aldy`, 79, 3, `D`]]],
+    [`Argymak`, [[`Alpamysha`, 75, 2, `C`], [`Bireshmä`, 84, 2, `Em`]]],
+    [`AY YOLA`, [[`Homay`, 80, 2, `Am`], [`Batyr`, 89, 2, `G`]]],
+    [`Yatagan`, [[`Kara Yurga`, 85, 3, `D`], [`Kakhym Turya`, 94, 3, `C`]]],
+    [`Magafur Khismatullin`, [[`Ural`, 90, 2, `Em`], [`Azamat`, 99, 2, `Am`]]],
+    [`Miras Bashkir State Folk Ensemble`, [[`Suq muyyl`, 95, 2, `G`], [`Takmak`, 104, 2, `D`]]]
+    ] },
+  { code: `PSB`, name: `Papuan string band and singsing`, blurb: `Papuan string band and singsing songs, with bright ukulele and guitar strums, sweet island harmonies, bamboo-band grooves and singsing energy.`,
+    actNotes: {
+    [`Paramana Strangers`]: `Long-running Papua New Guinea string band formed in the 1960s and among the first to record locally.`,
+    [`Barike Band`]: `Rabaul band formed in 1981, known for the national hit Wan Kantri.`,
+    [`Gilnata Stringband`]: `String band from Mioko Island in the Duke of York Islands, heard on Songs of the Volcano.`,
+    [`Lions 2000 Stringband`]: `Rabaul string band featured on Songs of the Volcano, known for Karanas Leva.`,
+    [`Drop Sun Band`]: `Papua New Guinea string band featured on Songs of the Volcano.`,
+    [`Eagle Voice Band`]: `String band featured on Songs of the Volcano with songs by Ephraim Tami and Wesley Turkaul.`,
+    [`Kemuli String Band`]: `Bosavi-area guitar band that opens the 2001 Smithsonian Folkways Bosavi anthology.`,
+    [`Gasali Mates String Band`]: `Bosavi guitar band heard on the 2001 Smithsonian Folkways Bosavi anthology.`,
+    [`Saugas Band`]: `Oro Province band from Sauga that began as the Tosega string band in the 1980s.`,
+    [`Kale Gadagad`]: `Madang band from Yabob known for songs built on traditional dance choruses.`
+    },
+    acts: [
+    [`Paramana Strangers`, [[`Kapu Polu`, 111, 2, `Em`], [`Sori Thau Tiareku`, 87, 2, `Am`]]],
+    [`Barike Band`, [[`Wan Kantri`, 83, 3, `G`], [`Frek Tasol`, 92, 2, `D`]]],
+    [`Gilnata Stringband`, [[`Tou Ra Vui`, 88, 2, `C`], [`Youth Development Song`, 97, 3, `Em`]]],
+    [`Lions 2000 Stringband`, [[`Karanas Leva`, 93, 2, `Am`], [`Beautiful Rabaul`, 102, 2, `G`]]],
+    [`Drop Sun Band`, [[`Rabaul Taun`, 98, 2, `D`], [`Town Kavieng`, 107, 2, `C`]]],
+    [`Eagle Voice Band`, [[`Tomaimo`, 103, 3, `Em`], [`Watikai Iau Nuk Pau Atalaigu`, 112, 3, `Am`]]],
+    [`Kemuli String Band`, [[`My Father, My Heart`, 108, 2, `G`], [`Kemuli`, 84, 2, `D`]]],
+    [`Gasali Mates String Band`, [[`The Sun Is Setting`, 80, 2, `C`], [`My Sweetheart`, 89, 2, `Em`]]],
+    [`Saugas Band`, [[`Mangi Sasawa`, 85, 3, `Am`], [`Sauga Mei`, 94, 3, `G`]]],
+    [`Kale Gadagad`, [[`Kros bilong Tupela`, 90, 2, `D`], [`Sirori E`, 99, 2, `C`]]]
+    ] },
+  { code: `SBS`, name: `Solomon Islands panpipe and string band`, blurb: `Solomon Islands panpipe and string band songs, with layered bamboo panpipes, gentle guitar strums, island harmonies and village dance rhythms.`,
+    actNotes: {
+    [`Narasirato Pan Pipers`]: `Are'are bamboo orchestra from Malaita that released Cry of the Ancestors in 2008.`,
+    [`'Au sisile panpipe ensemble`]: `Panpipe ensemble from Kwaifalu, Malaita, re

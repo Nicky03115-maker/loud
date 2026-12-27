@@ -1,0 +1,43 @@
+// Catalog definitions for the 100 songs added in song expansion 231 (song batch 229).
+// Five new scene lanes, 50 fresh acts, 100 songs. All lane names, aliases, acts, titles and pairs
+// were checked against the 23,086-song v543 catalog: 0 existing lane, act, title, pair or id hits.
+// The suggested Lebanese zajal and dabke song lane collides with the older Lebanese tarab and
+// dabke lane (expansion 218, code LBT), so it is swapped for a fresh Palestinian mawwal and
+// dabke song lane from the same region. The other four suggested lanes are fresh.
+// Candidate acts and titles already in the catalog were dropped and replaced from the same scenes
+// (4 acts and 6 titles).
+// Every song uses a real act name and a real released or traditional song title.
+// Every song is in standard tuning for standard guitar with open chord
+// shapes, a few seventh and barre shapes, and open-chord Easy versions.
+// Chords only. No sung text or word cues. Every chord is already in the
+// chord library. Every chart has 11 sections in song order.
+
+const SCENE_SONGS = [
+  { code: `MGV`, name: `Malagasy hira gasy and valiha song`, blurb: `Malagasy hira gasy and valiha songs, with bright valiha plucks, sodina flute lines, close village harmonies and proud dance rhythms.`,
+    actNotes: {
+    [`Rakoto Frah`]: `Malagasy sodina master and composer whose portrait appeared on the 1,000-franc banknote.`,
+    [`Ny Antsaly`]: `Antananarivo trio founded in 1959 and led by valiha player Sylvestre Randafison.`,
+    [`Sylvestre Randafison`]: `Valiha virtuoso and ethnomusicologist (1928-2003) who co-founded Ny Antsaly.`,
+    [`Doné Randrianantoanina`]: `Malagasy player known for the diatonic bamboo valiha.`,
+    [`Rakotozafy`]: `Celebrated Malagasy valiha player whose 1960s recordings were collected on Valiha Malaza.`,
+    [`Feo-Gasy`]: `Malagasy ba-gasy group founded by guitarist Erick Manana in 1995.`,
+    [`Nicolas Rakotovao`]: `Malagasy sodina player and jazz saxophonist known as a disciple of Rakoto Frah.`,
+    [`Daniel Tombo`]: `Marovany and valiha player from Toamasina who founded the Troupe Valiha in 1984.`,
+    [`Kilema`]: `Malagasy multi-instrumentalist and marovany player born Clément Randrianantoandro in 1960.`,
+    [`Trano Gasy`]: `Malagasy diaspora vocal group formed in Canada in 2023 to perform ba-gasy and kalon'ny fahiny.`
+    },
+    acts: [
+    [`Rakoto Frah`, [[`Tovovavy Jefijefy`, 97, 2, `G`], [`Lohataonan-Diavolana Ny Andro`, 77, 3, `D`]]],
+    [`Ny Antsaly`, [[`Rotsirotsy`, 102, 2, `C`], [`Fokafoka`, 82, 2, `Em`]]],
+    [`Sylvestre Randafison`, [[`Mazava Atsinanana`, 78, 2, `Am`], [`Ralina`, 87, 2, `G`]]],
+    [`Doné Randrianantoanina`, [[`Afindrafindrao`, 83, 3, `D`], [`Tanindrazana`, 92, 3, `C`]]],
+    [`Rakotozafy`, [[`Salama'nareo Tompoko O!`, 88, 2, `Em`], [`Botofetsy`, 97, 2, `Am`]]],
+    [`Feo-Gasy`, [[`Fanja`, 93, 2, `G`], [`Any Indray Andro`, 102, 3, `D`]]],
+    [`Nicolas Rakotovao`, [[`Tsara ny fombandrazana`, 98, 3, `C`], [`Tsenao zalahy izy`, 78, 2, `Em`]]],
+    [`Daniel Tombo`, [[`Teviala`, 103, 2, `Am`], [`Taraka`, 83, 2, `G`]]],
+    [`Kilema`, [[`Ka Malisa`, 79, 3, `D`], [`Jobo`, 88, 2, `C`]]],
+    [`Trano Gasy`, [[`Haody ry Analamanga`, 84, 2, `Em`], [`Tonga Vahiny`, 93, 2, `Am`]]]
+    ] },
+  { code: `PMD`, name: `Palestinian mawwal and dabke song`, blurb: `Palestinian mawwal and dabke songs, with long ornamented calls, urgent wedding rhythms, oud lines and rousing group choruses.`,
+    actNotes: {
+    [`El-Funoun Palestinian Popula
