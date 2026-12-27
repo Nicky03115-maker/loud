@@ -1,0 +1,32 @@
+ (!ctx && AudioCtor) {
+      try { ctx = new AudioCtor(); } catch { ctx = null; }
+    }
+    const audio = ctx;
+    if (!audio) {
+      startFallback(token);
+      return;
+    }
+    try {
+      await audio.resume();
+    } catch {
+      // Some browsers wait for the first tap. Scheduling still tries.
+    }
+    if (!playing || token !== runToken) return;
+    if (audio.state !== 'running') {
+      startFallback(token);
+      return;
+    }
+    nextTime = audio.currentTime + 0.05;
+    schedule();
+  }
+
+  function stopPlayback(message) {
+    runToken += 1;
+    playing = false;
+    clearTimers();
+    closeAudio();
+    clearActiveSlot();
+    slotIndex = 0;
+    paintControls();
+    if (pageEl) pageEl.dataset.stpPhase = 'idle';
+    if (statusEl) statusEl.textContent = message || 'Stopped. Tap Play to 

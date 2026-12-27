@@ -1,0 +1,48 @@
+px var(--accent-soft);
+  transform: translateY(-1px) scale(1.04);
+}
+
+.stp-arrow {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.stp-mute {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.stp-rest-mark {
+  display: block;
+  color: var(--dim, var(--muted));
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.stp-slot.is-active .stp-rest-mark {
+  color: var(--accent-ink, #111);
+}
+
+.stp-beats {
+  margin-top: 4px;
+}
+
+.stp-beat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
+  min-width: 0;
+  min-height: 26px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  fo

@@ -1,0 +1,31 @@
+* keep the arrows moving */ }
+      }
+      scheduleVisual(() => paintSlot(slot), when);
+      nextTime += 60 / bpm / 2;
+      slotIndex = (slot + 1) % SP_SLOTS;
+    }
+    schedulerId = window.setTimeout(schedule, 25);
+  }
+
+  function startFallback(token) {
+    let slot = 0;
+    const tick = () => {
+      if (!playing || token !== runToken) return;
+      paintSlot(slot);
+      slot = (slot + 1) % SP_SLOTS;
+      fallbackTimer = window.setTimeout(tick, 60000 / bpm / 2);
+    };
+    tick();
+  }
+
+  async function start() {
+    if (playing) return;
+    const token = ++runToken;
+    playing = true;
+    slotIndex = 0;
+    clearActiveSlot();
+    paintControls();
+    statusEl.textContent = 'Playing. Follow the arrows.';
+
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if

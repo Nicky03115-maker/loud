@@ -1,0 +1,43 @@
+ackground: var(--card);
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.stp-card.is-active .stp-card-num {
+  border-color: var(--orange, var(--accent));
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.stp-card-name {
+  min-width: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(20px, 6.2vw, 25px);
+  font-weight: 800;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.stp-card-desc {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.stp-grid {
+  min-width: 0;
+  margin-top: 2px;
+  padding: 8px 6px 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.stp-sl

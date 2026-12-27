@@ -1,0 +1,22 @@
+dex) {
+  return index % 2 === 1;
+}
+
+function strokeWord(stroke) {
+  if (stroke === 'down') return 'down';
+  if (stroke === 'up') return 'up';
+  if (stroke === 'mute') return 'muted down';
+  return 'rest';
+}
+
+function markMarkup(stroke) {
+  if (stroke === 'down') return '<span class="stp-arrow stp-arrow-down" aria-hidden="true">↓</span>';
+  if (stroke === 'up') return '<span class="stp-arrow stp-arrow-up" aria-hidden="true">↑</span>';
+  if (stroke === 'mute') return '<span class="stp-mute" aria-hidden="true">x</span>';
+  return '<span class="stp-rest-mark" aria-hidden="true">·</span>';
+}
+
+function gridAria(pattern) {
+  return `${pattern.name}. ${SP_SLOTS} eighth-note slots. ${pattern.slots.map((stroke, index) => {
+    const beat = spBeatForSlot(index);
+    const where = spIsOffBeat(ind
