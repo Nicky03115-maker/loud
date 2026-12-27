@@ -1,0 +1,7 @@
+---
+permalink: /css/tools-songs.css
+---
+{% capture base %}{% include_relative v555-tools-songs.css %}{% endcapture %}{% assign strip = '---
+permalink: /css/tools-songs.css
+---
+' %}{% assign old = base | remove_first: strip %}{% capture p556 %}{% include_relative _v556/toolssongs-001-001.txt %}{% include_relative _v556/toolssongs-001-002.txt %}{% include_relative _v556/toolssongs-001-003.txt %}{% include_relative _v556/toolssongs-001-004.txt %}{% endcapture %}{% assign q556 = p556 | split: '@@V556@@' %}{% assign toolssongs0o = q556[0] %}{% assign toolssongs0n = q556[1] %}{{ old | replace: toolssongs0o, toolssongs0n }}

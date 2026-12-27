@@ -1,0 +1,83 @@
+wBtn = row.querySelector('[data-chord-panel-hear-string-play]');
+    if (rowBtn) rowBtn.setAttribute('aria-pressed', 'true');
+  };
+  const blockedMessage = (kind) => (kind === 'all'
+    ? 'Tap Hear each string again to allow sound on this phone.'
+    : 'Tap Play again to allow sound on this phone.');
+
+  const startAll = (button) => {
+    const section = getSection(button);
+    if (!section || !root.contains(section)) return;
+    if (active && active.section === section && active.kind === 'all') {
+      const current = active;
+      const stopped = stopHearChord();
+      if (!stopped && active === current) {
+        active = null;
+        clearUi(current, 'Stopped.');
+      }
+      return;
+    }
+    const diagram = resolve ? resolve(section, button) : null;
+    if (active) {
+      const old = active;
+      active = null;
+      clearUi(old, '');
+    }
+    if (!diagram) {
+      stopHearChord();
+      setStatus(section, 'This shape has no strings to play.');
+      return;
+    }
+    const token = ++tokenSeq;
+    const state = { token, section, kind: 'all', string: null, row: null };
+    active = state;
+    paintActive(state);
+    setStatus(section, 'Playing each string from low E to high E. Tap Hear each string to stop.');
+    const played = playChordStrings(diagram, {
+      onString: (info) => {
+        if (!active || active.token !== token) return;
+        markString(section, info.string);
+        setStatus(section, `Playing ${HEAR_STRING_LABELS[info.string] || `string ${info.string}`}.`);
+      },
+      onDone: (info) => {
+        if (!active || active.token !== token) return;
+        const current = active;
+        active = null;
+        clearUi(current, info && info.reason === 'stopped' ? 'Stopped.' : '');
+      },
+      onBlocked: () => {
+        if (!active || active.token !== token) return;
+        const current = active;
+        active = null;
+        clearUi(current, '');
+        setStatus(section, blockedMessage('all'));
+      }
+    });
+    if (!played) {
+      if (active && active.token === token) {
+        const current = active;
+        active = null;
+        clearUi(current, '');
+      }
+      let message = blockedMessage('all');
+      if (!store.getSoundOn()) message = 'Sound is off. Turn it on in Me to hear chords.';
+      else if (!section.querySelector('[data-chord-panel-hear-string-playable="true"]')) message = 'This shape has no played strings.';
+      setStatus(section, message);
+    }
+  };
+
+  const startOne = (button, stringNo) => {
+    const section = getSection(button);
+    if (!section || !root.contains(section)) return;
+    const no = Number(stringNo);
+    if (!Number.isInteger(no)) return;
+    if (active && active.section === section && active.kind === 'one' && active.string === no) {
+      const current = active;
+      const stopped = stopHearChord();
+      if (!stopped && active === current) {
+        active = null;
+        clearUi(current, 'Stopped.');
+      }
+      return;
+    }
+    const diagram = resolve ? resolve(sec

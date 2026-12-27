@@ -1,0 +1,92 @@
+ion) activeStringSession = null;
+  clearSessionTimers(session);
+  stopNodesNow(session);
+  const info = {
+    reason,
+    kind: session.kind,
+    string: session.currentString,
+    played: session.played,
+    total: session.notes.length
+  };
+  try {
+    if (reason === 'blocked') {
+      if (typeof session.onBlocked === 'function') session.onBlocked(info);
+      else if (typeof session.onDone === 'function') session.onDone(info);
+    } else if (typeof session.onDone === 'function') {
+      session.onDone(info);
+    }
+  } catch { /* UI cleanup must not break the page */ }
+  return true;
+}
+
+function failStringSession(session) {
+  if (!session || session.released) return;
+  stopStringSession(session, 'blocked');
+}
+
+function startStringSession(diagram, notes, options = {}, kind = 'string') {
+  const audio = primeAudio();
+  if (!audio
+    || typeof audio.createOscillator !== 'function'
+    || typeof audio.createGain !== 'function'
+    || typeof audio.destination === 'undefined') return false;
+  let master = null;
+  let filter = null;
+  let session = null;
+  try {
+    const created = createHearMaster(audio);
+    master = created.master;
+    filter = created.filter;
+    const now = typeof audio.currentTime === 'number' ? audio.currentTime : 0;
+    const rawHold = Number(options.holdSeconds);
+    const defaultHold = kind === 'strings' ? HEAR_STRING_NOTE_SECONDS : HEAR_NOTE_SECONDS;
+    const noteSeconds = Number.isFinite(rawHold) && rawHold > 0
+      ? Math.min(12, Math.max(0.2, rawHold))
+      : defaultHold;
+    let stepMs = 0;
+    if (kind === 'strings') {
+      const rawStep = Number(options.stepSeconds);
+      const wanted = Number.isFinite(rawStep) && rawStep > 0 ? rawStep * 1000 : HEAR_STRING_STEP_MS;
+      stepMs = Math.max(noteSeconds * 1000 + HEAR_STRING_GAP_MS, Math.min(8000, wanted));
+    }
+    session = {
+      audio,
+      master,
+      filter,
+      kind,
+      notes: notes.slice(),
+      noteSeconds,
+      stepMs,
+      capo: diagramCapoFret(diagram),
+      index: 0,
+      played: 0,
+      currentString: null,
+      nodes: [],
+      nextTimer: 0,
+      endTimer: 0,
+      blockedTimer: 0,
+      lastEnd: now,
+      released: false,
+      onString: typeof options.onString === 'function' ? options.onString : null,
+      onDone: typeof options.onDone === 'function' ? options.onDone : null,
+      onBlocked: typeof options.onBlocked === 'function' ? options.onBlocked : null
+    };
+    if (audio.state === 'suspended' && typeof audio.resume === 'function') {
+      try {
+        const resumed = audio.resume();
+        if (resumed && typeof resumed.catch === 'function') {
+          resumed.catch(() => { failStringSession(session); });
+        }
+      } catch {
+        disconnectNode(filter);
+        disconnectNode(master);
+        return false;
+      }
+    } else if (audio.state === 'suspended') {
+      disconnectNode(filter);
+      disconnectNode(master);
+      return false;
+    }
+    activeStringSession = session;
+    playStringStep(session);
+    if
