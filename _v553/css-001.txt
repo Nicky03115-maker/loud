@@ -1,0 +1,32 @@
+/* Hold it right: feature 252. Short lesson page with six cards and three checks. */
+
+.hir-page {
+  --hir-card-size: 15px;
+  --hir-heading-size: clamp(23px, 6.6vw, 29px);
+  --hir-question-size: 22px;
+  --hir-option-size: 14.5px;
+  --hir-result-size: 14px;
+  --hir-caption-size: 12.5px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.hir-page[data-chart-text='large'] {
+  --hir-card-size: 19.5px;
+  --hir-heading-size: clamp(29px, 8.4vw, 36px);
+  --hir-question-size: 27px;
+  --hir-option-size: 18px;
+  --hir-result-size: 17.5px;
+  --hir-caption-size: 15px;
+}
+
+.hir-page[data-chart-text='xlarge'] {
+  --hir-card-size: 24px;
+  --hir-heading-size: clamp(35px, 10vw, 43px);
+  --hir-question-size: 32px;
+  --hir-option-size: 21px;
+  --hir-result-size: 21px;
+  --hir-caption-size: 18px;
+}
+
+.hir-page [hidde

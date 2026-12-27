@@ -1,0 +1,4 @@
+---
+permalink: /js/views/hold-it-right.js
+---
+{% include_relative _v553/view-001.txt %}{% include_relative _v553/view-002.txt %}{% include_relative _v553/view-003.txt %}{% include_relative _v553/view-004.txt %}{% include_relative _v553/view-005.txt %}{% include_relative _v553/view-006.txt %}{% include_relative _v553/view-007.txt %}{% include_relative _v553/view-008.txt %}{% include_relative _v553/view-009.txt %}{% include_relative _v553/view-010.txt %}{% include_relative _v553/view-011.txt %}{% include_relative _v553/view-012.txt %}{% include_relative _v553/view-013.txt %}{% include_relative _v553/view-014.txt %}{% include_relative _v553/view-015.txt %}

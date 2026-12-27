@@ -1,0 +1,21 @@
+      event.respondWith(Response.redirect(new URL('#/read-the-tab', self.registration.scope).href, 302));
+      return;
+    }
+@@V551@@      event.respondWith(Response.redirect(new URL('#/read-the-tab', self.registration.scope).href, 302));
+      return;
+    }
+    if (/\/tools\/hold-it-right$/.test(aliasPath)) {
+      event.respondWith(Response.redirect(new URL('#/tools/hold-it-right', self.registration.scope).href, 302));
+      return;
+    }
+    if (/\/hold-it-right$/.test(aliasPath)) {
+      event.respondWith(Response.redirect(new URL('#/hold-it-right', self.registration.scope).href, 302));
+      return;
+    }
+@@V551@@ad-the-tab.js',
+@@V551@@ad-the-tab.js',
+  './js/views/hold-it-right.js',
+@@V551@@d-the-tab.css',
+@@V551@@d-the-tab.css',
+  './css/hold-it-right.css',
+@@V551@@const CACHE_VER

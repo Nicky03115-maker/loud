@@ -1,0 +1,26 @@
+.matches('[data-hir-try]')) {
+      answers[checkIndex] = null;
+      paintAnswer(checkIndex);
+      return;
+    }
+    const choice = target.dataset.hirOption;
+    const option = CHECK_QUESTIONS[checkIndex].options.find((item) => item.id === choice);
+    if (!option) return;
+    answers[checkIndex] = { choice: option.id, correct: Boolean(option.correct) };
+    paintAnswer(checkIndex);
+  }
+
+  function onHandedChange() {
+    root.innerHTML = markup();
+    paintAnswers();
+  }
+
+  root.innerHTML = markup();
+  root.addEventListener('click', onClick);
+  window.addEventListener('loud:left-handed', onHandedChange);
+
+  return () => {
+    root.removeEventListener('click', onClick);
+    window.removeEventListener('loud:left-handed', onHandedChange);
+  };
+}

@@ -1,0 +1,19 @@
+.</p>
+        </article>
+
+        <article class="sheet hir-card" data-hir-card="5">
+          <div class="hir-card-head">
+            <span class="hir-card-n" aria-hidden="true">5</span>
+            <h2>Your thumb</h2>
+          </div>
+          <p class="hir-copy">Rest your thumb on the back of the neck, about halfway up. Keep it relaxed. Do not wrap it over the top unless a chord needs it.</p>
+          <div class="hir-picture">
+            ${thumbArt(leftHanded)}
+            <p class="hir-caption">Rest the thumb on the back of the neck, about halfway up, and keep it relaxed.</p>
+          </div>
+        </article>
+
+        <article class="sheet hir-card" data-hir-card="6">
+          <div class="hir-card-head">
+            <span class="hir-card-n" aria-hidden="true">6</span>
+           
