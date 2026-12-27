@@ -1,0 +1,6 @@
+  return `<article class="fc-result" data-fc-result data-result-kind="${kind}" data-chord-id="${esc(chord.id)}" data-chord-name="${esc(chord.name)}" data-shape-index="${entry.shapeIndex}" data-result-label="${esc(label)}">
+@@V545@@  const alias = chord.alias || '';
+  return `<article class="fc-result" data-fc-result data-result-kind="${kind}" data-chord-id="${esc(chord.id)}" data-chord-name="${esc(chord.name)}" data-chord-alias="${esc(alias)}" data-shape-index="${entry.shapeIndex}" data-result-label="${esc(label)}">
+@@V545@@        ${name}
+@@V545@@        ${name}
+        ${alias ? `<span class="fc-result-alias" data-fc-result-alias>also called ${esc(alias)}</span>` : ''}

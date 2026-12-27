@@ -27,3 +27,11 @@ exclude:
   - index.html
   - js/extras.js
   - css/chord-text.css
+  - css/find-chord.css
+  - css/tools-songs.css
+  - js/chord-library.js
+  - js/chord-panel.js
+  - js/song-finder.js
+  - js/views/find-chord.js
+  - js/views/song-finder.js
+  - js/views/tools.js

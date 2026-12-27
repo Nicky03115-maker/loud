@@ -1,0 +1,21 @@
+  { id: 'Eb', label: 'Eb' },
+@@V545@@  { id: 'Eb', label: 'D#/Eb' },
+@@V545@@  { id: 'Ab', label: 'Ab' },
+@@V545@@  { id: 'Ab', label: 'G#/Ab' },
+@@V545@@  { id: 'Bb', label: 'Bb' },
+@@V545@@  { id: 'Bb', label: 'A#/Bb' },
+@@V545@@  if (words.some((word) => word === token || word.startsWith(token))) return true;
+@@V545@@  if (words.some((word) => word === token || word.startsWith(token))) return true;
+  const alias = String(chord.alias || '').toLowerCase();
+  if (alias && (alias === token || alias.startsWith(token) || (token.length >= 2 && alias.includes(token)))) return true;
+@@V545@@  if (name === joined) return 0;
+  if (name.startsWith(joined)) return 1;
+@@V545@@  const alias = String(chord.alias || '').toLowerCase();
+  if (name === joined || (alias && alias === joined)) return 0;
+  if (name.startsWith(joined) || (alias && alias.startsWith(joined))) return 1;
+@@V545@@  return `<button type="button" class="v487-chord-row" data-chord-card="${esc(chord.id)}" data-chord-row data-chord-id="${esc(chord.id)}" data-chord-name="${esc(chord.name)}" data-chord-full="${esc(chord.full)}" data-chord-type="${esc(chord.type)}" data-chord-root="${esc(chord.root)}" data-chord-shapes="${shapeCount}" aria-label="Open ${esc(chord.name)} shapes. ${esc(chord.full)}. ${esc(shapeLabel)}.">
+@@V545@@  const alias = chord.alias || '';
+  return `<button type="button" class="v487-chord-row" data-chord-card="${esc(chord.id)}" data-chord-row data-chord-id="${esc(chord.id)}" data-chord-name="${esc(chord.name)}" data-chord-alias="${esc(alias)}" data-chord-full="${esc(chord.full)}" data-chord-type="${esc(chord.type)}" data-chord-root="${esc(chord.root)}" data-chord-shapes="${shapeCount}" aria-label="Open ${esc(chord.name)} shapes. ${esc(chord.full)}. ${esc(shapeLabel)}.">
+@@V545@@      <span class="v487-chord-name">${esc(chord.name)}</span>
+@@V545@@      <span class="v487-chord-name">${esc(chord.name)}</span>
+      ${alias ? `<span class="v487-chord-alias" data-chord-alias-text>also called ${esc(alias)}</span>` : ''}
