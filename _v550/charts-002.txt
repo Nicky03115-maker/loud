@@ -1,0 +1,4 @@
+ benju records often use benju, rubab, sorud, dhol, voice and hand claps; these guitar charts outline the chord movement.",
+  "SLN_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Sri Lankan nadagam and Sinhala light song records often use voice, violin, flute, esraj, harmonium, tabla and light percussion; these guitar charts outline the chord movement.",
+  "MDS_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Maldivian bodu beru and langiri records often use voice, bodu beru drums, hand percussion, guitar and bass; these guitar charts outline the chord movement.",
+  "KIR_OPEN": "Standard tuning, no capo, for s

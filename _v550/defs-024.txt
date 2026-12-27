@@ -1,0 +1,9 @@
+-weerawardena-nadagam-geeya-heta-nadagame-man`, `Nadagam Geeya (Heta Nadagame Man)`, `Ridma Weerawardena`, 89, 2, `Em`],
+  [`ridma-weerawardena-soya-awa`, `Soya Awa`, `Ridma Weerawardena`, 67, 2, `Am`],
+  [`victor-rathnayake-aadara-poojasane`, `Aadara Poojasane`, `Victor Rathnayake`, 94, 3, `G`],
+  [`victor-rathnayake-aadarayai-obai-tharam`, `Aadarayai Obai Tharam`, `Victor Rathnayake`, 72, 2, `D`],
+  [`gunadasa-kapuge-seethala-sandha-eliye`, `Seethala Sandha Eliye`, `Gunadasa Kapuge`, 68, 2, `C`],
+  [`gunadasa-kapuge-sudu-nanda-ai`, `Sudu Nanda Ai`, `Gunadasa Kapuge`, 77, 2, `Em`],
+  [`h-r-jothipala-hanga-gal-lene`, `Hanga Gal Lene`, `H. R. Jothipala`, 73, 2, `Am`],
+  [`h-r-jothipala-kothanaka-hitiyath-oba-melowe`, `Kothanaka Hitiyath Oba Melowe`, `H. R. Jothipala`, 82, 3, `G`],
+  [`milto

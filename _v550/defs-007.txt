@@ -1,0 +1,12 @@
+song.`,
+    [`Arif Baloch`]: `Prolific Balochi folk singer with a large catalog of albums and Balochi love songs.`
+    },
+    acts: [
+    [`Ustad Noor Bakhsh`, [[`Kalam Lolo`, 106, 3, `D`], [`Bundar Nari`, 74, 2, `C`]]],
+    [`Rostam Mirlashari`, [[`Laila O Laila`, 111, 2, `Em`], [`O Pari`, 79, 3, `Am`]]],
+    [`Abdulrahman Surizehi`, [[`Dhihi Zeymor`, 75, 3, `G`], [`Jee Makoran`, 84, 2, `D`]]],
+    [`Akbar Rahi`, [[`Bia Mani Bale Kapodar`, 80, 2, `C`], [`Tai Paade Pazeeba`, 89, 3, `Em`]]],
+    [`Pervez Baloch`, [[`Tai Cham`, 85, 3, `Am`], [`Ta Beya Maee Dilruba`, 94, 2, `G`]]],
+    [`Rahmin Baloch`, [[`Shap Zemistan`, 90, 2, `D`], [`Tai Shohaza`, 99, 3, `C`]]],
+    [`Asghar Dad`, [[`Ah Huda Parwardigar`, 95, 3, `Em`], [`Bali Mani Chama Chiragh`, 104, 2, `Am`]]],
+    [`Khair Jan Baqri`, [[

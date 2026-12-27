@@ -1,0 +1,10 @@
+tracks on streaming catalogs.`,
+    [`Kiribati Tribe`]: `Kiribati ensemble on the Spirit of Micronesia collection with traditional dance and chant recordings.`,
+    [`The President of Pop`]: `I-Kiribati pop act listed among the most streamed songs from Kiribati.`,
+    [`Jr. Bobby T`]: `I-Kiribati singer and collaborator on Tarawa pop and island dance tracks.`,
+    [`Te Ie ni Kiribati Dance Group`]: `Kiribati dance group whose Mwaie n Kiribati program presents te buki and other dance forms.`,
+    [`Taburimai`]: `Kiribati group known for te kaimatoa and other traditional dance-song forms.`,
+    [`Kiribati National Group`]: `Kiribati national ensemble presenting traditional anene and standing ruoia songs.`
+    },
+    acts: [
+    [`Tymo95`, [[`Nakomai`, 85, 2, `Am`], [`Local You Are`, 94, 2, `

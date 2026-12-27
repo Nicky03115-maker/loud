@@ -1,0 +1,8 @@
+inger known for nadagam-derived melodies and philosophical songs.`,
+    [`Ridma Weerawardena`]: `Sinhala singer who brought nadagam-flavoured songwriting back to modern audiences.`,
+    [`Victor Rathnayake`]: `Sinhala light song singer and composer with a long catalog of gentle popular songs.`,
+    [`Gunadasa Kapuge`]: `Sinhala singer whose 1980s cassettes carried light song and folk melodies across the island.`,
+    [`H. R. Jothipala`]: `Beloved Sri Lankan playback and light song singer with thousands of recorded songs.`,
+    [`Milton Mallawarachchi`]: `Sri Lankan playback and light song vocalist of the 1970s and 1980s.`,
+    [`Clarence Wijewardena`]: `Sinhala songwriter and singer who brought guitar-led light song and nadagam color to the airwaves.`,
+    [`Nelu Adhikari`]: `Sinhala light

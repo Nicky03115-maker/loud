@@ -1,0 +1,9 @@
+],
+    [`Milton Mallawarachchi`, [[`Aadare Saenghawi Giyado`, 78, 2, `D`], [`Aawa Adaren`, 87, 2, `C`]]],
+    [`Clarence Wijewardena`, [[`Aadara Landun`, 83, 2, `Em`], [`Aaradhanaa Maa Laebu`, 92, 2, `Am`]]],
+    [`Nelu Adhikari`, [[`Andurata Lowa`, 88, 3, `G`], [`Ahinsakama Hadawathe`, 66, 3, `D`]]]
+    ] },
+  { code: `MDS`, name: `Maldives bodu beru and langiri`, blurb: `Maldivian bodu beru and langiri songs, with big drum arcs, steady island hand percussion, bright call-and-response vocals and dance-ready langiri rhythms.`,
+    actNotes: {
+    [`Harubee`]: `Malé bodu beru group that won the MNBC Bodu Beru Challenge in 2010 and 2011 and records popular island songs.`,
+    [`Habeys Boduberu`]: `Maldivian bodu beru band founded in 2011 with a long run of albums and original Dhivehi songs.
