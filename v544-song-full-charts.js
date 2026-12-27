@@ -1,6 +1,7 @@
 ---
 permalink: /js/song-full-charts.js
 ---
+import { EXPANSION231_CHARTS } from './song-expansion231-charts.js';
 import { EXPANSION230_CHARTS } from './song-expansion230-charts.js';
 import { EXPANSION229_CHARTS } from './song-expansion229-charts.js';
 import { EXPANSION228_CHARTS } from './song-expansion228-charts.js';

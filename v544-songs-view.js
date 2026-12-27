@@ -1,6 +1,7 @@
 ---
 permalink: /js/views/songs.js
 ---
+import { EXPANSION231_DEFS } from '../song-expansion231-defs.js';
 import { EXPANSION230_DEFS } from '../song-expansion230-defs.js';
 import { EXPANSION229_DEFS } from '../song-expansion229-defs.js';
 import { EXPANSION228_DEFS } from '../song-expansion228-defs.js';
