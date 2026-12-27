@@ -1,0 +1,17 @@
+"Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Chinese xiqu records often use jinghu, erhu, pipa, sheng, dizi, gongs, drums and operatic voice; these guitar charts outline the chord movement."
+};
+
+const REP80 = { intro: 1, verse: 3, pre: 2, chorus: 3, bridge: 2, solo: 2, final: 3, outro: 1 };
+const REP88 = { intro: 2, verse: 3, pre: 2, chorus: 3, bridge: 2, solo: 2, final: 3, outro: 2 };
+
+const REPS = { REP80, REP88 };
+
+const barsOf = (text) => String(text).trim().split(/\s+/).filter((token) => token && token !== '|').map((token) => [token]);
+
+const sec = (name, bars, repeat = 1) => ({
+  name,
+  bars: barsOf(bars),
+  ...(repeat > 1 ? { repeat } : {})
+});
+
+const makeChart = ({ bpm, note, pattern, rep }) =>

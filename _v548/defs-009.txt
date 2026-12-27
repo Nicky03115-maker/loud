@@ -1,0 +1,7 @@
+r-poet and allsherjargoði who intoned Eddic poems in rímur style on the 1982 album Eddukvæði.`,
+    [`Kvæðamannafélagið Iðunn`]: `Reykjavík rímur society founded in 1929 with a long history of archive recordings.`,
+    [`Kvæðamannafélag Hafnarfjarðar`]: `Hafnarfjörður rímur society heard on the 1981 live album Geymd.`,
+    [`Kvæðamannafélagið Í Fjallabyggð`]: `Rímur society from Ólafsfjörður and Siglufjörður with the 2017 album Ríma.`,
+    [`Bára Grímsdóttir & Chris Foster`]: `Northern Icelandic traditional singer and her English partner, performing rímur and kvæði as Funi.`,
+    [`Þórður Guðbjartsson`]: `Westfjords kvæðamaður recorded in the 1960s and 1970s for the Icelandic rímur archive.`,
+    [`Gísli Gíslason`]: `Barðaströnd farmer and p

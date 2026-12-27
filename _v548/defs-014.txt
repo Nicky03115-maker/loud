@@ -1,0 +1,10 @@
+ites del Infiernu`, 94, 2, `C`]]],
+    [`Vicente Díaz`, [[`Campanines de mi aldea`, 90, 2, `Em`], [`Voy pa Llanes`, 99, 3, `Am`]]],
+    [`Mari Luz Cristóbal Caunedo`, [[`Onde la ñublina posa`, 95, 3, `G`], [`La Soberana`, 104, 2, `D`]]],
+    [`Anabel Santiago`, [[`Cantar del home solu`, 100, 2, `C`], [`El galán d'esta villa`, 109, 3, `Em`]]],
+    [`Banda Gaites Camín de Fierro`, [[`Flacos y Ensin Peinar`, 105, 3, `Am`], [`Fierro Duro`, 114, 2, `G`]]],
+    [`Felpeyu`, [[`Los Fayeos de Mayo`, 110, 2, `D`], [`Canteros`, 119, 3, `C`]]]
+    ] },
+  { code: `CXQ`, name: `Chinese xiqu (Peking and Kunqu) aria song`, blurb: `Chinese xiqu arias from Peking and Kunqu opera, with soaring melodic lines, paiban-led pulse, gong and drum punctuation and dramatic stage stories.`,
+    actNotes: {
+    [`
