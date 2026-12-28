@@ -1,0 +1,31 @@
+ = typeof raw === 'string' ? raw.trim() : (raw && raw.name ? String(raw.name).trim() : '');
+    if (!name) return;
+    const base = name.split('/')[0].trim();
+    if (base) bases.add(base.toUpperCase());
+    const clean = looseChordName(name);
+    if (!clean || seen.has(clean)) return;
+    seen.add(clean);
+    loose.push(clean);
+  };
+  if (song && Array.isArray(song.sections) && song.sections.length) {
+    song.sections.forEach((section) => {
+      (section.bars || []).forEach((bar) => {
+        (bar || []).forEach(add);
+      });
+    });
+  } else if (song && Array.isArray(song.progression) && song.progression.length) {
+    song.progression.forEach((bar) => (bar || []).forEach(add));
+  } else if (song && Array.isArray(song.chords)) {
+    song.chords.forEach((chord) => add(chord));
+  }
+  return { loose, bases };
+}
+
+export function chartChordNames(song) {
+  return chartChordDetails(song).loose;
+}
+
+// Exact chord library name for the "I know these chords" filter.
+// Chart spellings and slash chords fall back to their library base chord,
+// and enharmonic aliases map to the library spelling (Db5 -> C#5, G#m -> Abm).
+// Unknown names return an empty string so they never create a false m

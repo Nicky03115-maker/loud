@@ -1,0 +1,30 @@
+ray.isArray(entries) ? entries : readKnownChordList();
+  const ref = chordOrRef && typeof chordOrRef === 'object' ? chordOrRef : null;
+  const rawRef = ref ? (ref.id || ref.name || '') : chordOrRef;
+  const targetId = chordIdForKnown(rawRef);
+  const targetName = targetId ? CHORD_BY_ID.get(targetId).name : chordNameForKnown(rawRef);
+  if (!targetName) return false;
+  return list.some((raw) => {
+    const id = chordIdForKnown(raw);
+    if (id) return targetId ? id === targetId : CHORD_BY_ID.get(id).name === targetName;
+    return chordNameForKnown(raw) === targetName;
+  });
+}
+
+const ROOT_CANON = {
+  C: 'C', 'C#': 'C#', Db: 'C#',
+  D: 'D', 'D#': 'Eb', Eb: 'Eb',
+  E: 'E', F: 'F', 'F#': 'F#', Gb: 'F#',
+  G: 'G', 'G#': 'Ab', Ab: 'Ab',
+  A: 'A', 'A#': 'Bb', Bb: 'Bb', B: 'B'
+};
+
+// Loose name: slash bass ignored (D/F# -> D), extensions ignored (Cadd9 -> C),
+// minor quality kept (Em7 -> Em), N.C. ignored.
+export function looseChordName(name) {
+  const raw = chordNameForKnown(name);
+  if (!raw || /^(n\.?c\.?|no ?chord)$/i.test(raw)) return '';
+  const base = raw.split('/')[0].trim();
+  const match = base.match(/^([A-G][#b]?)(.*)$/);
+  if (!match) return base;
+  const root = ROOT_CANON[matc
