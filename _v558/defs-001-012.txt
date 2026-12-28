@@ -1,0 +1,14 @@
+uda"]: "Contemporary nadan pattu singer with many popular Malayalam folk releases.",
+    ["Kalabhavan Mani"]: "Actor and singer whose Nadan Pattukal albums made him a household folk voice in Kerala.",
+    ["Kallara Gopan"]: "Veteran Kerala folk and ballad singer with many state awards and film and album credits."
+    },
+    acts: [
+    ["Peruvanam Kuttan Marar", [["Paandi Melam", 80, 2, "Am"], ["Pachari Melam", 85, 3, "G"]]],
+    ["Peruvanam Satheesan Marar", [["Panchari Mellam", 87, 3, "G"], ["Kuzhal Pattu", 92, 2, "D"]]],
+    ["Mattannur Sankarankutty Marar", [["Thayambaka", 94, 3, "D"], ["Le Thayambaka", 99, 2, "C"]]],
+    ["Annamanada Parameswara Marar", [["Panchavadyam Part 1", 101, 2, "C"], ["Panchavadyam Part 2", 106, 3, "Em"]]],
+    ["Trippekulam Achutha Marar", [["Chempata Melam", 108, 2, "Em"], ["Pandi Melam", 113, 3, "Am"]]],
+    ["C. J. Kuttappan & troupe Thayillam", [["Onappaattu", 115, 3, "Am"], ["Krishippaattu", 120, 2, "G"]]],
+    ["Pranavam Sasi", [["Chandanappottinte", 122, 2, "G"], ["Kaithola", 78, 3, "D"]]],
+    ["Pradeep Irinjalakuda", [["Padukangal", 80, 3, "D"], ["Kettille Kettille", 85, 2, "C"]]],
+    ["Kalabhavan Mani", [["Chaalakkudi Chandakku", 87, 3, "C"

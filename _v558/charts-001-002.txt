@@ -1,0 +1,20 @@
+sy versions. Amazigh ahwash and rwais records often use voice, bendir, tbel, ribab, lotar and hand claps; these guitar charts outline the chord movement.",
+  "SOF_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Shetland and Orkney fiddle records often use voice, fiddle, guitar, accordion, piano and bass; these guitar charts outline the chord movement.",
+  "KCP_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Keralan chenda and nadan pattu records often use voice, chenda, thimila, edakka, elathalam, kombu and kuzhal; these guitar charts outline the chord movement."
+};
+
+const barsOf = (text) => String(text).trim().split(/\s+/).filter((token) => token && token !== '|').map((token) => [token]);
+
+const sec = (name, bars, repeat = 1) => ({
+  name,
+  bars: barsOf(bars),
+  ...(repeat > 1 ? { repeat } : {})
+});
+
+const makeChart = ({ bpm, note, pattern }) => {
+  const p = pattern;
+  const sections = [
+    sec('Intro', p.i, 1),
+    sec('Verse 1', p.v, 2),
+    sec('Pre-Chorus 1', p.p, 1),
+    sec('Chorus 1', p.c, 
