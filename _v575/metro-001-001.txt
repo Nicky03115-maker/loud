@@ -1,0 +1,150 @@
+((button) => button.removeEventListener('click', onSignature));
+@@V575@@((button) => button.removeEventListener('click', onSignature));
+      el.bpbButtons.forEach((button) => button.removeEventListener('click', onBeatsPerBarClick));
+@@V575@@ach((button) => button.addEventListener('click', onSignature));
+@@V575@@ach((button) => button.addEventListener('click', onSignature));
+  el.bpbButtons.forEach((button) => button.addEventListener('click', onBeatsPerBarClick));
+@@V575@@metroSig);
+  }
+
+@@V575@@metroSig);
+  }
+
+  function onBeatsPerBarClick(event) {
+    setBeatsPerBar(event.currentTarget.dataset.metroBpb);
+  }
+
+@@V575@@setSignature(SIGNATURE_BY_BEATS[cleanBeats(value, signature)]@@V575@@const next = cleanBeats(value, signature);
+    if (next === beats) {
+      paintSignature();
+      paintOptions();
+      return;
+    }
+    beats = next;
+    signature = SIGNATURE_BY_BEATS[beats];
+    paintDots();
+    paintSignature();
+    paintOptions();
+    clearActiveBeat();
+    if (playing) {
+      stop();
+      start();
+    } else {
+      beat = 0;
+    }
+    onBeatsPerBarChange(beats@@V575@@t', accentFirstBeat);
+    paintSignature();
+    paintOptions();
+@@V575@@t', accentFirstBeat);
+    paintSignature();
+    paintOptions();
+    paintIndicator(activeBeatIndex);
+@@V575@@('is-accent', accentFirstBeat);
+@@V575@@('is-accent', accentFirstBeat);
+    if (el.barPips[0]) el.barPips[0].classList.toggle('is-accent', accentFirstBeat);
+@@V575@@puts));
+@@V575@@puts));
+    if (changed) resetBarForBpmChange();
+@@V575@@ons = {}) {
+    bpm = clampBpm(value);
+@@V575@@ons = {}) {
+    const next = clampBpm(value);
+    const changed = next !== bpm;
+    bpm = next;
+@@V575@@click';
+@@V575@@click';
+    paintIndicator(activeBeatIndex);
+  }
+
+  function resetBarForBpmChange() {
+    beat = 0;
+    clearActiveBeat();
+    if (!playing || !ctx) return;
+    window.clearTimeout(schedulerId);
+    schedulerId = 0;
+    visualTimers.forEach((id) => window.clearTimeout(id));
+    visualTimers.clear();
+    silenceActiveClicks();
+    nextNoteTime = ctx.currentTime + 0.06;
+    schedule();
+@@V575@@    root.dataset.beat = index >= 0 ? String(index + 1) : '0';
+@@V575@@    root.dataset.beat = index >= 0 ? String(index + 1) : '0';
+    paintIndicator(index);
+@@V575@@ndex) {
+@@V575@@ndex) {
+    activeBeatIndex = index;
+@@V575@@accentFirstBeat ? 'On' : 'Off';
+@@V575@@accentFirstBeat ? 'On' : 'Off';
+    el.bpbButtons.forEach((button) => {
+      const selected = Number(button.dataset.metroBpb) === beats;
+      button.classList.toggle('is-active', selected);
+      button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    });
+@@V575@@ = Array.from(el.dotsWrap.querySelectorAll('[data-beat-dot]'));
+@@V575@@ = Array.from(el.dotsWrap.querySelectorAll('[data-beat-dot]'));
+    paintIndicator(activeBeatIndex);
+  }
+
+  function paintIndicator(index) {
+    const active = index >= 0 ? index + 1 : 0;
+    if (el.barIndicator) {
+      el.barIndicator.dataset.beats = String(beats);
+      el.barIndicator.dataset.activeBeat = String(active);
+      el.barIndicator.dataset.playing = playing ? 'true' : 'false';
+      el.barIndicator.dataset.handed = leftHanded ? 'left' : 'right';
+      el.barIndicator.dataset.accent = accentFirstBeat ? 'on' : 'off';
+    }
+    el.barPips.forEach((pip, i) => {
+      pip.classList.toggle('is-active', i === index);
+    });
+    if (el.barText) {
+      if (playing) el.barText.textContent = index >= 0 ? `Beat ${index + 1} of ${beats}` : `Ready · ${beats} beats per bar`;
+      else el.barText.textContent = `Stopped · ${beats} beats per bar`;
+    }
+@@V575@@el.dots = Array.from(root.querySelectorAll('[data-beat-dot]'));
+@@V575@@el.dots = Array.from(root.querySelectorAll('[data-beat-dot]'));
+      paintIndicator(activeBeatIndex);
+@@V575@@ots() {
+@@V575@@ots() {
+    if (el.barIndicator) {
+      el.barIndicator.dataset.beats = String(beats);
+      el.barIndicator.dataset.accent = accentFirstBeat ? 'on' : 'off';
+      el.barIndicator.dataset.handed = leftHanded ? 'left' : 'right';
+    }
+    if (el.barPipsWrap) {
+      el.barPipsWrap.innerHTML = Array.from({ length: beats }, (_, index) => (
+        `<span class="metro-bar-pip${accentFirstBeat && index === 0 ? ' is-accent' : ''}" data-metro-bar-pip data-beat-index="${index}"></span>`
+      )).join('');
+      el.barPips = Array.from(el.barPipsWrap.querySelectorAll('[data-metro-bar-pip]'));
+    }
+@@V575@@gBeats.dataset.handed = handed;
+@@V575@@gBeats.dataset.handed = handed;
+    if (el.barIndicator) el.barIndicator.dataset.handed = handed;
+@@V575@@ig]')),
+@@V575@@ig]')),
+    bpbButtons: Array.from(root.querySelectorAll('[data-metro-bpb]')),
+    barIndicator: root.querySelector('[data-metro-bar-indicator]'),
+    barPipsWrap: root.querySelector('[data-metro-bar-pips]'),
+    barPips: Array.from(root.querySelectorAll('[data-metro-bar-pip]')),
+    barText: root.querySelector('[data-metro-bar-text]'),
+@@V575@@et countInDone = false;
+  let playing = false;
+  let ctx = null;
+  let schedulerId = 0;
+  let nextNoteTime = 0;
+  let beat = 0;
+@@V575@@et countInDone = false;
+  let playing = false;
+  let ctx = null;
+  let schedulerId = 0;
+  let nextNoteTime = 0;
+  let beat = 0;
+  let activeBeatIndex = -1;
+@@V575@@nSignatureChange || (() => {});
+@@V575@@nSignatureChange || (() => {});
+  const onBeatsPerBarChange = options.onBeatsPerBarChange || (() => {});
+@@V575@@6)@@V575@@6 || number === 8)@@V575@@ };
+const SIGNATURE_BY_BEATS = { 4: '4/4', 3: '3/4', 2: '2/4', 6: '6@@V575@@, '8/8': 8 };
+const SIGNATURE_BY_BEATS = { 4: '4/4', 3: '3/4', 2: '2/4', 6: '6/8', 8: '8@@V575@@];
+export const METRONOME_BEATS = [4, 3, 2, 6@@V575@@, '8/8'];
+export const METRONOME_BEATS = [4, 3, 2, 6, 8@@V575@@ or 6@@V575@@, 6/8 or 8

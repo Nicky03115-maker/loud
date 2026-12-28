@@ -1,0 +1,135 @@
+    padding: 8px 9px;
+    font-size: 12.5px;
+  }
+}
+@@V575@@    padding: 8px 9px;
+    font-size: 12.5px;
+  }
+}
+
+/* v575 beats per bar and bar cycle indicator on the metronome page. */
+.tool-panel .metro-card .metro-bpb-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+.tool-panel .metro-card .metro-bpb-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tool-panel .metro-card .metro-bpb-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card-2);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tool-panel .metro-card .metro-bpb-btn.is-active {
+  background: var(--orange);
+  border-color: transparent;
+  color: var(--accent-ink, #1b0a02);
+}
+
+.tool-panel .metro-card .metro-bpb-btn:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+.tool-panel .metro-card .metro-bar-indicator {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card-2);
+}
+
+.tool-panel .metro-card .metro-bar-pips {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 5px;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.tool-panel .metro-card .metro-bar-indicator[data-handed="left"] .metro-bar-pips {
+  flex-direction: row-reverse;
+}
+
+.tool-panel .metro-card .metro-bar-pip {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 10px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--card);
+}
+
+.tool-panel .metro-card .metro-bar-pip.is-accent {
+  border-color: var(--orange);
+}
+
+.tool-panel .metro-card .metro-bar-pip.is-active {
+  background: var(--orange);
+  border-color: var(--orange);
+  box-shadow: 0 0 0 2px var(--accent-soft, rgba(255, 90, 31, 0.25));
+}
+
+.tool-panel .metro-card .metro-bar-pip.is-accent.is-active {
+  background: var(--yellow);
+  border-color: var(--yellow);
+}
+
+.tool-panel .metro-card .metro-bar-text {
+  min-width: 0;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.tool-panel .metro-card .metro-big-beats[data-beats="8"] {
+  gap: 6px;
+}
+
+.tool-panel .metro-card .metro-big-beats[data-beats="8"] .beat-dot {
+  flex-basis: 30px;
+  width: 30px;
+  font-size: clamp(10px, 3vw, 13px);
+}
+
+@media (max-width: 340px) {
+  .tool-panel .metro-card .metro-bpb-group {
+    gap: 6px;
+  }
+
+  .tool-panel .metro-card .metro-big-beats[data-beats="8"] {
+    gap: 4px;
+    padding: 6px;
+  }
+
+  .tool-panel .metro-card .metro-big-beats[data-beats="8"] .beat-dot {
+    flex-basis: 28px;
+    width: 28px;
+  }
+}
