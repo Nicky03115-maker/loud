@@ -25,6 +25,7 @@ exclude:
   - v541-songs-view.js
   - v541-sw.js
   - index.html
+  - js/chord-preview.js
   - js/extras.js
   - css/chord-text.css
   - css/find-chord.css
