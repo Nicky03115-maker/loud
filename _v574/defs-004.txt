@@ -1,0 +1,20 @@
+jazz and electronic collaborators.",[["Mimouna",113,2,"D"],["Ba Yourki",93,2,"C"]]],["Hassan Hakmoun","Moroccan gnawa singer and sintir player from Marrakech with albums on Real World and international collaborations.",[["Bania",104,2,"Em"],["Saade",115,2,"Am"]]],["Maâlem Hassan Boussou","Moroccan gnawa master based in Casablanca with recordings of lila repertoire.",[["Katib Allah",94,2,"G"],["Soye",105,2,"D"]]],["Maâlem Abdeslam Alikane","Moroccan gnawa master from Essaouira with recordings with Tyour Gnaoua and Ray Lema.",[["Manandabo",116,2,"C"],["Chalaba",96,2,"Em"]]]]]];
+const BASE_PATTERNS = {"G":{"i":"G G C G G G C G","v":"G C G D G C G D","p":"Em C D D Em C D D","c":"C G D Em C G D Em","b":"Em C D D Em C D D","so":"G C D Em G C D Em","o":"G D G G G D G G"},"D":{"i":"D D G D D D G D","v":"D G D A D G D A","p":"Bm G A A Bm G A A","c":"G D A Bm G D A Bm","b":"Bm G A A Bm G A A","so":"D G A Bm D G A Bm","o":"D A D D D A D D"},"C":{"i":"C C G C C C G C","v":"C F G C C F G C","p":"Am F G G Am F G G","c":"F C G Am F C G Am","b":"Dm Am F G Dm Am F G","so":"C F G C C F G C","o":"C G C C C G C C"},"Em":{"i":"Em Em C Em Em Em C Em","v":"Em C G D Em C G D","p":"Am C D D Am C D D","c":"C G D Em C G D Em","b":"Am Em B7 B7 Am Em B7 B7","so":"Em C G D Em C G D","o":"Em D Em Em Em D Em Em"},"Am":{"i":"Am Am F Am Am Am F Am","v":"Am Dm G Am Am Dm G Am","p":"F C G G F C G G","c":"C G Am F C G Am F","b":"Dm Am E E Dm Am E E","so":"Am F G Am Am F G Am","o":"Am G Am Am Am G Am Am"}};
+
+const KEY_BY_KIND = {"G":"G major","D":"D major","C":"C major","Em":"E minor","Am":"A minor"};
+const KEY_INFO = {"G":"G C D G","D":"D G A D","C":"C F G C","Em":"Em C D Em","Am":"Am Dm G Am"};
+const HARD = { 2: 'A steady strum with clean chord changes and room to breathe.', 3: 'A driving strum with steady changes and tight timing.' };
+const LEARN = { 2: 'Loop the verse chords slowly. Keep the beat steady.', 3: 'Start at half speed. Loop the verse chords before the chorus.' };
+const slug = (v) => String(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+export const EXPANSION245_LANES = S.map(([code, name, blurb]) => ({ code, name, blurb }));
+export const EXPANSION245_ACTS = S.flatMap(([code, name, blurb, acts]) => acts.map(([artist, note]) => ({ name: artist, lane: name, description: note })));
+export const EXPANSION245_PATTERNS = Object.fromEntries(S.flatMap(([code]) => Object.keys(BASE_PATTERNS).map((kind) => [code + '_' + kind, BASE_PATTERNS[kind]])));
+const ROWS = [];
+for (const [code, , , acts] of S) for (const [artist, , songs] of acts) for (const [title, bpm, level, kind] of songs) ROWS.push([slug(artist + ' ' + title), title, artist, code, bpm, level, kind]);
+export const EXPANSION245_DEFS = ROWS.map(([id, title, artist, code, bpm, level, kind]) => {
+  const pattern = code + '_' + kind;
+  const p = EXPANSION245_PATTERNS[pattern];
+  const info = { key: KEY_BY_KIND[kind].replace(' major', '').replace(' minor', 'm'), easy: KEY_INFO[kind] };
+  return [id, title, artist, 'standard', level, p.v.split(' ').slice(0, 4).join(' ') + ' | ' + p.p.split(' ').slice(0, 4).join(' ') + ' | ' + p.c.split(' ').slice(0, 4).join(' ') + ' | ' + p.v.split(' ').slice(0, 4).join(' '), info.easy, bpm, HARD[level], LEARN[level], { key: KEY_BY_KIND[kind], pattern, repeat: bpm <= 92 ? 'REP80' : 'REP88', note: code + '_OPEN' }];
+});
+export const EXPANSION245_KEYS = Object.fromEntries(EXPANSION245_DEFS.map((d) => [d[0], d[10].key]));
