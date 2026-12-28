@@ -1,0 +1,12 @@
+// Full chord charts for the 100 songs in song-expansion244-defs.js.
+// Chords only. No sung text or word cues.
+// Every chart has 11 sections in song order. Each section has 8 written bars and is played
+// once or twice, so every section runs 8 bars or 16 bars with four beats per bar.
+// All charts are in standard tuning with no capo.
+
+import { EXPANSION244_DEFS, EXPANSION244_PATTERNS } from './song-expansion244-defs.js';
+
+const NOTES = {
+  "DSP_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Davis Strait polka and two-row recordings often use two-row accordion, fiddle, frame drum, bass and guitar; these guitar charts outline the chord movement.",
+  "DBR_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Druk boedra and rigsar recordings often use voice, dramnyen, chiwang, yangchen, keyboard, bass and drum kit; these guitar charts outline the chord movement.",
+  "CTV_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions
