@@ -1,0 +1,13 @@
+"Uragsha"]: "Buryat ensemble founded by Sayan and Erzhena Zhambalov, moving between ethno-rock and traditional song.",
+    ["HAGRIN"]: "Elista group that reworks Kalmyk folk song and the Jangar epic with punk and electronic textures.",
+    ["Tatiana Dordzhieva + Maria Beltsykova"]: "Two Derbet tradition-bearers recorded for the Kalmykian Archaic and Soviet Folk collection.",
+    ["Ervena Orgayeva"]: "Honored Artist of Kalmykia who leads the ut dun long-song school and appears on Bardic Divas.",
+    ["Boris Ochkaev"]: "Kalmyk folk and stage singer with a repertoire of more than one hundred Kalmyk songs.",
+    ["Okna Tsahan Zam"]: "Kalmyk throat singer known for khomei and steppe songs heard on Shaman Voices."
+    },
+    acts: [
+    ["Ayanga Ensemble", [["Heavens Have Many Days", 77, 2, "Em"], ["Praise of Geser", 82, 3, "Am"]]],
+    ["Khudain Gol Ensemble", [["Mill on the River Bank", 84, 3, "Am"], ["Ode to Geser", 89, 2, "G"]]],
+    ["Badma Khanda Ensemble", [["Ulirenge", 91, 3, "G"], ["Aga Minii Eh Nutag", 96, 2, "D"]]],
+    ["SHONO", [["Song about Baikal", 98, 2, "D"], ["Mountain Grass", 103, 3, "C"]]],
+    ["Uragsha", [["Yoxor", 105, 2, "C"], ["Hymn to the Great Dunzhyn Mountains

@@ -1,0 +1,15 @@
+, 2, "Am"]]],
+    ["Namkha", [["Song of Nangsa 1", 91, 2, "Am"], ["Song of Nangsa 2", 96, 3, "G"]]],
+    ["Tsering Wangmo Satho", [["Amdho Lu", 98, 2, "G"], ["Pema Thang", 103, 3, "D"]]],
+    ["Tsering Gyurmey", [["Tashi Jeldhar", 64, 3, "D"], ["Sung Da Lemo", 69, 2, "C"]]],
+    ["Toenpa Kyap", [["Great Eastern Sun", 71, 2, "C"], ["Amdo Glory", 76, 3, "Em"]]],
+    ["Dorjee Tsering", [["Khongpo Song", 78, 3, "Em"], ["Ridi Karag Ri", 83, 2, "Am"]]],
+    ["Karjam Saeji", [["Nehnijih Lirang", 85, 3, "Am"], ["Danlih", 90, 2, "G"]]],
+    ["Tibetan Opera Troupe", [["Ongpa Don", 92, 2, "G"], ["Drashi", 97, 3, "D"]]]
+    ] },
+  { code: "NAG", name: "Nepali adhunik and ghazal song", blurb: "Nepali adhunik and ghazal songs, with flowing melodies, classical ornament, harmonium and flute lines, and gentle ballads from Kathmandu and the hills.",
+    actNotes: {
+    ["Narayan Gopal"]: "Adhunik singer known as Swar Samrat and a defining voice of modern Nepali song.",
+    ["Tara Devi"]: "Radio-era adhunik singer known as the Nightingale of Nepal.",
+    ["Aruna Lama"]: "Darjeeling-born adhunik singer known as the Nightingale of the Hills.",
+    ["Gopal Yonjan"]: "Singer, composer and songwriter who 

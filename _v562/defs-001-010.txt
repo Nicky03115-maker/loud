@@ -1,0 +1,13 @@
+j Ncu Nam", 96, 2, "G"], ["Khwv Txhiaj Xyoo Tshiab", 101, 3, "D"]]],
+    ["Xyooj Thoj", [["Kwv Txhiaj Tsis Sib Tau Nco Qub Hluas Nraug", 103, 3, "D"], ["Nco Kuv Txiv", 108, 2, "C"]]],
+    ["Maiv Ntxhee Vwj", [["Niam Txiv Txiav", 110, 3, "C"], ["Muaj Niam Tsis Muaj Txiv", 68, 2, "Em"]]],
+    ["Les Hmong", [["Love Song I", 70, 2, "Em"], ["Love Song II", 75, 3, "Am"]]]
+    ] },
+  { code: "MLK", name: "Malagasy tsapiky and kilalaky song", blurb: "Malagasy tsapiky and kilalaky songs, with bright electric guitar leads, driving dance beats, kabosy patterns and call-and-response refrains from Toliara and Menabe.",
+    actNotes: {
+    ["Damily"]: "Toliara tsapiky band led by guitarist Damily and the genre's best-known export to Europe.",
+    ["Teta"]: "Mahafaly tsapiky guitarist Claude Teta from Ampanihy, heard on the album Blue Tsapiky.",
+    ["Rebona"]: "Tsapiky guitarist and bandleader from Toliara who later moved into tsikidona rhythms.",
+    ["Behaja"]: "Toliara-area tsapiky band heard on modern tsapiky compilations and live sessions.",
+    ["Mahapoteke"]: "Southern tsapiky singer and guitarist recorded at live ceremonies.",
+    ["Mikea"]: "Malagasy singer and guitarist who returned to

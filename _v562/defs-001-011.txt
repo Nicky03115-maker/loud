@@ -1,0 +1,17 @@
+ tsapiky on the album Ça pique.",
+    ["Tsiliva"]: "Christophe Tsiliva Diddot, self-styled king of kilalaky from Menabe.",
+    ["Bagzana"]: "Pioneering kilalaky group from Menabe heard on Kilalaky 100%.",
+    ["Barinjaka"]: "Bara-region kilalaky star with a string of official dance singles.",
+    ["Tao Ravao"]: "Antananarivo-born guitarist and composer heard on the all-kabosy album Kabosy."
+    },
+    acts: [
+    ["Damily", [["Ravinahitsy", 133, 2, "G"], ["Mifona", 138, 3, "D"]]],
+    ["Teta", [["Inay Kara Inay", 93, 3, "D"], ["Mora Mora", 98, 2, "C"]]],
+    ["Rebona", [["Taxi Lela", 100, 3, "C"], ["Motombe", 105, 2, "Em"]]],
+    ["Behaja", [["Marolinta", 107, 2, "Em"], ["Tantely Male Zay", 112, 3, "Am"]]],
+    ["Mahapoteke", [["Bleu Bleu", 114, 2, "Am"], ["Manambara Fa Hoavy", 119, 3, "G"]]],
+    ["Mikea", [["Tsy Mampirafy", 121, 3, "G"], ["Teany Ndra Raty", 126, 2, "D"]]],
+    ["Tsiliva", [["Oh! Le Tsiliva", 128, 2, "D"], ["Be Zesta", 133, 3, "C"]]],
+    ["Bagzana", [["Siky Menamena", 135, 3, "C"], ["Ampela Malagasy", 93, 2, "Em"]]],
+    ["Barinjaka", [["Bilo", 95, 3, "Em"], ["Vinavina", 100, 2, "Am"]]],
+    ["Tao Ravao", [["Neny Be", 102, 2, "Am"], ["Lazao Izy", 107, 3, "G"]]]
