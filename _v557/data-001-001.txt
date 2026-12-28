@@ -1,0 +1,34 @@
+// Riffs on one string (#/tools/one-string-riffs, alias #/one-string-riffs).
+// Feature 256. Famous rock and metal riffs on one string, in plain fret numbers.
+// Memory only. No storage keys.
+
+export const OSR_SPEEDS = Object.freeze([
+  Object.freeze({ id: 'slow', label: 'Slow', bpm: 60 }),
+  Object.freeze({ id: 'normal', label: 'Normal', bpm: 80 }),
+  Object.freeze({ id: 'fast', label: 'Fast', bpm: 110 })
+]);
+
+export const OSR_COUNT_IN_BEATS = 4;
+
+const LOW_E = '6th string, the thick low E';
+const A_STRING = '5th string, the A string';
+
+export const ONE_STRING_RIFFS = Object.freeze([
+  Object.freeze({
+    id: 'sunshine-of-your-love-low-e',
+    songId: 'sunshine-of-your-love',
+    title: 'Sunshine of Your Love',
+    band: 'Cream',
+    stringNo: 6,
+    stringLine: LOW_E,
+    label: 'as Nicky learned it, all on the 6th string (low E)',
+    note: 'The record plays this riff across two strings. This one-string way is a good way to learn the shape.',
+    frets: Object.freeze([12, 12, 10, 12, 7, 6, 5, 0, 3, 0])
+  }),
+  Object.freeze({
+    id: 'seven-nation-army-low-e',
+    songId: 'seven-nation-army',
+    title: 'Seven Nation Army',
+    band: 'The White Stripes',
+    stringNo: 6,
+    str

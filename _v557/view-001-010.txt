@@ -1,0 +1,38 @@
+button.dataset.osrSpeed === state.speedId;
+      button.classList.toggle('is-active', on);
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function clearMarks() {
+    root.querySelectorAll('.osr-fret.is-sounding').forEach((el) => {
+      el.classList.remove('is-sounding');
+      el.removeAttribute('aria-current');
+    });
+    root.querySelectorAll('[data-osr-card]').forEach((card) => {
+      card.dataset.osrActiveStep = '';
+    });
+  }
+
+  function scheduleTick(session, delay) {
+    if (!session) return;
+    if (session.timer) window.clearTimeout(session.timer);
+    session.timer = window.setTimeout(() => {
+      session.timer = 0;
+      if (!active || active !== session) return;
+      tick(session);
+    }, Math.max(0, delay));
+  }
+
+  function playStep(session, riff, step) {
+    const card = cardEl(session.riffId);
+    if (!card) return;
+    const old = cardTarget(card);
+    if (old) {
+      old.classList.remove('is-sounding');
+      old.removeAttribute('aria-current');
+    }
+    const block = card.querySelector(`[data-osr-fret-btn][data-osr-step="${step}"]`);
+    if (block) {
+      block.classList.add('is-sounding');
+      block.setAttribute('aria-c

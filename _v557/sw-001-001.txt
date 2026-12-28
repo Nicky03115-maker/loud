@@ -1,0 +1,23 @@
+      event.respondWith(Response.redirect(new URL('#/hold-it-right', self.registration.scope).href, 302));
+      return;
+    }
+@@V557@@      event.respondWith(Response.redirect(new URL('#/hold-it-right', self.registration.scope).href, 302));
+      return;
+    }
+    if (/\/tools\/one-string-riffs$/.test(aliasPath)) {
+      event.respondWith(Response.redirect(new URL('#/tools/one-string-riffs', self.registration.scope).href, 302));
+      return;
+    }
+    if (/\/one-string-riffs$/.test(aliasPath)) {
+      event.respondWith(Response.redirect(new URL('#/one-string-riffs', self.registration.scope).href, 302));
+      return;
+    }
+@@V557@@ht.js',
+@@V557@@ht.js',
+  './js/views/one-string-riffs.js',
+  './js/one-string-riffs-data.js',
+@@V557@@-it-right.css',
+@@V557@@-it-right.css',
+  './css/one-string-riffs.css',
+@@V557@@const CACHE_VERSION = 'loud-shell-v556@@V557@@// v557 adds feature 256: Riffs on one string at #/tools/one-string-riffs and #/one-string-riffs. Famous rock and metal riffs on one string, big fret numbers, Hear it, Loop it, Slow, Normal and Fast speeds with a count-in click, left-handed mirror, song page links, and no new storage key.
+const CACHE_VERSION = 'loud-shell-v557

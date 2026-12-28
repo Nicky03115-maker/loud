@@ -1,0 +1,41 @@
+   }
+    if (target.matches('[data-osr-speed]')) {
+      setSpeed(riffId, target.dataset.osrSpeed);
+      return;
+    }
+    if (target.matches('[data-osr-fret-btn]')) {
+      startSingle(riffId, Number(target.dataset.osrStep));
+    }
+  }
+
+  function onHandedChange() {
+    if (active) stopPlayback();
+    root.innerHTML = markup();
+  }
+
+  function onVisibility() {
+    if (document.hidden || document.visibilityState === 'hidden') {
+      if (active) stopPlayback('Stopped when the tab was hidden. Tap Hear it to try again.');
+    }
+  }
+
+  function onPageHide() {
+    if (active) stopPlayback();
+  }
+
+  root.innerHTML = markup();
+  if (targetRiff) {
+    const targetEl = cardEl(targetRiff.id);
+    if (targetEl) {
+      try { targetEl.scrollIntoView({ block: 'start' }); } catch { /* scrolling is optional */ }
+    }
+  }
+  root.addEventListener('click', onRootClick);
+  window.addEventListener('loud:left-handed', onHandedChange);
+  window.addEventListener('pagehide', onPageHide);
+  window.addEventListener('beforeunload', onPageHide);
+  document.addEventListener('visibilitychange', onVisibility);
+
+  return function cleanupOneStringRiffs() {
+    stopPlayback();
+    root.removeEventListener('click

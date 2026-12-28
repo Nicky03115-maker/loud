@@ -1,0 +1,14 @@
+"osr-${esc(riff.id)}" data-osr-card="${esc(riff.id)}" data-osr-song="${esc(riff.songId)}" data-osr-title="${esc(riff.title)}" data-osr-band="${esc(riff.band)}" data-osr-string="${riff.stringNo}" data-osr-loop="${state.loop ? 'on' : 'off'}" data-osr-speed="${esc(state.speedId)}" data-osr-bpm="${speed.bpm}" data-osr-playing="false" data-osr-active-step=""${isTarget ? ' data-osr-target="true"' : ''} tabindex="-1" aria-labelledby="osr-title-${esc(riff.id)}">
+        <header class="osr-card-head">
+          <div class="osr-card-titlewrap">
+            <p class="osr-band" data-osr-band-line>${esc(riff.band)}</p>
+            <h2 class="osr-song" id="osr-title-${esc(riff.id)}" data-osr-song-title>${esc(riff.title)}</h2>
+          </div>
+          <span class="osr-card-count" data-osr-count>${riff.frets.length} notes</span>
+        </header>
+        <p class="osr-string" data-osr-string-line>${esc(riff.stringLine)}</p>
+        <p class="osr-label" data-osr-label>${esc(riff.label)}</p>
+        <p class="osr-note" data-osr-note>${esc(riff.note)}</p>
+        <div class="osr-frets" role="group" aria-label="Frets for ${esc(riff.title)} on ${esc(riff.stringLine)}">
+          ${frets}
+        </di

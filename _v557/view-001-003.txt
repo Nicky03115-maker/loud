@@ -1,0 +1,30 @@
+    master.connect(audio.destination);
+  }
+  session.master = master;
+  session.filter = filter;
+  return master;
+}
+
+function playTone(session, frequency, seconds) {
+  if (!Number.isFinite(frequency) || frequency <= 0) return;
+  const master = ensureMaster(session);
+  const audio = session.audio;
+  if (!master || !audio || typeof audio.createOscillator !== 'function') return;
+  const now = typeof audio.currentTime === 'number' ? audio.currentTime : 0;
+  const start = now + 0.02;
+  const end = start + seconds;
+  TONE_PEAKS.forEach(({ type, peak }) => {
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    osc.type = type;
+    if (osc.frequency && typeof osc.frequency.setValueAtTime === 'function') {
+      osc.frequency.setValueAtTime(frequency, start);
+    }
+    if (gain.gain && typeof gain.gain.setValueAtTime === 'function') {
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(peak, start + HEAR_ATTACK_SECONDS);
+      gain.gain.exponentialRampToValueAtTime(peak * 0.34, start + Math.min(0.58, seconds * 0.3));
+      gain.gain.exponentialRampToValueAtTime(0.0001, end);
+    }
+    osc.connect(gain);
+    gain.connect(m

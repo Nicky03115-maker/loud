@@ -1,0 +1,33 @@
+aster);
+    osc.start(start);
+    osc.stop(end + 0.03);
+    session.nodes.push({ osc, gain });
+  });
+}
+
+function stopSessionAudio(session) {
+  if (!session) return;
+  const audio = session.audio;
+  const now = audio && typeof audio.currentTime === 'number' ? audio.currentTime : 0;
+  const nodes = session.nodes.slice();
+  session.nodes = [];
+  nodes.forEach(({ osc, gain }) => {
+    try { osc.stop(now + 0.03); } catch { /* already stopped */ }
+    try { osc.disconnect(); } catch { /* already gone */ }
+    try { gain.disconnect(); } catch { /* already gone */ }
+  });
+  const master = session.master;
+  const filter = session.filter;
+  session.master = null;
+  session.filter = null;
+  try { if (filter) filter.disconnect(); } catch { /* already gone */ }
+  try { if (master) master.disconnect(); } catch { /* already gone */ }
+}
+
+export function renderOneStringRiffs(root, options = {}) {
+  const requested = String((options && options.riff) || '').trim();
+  const targetRiff = oneStringRiffById(requested)
+    || ONE_STRING_RIFFS.find((riff) => riff.songId === requested)
+    || null;
+  const states = new Map(ONE_STRING_RIFFS.map((riff) => [riff.id, { speedId: 'normal', loop: false }]));
+  let

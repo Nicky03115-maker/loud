@@ -1,0 +1,41 @@
+eatMs(session.bpm));
+        return;
+      }
+      session.countBeat = beat + 1;
+      scheduleTick(session, beatMs(session.bpm));
+      return;
+    }
+    if (session.finishing) {
+      const message = session.kind === 'single' ? 'Ready. Tap Hear it.' : 'Finished. Tap Hear it to play again.';
+      stopPlayback(message);
+      return;
+    }
+    const riff = oneStringRiffById(session.riffId);
+    if (!riff) {
+      stopPlayback();
+      return;
+    }
+    const step = session.stepIndex;
+    playStep(session, riff, step);
+    const last = step >= riff.frets.length - 1;
+    if (!last) {
+      session.stepIndex = step + 1;
+      scheduleTick(session, beatMs(session.bpm));
+      return;
+    }
+    const state = states.get(session.riffId);
+    if (state.loop && session.kind !== 'single') {
+      session.stepIndex = 0;
+      scheduleTick(session, beatMs(session.bpm));
+      return;
+    }
+    session.finishing = true;
+    scheduleTick(session, session.kind === 'single' ? Math.max(420, noteSeconds(session.bpm) * 1000 + 140) : beatMs(session.bpm));
+  }
+
+  function stopPlayback(message = '') {
+    const session = active;
+    if (!session) return;
+    runToken += 1;
+    if (session.timer) {
+    

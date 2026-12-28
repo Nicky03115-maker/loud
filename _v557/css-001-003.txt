@@ -1,0 +1,60 @@
+o;
+  align-items: center;
+  justify-content: center;
+  min-width: 54px;
+  min-height: 60px;
+  padding: 6px 8px;
+  border: 2px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--card-2, var(--panel));
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(30px, 9vw, 40px);
+  font-weight: 900;
+  line-height: 1;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.osr-fret:active {
+  transform: translateY(1px);
+}
+
+.osr-fret:focus-visible {
+  outline: 3px solid var(--orange-hot, var(--orange, var(--accent)));
+  outline-offset: 2px;
+}
+
+.osr-fret.is-sounding {
+  border-color: var(--orange, var(--accent));
+  background: var(--accent-soft);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--orange, var(--accent));
+}
+
+.osr-card[data-osr-playing="true"] .osr-fret.is-sounding {
+  transform: translateY(-1px);
+}
+
+.osr-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  min-width: 0;
+  margin-bottom: 10px;
+}
+
+.osr-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 50px;
+  padding: 10px 6px;
+  font-size: 17px;
+  line-height: 1.15;
+  white-space: normal;
+}
+
+.osr-btn:disabled {
+ 

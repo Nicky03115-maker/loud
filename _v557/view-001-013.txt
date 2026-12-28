@@ -1,0 +1,46 @@
+  window.clearTimeout(session.timer);
+      session.timer = 0;
+    }
+    stopSessionAudio(session);
+    const id = session.riffId;
+    active = null;
+    clearMarks();
+    setCardState(id);
+    paintPage();
+    if (message) setStatus(id, message);
+  }
+
+  function startRiff(riffId) {
+    const riff = oneStringRiffById(riffId);
+    if (!riff) return;
+    const previous = active;
+    if (previous) stopPlayback(previous.riffId === riffId ? '' : 'Stopped.');
+    const state = states.get(riffId);
+    const speed = oneStringRiffSpeed(state.speedId);
+    const session = {
+      riffId,
+      kind: 'riff',
+      phase: 'countin',
+      stepIndex: -1,
+      countBeat: 1,
+      bpm: speed.bpm,
+      timer: 0,
+      nodes: [],
+      audio: primeAudio(),
+      master: null,
+      filter: null,
+      finishing: false,
+      token: ++runToken
+    };
+    active = session;
+    setCardState(riffId);
+    paintPage();
+    setStatus(riffId, `Count in: 1 of ${OSR_COUNT_IN_BEATS}.`);
+    scheduleTick(session, 0);
+  }
+
+  function startSingle(riffId, step) {
+    const riff = oneStringRiffById(riffId);
+    if (!riff || !riff.frets[step] && riff.frets[step] !== 0) return;
+    if (active) stopPlayback('');
+  

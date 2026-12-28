@@ -1,0 +1,18 @@
+tSize)}
+@@V557@@tSize)}
+        ${oneStringRiffLinkMarkup(song)}
+@@V557@@      </div>`;
+}
+
+@@V557@@      </div>`;
+}
+
+function oneStringRiffLinkMarkup(song) {
+  const riff = oneStringRiffForSong(song && song.id);
+  if (!riff) return '';
+  return `<a class="btn btn-secondary btn-block song-one-string-riff" href="#/tools/one-string-riffs?riff=${encodeURIComponent(riff.id)}" data-song-one-string-riff data-riff-id="${esc(riff.id)}">This song has a one-string riff ${icon('arrowRight')}</a>`;
+}
+
+@@V557@@it.js';
+@@V557@@it.js';
+import { oneStringRiffForSong } from '../one-string-riffs-data.js';

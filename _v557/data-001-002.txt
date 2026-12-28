@@ -1,0 +1,36 @@
+ingLine: LOW_E,
+    label: 'On the 6th string, the low E',
+    note: 'Play the first seven numbers twice, then end on 10.',
+    frets: Object.freeze([12, 12, 15, 12, 10, 8, 7, 12, 12, 15, 12, 10, 8, 7, 10])
+  }),
+  Object.freeze({
+    id: 'seven-nation-army-a-real',
+    songId: 'seven-nation-army',
+    title: 'Seven Nation Army',
+    band: 'The White Stripes',
+    stringNo: 5,
+    stringLine: A_STRING,
+    label: 'The real way, on the 5th string',
+    note: 'Fret 5 on the A string is the same note as fret 10 on the low E.',
+    frets: Object.freeze([7, 7, 10, 7, 5, 3, 2, 5])
+  }),
+  Object.freeze({
+    id: 'seven-nation-army-a-later',
+    songId: 'seven-nation-army',
+    title: 'Seven Nation Army',
+    band: 'The White Stripes',
+    stringNo: 5,
+    stringLine: A_STRING,
+    label: 'Later variation on the 5th string',
+    note: 'This is the later variation. It stays on the 5th string, the A string.',
+    frets: Object.freeze([7, 7, 10, 7, 5, 3, 5, 3, 2])
+  })
+]);
+
+const OPEN_MIDI = Object.freeze({ 6: 40, 5: 45, 4: 50, 3: 55, 2: 59, 1: 64 });
+
+export function oneStringRiffById(id) {
+  return ONE_STRING_RIFFS.find((riff) => riff.id === id) || null;
+}
+
+// The first riff for a song is 

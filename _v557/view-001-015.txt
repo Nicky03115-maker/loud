@@ -1,0 +1,33 @@
+) return;
+    state.speedId = speed.id;
+    setCardState(riffId);
+    if (active && active.riffId === riffId && active.kind !== 'single') {
+      active.bpm = speed.bpm;
+      if (!active.finishing && active.timer) {
+        window.clearTimeout(active.timer);
+        active.timer = 0;
+        scheduleTick(active, beatMs(speed.bpm));
+      }
+    }
+    setStatus(riffId, `Speed set to ${speed.label}, ${speed.bpm} beats per minute.`);
+  }
+
+  function onRootClick(event) {
+    const target = event.target && typeof event.target.closest === 'function' ? event.target.closest('button') : null;
+    if (!target || !root.contains(target)) return;
+    const card = target.closest('[data-osr-card]');
+    if (!card) return;
+    const riffId = card.dataset.osrCard;
+    if (target.matches('[data-osr-hear]')) {
+      if (active && active.riffId === riffId) stopPlayback('Stopped. Tap Hear it to try again.');
+      else startRiff(riffId);
+      return;
+    }
+    if (target.matches('[data-osr-stop]')) {
+      if (active && active.riffId === riffId) stopPlayback('Stopped. Tap Hear it to try again.');
+      return;
+    }
+    if (target.matches('[data-osr-loop]')) {
+      toggleLoop(riffId);
+      return;
+ 

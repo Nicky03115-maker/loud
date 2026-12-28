@@ -1,0 +1,31 @@
+r-active-riff="" data-osr-active-step="" data-osr-countin="" data-osr-target="${targetRiff ? esc(targetRiff.id) : ''}">
+      <header class="page-head osr-head">
+        <p class="eyebrow">Learn · Riffs on one string</p>
+        <h1 class="page-title osr-title">Riffs on one string</h1>
+        <p class="page-lede">Famous rock and metal riffs that one person can play on a single string, with big fret numbers in order.</p>
+        <p class="osr-grow" data-osr-grow>This page grows. It only covers songs that really have a famous riff. Rock and metal come first.</p>
+      </header>
+      <section class="osr-list" aria-label="Riffs on one string">
+        ${cards}
+      </section>
+    </div>`;
+  }
+
+  function pageEl() {
+    return root.querySelector('[data-osr-page]');
+  }
+
+  function cardEl(riffId) {
+    return root.querySelector(`[data-osr-card="${riffId}"]`);
+  }
+
+  function setStatus(riffId, text) {
+    const el = root.querySelector(`[data-osr-card="${riffId}"] [data-osr-status]`);
+    if (el) el.textContent = text;
+  }
+
+  function paintPage() {
+    const page = pageEl();
+    if (!page) return;
+    page.dataset.osrPhase = active ? active.phase : 'idle';
+    page.dataset.osrActiveRif

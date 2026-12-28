@@ -1,0 +1,63 @@
+tatus {
+  border-left: 1px solid var(--line);
+  border-right: 4px solid var(--line-strong);
+  text-align: right;
+}
+
+.osr-page[data-osr-handed="left"] .osr-card[data-osr-playing="true"] .osr-status {
+  border-right-color: var(--orange, var(--accent));
+}
+
+@media (hover: hover) {
+  .osr-fret:hover,
+  .osr-speed-btn:hover {
+    border-color: var(--orange, var(--accent));
+    color: var(--ink);
+  }
+}
+
+@media (max-width: 360px) {
+  .osr-card {
+    padding: 12px;
+  }
+
+  .osr-frets {
+    gap: 6px;
+  }
+
+  .osr-fret {
+    min-width: 50px;
+    min-height: 56px;
+    padding: 5px 6px;
+  }
+
+  .osr-btn {
+    min-height: 48px;
+    padding: 9px 4px;
+    font-size: 16px;
+  }
+
+  .osr-speed-btn {
+    min-height: 50px;
+    padding: 6px 4px;
+  }
+
+  .osr-speed-name {
+    font-size: 16px;
+  }
+
+  .osr-speed-bpm {
+    font-size: 14px;
+  }
+}
+
+/* Song page link in the chart tools area. Shown only for songs with a one-string riff. */
+.song-one-string-riff {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  font-size: 16px;
+  line-height: 1.25;
+  white-space: normal;
+  text-align: center;
+}
