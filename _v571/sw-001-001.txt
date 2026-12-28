@@ -1,0 +1,2 @@
+const CACHE_VERSION = 'loud-shell-v570@@V571@@// v571 adds feature 268: Chord picker on the Songs page. Pick any chord from the chord library or Any chord. The list shows only songs whose chart uses that chord, and the picker works with All songs, Favorites, Bands, search, sort and Can play now. The match count sits beside the picker. The pick stays in memory only. No new storage key.
+const CACHE_VERSION = 'loud-shell-v571

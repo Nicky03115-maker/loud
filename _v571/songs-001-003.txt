@@ -1,0 +1,1 @@
+artLibraryChordNames, chordIdForKnown, chordKnownInList, chordNameForKnown, createKnownChordsMatcher, createLibraryChordMatcher, exactLibraryChordName

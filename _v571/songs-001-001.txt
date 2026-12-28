@@ -1,0 +1,13 @@
+er] = el.value;
+@@V571@@er] = el.value;
+      if (el.dataset.songFilter === 'chord') cleanChordHash();
+@@V571@@ncChordNote = (matchCount) => {
+@@V571@@ncChordNote = (matchCount) => {
+    if (chordPickerCountEl) chordPickerCountEl.textContent = String(matchCount);
+@@V571@@r('[data-chord-filter-count]');
+@@V571@@r('[data-chord-filter-count]');
+  const chordPickerCountEl = view.querySelector('[data-chord-picker-count]');
+@@V571@@ords or fewer</option>
+            </select>
+          </label>
+@@V571@@
