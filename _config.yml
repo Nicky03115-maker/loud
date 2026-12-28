@@ -39,3 +39,5 @@ exclude:
   - js/song-print.js
   - css/song-print.css
   - js/views/gear.js
+  - js/store.js
+  - js/metronome.js
