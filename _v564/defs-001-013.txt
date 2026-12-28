@@ -1,0 +1,29 @@
+ C Em",
+    "v": "Em C G D Em C G D",
+    "p": "Am C D D Am C D D",
+    "c": "C G D Em C G D Em",
+    "b": "Am Em B7 B7 Am Em B7 B7",
+    "so": "Em C G D Em C G D",
+    "o": "Em D Em Em Em D Em Em"
+  },
+  "Am": {
+    "i": "Am Am F Am Am Am F Am",
+    "v": "Am Dm G Am Am Dm G Am",
+    "p": "F C G G F C G G",
+    "c": "C G Am F C G Am F",
+    "b": "Dm Am E E Dm Am E E",
+    "so": "Am F G Am Am F G Am",
+    "o": "Am G Am Am Am G Am Am"
+  }
+};
+const LANE_CODES = ["QDT", "NKH", "SFS", "CHR", "TFS"];
+export const EXPANSION240_PATTERNS = Object.fromEntries(
+  LANE_CODES.flatMap((code) => Object.entries(BASE_PATTERNS).map(([kind, p]) => [code + '_' + kind, p]))
+);
+export const EXPANSION240_LANES = SCENE_SONGS.map(({ code, name, blurb }) => ({ code, name, blurb }));
+export const EXPANSION240_ACTS = SCENE_SONGS.flatMap((scene) =>
+  scene.acts.map(([artist]) => ({ name: artist, lane: scene.name, description: scene.actNotes[artist] || '' }))
+);
+const KEY_INFO = {"G":"G C D G","D":"D G A D","C":"C F G C","Em":"Em C D Em","Am":"Am Dm G Am"};
+const HARD_OPEN = { 2: 'A steady strum with clean chord changes and room to breathe.', 3: 'A driving strum with steady changes and tight timing.' };
+const L

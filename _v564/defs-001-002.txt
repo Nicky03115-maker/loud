@@ -1,0 +1,15 @@
+nets and Khanty song lane (NKH) is fresh as requested. All final acts, titles, pairs,
+// lanes, aliases, codes and ids have 0 existing hits and 0 inside-batch duplicates. Every song
+// uses a real act name and a real released or traditional song title. Every song is in
+// standard tuning for standard guitar with open chord shapes, a few seventh and barre shapes,
+// and open-chord Easy versions. Chords only. No sung text or word cues. Every chord is already
+// in the chord library. Every chart has 11 sections in song order, and every section runs
+// 8 bars or 16 bars with four beats per bar.
+
+
+const SCENE_SONGS = [
+  { code: "QDT", name: "Qirim and Dobruja Tatar folk song", blurb: "Qirim and Dobruja Tatar folk songs, with ornamental Crimean melodies, deep wedding refrains, kemence and flute lines, and lively Dobruja dance tunes.",
+    actNotes: {
+    ["Luman Seidjalilov"]: "Crimean Tatar singer and musician heard on the PAN anthology Legend of Crimean Tatar Music.",
+    ["Enver Izmailov"]: "Crimean Tatar guitarist famous for two-hand tapping and folk-based instrumentals on The Eastern Legend.",
+    ["Qırım Ensemble"]: "Crimean Tatar song and dance ensemble directed by Server Kakur

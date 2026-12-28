@@ -1,0 +1,9 @@
+') + ' | ' + p.p.split(' ').slice(0, 4).join(' ') + ' | ' + p.c.split(' ').slice(0, 4).join(' ') + ' | ' + p.v.split(' ').slice(0, 4).join(' '),
+    info.easy, bpm,
+    HARD_OPEN[level], LEARN_OPEN[level],
+    { key: KEY_BY_KIND[kind], pattern, repeat: bpm <= 92 ? 'REP80' : 'REP88', note: code + '_OPEN' }
+  ];
+});
+export const EXPANSION240_KEYS = Object.fromEntries(
+  ROWS.map((row, index) => [row[0], EXPANSION240_DEFS[index][10].key])
+);

@@ -1,0 +1,14 @@
+ish Sámi duo of sisters who helped bring joik into modern pop in the 1990s.",
+    ["Sofia Jannok"]: "Swedish Sámi singer-songwriter from Gällivare who mixes joik with pop and jazz.",
+    ["Transjoik"]: "Norwegian Sámi band led by Frode Fjellheim, blending yoik with jazz and electronic grooves.",
+    ["Ingor Ánte Áilo Gaup"]: "Norwegian Sámi joiker and founder of Ivnniiguin, recorded on the 1982 album Sápmi, vuoi Sápmi!",
+    ["Tiina Sanila-Aikio"]: "Skolt Sámi singer and musician from Inari known for rock songs in the Skolt Sámi language.",
+    ["Áššu"]: "Sámi joik trio of Ulla Pirttijärvi, Olav Torget and Harald Skullerud, formed in 2019."
+    },
+    acts: [
+    ["Inga Juuso", [["Ravddas Ravdii", 107, 2, "Em"], ["Silkeárpput", 112, 3, "Am"]]],
+    ["Marja Mortensson", [["Miesiej Vuelie", 114, 3, "Am"], ["Svahken Vuelie", 68, 2, "G"]]],
+    ["Jon Henrik Fjällgren", [["Daniel's Joik", 70, 3, "G"], ["Father's Joik", 75, 2, "D"]]],
+    ["Maxida Märak", [["Nikesunnas Joik", 77, 2, "D"], ["Vuoddaga", 82, 3, "C"]]],
+    ["Angelin Tytöt", [["Dolla (Fire)", 84, 2, "C"], ["Irgiluohti (Sulhasen Joiku)", 89, 3, "Em"]]],
+    ["Sofia Jannok", [["Áššogáttis", 91, 3, "Em"]

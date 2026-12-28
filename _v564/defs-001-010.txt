@@ -1,0 +1,13 @@
+13, 3, "Am"], ["Tippi Tippi Tan", 118, 2, "G"]]],
+    ["Flora Baza Quan", [["Hågu", 120, 2, "G"], ["Puti Tai Nobiu", 76, 3, "D"]]],
+    ["Jesse and Ruby", [["Si Jose Yan Si Maria", 78, 3, "D"], ["Kampanayon Malesso", 83, 2, "C"]]],
+    ["The Guam Sirenas", [["Suetti Hao", 85, 3, "C"], ["Tuhu I Lago'-hu", 90, 2, "Em"]]],
+    ["The Charfauros Brothers", [["Despensa Ichelo Ho", 92, 2, "Em"], ["Typhoon Karen", 97, 3, "Am"]]]
+    ] },
+  { code: "TFS", name: "Tuvaluan fatele and siva song", blurb: "Tuvaluan fatele and siva songs, with layered island harmonies, rising dance refrains, hand claps and string-band rhythms from the atolls.",
+    actNotes: {
+    ["Vaenioi Numela"]: "Tuvaluan singer of the old repertory recorded on the PAN anthology Tuvalu: A Polynesian Atoll Society.",
+    ["Motusa and Tokolau"]: "Niutao singers recorded with the Men of the Niutao Community on the PAN Tuvalu anthology.",
+    ["Tokolau"]: "Niutao singer heard with the Men of the Niutao Community on fakanau and fakaseasea pieces.",
+    ["Motusa"]: "Niutao singer recorded with the Men of the Niutao Community performing fakanau songs.",
+    ["Magalo"]: "Nanumea singer heard with the Ladies of the Nanumea Community
