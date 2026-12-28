@@ -1,0 +1,6 @@
+202-charts.js',
+@@V568@@202-charts.js',
+  './js/song-expansion242-defs.js',
+  './js/song-expansion242-charts.js',
+@@V568@@const CACHE_VERSION = 'loud-shell-v567@@V568@@// v568 adds 100 new songs in song batch 240 (song expansion 242): Hokkaido rock song, Sakishima island song, Korean sanjo and sinawi song, Nivkh song, and Bunun and Atayal song (swaps for the colliding Ainu upopo, Okinawan shima-uta, and Korean pansori and minyo lanes).
+const CACHE_VERSION = 'loud-shell-v568
