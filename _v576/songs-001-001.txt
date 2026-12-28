@@ -1,0 +1,5 @@
+LES = [
+@@V576@@LES = [
+  EXPANSION246_DEFS,
+@@V576@@ANSION245_DEFS }@@V576@@ANSION246_DEFS } from '../song-expansion246-defs.js';
+import { EXPANSION245_DEFS }
