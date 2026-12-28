@@ -1,0 +1,2 @@
+// v559 adds more one-string riffs on #/tools/one-string-riffs: Queen "Another One Bites the Dust", AC/DC "Thunderstruck", The Rolling Stones "(I Can't Get No) Satisfaction", The Black Keys "Lonely Boy", Tom Petty "Runnin' Down a Dream", The White Stripes "Dead Leaves and the Dirty Ground", and Duane Eddy "Peter Gunn". More cards, same page, no new storage key.
+const CACHE_VERSION = 'loud-shell-v5

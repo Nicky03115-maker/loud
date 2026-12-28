@@ -1,0 +1,12 @@
+5 is A. Play all 11 numbers, then start again at 5. At the join, play fret 5 twice.',
+    frets: Object.freeze([5, 3, 0, 0, 0, 0, 0, 0, 3, 0, 5])
+  }),
+  Object.freeze({
+    id: 'thunderstruck-b-opening',
+    songId: 'thunderstruck',
+    title: 'Thunderstruck',
+    band: 'AC/DC',
+    stringNo: 2,
+    stringLine: B_STRING,
+    label: 'The opening riff, all on the 2nd string (the B string)',
+    not

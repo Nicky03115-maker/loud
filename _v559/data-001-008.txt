@@ -1,0 +1,8 @@
+ing (low E)',
+    note: 'Pick each fretted number and pull off to 0. On the low E string, 0 is E, 3 is G, 5 is A, 6 is B flat and 7 is B. Play these nine numbers four times.',
+    frets: Object.freeze([0, 7, 0, 6, 0, 5, 0, 3, 0])
+  }),
+  Object.freeze({
+    id: 'dead-leaves-and-the-dirty-ground-low-e',
+    songId: 'dead-leaves-and-the-dirty-ground-the-white-stripes',
+    title: 'Dead Leaves and th

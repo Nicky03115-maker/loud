@@ -1,0 +1,2 @@
+e: 'Start with one open B string. The first 32 numbers are 4-0-7-0 eight times. The last 32 are 5-0-8-0 eight times. Play these 64 numbers twice. On the B string, 0 is B, 4 is D sharp, 5 is E, 7 is F sharp and 8 is G.',
+    frets: Object.freeze([4, 0, 7, 0, 4, 0, 7, 0, 4, 0, 7, 0, 4, 0, 7, 0, 4, 0, 7, 0, 4, 0, 7, 0, 4, 0, 7, 0, 4, 0, 7, 0, 5, 0, 8, 0, 5, 0, 8, 0, 5, 0, 8, 0, 5, 0, 8, 0, 5, 0, 8, 0
