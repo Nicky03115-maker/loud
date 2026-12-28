@@ -1,0 +1,26 @@
+// Fretboard notes (#/tools/fretboard and #/fretboard): tap a spot or pick a note.
+// Standard tuning, frets 0 to 12, shared left-handed setting. All state stays in memory.
+// No storage keys, no saving of the picked note, no sound, no game.
+
+import { store } from '../store.js';
+import { detailTopbar, esc } from '../ui.js';
+import { guidedStringsForTuning } from '../tuner-engine.js';
+
+const FRETS = Array.from({ length: 13 }, (_, fret) => fret);
+const NOTE_META = [
+  { pc: 0, label: 'C', sharp: 'C', flat: '' },
+  { pc: 1, label: 'C#/Db', sharp: 'C#', flat: 'Db' },
+  { pc: 2, label: 'D', sharp: 'D', flat: '' },
+  { pc: 3, label: 'D#/Eb', sharp: 'D#', flat: 'Eb' },
+  { pc: 4, label: 'E', sharp: 'E', flat: '' },
+  { pc: 5, label: 'F', sharp: 'F', flat: '' },
+  { pc: 6, label: 'F#/Gb', sharp: 'F#', flat: 'Gb' },
+  { pc: 7, label: 'G', sharp: 'G', flat: '' },
+  { pc: 8, label: 'G#/Ab', sharp: 'G#', flat: 'Ab' },
+  { pc: 9, label: 'A', sharp: 'A', flat: '' },
+  { pc: 10, label: 'A#/Bb', sharp: 'A#', flat: 'Bb' },
+  { pc: 11, label: 'B', sharp: 'B', flat: '' }
+];
+
+// Same open strings as the tuner guide: string 1 (high E) first, string 6 (low E) last.
+const GUIDED = guidedStringsForTuning(

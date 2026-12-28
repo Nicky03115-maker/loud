@@ -1,0 +1,22 @@
+ap'
+@@V567@@ap'
+    || route.name === 'fretboardNotes'
+@@V567@@ lane`;
+    } else {
+      ({ title } = renderMissing());
+    }
+@@V567@@ lane`;
+    } else {
+      ({ title } = renderMissing());
+    }
+  } else if (route.name === 'fretboardNotes') {
+    const [{ renderFretboardNotes }] = await loadRoute('./views/fretboard-notes.js');
+    if (stale()) return;
+    assignedCleanup = renderFretboardNotes(view);
+    title = 'Fretboard notes';
+@@V567@@') return { name: 'fretboard', tab: 'tools' };@@V567@@-notes' || (section === 'tools' && (parts[1] === 'fretboard' || parts[1] === 'fretboard-notes')) || section === 'fretboard') {
+    return { name: 'fretboardNotes', tab: 'tools' };
+  }
+  if (section === 'fretboard-map' || (section === 'tools' && parts[1] === 'fretboard-map')) {
+    return { name: 'fretboard', tab: 'tools' };
+  }

@@ -1,0 +1,35 @@
+'standard');
+const STRINGS = GUIDED.map((item) => ({
+  number: item.number,
+  name: item.name,
+  octave: item.octave,
+  midi: item.midi,
+  openLabel: item.number === 1 ? 'high E' : item.number === 6 ? 'low E' : item.name
+}));
+const STRING_BY_NUMBER = new Map(STRINGS.map((item) => [item.number, item]));
+
+const NOTE_COUNTS = NOTE_META.map((meta) => {
+  let count = 0;
+  STRINGS.forEach((info) => {
+    FRETS.forEach((fret) => {
+      if (((info.midi + fret) % 12 + 12) % 12 === meta.pc) count += 1;
+    });
+  });
+  return count;
+});
+
+function openStringsMarkup() {
+  return STRINGS.map((info) => `
+    <span class="fbn-open-chip" role="listitem" data-fbn-open-string="${info.number}" data-open-label="${esc(info.openLabel)}" data-open-pitch="${esc(`${info.name}${info.octave}`)}">
+      <small>${info.number}</small>
+      <strong>${esc(info.openLabel)}</strong>
+      <span>${esc(`${info.name}${info.octave}`)}</span>
+    </span>`).join('');
+}
+
+function notePickerMarkup() {
+  return NOTE_META.map((meta) => `
+    <button type="button" class="fbn-note-btn" data-fbn-note-pick="${meta.pc}" data-note-label="${esc(meta.label)}" aria-pressed="false">${esc(meta.label)}</button>`).join('');
+}
+
+function 

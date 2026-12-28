@@ -38,3 +38,4 @@ exclude:
   - js/views/tools.js
   - js/song-print.js
   - css/song-print.css
+  - js/views/gear.js

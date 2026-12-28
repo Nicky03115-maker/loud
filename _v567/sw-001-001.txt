@@ -1,0 +1,4 @@
+      event.respondWith(Response.redirect(new URL('#/hold-it-right', self.registration.scope).href, 302));
+      return;
+    }
+@@V567@@
