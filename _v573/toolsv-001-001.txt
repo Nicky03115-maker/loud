@@ -1,0 +1,16 @@
+TapTempo(view, {
+      onBpm: (bpm) => controller.setBpm(bpm),
+      onSettled: () => {
+        if (!controller.isPlaying()) controller.start({ keepBpm: true });
+      }@@V573@@MetronomeTapTempo(view, {
+      getBpm: () => controller.getSettings().bpm,
+      onBpm: (bpm) => controller.setBpm(bpm)@@V573@@h the song.</p>
+@@V573@@h the song.</p>
+            <p class="tap-count" data-tap-count>0 taps counted</p>
+@@V573@@            </button>
+@@V573@@            </button>
+            <p class="tap-readout" data-tap-readout aria-live="polite">
+              <strong data-tap-bpm>--</strong>
+              <span>BPM</span>
+            </p>
+@@V573@@etupTapT@@V573@@etupMetronomeTapT
