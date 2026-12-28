@@ -36,3 +36,5 @@ exclude:
   - js/views/find-chord.js
   - js/views/song-finder.js
   - js/views/tools.js
+  - js/song-print.js
+  - css/song-print.css
