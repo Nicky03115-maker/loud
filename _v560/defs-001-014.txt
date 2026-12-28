@@ -1,0 +1,20 @@
+c": "C G Am F C G Am F",
+    "b": "Dm Am E E Dm Am E E",
+    "so": "Am F G Am Am F G Am",
+    "o": "Am G Am Am Am G Am Am"
+  }
+};
+const LANE_CODES = ["OKR", "SHQ", "TDB", "CIF", "PRJ"];
+export const EXPANSION238_PATTERNS = Object.fromEntries(
+  LANE_CODES.flatMap((code) => Object.entries(BASE_PATTERNS).map(([kind, p]) => [code + '_' + kind, p]))
+);
+export const EXPANSION238_LANES = SCENE_SONGS.map(({ code, name, blurb }) => ({ code, name, blurb }));
+export const EXPANSION238_ACTS = SCENE_SONGS.flatMap((scene) =>
+  scene.acts.map(([artist]) => ({ name: artist, lane: scene.name, description: scene.actNotes[artist] || '' }))
+);
+const KEY_INFO = {"G":"G C D G","D":"D G A D","C":"C F G C","Em":"Em C D Em","Am":"Am Dm G Am"};
+const HARD_OPEN = { 2: 'A steady strum with clean chord changes and room to breathe.', 3: 'A driving strum with steady changes and tight timing.' };
+const LEARN_OPEN = { 2: 'Loop the verse chords slowly. Keep the beat steady.', 3: 'Start at half speed. Loop the verse chords before the chorus.' };
+const KEY_BY_KIND = {"G":"G major","D":"D major","C":"C major","Em":"E minor","Am":"A minor"};
+const ROWS = [
+  ["kemer-yousuf-dirree", "Dirree", "Kemer Yousuf", 105, 2, "G

@@ -1,0 +1,12 @@
+Lechanan Illi", 75, 2, "Em"], ["Nokhcho Vu So", 80, 3, "Am"]]],
+    ["Umar Dimaew", [["Shovdan Yisttekh", 82, 3, "Am"], ["Beno-Yurtan Khelkharan Yish", 87, 2, "G"]]],
+    ["Sultan Magomedov", [["Vokkhachu Stegan Illi", 89, 3, "G"], ["Sedarchiin Buysa", 94, 2, "D"]]],
+    ["Navruz Mamedov & Ramazan Paskaev", [["Bakkhiichu Nekhan Khelkhar", 96, 2, "D"], ["Malika", 101, 3, "C"]]],
+    ["Maryam Aidamirova", [["Yoylan Dagaletsamash", 103, 2, "C"], ["Go Bakkkhina Lam Bu Ala", 108, 3, "Em"]]],
+    ["Aina Ashabova", [["Denosh", 110, 3, "Em"], ["Nikapa", 68, 2, "Am"]]],
+    ["Supyan Tsugaev", [["Nokhchiin Khalqan Ladogaran Mukham I", 70, 2, "Am"], ["Nokhchiin Khalqan Ladogaran Mukham II", 75, 3, "G"]]],
+    ["Boltbi Kharon", [["Terkatsa Suyre", 77, 3, "G"], ["Daimokh", 82, 2, "D"]]],
+    ["Roza Malsagova", [["Sa Dog", 84, 3, "D"], ["Eskarkhoi Illi", 89, 2, "C"]]],
+    ["Musa Imali", [["You Changed So Much", 91, 2, "C"], ["High in the Mountains", 96, 3, "Em"]]]
+    ] },
+  { code: "PRJ", name: "Puerto Rican jíbaro and aguinaldo song", blurb: "Puerto Rican jíbaro and aguinaldo songs, with mountain seis patterns, cuatro and guitar lines, Christmas trulla refrains and poetic décimas from the 

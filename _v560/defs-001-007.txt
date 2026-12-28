@@ -1,0 +1,10 @@
+ammad Geldi Geldi Nejad, heard on the album Journey Across the Steppes.",
+    ["Muhammetgeldi Geldinejad"]: "Turkmen dutar player and singer heard in filmed performances from Istanbul on The Music of Central Asia.",
+    ["Ashyrmämmet Dawudow"]: "People's bagshy of Turkmenistan from the Balkan region with a long radio and concert career.",
+    ["Garly Soltan"]: "Turkmen bagshy and composer with a large songbook of expressive and patriotic songs.",
+    ["Kel Bagshy"]: "Nineteenth-century Turkmen bagshy and dutar master whose pieces set the standard for the western tradition.",
+    ["Mustak Aymedov"]: "Turkmen bagshy and dutar player known for expressive ballads and classical poems set to music.",
+    ["Durdy Bagshy"]: "Turkmen bagshy whose song Ak ýüzli Maralym is a touchstone of the damana style.",
+    ["Sahy Jepbarov"]: "People's artist of Turkmenistan and master bagshy known for classical songs and dutar improvisation.",
+    ["Jepbar Hansähedow"]: "People's bagshy of Turkmenistan known for intricate dutar pieces and a distinctive singing style.",
+    ["Magtymguly Magtymgulyyev"]: "Turkmen bagshy and teacher at the Turkmen State Special Music School named after Danatar Ovezov."

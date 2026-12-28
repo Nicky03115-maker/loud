@@ -1,0 +1,13 @@
+nesh-zemene-korahu", "Korahu", "Selamnesh Zemene", 79, 3, "Em"],
+  ["selamnesh-zemene-ale-gena", "Ale Gena", "Selamnesh Zemene", 84, 2, "Am"],
+  ["fantahun-shewankochew-bati", "Bati", "Fantahun Shewankochew", 86, 2, "Am"],
+  ["fantahun-shewankochew-yeberutma", "Yeberutma", "Fantahun Shewankochew", 91, 3, "G"],
+  ["abdel-karim-karouma-dama-at-al-shoug", "Dama'at Al Shoug", "Abdel Karim Karouma", 103, 2, "D"],
+  ["abdel-karim-karouma-msawa-nurkum", "Msawa Nurkum", "Abdel Karim Karouma", 108, 3, "C"],
+  ["ibrahim-al-kashif-elhabeeb-wain", "Elhabeeb Wain", "Ibrahim Al-Kashif", 69, 3, "C"],
+  ["ibrahim-al-kashif-falaq-al-sabah", "Falaq Al-Sabah", "Ibrahim Al-Kashif", 74, 2, "Em"],
+  ["badi-mohamed-eltayeb-lahzak-al-jarrah", "Lahzak Al-Jarrah", "Badi Mohamed Eltayeb", 76, 3, "Em"],
+  ["badi-mohamed-eltayeb-laila-brouqaha-talouh-fi-ghamamaha", "Laila Brouqaha Talouh Fi Ghamamaha", "Badi Mohamed Eltayeb", 81, 2, "Am"],
+  ["awlad-al-mourada-ajsamna-leh-jismain", "Ajsamna Leh Jismain", "Awlad Al Mourada", 83, 2, "Am"],
+  ["awlad-al-mourada-hawak-wa-hawai-be-jaroo", "Hawak Wa Hawai Be Jaroo", "Awlad Al Mourada", 88, 3, "G"],
+  ["awlad-shambat-naeem-al-dunya", "Naeem Al-Dunya", "Awlad Shambat"

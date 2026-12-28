@@ -1,0 +1,13 @@
+
+    ["Ibrahim Al-Kashif"]: "Sudanese singer and oud player known as the father of modern Sudanese song.",
+    ["Badi Mohamed Eltayeb"]: "Sudanese haqeeba singer and composer whose poetic songs became standards of the Omdurman repertoire.",
+    ["Awlad Al Mourada"]: "Omdurman haqeeba duo remembered as a named act with a dedicated program in the digital catalog.",
+    ["Awlad Shambat"]: "Khartoum haqeeba group remembered in radio histories for early ensemble recordings and songs of love and nature.",
+    ["Gisma"]: "Sudanese singer with a bright modern catalog that draws on haqeeba and daloka styles.",
+    ["Setona"]: "Sudanese singer from Darfur based in Cairo, known for desert blues and traditional daloka songs.",
+    ["Hanan Bulu Bulu"]: "Sudanese singer and composer from Omdurman whose live songs blend daloka rhythms with modern dance arrangements.",
+    ["Omdurman Women's Ensemble"]: "Women singers from Omdurman heard on field recordings of daloka wedding songs.",
+    ["Asha Al Falateya"]: "Sudanese singer and poet known as the first woman to perform on Omdurman radio and a keeper of daloka song."
+    },
+    acts: [
+    ["Abdel Karim Karouma", [["Dama'at Al Shoug", 103, 2, "D"]
