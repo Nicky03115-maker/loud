@@ -1,0 +1,28 @@
+    if (easyGrid) {
+      if (shapeSteps !== 0) {
+@@V563@@          showTuning: Boolean(song.chords.some((chord) => chord.tuning)),
+          savedShapes: store.getChordShapes()
+        });
+      } else {
+        const refs = (song.chords || []).map((origChord) => {
+          const origName = typeof origChord === 'string' ? origChord : origChord && origChord.name;
+          const chord = transposedChordForSong(song, origChord, offset);
+          if (!chord) return null;
+          return easySwapFor(chord, origName, easyPlanNow);
+        }).filter(Boolean);
+        usedGrid.innerHTML = chordGrid(refs, {
+@@V563@@@@V563@@);
+      } else if (offset === 0) {
+@@V563@@);
+      } else {
+@@V563@@(capoActive)@@V563@@(shapeSteps !== 0)@@V563@@shape.fallback) {
+        el.dataset.capoFallback = shape.name;
+        addFallback(fallbackMap, shape);@@V563@@capo > 0) {
+        const strict = capoShapeForName(original, shapeSteps, true);
+        if (strict.fallback) {
+          el.dataset.capoFallback = strict.name;
+          addFallback(fallbackMap, strict);
+        } else {
+          delete el.dataset.capoFallback;
+        }@@V563@@a-wc-chord')) {
+@@V563@@

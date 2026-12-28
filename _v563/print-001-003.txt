@@ -1,0 +1,18 @@
+dl>
+        ${data.capoRule ? `<p class="song-print-capo-rule" data-print-capo-rule>${esc(data.capoRule)}</p>` : ''}
+@@V563@@}>@@V563@@}${capoAttrs}>@@V563@@  : '';
+@@V563@@  : '';
+  const capoAttrs = ` data-print-capo="${data.capoFret}"`;
+@@V563@@data = chartMode ? chartPrintDataForSong(song, offset) : printDataForSong(song, offset@@V563@@capo = options.capo;
+  const data = chartMode ? chartPrintDataForSong(song, offset, capo) : printDataForSong(song, offset, capo@@V563@@aption>
+@@V563@@aption>
+              ${sound ? `<p class="song-print-chord-sound" data-print-chord-sound="${esc(sound)}">sounds as ${esc(sound)}</p>` : ''}
+@@V563@@.frets.length);
+@@V563@@.frets.length);
+            const sound = capo > 0 ? transposeChordName(chord.name, capo) : '';
+@@V563@@  const names = chords.map((chord) => chord.name);
+@@V563@@  const names = chords.map((chord) => chord.name);
+  const capo = clampPrintCapo(capoFret);
+@@V563@@ords) {
+@@V563@@ords, capoFret = 0) {
+@@V563@@return `<span class="song-print-chord" data-print-chord-name="${esc(name)}"><span class="song-print-chord-name">${esc(name)}</span>${frets ? `<span class="song-print-fret" data-print-fret>${esc(frets@@V563@@

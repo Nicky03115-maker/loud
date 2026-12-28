@@ -1,0 +1,21 @@
+ {
+  .song-capo-panel {
+    padding: 8px 9px;
+  }
+
+  .song-capo-shape {
+    font-size: 11px;
+    padding: 3px 7px;
+  }
+
+  .wc-chord-sound {
+    font-size: 10px;
+  }
+}
+
+html[data-theme="light"] .song-capo-rule,
+html[data-theme="contrast"] .song-capo-rule,
+html[data-theme="light"] .wc-chord-sound,
+html[data-theme="contrast"] .wc-chord-sound {
+  color: var(--ink);
+}

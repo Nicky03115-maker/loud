@@ -1,0 +1,32 @@
+const sound = soundFor(name);
+      return `<span class="bar-by-bar-cell-chord"><strong class="bar-by-bar-cell-name">${esc(name)}</strong>${sound ? `<span class="bar-by-bar-cell-sound" data-bar-capo-sound="${esc(sound)}">sounds as ${esc(sound)}</span>` : ''}@@V563@@shapeCache.set(name, chordShapeFor(song, name));@@V563@@{
+      const shape = chordShapeFor(song, name);
+      if (shape && shape.diagram && capo > 0 && !shape.diagram.capo) {
+        shape.diagram = { ...shape.diagram, capo };
+      }
+      shapeCache.set(name, shape);
+    }@@V563@@() || 'C';
+  }
+
+@@V563@@() || 'C';
+  }
+
+  function soundFor(name) {
+    return capo > 0 ? transposeChordName(name, capo) : '';
+  }
+
+  function capoRule() {
+    return `With a capo on fret ${capo}, every shape sounds ${capo} ${capo === 1 ? 'fret' : 'frets'} higher.`;
+  }
+
+@@V563@@end]');
+@@V563@@end]');
+  const capoRuleEl = container.querySelector('[data-bar-capo-rule]');
+@@V563@@ly.</p>
+@@V563@@ly.</p>
+      <p class="bar-by-bar-capo-rule" data-bar-capo-rule hidden></p>
+@@V563@@)}"
+@@V563@@)}"
+      data-capo="${capo}"
+@@V563@@ions.mapChord : (name) => name;
+@@V563@@

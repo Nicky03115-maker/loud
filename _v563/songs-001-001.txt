@@ -1,0 +1,30 @@
+r(barByBarPanel, song, {
+        mapChord: sectionLoopChordMap,
+@@V563@@r(barByBarPanel, song, {
+        mapChord: sectionLoopChordMap,
+        capo: sectionLoopCapo,
+@@V563@@        barByBarCleanup.setChords(sectionLoopChordMap);
+@@V563@@        barByBarCleanup.setChords(sectionLoopChordMap, sectionLoopCapo);
+@@V563@@apoSelect) capoSelect.addEventListener('change', onCapoSelect);
+@@V563@@apoSelect) capoSelect.addEventListener('change', onCapoSelect);
+  if (chartCapoSelect) chartCapoSelect.addEventListener('change', onChartCapoSelect);
+@@V563@@changeCapo(Number(capoSelect ? capoSelect.value : 0));
+  const onCapoReset = () => changeCapo(0)@@V563@@{
+    const next = Number(capoSelect ? capoSelect.value : 0);
+    changeCapo(next);
+    saveCapoFret(next);
+  };
+  const onChartCapoSelect = () => {
+    const next = Number(chartCapoSelect ? chartCapoSelect.value : 0);
+    changeCapo(next);
+    saveCapoFret(next);
+  };
+  const onCapoReset = () => {
+    changeCapo(0);
+    saveCapoFret(0);
+  }@@V563@@evious, 'Undid shape change.');
+@@V563@@evious, 'Undid shape change.');
+      persistCapoIfUsed(previous.manualCapo);
+@@V563@@apo = 0;
+    capoShown = false;
+@@V563@@

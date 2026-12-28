@@ -1,0 +1,35 @@
+ret = clampCapoFret(value);
+  if (fret > 0 || readSavedCapoFret() !== null) saveCapoFret(fret);
+  return fret;
+}
+
+function defaultCapoForSong(song) {
+  const saved = readSavedCapoFret();
+  if (saved !== null) return saved;
+  if (!isStandardTuning(song)) return 0;
+  return clampCapoFret(chartCapoFor(song) || 0);
+}
+
+// The chart's main names are the shapes to play below the capo. The song's
+// own capo note (if any) is the shape position the saved chart already uses.
+function capoShapeForSong(song, name, offset, capo, baseCapo = chartCapoFor(song)) {
+  const shift = Math.round(Number(offset) || 0) + (Number(baseCapo) || 0) - clampCapoFret(capo);
+  return {
+    name: shift === 0 ? name : transposeChordName(name, shift),
+    fallback: false,
+    from: name
+  };
+}
+
+function capoRuleText(capo) {
+  const fret = clampCapoFret(capo);
+  if (fret > 0) {
+    return `With a capo on fret ${fret}, every shape sounds ${fret} ${fret === 1 ? 'fret' : 'frets'} higher.`;
+  }
+  return 'With a capo on fret N, every shape sounds N frets higher.';
+}
+
+function chartCapoShapeEntries(song, capo, offset, shapeFor) {
+  const fret = clampCapoFret(capo);
+  if (!fret) return [];
+  const names = songChartChordName

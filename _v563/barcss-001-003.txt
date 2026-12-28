@@ -1,0 +1,13 @@
+ew[data-chart-text='xlarge'] .bar-by-bar-cell-sound {
+    font-size: 11px;
+  }
+}
+
+html[data-theme="light"] .bar-by-bar-capo-rule,
+html[data-theme="contrast"] .bar-by-bar-capo-rule,
+html[data-theme="light"] .bar-by-bar-cell-sound,
+html[data-theme="contrast"] .bar-by-bar-cell-sound,
+html[data-theme="light"] .bar-by-bar-big-sound,
+html[data-theme="contrast"] .bar-by-bar-big-sound {
+  color: var(--ink);
+}

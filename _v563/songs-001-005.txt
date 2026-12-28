@@ -1,0 +1,27 @@
+a-wc-chord')) {
+        const soundName = capo > 0 ? transposeChordName(shown, capo) : '';
+        let soundEl = el.querySelector('.wc-chord-sound');
+        if (capo > 0) {
+          if (!soundEl) {
+            soundEl = document.createElement('span');
+            soundEl.className = 'wc-chord-sound';
+            soundEl.setAttribute('data-capo-sound', '');
+            el.appendChild(soundEl);
+          }
+          soundEl.textContent = `sounds as ${soundName}`;
+          soundEl.dataset.soundAs = soundName;
+          soundEl.hidden = false;
+          el.classList.add('has-sound');
+        } else {
+          if (soundEl) soundEl.remove();
+          el.classList.remove('has-sound');
+        }
+@@V563@@capoActive ? offset + baseCapo - capo : offset@@V563@@offset + baseCapo - capo@@V563@@const capo = activeCapo();
+    if (capo > 0) return capoShapeForName(name, offset + baseCapo - capo, true);
+    return {
+      name: offset === 0 ? name : transposeChordName(name, offset),
+      fallback: false,
+      from: name
+    }@@V563@@return capoShapeForSong(song, name, offset, activeCapo(), baseCapo)@@V563@@et manualCapo = 0;
+@@V563@@et manualCapo = defaultCapoForSong(song);
+@@V563@@ody]');

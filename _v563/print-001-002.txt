@@ -1,0 +1,28 @@
+  el.className = 'song-print-view is-open';
+  el.removeAttribute('data-print-kind');
+  el.removeAttribute('data-print-handed');
+  el.removeAttribute('data-print-chart-text');
+  el.dataset.printCapo = String(data.capoFret);
+@@V563@@n showSongPrint(song, offset = 0) {
+  const data = printDataForSong(song, offset);
+@@V563@@n showSongPrint(song, offset = 0, options = {}) {
+  const data = printDataForSong(song, offset, options.capo);
+@@V563@@ue,
+@@V563@@ue,
+    capo: options.capo,
+@@V563@@xtSize;
+@@V563@@xtSize;
+  el.dataset.printCapo = String(data.capoFret);
+@@V563@@artPrintDataForSong(song, offset);
+@@V563@@artPrintDataForSong(song, offset, options.capo);
+@@V563@@  el.className = 'song-print-view';
+  el.removeAttribute('data-print-kind');
+  el.removeAttribute('data-print-handed');
+  el.removeAttribute('data-print-chart-text');
+@@V563@@  el.className = 'song-print-view';
+  el.removeAttribute('data-print-kind');
+  el.removeAttribute('data-print-handed');
+  el.removeAttribute('data-print-chart-text');
+  el.removeAttribute('data-print-capo');
+@@V563@@de }@@V563@@de, capo: data.capoFret }@@V563@@ds)}@@V563@@ds, data.capoFret)}@@V563@@dl>
+@@V563@@
