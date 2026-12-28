@@ -1,0 +1,25 @@
+ Map();
+
+  function setSectionBounds(sectionIndex) {
+    const raw = sectionIndex === null || sectionIndex === undefined || sectionIndex === '' || sectionIndex === 'all'
+      ? null
+      : Number(sectionIndex);
+    const wanted = raw !== null && Number.isFinite(raw) ? raw : null;
+    firstIndex = 0;
+    lastIndex = lines.length - 1;
+    pickedSection = null;
+    if (wanted !== null) {
+      const target = sections.find((section) => section.sourceIndex === wanted);
+      if (target && target.bars.length) {
+        pickedSection = wanted;
+        firstIndex = target.bars[0].globalIndex;
+        lastIndex = target.bars[target.bars.length - 1].globalIndex;
+      }
+    }
+    currentIndex = firstIndex;
+  }
+@@V569@@rrentIndex = 0;
+@@V569@@rrentIndex = 0;
+  let firstIndex = 0;
+  let lastIndex = lines.length - 1;
+  let pickedSection = null;

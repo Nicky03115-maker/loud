@@ -1,0 +1,54 @@
+-sound {
+  color: var(--ink);
+}
+
+/* ------------------------------------------------------------------ */
+/* v569 Feature 266: Practice one section of a song at a time          */
+/* ------------------------------------------------------------------ */
+
+.song-section-picker {
+  min-width: 0;
+  max-width: 100%;
+  margin: 10px 0;
+}
+
+.song-section-picker-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.song-section-picker-btn {
+  flex: 0 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card-2);
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.song-section-picker-btn.is-active {
+  border-color: var(--orange);
+  background: var(--card-3);
+  color: var(--ink);
+  box-shad

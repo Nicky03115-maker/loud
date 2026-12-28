@@ -1,0 +1,18 @@
+view.addEventListener('loud:song-section-jump', onSectionJump);
+
+  function onPickerClick(event) {
+    const target = event.target && typeof event.target.closest === 'function'
+      ? event.target.closest('[data-song-section-picker-btn]')
+      : null;
+    if (!target || !picker || !picker.contains(target)) return;
+    event.preventDefault();
+    const raw = target.dataset.songSectionPickerBtn;
+    setPickedSection(raw === 'all' ? null : Number(raw));
+  }
+  section.addEventListener('click', onPickerClick);
+@@V569@@et < 0) return;
+@@V569@@et < 0) return;
+    if (pickedSection !== null && pickedSection !== sectionIndex && pickerIndexes.has(sectionIndex)) {
+      setPickedSection(sectionIndex);
+    }
+@@V569@@(activeIndex + 1)@@V569@@(nextIndex)@@V569@@e(0)@@V569@@e(visible.length ? visible[0] : 0)@@V569@@if (activeIndex + 1 >= lineEls.length) {@@V569@@

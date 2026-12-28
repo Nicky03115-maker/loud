@@ -1,0 +1,17 @@
+export function chartPrintDataForSong(song, offset = 0, capo) {
+@@V569@@export function chartPrintDataForSong(song, offset = 0, capo, sectionIndex) {
+@@V569@@= cleanSections(song).@@V569@@= pickedPrintSections(cleanSections(song), sectionIndex).@@V569@@taForSong(song, offset = 0, capo) {
+@@V569@@taForSong(song, offset = 0, capo, sectionIndex) {
+@@V569@@ name: 'Chart', repeat: 1, bars }];@@V569@@ sourceIndex: 0, name: 'Chart', repeat: 1, bars }];
+}
+
+// A picked chart section prints only that section. Whole song stays the default.
+function pickedPrintSections(sections, sectionIndex) {
+  if (sectionIndex === undefined || sectionIndex === null || sectionIndex === '' || sectionIndex === 'all') return sections;
+  const wanted = Number(sectionIndex);
+  if (!Number.isFinite(wanted)) return sections;
+  const picked = sections.filter((section) => section.sourceIndex === wanted);
+  return picked.length ? picked : sections;@@V569@@eturn { name, re@@V569@@eturn { sourceIndex, name, re@@V569@@ons.map((section) => {
+@@V569@@ons.map((section, sourceIndex) => {
+@@V569@@ [{ name@@V569@@ [{ sourceIndex: 0, name@@V569@@   .map((section) => ({
+@@V569@@

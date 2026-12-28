@@ -1,0 +1,23 @@
+const visible = visibleLineIndices();
+      const pos = visible.indexOf(activeIndex);
+      const nextIndex = pos >= 0 && pos + 1 < visible.length ? visible[pos + 1] : -1;
+      if (nextIndex < 0) {
+        if (pickedSection !== null) {
+          stopAuto();
+          setSaved('End of section. Auto-scroll stopped.');
+          return;
+        }@@V569@@activeIndex + 1} of ${lineEls.length} · ${line.sectionName}`
+        : `Bar ${activeIndex + 1} of ${lineEls.length@@V569@@barNo} of ${total} · ${line.sectionName}`
+        : `Bar ${barNo} of ${total@@V569@@onst line = lines[activeIndex];
+@@V569@@onst line = lines[activeIndex];
+    const pos = visible.indexOf(activeIndex);
+    const total = visible.length || lineEls.length;
+    const barNo = pos >= 0 ? pos + 1 : activeIndex + 1;
+@@V569@@h - 1, index));
+@@V569@@h - 1, index));
+    const visible = visibleLineIndices();
+    if (visible.length && !visible.includes(activeIndex)) activeIndex = visible[0];
+@@V569@@topAuto();
+  }
+
+@@V569@@
