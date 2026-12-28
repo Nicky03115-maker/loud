@@ -1,0 +1,33 @@
+aw.frets);
+    if (fromRaw) return fromRaw;
+  }
+  const shape = chordShapeForPrint(song, name);
+  const frets = shape && shape.diagram ? shape.diagram.frets : null;
+  return plainFretText(frets);
+}
+
+function easyShapeFromLibrary(lib, name) {
+  const easy = (lib && Array.isArray(lib.shapes) ? lib.shapes : []).find((shape) => shape && shape.isEasy);
+  if (!easy) return null;
+  const source = easy.diagram && Array.isArray(easy.diagram.frets) ? easy.diagram : easy;
+  if (!source || !Array.isArray(source.frets)) return null;
+  return {
+    ...source,
+    name,
+    fingers: source.fingers || easy.fingers || [],
+    barre: source.barre || easy.barre || null,
+    startFret: source.startFret || easy.startFret,
+    variant: 'Easy'
+  };
+}
+
+function easyVersionNoteFromShape(shape) {
+  if (!shape) return '';
+  const fingers = new Set((shape.fingers || [])
+    .map((finger) => String(finger))
+    .filter((finger) => /^[T1-4]$/.test(finger)));
+  const count = fingers.size;
+  const frets = Array.isArray(shape.frets) ? shape.frets : [];
+  const hasOpen = frets.includes(0);
+  const hasBarre = Boolean(shape.barre);
+  if (hasBarre) return count ? `Easy version: ${count}-finger small barre` : 'Easy ver

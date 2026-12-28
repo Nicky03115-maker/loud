@@ -1,0 +1,26 @@
+return `<div class="song-print-bar-row">${cells.map((bar) => {
+    if (!bar) return '<span class="song-print-bar is-empty" aria-hidden="true"></span>';
+    const chords = bar.map((name) => {
+      if (!chartMode) return `<span class="song-print-chord">${esc(name)}</span>`;
+      const frets = fretTextForPrint(song, name);
+      return `<span class="song-print-chord" data-print-chord-name="${esc(name)}"><span class="song-print-chord-name">${esc(name)}</span>${frets ? `<span class="song-print-fret" data-print-fret>${esc(frets)}</span>` : ''}</span>`;
+    }).join(' ');
+    return `<span class="song-print-bar">${chords}</span>`;
+  }).join('')}</div>`;
+}
+
+function printBarsMarkup(bars, options = {}) {
+  const rows = [];
+  for (let index = 0; index < bars.length; index += 4) {
+    const cells = bars.slice(index, index + 4);
+    while (cells.length < 4) cells.push(null);
+    rows.push(printBarRowMarkup(cells, options));
+  }
+  return rows;
+}
+
+function printSectionMarkup(section, options = {}) {
+  const rows = printBarsMarkup(section.bars, options);
+  return `
+          <section class="song-print-section" data-print-section="${esc(section.name)}">
+            <div class="song-print-section-

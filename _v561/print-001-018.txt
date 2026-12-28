@@ -1,0 +1,41 @@
+open')) hideSongPrint(false);
+  const el = printRoot();
+  el.className = 'song-print-view';
+  el.setAttribute('aria-hidden', 'true');
+  el.removeAttribute('role');
+  el.removeAttribute('aria-modal');
+  el.removeAttribute('aria-label');
+  el.removeAttribute('tabindex');
+  return el;
+}
+
+let printReturnFocus = null;
+let printKeyHandler = null;
+let chartAfterPrintHandler = null;
+
+function cancelChartAfterPrint() {
+  if (chartAfterPrintHandler) {
+    window.removeEventListener('afterprint', chartAfterPrintHandler);
+    chartAfterPrintHandler = null;
+  }
+}
+
+function clearChartPrintSheet() {
+  const el = document.getElementById('song-print-view');
+  if (!el || el.dataset.printKind !== 'chart') return;
+  el.innerHTML = '';
+  el.className = 'song-print-view';
+  el.removeAttribute('data-print-kind');
+  el.removeAttribute('data-print-handed');
+  el.removeAttribute('data-print-chart-text');
+  el.setAttribute('aria-hidden', 'true');
+}
+
+export function hideSongPrint(restoreFocus = true) {
+  const el = document.getElementById('song-print-view');
+  cancelChartAfterPrint();
+  if (el) {
+    el.classList.remove('is-open');
+    el.setAttribute('aria-hidden', 'true');
+  }
+  if (el && el.dataset.printKi

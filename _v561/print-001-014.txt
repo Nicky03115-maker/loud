@@ -1,0 +1,25 @@
+start">
+              <div class="song-print-section-head">
+                <h2>${esc(section.name)}</h2>
+                ${section.repeat > 1 ? `<span class="song-print-repeat">x${section.repeat}</span>` : ''}
+              </div>
+              ${rows[0] || ''}
+            </div>
+            ${rows.slice(1).join('')}
+          </section>`;
+}
+
+function printChordsMarkup(song, chords) {
+  if (!chords.length) return '';
+  const names = chords.map((chord) => chord.name);
+  return `
+      <section class="song-print-chords" aria-label="Chord diagrams">
+        <h2 class="song-print-chords-title">Chord diagrams</h2>
+        <div class="song-print-chord-strip" aria-label="Chord diagrams for ${esc(names.join(', '))}">
+          ${chords.map((chord) => {
+            const data = printChordShape(song, chord);
+            const hasShape = Boolean(data && data.shape && Array.isArray(data.shape.frets) && data.shape.frets.length);
+            return `
+            <figure class="song-print-chord-card" data-print-chord="${esc(chord.name)}" data-print-easy="${data.easy ? 'true' : 'false'}">
+              <figcaption class="song-print-chord-name">${esc(chord.name)}</figcaption>
+              ${hasSh

@@ -1,0 +1,32 @@
+ocus(); }
+  }
+  return el;
+}
+
+function setlistPrintableSongs(songs) {
+  return (Array.isArray(songs) ? songs : []).filter((song) => {
+    if (!song) return false;
+    if (!Array.isArray(song.sections) || !song.sections.length) return false;
+    const data = printDataForSong(song, 0);
+    return data.sections.length > 0 && data.chords.length > 0;
+  });
+}
+
+export function showSetlistPrint(title, songs) {
+  const list = setlistPrintableSongs(songs);
+  if (!list.length) return null;
+  const existing = document.getElementById('song-print-view');
+  if (!existing || !existing.classList.contains('is-open')) {
+    const active = document.activeElement;
+    printReturnFocus = active && active !== document.body ? active : null;
+  }
+  cancelChartAfterPrint();
+  const el = printRoot();
+  const setTitle = String(title || 'My setlist').trim() || 'My setlist';
+  const count = list.length;
+  const dateLabel = `Printed ${new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`;
+  el.className = 'song-print-view is-open';
+  el.removeAttribute('data-print-handed');
+  el.removeAttribute('data-print-chart-text');
+  el.setAttribute('data-print-kind', 'setlist');
+  el.s

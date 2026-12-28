@@ -1,0 +1,21 @@
+ape ? `<div class="chord-diagram">${chordDiagram(data.shape)}</div>` : '<p class="song-print-chord-empty" data-print-chord-empty>No other shapes saved for this chord yet.</p>'}
+              ${data.easyNote ? `<p class="song-print-chord-easy" data-print-easy-note>${esc(data.easyNote)}</p>` : ''}
+            </figure>`;
+          }).join('')}
+        </div>
+        <p class="song-print-legend" data-print-legend><strong>Finger labels:</strong> T thumb · 1 index · 2 middle · 3 ring · 4 pinky · O open · X muted</p>
+      </section>`;
+}
+
+function printSongMarkup(song, offset, options = {}) {
+  const chartMode = Boolean(options.chartMode);
+  const data = chartMode ? chartPrintDataForSong(song, offset) : printDataForSong(song, offset);
+  const idAttr = data.id ? ` data-print-song="${esc(data.id)}"` : '';
+  const chartAttrs = chartMode
+    ? ` data-print-handed="${data.leftHanded ? 'left' : 'right'}" data-chart-text="${esc(data.chartTextSize)}"`
+    : '';
+  const position = String(options.position || '').trim();
+  const rawBpm = Number(song && song.bpm);
+  const hasTempo = Number.isFinite(rawBpm) && rawBpm > 0;
+  const showTempo = !options.omitMissingTempo || hasTempo;
+  const pageUr

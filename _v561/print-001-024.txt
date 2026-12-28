@@ -1,0 +1,37 @@
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      hideSongPrint();
+    }
+  };
+  document.addEventListener('keydown', printKeyHandler);
+  const closeBtn = el.querySelector('[data-song-print-close]');
+  const runBtn = el.querySelector('[data-song-print-run]');
+  if (closeBtn) {
+    closeBtn.onclick = (event) => {
+      event.preventDefault();
+      hideSongPrint();
+      if (window.location.hash !== '#/setlist') window.location.hash = '#/setlist';
+    };
+  }
+  if (runBtn) {
+    runBtn.onclick = (event) => {
+      event.preventDefault();
+      window.print();
+    };
+  }
+  if (closeBtn) {
+    try { closeBtn.focus({ preventScroll: true }); } catch { closeBtn.focus(); }
+  }
+  return el;
+}
+
+export function songExportMarkup() {
+  return `
+    <div class="song-export-row" data-song-export-row role="group" aria-label="Print this song and save chord chart">
+      <button type="button" class="song-export-btn" data-song-print>${icon('print')}<span>Print this song</span></button>
+      <button type="button" class="song-export-btn" data-song-save-text>${icon('download')}<span>Save as text</span></button>
+    </div>`;
+}
+
+function downloadTextFile(filename, text) {
+  const blob 

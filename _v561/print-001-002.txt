@@ -1,0 +1,27 @@
+n sections
+      .map((section) => ({
+        name: String((section && section.name) || 'Section').trim() || 'Section',
+        repeat: Math.max(1, Math.round(Number(section && section.repeat) || 1)),
+        bars: cleanBars(section && section.bars)
+      }))
+      .filter((section) => section.bars.length);
+  }
+  const progression = Array.isArray(song && song.progression) && song.progression.length
+    ? song.progression
+    : [(song && Array.isArray(song.chords) ? song.chords : [])
+      .map((chord) => (typeof chord === 'string' ? chord : chord && chord.name))
+      .filter(Boolean)];
+  const bars = cleanBars(progression);
+  return bars.length ? [{ name: 'Chart', repeat: 1, bars }] : [];
+}
+
+function transposeBars(bars, offset) {
+  const semitones = Math.round(Number(offset) || 0);
+  if (!semitones) return bars.map((bar) => bar.slice());
+  return bars.map((bar) => bar.map((name) => transposeChordName(name, semitones)));
+}
+
+// Chart mode prints the same bars in the same order as Follow the chords.
+// Full songs expand repeats, and short charts repeat to at least four bars.
+function cleanChartSections(song) {
+  const rawSections = Array.isArray(song && song.sections) ? song.sections

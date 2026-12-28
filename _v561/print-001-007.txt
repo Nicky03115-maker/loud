@@ -1,0 +1,40 @@
+lib.shapes) ? lib.shapes : [];
+  const libShape = libShapes.find((item) => item.isEasy) || libShapes[0] || null;
+  if (libShape) {
+    return {
+      name,
+      full: lib.full || (raw && raw.full) || name,
+      diagram: {
+        ...libShape.diagram,
+        name,
+        variant: libShape.isEasy ? 'Easy' : libShape.label || '',
+        frets: libShape.frets,
+        fingers: libShape.fingers,
+        barre: libShape.barre || null,
+        startFret: libShape.startFret
+      }
+    };
+  }
+  if (!raw) return { name, full: name, diagram: null };
+  const easy = easyChordFor(raw);
+  const shape = easy || raw;
+  return {
+    name,
+    full: raw.full || name,
+    diagram: {
+      ...shape,
+      name,
+      variant: shape.variant || (easy ? 'Easy' : ''),
+      tuning: raw.tuning || shape.tuning
+    }
+  };
+}
+
+function fretTextForPrint(song, name) {
+  const hints = song && song.fretHints;
+  if (hints && hints[name]) return String(hints[name]);
+  const rawList = song && Array.isArray(song.chords) ? song.chords : [];
+  const raw = rawList.find((chord) => chord && chord.name === name) || null;
+  if (raw) {
+    if (raw.fretText) return String(raw.fretText);
+    const fromRaw = plainFretText(r
