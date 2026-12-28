@@ -1,0 +1,7 @@
+202-charts.js',
+@@V566@@202-charts.js',
+  './js/song-expansion241-defs.js',
+  './js/song-expansion241-charts.js',
+@@V566@@65'@@V566@@66'@@V566@@codes).
+@@V566@@codes).
+// v566 adds 100 new songs in song batch 239 (song expansion 241): Maltese pop and indie song, Icelandic tvísöngur and hymn song, Faroese indie and pop song, Inuit katajjaq and aya song, and Evenki and Oroqen song (swaps for the colliding Maltese għana, Icelandic rímur, and Faroese kvæði lanes).

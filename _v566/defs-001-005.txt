@@ -1,0 +1,13 @@
+Motet Choir, founded in 1982 and one of Iceland's leading choirs.",
+    ["Schola Cantorum Reykjavík"]: "Reykjavík chamber choir founded in 1996 by conductor Hörður Áskelsson.",
+    ["Hamrahlíð Choir"]: "Reykjavík choir known for Icelandic traditional songs and collaborative programs.",
+    ["Kammerkór Norðurlands"]: "Chamber choir from northern Iceland founded in 1998 and known for Icelandic choral works.",
+    ["Kvæðakórinn"]: "Reykjavík collective founded by young singers to perform traditional Icelandic kvæði and tvísöngur.",
+    ["Kór Hallgrímskirkju"]: "Hallgrímskirkja Choir, known for Icelandic sacred music and new choral commissions.",
+    ["Kordía Chamber Choir"]: "Reykjavík chamber choir conducted by Guðný Einarsdóttir and known for new Icelandic works.",
+    ["Söngfjarkinn Vocal Quartet"]: "Icelandic vocal quartet heard in premieres of new Icelandic choral and vocal music."
+    },
+    acts: [
+    ["Svavar Knútur", [["Kvöldið er fagurt", 74, 2, "C"], ["Frá liðnu vori", 79, 3, "Em"]]],
+    ["Cantoque Ensemble", [["María, drottins liljan", 81, 3, "Em"], ["Smávinir fagrir", 86, 2, "Am"]]],
+    ["Mótettukór Hallgrímskirkju", [["Ég byrja re

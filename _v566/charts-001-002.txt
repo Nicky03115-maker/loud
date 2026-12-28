@@ -1,0 +1,21 @@
+ns. Faroese indie and pop records often use electric and acoustic guitar, bass, drums, keys and layered vocals; these guitar charts outline the chord movement.",
+  "IKA_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Inuit katajjaq and aya recordings often use voice, frame drum, guitar, bass and soft electronics; these guitar charts outline the chord movement.",
+  "EOS_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Evenki and Oroqen recordings often use voice, frame drum, jaw harp, fiddle and accordion; these guitar charts outline the chord movement."
+};
+
+const barsOf = (text) => String(text).trim().split(/\s+/).filter((token) => token && token !== '|').map((token) => [token]);
+
+const sec = (name, bars, repeat = 1) => ({
+  name,
+  bars: barsOf(bars),
+  ...(repeat > 1 ? { repeat } : {})
+});
+
+const makeChart = ({ bpm, note, pattern }) => {
+  const p = pattern;
+  const sections = [
+    sec('Intro', p.i, 1),
+    sec('Verse 1', p.v, 2),
+    sec('Pre-Chorus 1', p.p, 1),
+    sec('Chorus 1', p.c, 2),
+    sec
