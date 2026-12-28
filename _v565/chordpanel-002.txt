@@ -1,0 +1,6 @@
+rd.name : name;
+    const knownChordName = chord ? chord.name : '';
+    const knownHtml = knownChordName
+      ? `<div class="chord-panel-known-row"><button type="button" class="chord-panel-known" data-chord-panel-known aria-pressed="false" aria-label="Mark ${esc(knownChordName)} as known">Mark as known</button></div>`
+      : '';
+@@V565@@{ lo@@V565@@{ chordIdForKnown, lo

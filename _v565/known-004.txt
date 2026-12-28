@@ -1,0 +1,38 @@
+t() };
+
+  function ensureIndex() {
+    if (index) return index;
+    index = new Map();
+    (Array.isArray(songs) ? songs : []).forEach((song) => {
+      if (!song || !song.id) return;
+      index.set(song.id, chartLibraryChordNames(song));
+    });
+    return index;
+  }
+
+  return {
+    prepare(names) {
+      const source = Array.isArray(names) ? names : [];
+      const list = [];
+      const seen = new Set();
+      source.forEach((raw) => {
+        const name = exactLibraryChordName(raw);
+        if (!name || seen.has(name)) return;
+        seen.add(name);
+        list.push(name);
+      });
+      const key = list.join('\u0001');
+      if (key === cacheKey) return cache;
+      const allowed = new Set(list);
+      const ids = new Set();
+      ensureIndex().forEach((chords, id) => {
+        if (!chords.length) return;
+        if (chords.every((name) => allowed.has(name))) ids.add(id);
+      });
+      cache = { list, allowed, ids };
+      cacheKey = key;
+      return cache;
+    }
+  };
+}
+
