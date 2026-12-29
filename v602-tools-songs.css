@@ -1,0 +1,9 @@
+---
+permalink: /css/tools-songs.css
+---
+{% capture base %}{% include_relative v600-tools-songs.css %}{% endcapture %}{% assign strip = '---
+permalink: /css/tools-songs.css
+---
+' %}{% assign old = base | remove_first: strip %}{% capture p602 %}{% include_relative _v602/css-001-001.txt %}{% endcapture %}{% assign q602 = p602 | split: '@@V602@@' %}
+{% assign css0o = q602[0] %}{% assign css0n = q602[1] %}
+{{ old | replace: css0o, css0n }}

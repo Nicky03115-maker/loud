@@ -1,0 +1,2 @@
+const CACHE_VERSION = 'loud-shell-v601';@@V602@@// v602 adds feature 297: a Practice it button beside the Hardest part line in the Song toolkit on song pages. It scrolls to the hardest section, picks it with the existing chart section picker, opens Bar by bar, and turns on the existing Loop switch with the song's current tempo settings. The button hides with the line in print, is absent on the even-count fallback, adds no new loop and no new storage key.
+const CACHE_VERSION = 'loud-shell-v602';

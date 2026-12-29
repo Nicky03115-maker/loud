@@ -1,0 +1,59 @@
+import { bindSongToolkit, hardestPartLineFor, songToolkitMarkup } from '../song-toolkit.js';@@V602@@import { bindSongToolkit, hardestPartFor, hardestPartLineFor, songToolkitMarkup } from '../song-toolkit.js';@@V602@@function songToolkitWithStrum(song) {
+  const suggestion = strummingSuggestionFor(song);
+  const marker = '<div class="song-toolkit-tune">';
+  const line = `<p class="song-toolkit-strum" data-toolkit-strum data-strum-pattern="${esc(suggestion.id)}">${esc(suggestion.line)}</p><p class="song-toolkit-hardest" data-toolkit-hardest>${esc(hardestPartLineFor(song))}</p>`;
+  return songToolkitMarkup(song).replace(marker, `${marker}${line}`);
+}@@V602@@function hardestPartSectionIndex(song) {
+  const hardest = hardestPartFor(song);
+  if (!hardest || hardest.even) return -1;
+  const match = hardest.sections.find((item) => item.changes === hardest.changes);
+  return match ? match.index : -1;
+}
+
+function songToolkitWithStrum(song) {
+  const suggestion = strummingSuggestionFor(song);
+  const marker = '<div class="song-toolkit-tune">';
+  const hardestIndex = hardestPartSectionIndex(song);
+  const practiceBtn = hardestIndex >= 0
+    ? `<button type="button" class="btn btn-primary song-toolkit-practice-hardest" data-toolkit-practice-hardest data-hardest-section="${hardestIndex}">Practice it</button>`
+    : '';
+  const line = `<p class="song-toolkit-strum" data-toolkit-strum data-strum-pattern="${esc(suggestion.id)}">${esc(suggestion.line)}</p><div class="song-toolkit-hardest-row" data-toolkit-hardest-row><p class="song-toolkit-hardest" data-toolkit-hardest>${esc(hardestPartLineFor(song))}</p>${practiceBtn}</div>`;
+  return songToolkitMarkup(song).replace(marker, `${marker}${line}`);
+}@@V602@@  const openSectionLoopAt = async (sectionIndex, speedPercent) => {@@V602@@  const hardestPracticeBtn = view.querySelector('[data-toolkit-practice-hardest]');
+  const onHardestPracticeClick = async () => {
+    if (!hardestPracticeBtn || songDisposed || hardestPracticeBtn.disabled) return;
+    const rawIndex = Number(hardestPracticeBtn.dataset.hardestSection);
+    if (!Number.isInteger(rawIndex) || rawIndex < 0) return;
+    const hardest = hardestPartFor(song);
+    if (!hardest || hardest.even) return;
+    const match = hardest.sections.find((item) => item.index === rawIndex && item.changes === hardest.changes);
+    if (!match) return;
+    const sectionIndex = rawIndex;
+    hardestPracticeBtn.disabled = true;
+    try {
+      stopHearChords();
+      const wasOpen = Boolean(barByBarCleanup);
+      const pick = view.querySelector(`[data-song-section-picker-btn="${sectionIndex}"]`);
+      if (pick) pick.click();
+      if (cleanupSongSections && typeof cleanupSongSections.jumpToSection === 'function') {
+        cleanupSongSections.jumpToSection(sectionIndex);
+      }
+      if (!wasOpen) {
+        await onBarByBarClick();
+        await waitFor(() => barByBarCleanup || !barByBarLoading);
+      }
+      if (songDisposed || !barByBarCleanup || !barByBarPanel) return;
+      if (!pick && typeof barByBarCleanup.setSection === 'function') barByBarCleanup.setSection(sectionIndex);
+      const loopInput = barByBarPanel.querySelector('[data-bar-loop]');
+      if (!loopInput) return;
+      if (!loopInput.checked) loopInput.click();
+      const motion = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      barByBarPanel.scrollIntoView({ block: 'start', behavior: motion });
+    } finally {
+      hardestPracticeBtn.disabled = false;
+    }
+  };
+  if (hardestPracticeBtn) hardestPracticeBtn.addEventListener('click', onHardestPracticeClick);
+  const openSectionLoopAt = async (sectionIndex, speedPercent) => {@@V602@@      || target.closest('[data-song-bar-by-bar-open]')) {@@V602@@      || target.closest('[data-song-bar-by-bar-open]')
+      || target.closest('[data-toolkit-practice-hardest]')) {@@V602@@    if (barByBarBtn) barByBarBtn.removeEventListener('click', onBarByBarClick);@@V602@@    if (barByBarBtn) barByBarBtn.removeEventListener('click', onBarByBarClick);
+    if (hardestPracticeBtn) hardestPracticeBtn.removeEventListener('click', onHardestPracticeClick);
