@@ -1,0 +1,23 @@
+dy-gurdy, mandola, flute, bass and voices; these guitar charts outline the chord movement.",
+  "MRB_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. South African marabi, township swing and kwela recordings often use piano, saxophone, trumpet, pennywhistle, banjo, guitar, string bass and group voices; these guitar charts outline the chord movement.",
+  "KGP_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Kenyan genge and kapuka records often use drum machines, synth bass, clean electric guitar, keyboards and Swahili or Sheng vocals; these guitar charts outline the chord movement."
+};
+
+const barsOf = (text) => String(text).trim().split(/\s+/).filter((token) => token && token !== '|').map((token) => [token]);
+
+const sec = (name, bars, repeat = 1) => ({
+  name,
+  bars: barsOf(bars),
+  ...(repeat > 1 ? { repeat } : {})
+});
+
+const makeChart = ({ bpm, note, pattern }) => {
+  const p = pattern;
+  const sections = [
+    sec('Intro', p.i, 1),
+    sec('Verse 1', p.v, 2),
+    sec('Pre-Chorus 1', p.p, 1),
+    sec('Chorus 1', p.c, 2),
+    sec('Verse 2', p.v, 2),
+    sec('Pre-Chorus 2', p.p, 1),
+    sec('Chorus 2'
