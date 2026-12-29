@@ -1,0 +1,40 @@
+  const cleanChordHash = () => {
+@@V594@@  const syncGradeNote = (matchCount) => {
+    if (gradePickerCountEl) gradePickerCountEl.textContent = String(matchCount);
+    if (!gradeNoteEl) return;
+    const on = Boolean(BROWSER.filters.grade) && matchCount > 0;
+    gradeNoteEl.hidden = !on;
+    if (!on) return;
+    if (gradeNoteNameEl) gradeNoteNameEl.textContent = gradeLabel(BROWSER.filters.grade);
+    if (gradeNoteCountEl) {
+      gradeNoteCountEl.textContent = `${matchCount} ${matchCount === 1 ? 'song matches' : 'songs match'}`;
+    }
+  };
+
+  const cleanChordHash = () => {
+@@V594@@      BROWSER.filters.chord = '';
+      cleanChordHash();
+      refresh();
+    });
+@@V594@@      BROWSER.filters.chord = '';
+      cleanChordHash();
+      refresh();
+    });
+  }
+
+  if (gradeClearBtn) {
+    gradeClearBtn.addEventListener('click', () => {
+      BROWSER.filters.grade = '';
+      refresh();
+    });
+@@V594@@    syncChordNote(next.matchCount);
+@@V594@@    syncChordNote(next.matchCount);
+    syncGradeNote(next.matchCount);
+@@V594@@    const jump = event.target.closest('[data-band-jump]');
+@@V594@@    if (event.target.closest('[data-grade-empty-clear]')) {
+      event.preventDefault();
+      BROWSER.filters.grade = '';
+      refresh();
+      return;
+    }
+    const jump = event.target.closest('[data-band-jump]');

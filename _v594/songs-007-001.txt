@@ -1,0 +1,15 @@
+      <button type="button" class="known-filter-change chord-filter-clear" data-chord-filter-clear>Clear chord filter</button>
+@@V594@@      <button type="button" class="known-filter-change chord-filter-clear" data-chord-filter-clear>Clear chord filter</button>
+    </div>
+
+    <div class="known-filter-note chord-filter-note grade-filter-note" data-grade-filter-note${filter.grade ? '' : ' hidden'}>
+      <span class="known-filter-set">Grade: <strong data-grade-filter-name>${esc(filter.grade ? gradeLabel(filter.grade) : '')}</strong></span>
+      <span class="known-filter-count" data-grade-filter-count></span>
+      <button type="button" class="known-filter-change grade-filter-clear" data-grade-filter-clear>Clear grade</button>
+@@V594@@  const chordClearBtn = view.querySelector('[data-chord-filter-clear]');
+@@V594@@  const chordClearBtn = view.querySelector('[data-chord-filter-clear]');
+  const gradeNoteEl = view.querySelector('[data-grade-filter-note]');
+  const gradeNoteNameEl = view.querySelector('[data-grade-filter-name]');
+  const gradeNoteCountEl = view.querySelector('[data-grade-filter-count]');
+  const gradePickerCountEl = view.querySelector('[data-grade-picker-count]');
+  const gradeClearBtn = view.querySelector('[data-grade-filter-clear]');

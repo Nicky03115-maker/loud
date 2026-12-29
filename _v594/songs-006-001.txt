@@ -1,0 +1,27 @@
+            </select>
+          </div>
+        </div>
+        <div class="song-sort-row" data-song-sort-row>
+@@V594@@            </select>
+          </div>
+          <div class="song-filter-field song-grade-picker" data-song-grade-picker>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;">
+              <label class="song-filter-label" for="song-filter-grade">Grade</label>
+              <span class="song-filter-count" data-grade-picker-count aria-label="Songs that match">${initial.matchCount}</span>
+            </div>
+            <select id="song-filter-grade" data-song-filter="grade" data-song-grade-picker-select aria-label="Grade">
+              <option value="">Any grade</option>
+              ${grades.map((level) => `<option value="${esc(String(level))}"${String(filter.grade) === String(level) ? ' selected' : ''}>${esc(gradeLabel(level))}</option>`).join('')}
+            </select>
+          </div>
+          <label class="song-filter-field" for="song-filter-chord-limit">
+            <span class="song-filter-label">Chords in song</span>
+            <select id="song-filter-chord-limit" data-song-filter="chordLimit">
+              <option value=""${filter.chordLimit === '' ? ' selected' : ''}>Any chords</option>
+              <option value="4"${filter.chordLimit === '4' ? ' selected' : ''}>4 chords or fewer</option>
+              <option value="3"${filter.chordLimit === '3' ? ' selected' : ''}>3 chords or fewer</option>
+              <option value="2"${filter.chordLimit === '2' ? ' selected' : ''}>2 chords or fewer</option>
+            </select>
+          </label>
+        </div>
+        <div class="song-sort-row" data-song-sort-row>

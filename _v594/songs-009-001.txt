@@ -1,0 +1,3 @@
+  syncChordNote(initial.matchCount);
+@@V594@@  syncChordNote(initial.matchCount);
+  syncGradeNote(initial.matchCount);
