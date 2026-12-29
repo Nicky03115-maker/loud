@@ -50,3 +50,5 @@ exclude:
   - js/goals.js
   - js/song-expansion250-defs.js
   - js/song-expansion250-charts.js
+  - js/song-bar-by-bar.js
+  - css/bar-by-bar.css
