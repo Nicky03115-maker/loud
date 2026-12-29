@@ -1,0 +1,26 @@
+pen;
+  };
+  toggle.addEventListener('click', onClick);
+  return () => toggle.removeEventListener('click', onClick);
+}
+@@V588@@
+      ${song.notice ? `
+@@V588@@
+      ${songChordPanelMarkup(song)}
+
+      ${song.notice ? `
+@@V588@@  const cleanupPracticeHistory = bindSongPracticeHistory(view, song);
+  const cleanupSongMarks = bindSongMarks(view, song, undo, () => {
+@@V588@@  const cleanupPracticeHistory = bindSongPracticeHistory(view, song);
+  const cleanupSongChordPanel = bindSongChordPanel(view);
+  const cleanupSongMarks = bindSongMarks(view, song, undo, () => {
+@@V588@@    cleanupPracticeHistory();
+    cleanupSongMarks();
+@@V588@@    cleanupPracticeHistory();
+    cleanupSongChordPanel();
+    cleanupSongMarks();
+@@V588@@}
+
+
+@@V588@@}
+

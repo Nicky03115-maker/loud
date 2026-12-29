@@ -1,0 +1,30 @@
+
+// One entry per different chart chord, in first-appearance order. Counts use
+@@V588@@
+// In-memory only: keeps the compact Chords in this song panel open while moving
+// between pages, with no saved key.
+let songChordPanelOpen = false;
+
+// One entry per different chart chord, in first-appearance order. Counts use
+@@V588@@      ${checkBlock}
+    </section>`;
+}
+@@V588@@      ${checkBlock}
+    </section>`;
+}
+
+// Compact panel under Your practice: every chart chord with its count,
+// sorted most used first, each linked to its chord shape page.
+function songChordPanelMarkup(song) {
+  const entries = chartChordSummaryEntries(song)
+    .slice()
+    .sort((a, b) => b.count - a.count);
+  if (!entries.length) return '';
+  const open = songChordPanelOpen;
+  const rows = entries.map((entry) => {
+    const pageId = chordPageIdForName(entry.name);
+    const href = pageId ? `#/tools/chords/${encodeURIComponent(pageId)}` : '#/tools/chords';
+    const countText = `${entry.count} ${entry.count === 1 ? 'time' : 'times'}`;
+    return `<li class="song-chord-panel-item">
+      <a class="song-chord-panel-link" href="${href}" data-song-chord-panel-link="${esc(entry.name)}" data-chord-page="${esc(pageId)}" aria-label="Open ${esc(entry.name)} chord shapes, ${esc(countText)} in this song">
+        <span 

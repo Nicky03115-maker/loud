@@ -1,0 +1,22 @@
+class="song-chord-panel-name">${esc(entry.name)}</span>
+        <span class="song-chord-panel-count">${esc(countText)}</span>
+      </a>
+    </li>`;
+  }).join('');
+  return `
+    <section class="sheet song-chord-panel" data-song-chord-panel data-song-chord-panel-open="${open ? 'true' : 'false'}" aria-label="Chords in this song">
+      <button type="button" class="song-chord-panel-toggle" data-song-chord-panel-toggle aria-expanded="${open ? 'true' : 'false'}" aria-controls="song-chord-panel-list">Chords in this song (${entries.length})</button>
+      <ol class="song-chord-panel-list" id="song-chord-panel-list" data-song-chord-panel-list${open ? '' : ' hidden'}>${rows}</ol>
+    </section>`;
+}
+
+function bindSongChordPanel(view) {
+  const section = view.querySelector('[data-song-chord-panel]');
+  const toggle = section ? section.querySelector('[data-song-chord-panel-toggle]') : null;
+  const list = section ? section.querySelector('[data-song-chord-panel-list]') : null;
+  if (!section || !toggle || !list) return () => {};
+  const onClick = () => {
+    songChordPanelOpen = !songChordPanelOpen;
+    section.dataset.songChordPanelOpen = songChordPanelOpen ? 'true' : 'false';
+    toggle.setAttribute('aria-expanded', songChordPanelOpen ? 'true' : 'false');
+    list.hidden = !songChordPanelO

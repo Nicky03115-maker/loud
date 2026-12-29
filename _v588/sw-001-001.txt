@@ -1,0 +1,12 @@
+// v587 adds 100 new songs in song batch 249 (song expansion 251): Andalusian flamenco and sevillanas song, Romani brass band and čoček song, Kosovar tallava and çifteli song, Moldovan doina and hora song, and Pashto attan and rabab song (draft colliding lane code, acts and titles swapped for verified fresh ones; final scan has 0 hits).
+const CACHE_VERSION = 'loud-shell-v587';
+// Tuner theme tint, highlights and moving arrow.
+@@V588@@// v587 adds 100 new songs in song batch 249 (song expansion 251): Andalusian flamenco and sevillanas song, Romani brass band and čoček song, Kosovar tallava and çifteli song, Moldovan doina and hora song, and Pashto attan and rabab song (draft colliding lane code, acts and titles swapped for verified fresh ones; final scan has 0 hits).
+// v588 adds feature 285: a compact Chords in this song panel under the Your practice strip on song pages. It lists every chart chord with its count, sorted most used first, links each chord to its shape page, opens closed behind a Chords in this song (N) toggle, remembers only the open or closed state in memory, hides from print and adds no storage key.
+const CACHE_VERSION = 'loud-shell-v588';
+// Tuner theme tint, highlights and moving arrow.
+@@V588@@
+
+
+@@V588@@
+

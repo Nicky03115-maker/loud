@@ -1,0 +1,29 @@
+
+  }
+
+  .song-chord-panel-link {
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .song-chord-panel-name {
+    font-size: 17px;
+  }
+
+  .song-chord-panel-count {
+    font-size: 12.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .song-chord-panel-toggle:active,
+  .song-chord-panel-link:active {
+    transform: none;
+  }
+}
+
+@media print {
+  .song-chord-panel {
+    display: none !important;
+  }
+}

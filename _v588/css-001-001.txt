@@ -1,0 +1,61 @@
+    width: 28px;
+  }
+}
+@@V588@@    width: 28px;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* v588 Feature 285: compact Chords in this song panel under practice  */
+/* ------------------------------------------------------------------ */
+
+.song-chord-panel {
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0 0 16px;
+  padding: 8px 10px;
+  border-color: var(--line-strong);
+}
+
+.song-chord-panel-toggle {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.song-chord-panel-toggle::after {
+  content: '+';
+  flex: 0 0 auto;
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.song-chord-panel[data-song-chord-panel-open="true"] .song-chord-panel-toggle::after {
+  content: '-';
+}
+
+.song-chord-panel-toggle:focus-visible,
+.song-chord-p

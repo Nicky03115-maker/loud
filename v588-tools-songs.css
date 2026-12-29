@@ -1,0 +1,7 @@
+---
+permalink: /css/tools-songs.css
+---
+{% capture base %}{% include_relative v580-tools-songs.css %}{% endcapture %}{% assign strip = '---
+permalink: /css/tools-songs.css
+---
+' %}{% assign old = base | remove_first: strip %}{% capture p588 %}{% include_relative _v588/css-001-001.txt %}{% include_relative _v588/css-001-002.txt %}{% include_relative _v588/css-001-003.txt %}{% endcapture %}{% assign q588 = p588 | split: '@@V588@@' %}{% assign css0o = q588[0] %}{% assign css0n = q588[1] %}{{ old | replace: css0o, css0n }}
