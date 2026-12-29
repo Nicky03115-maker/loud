@@ -1,0 +1,32 @@
+y bar-by-bar-stop" data-bar-stop hidden>Stop</button>
+        </div>
+@@V590@@  const countInDisplayEl = container.querySelector('[data-bar-countin-display]');
+@@V590@@  const countInDisplayEl = container.querySelector('[data-bar-countin-display]');
+  const loopInput = container.querySelector('[data-bar-loop]');
+  const loopLineEl = container.querySelector('[data-bar-loop-line]');
+  const stopBtn = container.querySelector('[data-bar-stop]');
+@@V590@@      endEl.hidden = !atEnd;
+      endEl.textContent = atEnd ? 'That was the last bar.' : '';
+    }
+@@V590@@      const showEnd = atEnd && !loopOn;
+      endEl.hidden = !showEnd;
+      endEl.textContent = showEnd ? 'That was the last bar.' : '';
+    }
+    if (loopOn && loopLineEl) loopLineEl.textContent = loopText();
+@@V590@@      stage.classList.toggle('has-capo', capo > 0);
+@@V590@@      stage.classList.toggle('has-capo', capo > 0);
+    }
+  }
+
+  function loopSectionFor() {
+    if (pickedSection !== null) {
+      const target = sections.find((section) => section.sourceIndex === pickedSection);
+      if (target && target.bars.length) return target;
+    }
+    return null;
+  }
+
+  function loopText() {
+    const target = loopSectionFor();
+    if (target) return `Looping: ${target.name}, bars 1-${target.barCount}`;
+    return `Looping: Who

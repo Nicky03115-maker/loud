@@ -1,0 +1,18 @@
+lass="bar-by-bar-where" data-bar-where role="status" aria-live="polite"></p>
+      <p class="bar-by-bar-loop-line" data-bar-loop-line role="status" aria-live="polite" hidden></p>
+@@V590@@          <input id="${esc(countInId)}" type="checkbox" role="switch" data-bar-countin aria-label="Count-in"${countInOn ? ' checked' : ''}>
+          <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+        </label>
+@@V590@@          <input id="${esc(countInId)}" type="checkbox" role="switch" data-bar-count-in aria-label="Count-in"${countInOn ? ' checked' : ''}>
+          <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+        </label>
+        <div class="bar-by-bar-loop-row">
+          <label class="switch-row bar-by-bar-loop-switch" for="${esc(loopId)}">
+            <span class="switch-copy">
+              <span class="switch-title">Loop</span>
+              <span class="switch-sub">Play the picked part again and again.</span>
+            </span>
+            <input id="${esc(loopId)}" type="checkbox" role="switch" data-bar-loop aria-label="Loop">
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </label>
+          <button type="button" class="btn btn-secondar

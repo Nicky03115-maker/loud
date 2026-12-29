@@ -1,0 +1,38 @@
+le song, bars 1-${lines.length}`;
+  }
+
+  function paintLoop() {
+    if (loopInput) loopInput.checked = loopOn;
+    if (loopLineEl) {
+      loopLineEl.hidden = !loopOn;
+      loopLineEl.textContent = loopOn ? loopText() : '';
+    }
+    if (stopBtn) stopBtn.hidden = !loopOn;
+    if (stage) {
+      stage.dataset.loop = loopOn ? 'on' : 'off';
+      if (loopOn) {
+        const target = loopSectionFor();
+        stage.dataset.loopName = target ? target.name : 'Whole song';
+        stage.dataset.loopBars = String(target ? target.barCount : lines.length);
+      } else {
+        delete stage.dataset.loopName;
+        delete stage.dataset.loopBars;
+      }
+@@V590@@      countInBeat = 0;
+      clearCountInDisplay('bars');
+@@V590@@      countInBeat = 0;
+      clearCountInDisplay('bars');
+      barsJustStarted = true;
+@@V590@@      accent = clickBeat === 0;
+      clickBeat = (clickBeat + 1) % clickBeats;
+@@V590@@      const firstBarBeat = barsJustStarted;
+      barsJustStarted = false;
+      if (loopOn && clickBeat === 0 && !firstBarBeat) {
+        if (currentIndex >= lastIndex) {
+          currentIndex = firstIndex;
+          stopBarAudio();
+          setAudioStatus('');
+          render();
+          if (countInOn) {
+            clickPhase = 'counting';
+            countInTotal = clickBeats;

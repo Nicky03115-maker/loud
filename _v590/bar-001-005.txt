@@ -1,0 +1,56 @@
+
+            countInBeat = 0;
+            accent = true;
+            paintCountInDisplay(1);
+            countInBeat = 1;
+          }
+        } else {
+          currentIndex += 1;
+          stopBarAudio();
+          setAudioStatus('');
+          render();
+        }
+      }
+      if (clickPhase === 'bars') {
+        accent = clickBeat === 0;
+        clickBeat = (clickBeat + 1) % clickBeats;
+      }
+@@V590@@    countInTotal = withCountIn ? clickBeats : 0;
+@@V590@@    countInTotal = withCountIn ? clickBeats : 0;
+    barsJustStarted = !withCountIn;
+@@V590@@    clickOn = false;
+    clickPhase = 'idle';
+@@V590@@    clickOn = false;
+    clickPhase = 'idle';
+    barsJustStarted = false;
+@@V590@@      paintClick();
+      return;
+    }
+@@V590@@      paintClick();
+      return;
+    }
+    if (!value && loopOn) {
+      loopOn = false;
+      paintLoop();
+    }
+@@V590@@      clickRunToken += 1;
+      clickPhase = 'idle';
+@@V590@@      clickRunToken += 1;
+      clickPhase = 'idle';
+      barsJustStarted = false;
+@@V590@@      closeClickAudio();
+@@V590@@      closeClickAudio();
+    }
+  }
+
+  function startLoopPlayback() {
+    stopBarAudio();
+    setAudioStatus('');
+    currentIndex = firstIndex;
+    render();
+    if (!clickOn) {
+      clickOn = true;
+      paintClick();
+    }
+    paintLoop();
+    

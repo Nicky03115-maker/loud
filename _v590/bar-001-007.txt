@@ -1,0 +1,24 @@
+t.removeEventListener('change', onLoopChange);
+    if (stopBtn) stopBtn.removeEventListener('click', onStopClick);
+@@V590@@    if (disposed) return;
+    stopBarAudio();
+    setAudioStatus('');
+    render();
+    if (clickOn) pulseClickBar(false);
+@@V590@@    if (disposed) return;
+    stopBarAudio();
+    setAudioStatus('');
+    render();
+    paintLoop();
+    if (clickOn && !loopOn) pulseClickBar(false);
+@@V590@@    setSectionBounds(sectionIndex);
+    render();
+    if (clickOn) pulseClickBar(false);
+@@V590@@    setSectionBounds(sectionIndex);
+    render();
+    if (loopOn) {
+      startLoopPlayback();
+    } else {
+      paintLoop();
+      if (clickOn) pulseClickBar(false);
+    }

@@ -1,0 +1,38 @@
+startClickRun(countInOn);
+  }
+
+  function setLoopOn(next) {
+    if (disposed) return;
+    const value = next === true;
+    if (value === loopOn) {
+      paintLoop();
+      return;
+    }
+    loopOn = value;
+    if (loopOn) {
+      startLoopPlayback();
+    } else {
+      paintLoop();
+      stopBarAudio();
+      stopClick();
+      render();
+@@V590@@  function stopAllPlayback() {
+@@V590@@  function stopAllPlayback() {
+    loopOn = false;
+    paintLoop();
+@@V590@@  function onHearClick() { hearBar(); }
+@@V590@@  function onHearClick() { hearBar(); }
+  function onLoopChange() { setLoopOn(loopInput ? loopInput.checked === true : loopOn); }
+  function onStopClick() { setLoopOn(false); }
+@@V590@@  if (countInInput) countInInput.addEventListener('change', onCountInChange);
+@@V590@@  if (countInInput) countInInput.addEventListener('change', onCountInChange);
+  if (loopInput) loopInput.addEventListener('change', onLoopChange);
+  if (stopBtn) stopBtn.addEventListener('click', onStopClick);
+@@V590@@  paintClick();
+  paintCountIn();
+@@V590@@  paintClick();
+  paintCountIn();
+  paintLoop();
+@@V590@@    if (countInInput) countInInput.removeEventListener('change', onCountInChange);
+@@V590@@    if (countInInput) countInInput.removeEventListener('change', onCountInChange);
+    if (loopInput) loopInpu

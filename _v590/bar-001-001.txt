@@ -1,0 +1,18 @@
+// Bar by bar for song pages (v541, feature 240; v586 adds feature 283 count-in).
+// Loaded only when "Bar by bar" is pressed. Steps through the chart one bar
+// at a time in a 4-bar window. Uses the existing metronome click sound and
+// tempo settings. The Count-in switch saves in loud.metronome.v1. Chords only.
+@@V590@@// Bar by bar for song pages (v541, feature 240; v586 adds feature 283 count-in;
+// v590 adds feature 287 loop). Loaded only when "Bar by bar" is pressed.
+// Steps through the chart one bar at a time in a 4-bar window. Uses the existing
+// metronome click sound and tempo settings. The Count-in switch saves in
+// loud.metronome.v1. Loop is memory only and resets to off on reload. Chords only.
+@@V590@@  let clickPhase = 'idle';
+@@V590@@  let clickPhase = 'idle';
+  let barsJustStarted = false;
+  let loopOn = false;
+@@V590@@  const countInId = `bar-by-bar-countin-${String((song && song.id) || 'song').replace(/[^a-zA-Z0-9_-]/g, '')}`;
+@@V590@@  const countInId = `bar-by-bar-countin-${String((song && song.id) || 'song').replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  const loopId = `bar-by-bar-loop-${String((song && song.id) || 'song').replace(/[^a-zA-Z0-9_-]/g, '')}`;
+@@V590@@      <p class="bar-by-bar-where" data-bar-where role="status" aria-live="polite"></p>
+@@V590@@      <p c

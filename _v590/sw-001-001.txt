@@ -1,0 +1,3 @@
+const CACHE_VERSION = 'loud-shell-v589';
+@@V590@@// v590 adds feature 287: a Loop switch in Bar by bar on song pages. With a picked section it plays that section and repeats from bar 1 with the same count-in bar before each repeat; with Whole song it loops the whole song from the top. A plain Looping line names the part, Stop stays visible while looping, loop state is memory only with no new storage key, and print is unchanged.
+const CACHE_VERSION = 'loud-shell-v590';
