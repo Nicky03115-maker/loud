@@ -1,0 +1,16 @@
+// Catalog definitions for the 100 songs added in song expansion 258 (song batch 256).
+// Five fresh world-music lanes, 50 acts and 100 songs:
+// Norwegian halling and slått song (NHS), Icelandic langspil and sagnadans song (ILS),
+// Corsican chjama and voceru song (CCV), Cape Verdean batuque and finason song (CBF),
+// and Japanese min’yō and shamisen song (JMS).
+// All five suggested lanes collided, so each was swapped for a free lane in the same
+// country or tradition. All final lane names, codes and aliases were checked against
+// the full catalog: 25,786 songs, 11,233 bands, 420 lane-name strings and 856 lane
+// codes, plus every existing expansion file's text. Final scan has 0 name, code, alias,
+// full-text, act, title and act/title pair hits (see tmp/v601_build_proof.json).
+// All 50 acts and 100 final titles have 0 existing hits and 0 inside-batch duplicates.
+// Every song uses a new act name and a new title.
+// Every chart is standard tuning, no capo, chords only, no lyrics or word cues,
+// with 11 sections and chords only from the existing 228-chord library.
+// Compact data module: lane, description, act notes, titles, BPM, difficulty and key.
+const S = [["NHS","Norwegian halling and slått song","Norwegian halling and slått songs from Hallingdal, Valdres, Telemar

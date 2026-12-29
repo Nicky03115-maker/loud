@@ -1,0 +1,8 @@
+// v600 adds feature 296: a Hardest part line in the Song toolkit on song pages. It counts chord changes between bars from the existing chart sections, names the section with the most changes (earliest on a tie), and hides in print. No new storage key and no writes.
+const CACHE_VERSION = 'loud-shell-v600';@@V601@@// v600 adds feature 296: a Hardest part line in the Song toolkit on song pages. It counts chord changes between bars from the existing chart sections, names the section with the most changes (earliest on a tie), and hides in print. No new storage key and no writes.
+// v601 adds 100 new songs in song batch 256 (song expansion 258): Norwegian halling and slått song, Icelandic langspil and sagnadans song, Corsican chjama and voceru song, Cape Verdean batuque and finason song, and Japanese min’yō and shamisen song (all five suggested colliding lanes swapped for fresh free lanes; final scan has 0 hits).
+const CACHE_VERSION = 'loud-shell-v601';@@V601@@  './js/song-expansion257-defs.js',
+  './js/song-expansion257-charts.js',@@V601@@  './js/song-expansion257-defs.js',
+  './js/song-expansion257-charts.js',
+  './js/song-expansion258-defs.js',
+  './js/song-expansion258-charts.js',
