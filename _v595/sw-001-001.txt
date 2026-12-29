@@ -1,0 +1,6 @@
+const CACHE_VERSION = 'loud-shell-v594';@@V595@@// v595 adds 100 new songs in song batch 253 (song expansion 255): Cape Verdean morna and coladeira song, Ukrainian kobza song and dumka, Appalachian old-time and bluegrass song, Gospel quartet and jubilee song, and Barbershop quartet and close harmony song (four suggested colliding lanes swapped for fresh real lanes; final scan has 0 hits).
+const CACHE_VERSION = 'loud-shell-v595';@@V595@@  './js/song-expansion254-defs.js',
+  './js/song-expansion254-charts.js',@@V595@@  './js/song-expansion255-defs.js',
+  './js/song-expansion255-charts.js',
+  './js/song-expansion254-defs.js',
+  './js/song-expansion254-charts.js',

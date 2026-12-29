@@ -1,0 +1,12 @@
+// Full chord charts for the 100 songs in song-expansion255-defs.js.
+// Chords only. No sung text or word cues.
+// Every chart has 11 sections in song order. Each section has 8 written bars and is played
+// once or twice, so every section runs 8 bars or 16 bars with four beats per bar.
+// All charts are in standard tuning with no capo.
+
+import { EXPANSION255_DEFS, EXPANSION255_PATTERNS } from './song-expansion255-defs.js';
+
+const NOTES = {
+  "CMR_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Cape Verdean morna and coladeira recordings often use guitar, cavaquinho, violin, accordion, bass and voices; these guitar charts outline the chord movement.",
+  "UKD_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Ukrainian kobza and dumka recordings often use kobza, bandura, fiddle, sopilka and voices; these guitar charts outline the chord movement.",
+  "ABG_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Appalachian old-time and bluegrass recordings often use banjo, fiddle, mandolin, guitar, upright bass and harmony 
