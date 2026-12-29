@@ -1,0 +1,2 @@
+const CACHE_VERSION = 'loud-shell-v595';@@V596@@// v596 adds feature 293: a plain strumming pattern line in the Song toolkit on song pages. It picks one of four patterns from the song's existing difficulty grade and tempo, uses plain words, stays memory only with no new storage key, and hides from print.
+const CACHE_VERSION = 'loud-shell-v596';
