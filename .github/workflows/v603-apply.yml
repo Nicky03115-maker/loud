@@ -1,0 +1,54 @@
+name: v603 apply payload
+on:
+  push:
+    paths:
+      - '.github/workflows/v603-apply.yml'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply v603 publish
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib
+          from pathlib import Path
+          P = {}
+          P["learn1_old"] = "aW1wb3J0IHsgYmluZERhaWx5Q2hlY2tJbiwgZGFpbHlDaGVja0luSFRNTCB9IGZyb20gJy4uL2RhaWx5LWNoZWNrLWluLmpzJzsKCg=="
+          P["learn1_new"] = "aW1wb3J0IHsgYmluZERhaWx5Q2hlY2tJbiwgZGFpbHlDaGVja0luSFRNTCB9IGZyb20gJy4uL2RhaWx5LWNoZWNrLWluLmpzJzsKaW1wb3J0IHsgZ2V0UmVjZW50U29uZ3MgfSBmcm9tICcuLi9yZWNlbnQtc29uZ3MuanMnOwppbXBvcnQgeyBTT05HUyB9IGZyb20gJy4uL3NvbmctZGF0YS5qcyc7Cgpjb25zdCBTT05HX0lEUyA9IG5ldyBTZXQoU09OR1MubWFwKChzb25nKSA9PiBTdHJpbmcoc29uZy5pZCkpKTsKCmZ1bmN0aW9uIGxhc3RPcGVuZWRTb25nQ2FyZCgpIHsKICBjb25zdCBbbGFzdFNvbmddID0gZ2V0UmVjZW50U29uZ3MoKTsKICBpZiAoIWxhc3RTb25nIHx8ICFTT05HX0lEUy5oYXMoU3RyaW5nKGxhc3RTb25nLmlkKSkpIHJldHVybiAnJzsKICByZXR1cm4gYDxzZWN0aW9uIGNsYXNzPSJzaGVldCBob21lLXByYWN0aWNlLXN0cmVhay1jYXJkIGhvbWUtbGFzdC1zb25nLWNhcmQiIGRhdGEtaG9tZS1sYXN0LXNvbmcgZGF0YS1ob21lLWxhc3Qtc29uZy1pZD0iJHtlc2MobGFzdFNvbmcuaWQpfSI+CiAgICAgIDxwIGNsYXNzPSJob21lLXByYWN0aWNlLXN0cmVhay1saW5lIGhvbWUtbGFzdC1zb25nLWxpbmUiIGRhdGEtaG9tZS1sYXN0LXNvbmctbGluZT5MYXN0IHBsYXllZDogJHtlc2MobGFzdFNvbmcudGl0bGUpfSBieSAke2VzYyhsYXN0U29uZy5hcnRpc3QpfTwvcD4KICAgICAgPGEgY2xhc3M9ImJ0biBidG4tcHJpbWFyeSBidG4tYmxvY2sgaG9tZS1sYXN0LXNvbmctb3BlbiIgaHJlZj0iIy9zb25ncy8ke2VuY29kZVVSSUNvbXBvbmVudChsYXN0U29uZy5pZCl9IiBkYXRhLWhvbWUtbGFzdC1zb25nLW9wZW4+T3BlbiBzb25nPC9hPgogICAgPC9zZWN0aW9uPmA7Cn0KCg=="
+          P["learn2_old"] = "ICAgIDxzZWN0aW9uIGNsYXNzPSJzaGVldCBob21lLXByYWN0aWNlLXN0cmVhay1jYXJkIiBkYXRhLWhvbWUtcHJhY3RpY2Utc3RyZWFrPgogICAgICA8cCBjbGFzcz0iaG9tZS1wcmFjdGljZS1zdHJlYWstbGluZSIgZGF0YS1ob21lLXByYWN0aWNlLXN0cmVhay1saW5lPiR7ZXNjKHByYWN0aWNlU3RyZWFrTGluZSl9PC9wPgogICAgPC9zZWN0aW9uPgogICAgJHtkYWlseUNoZWNrSW5IVE1MKCl9"
+          P["learn2_new"] = "ICAgIDxzZWN0aW9uIGNsYXNzPSJzaGVldCBob21lLXByYWN0aWNlLXN0cmVhay1jYXJkIiBkYXRhLWhvbWUtcHJhY3RpY2Utc3RyZWFrPgogICAgICA8cCBjbGFzcz0iaG9tZS1wcmFjdGljZS1zdHJlYWstbGluZSIgZGF0YS1ob21lLXByYWN0aWNlLXN0cmVhay1saW5lPiR7ZXNjKHByYWN0aWNlU3RyZWFrTGluZSl9PC9wPgogICAgPC9zZWN0aW9uPgogICAgJHtsYXN0T3BlbmVkU29uZ0NhcmQoKX0KICAgICR7ZGFpbHlDaGVja0luSFRNTCgpfQ=="
+          P["css_old"] = "LmhvbWUtcHJhY3RpY2Utc3RyZWFrLWxpbmUgewogIG1hcmdpbjogMDsKICBjb2xvcjogdmFyKC0taW5rLXNvZnQpOwogIGZvbnQtc2l6ZTogMTRweDsKICBmb250LXdlaWdodDogNjAwOwogIGxpbmUtaGVpZ2h0OiAxLjQ7CiAgb3ZlcmZsb3ctd3JhcDogYW55d2hlcmU7Cn0KCkBtZWRpYSBwcmludCB7CiAgLmhvbWUtcHJhY3RpY2Utc3RyZWFrLWNhcmQsCiAgLmhvbWUtcHJhY3RpY2Utc3RyZWFrLWxpbmUgewogICAgZGlzcGxheTogbm9uZSAhaW1wb3J0YW50OwogIH0KfQ=="
+          P["css_new"] = "LmhvbWUtcHJhY3RpY2Utc3RyZWFrLWxpbmUgewogIG1hcmdpbjogMDsKICBjb2xvcjogdmFyKC0taW5rLXNvZnQpOwogIGZvbnQtc2l6ZTogMTRweDsKICBmb250LXdlaWdodDogNjAwOwogIGxpbmUtaGVpZ2h0OiAxLjQ7CiAgb3ZlcmZsb3ctd3JhcDogYW55d2hlcmU7Cn0KCi5ob21lLWxhc3Qtc29uZy1jYXJkIC5ob21lLWxhc3Qtc29uZy1vcGVuIHsKICBtYXJnaW46IDEwcHggMCAwOwp9CgpAbWVkaWEgcHJpbnQgewogIC5ob21lLXByYWN0aWNlLXN0cmVhay1jYXJkLAogIC5ob21lLXByYWN0aWNlLXN0cmVhay1saW5lLAogIC5ob21lLWxhc3Qtc29uZy1jYXJkLAogIC5ob21lLWxhc3Qtc29uZy1saW5lLAogIC5ob21lLWxhc3Qtc29uZy1vcGVuIHsKICAgIGRpc3BsYXk6IG5vbmUgIWltcG9ydGFudDsKICB9Cn0="
+          P["wrapper"] = "LS0tCnBlcm1hbGluazogL3N3LmpzCi0tLQp7JSBjYXB0dXJlIGJhc2UgJX17JSBpbmNsdWRlX3JlbGF0aXZlIHY2MDItc3cuanMgJX17JSBlbmRjYXB0dXJlICV9eyUgYXNzaWduIHN0cmlwID0gJy0tLQpwZXJtYWxpbms6IC9zdy5qcwotLS0KJyAlfXslIGFzc2lnbiBvbGQgPSBiYXNlIHwgcmVtb3ZlX2ZpcnN0OiBzdHJpcCAlfXslIGNhcHR1cmUgcDYwMyAlfXslIGluY2x1ZGVfcmVsYXRpdmUgX3Y2MDMvc3ctMDAxLTAwMS50eHQgJX17JSBlbmRjYXB0dXJlICV9eyUgYXNzaWduIHE2MDMgPSBwNjAzIHwgc3BsaXQ6ICdAQFY2MDNAQCcgJX0KeyUgYXNzaWduIHN3MG8gPSBxNjAzWzBdICV9eyUgYXNzaWduIHN3MG4gPSBxNjAzWzFdICV9Cnt7IG9sZCB8IHJlcGxhY2U6IHN3MG8sIHN3MG4gfX0="
+          P["fragment"] = "Y29uc3QgQ0FDSEVfVkVSU0lPTiA9ICdsb3VkLXNoZWxsLXY2MDInO0BAVjYwM0BALy8gdjYwMyBhZGRzIGZlYXR1cmUgMjk4OiBhIExhc3QgcGxheWVkIGNhcmQgb24gdGhlIEhvbWUgc2NyZWVuLiBJdCByZWFkcyBvbmx5IGxvdWQucmVjZW50U29uZ3MudjEsIG5hbWVzIHRoZSBsYXN0IG9wZW5lZCBzb25nIGFuZCBhcnRpc3QgaW4gb25lIHBsYWluIGxpbmUsIGFuZCBvZmZlcnMgYW4gT3BlbiBzb25nIGxpbmsgdGhhdCBvcGVucyB0aGF0IHNvbmcgcGFnZSBsaWtlIHRoZSBzb25nIGxpc3QuIEl0IGhpZGVzIHdoZW4gdGhlIGxpc3QgaXMgZW1wdHkgb3IgdGhlIHNvbmcgaXMgbWlzc2luZyBmcm9tIHRoZSBsaWJyYXJ5LCBoaWRlcyBpbiBwcmludCwgYWRkcyBubyBzdG9yYWdlIGtleSwgYW5kIHdyaXRlcyBub3RoaW5nLgpjb25zdCBDQUNIRV9WRVJTSU9OID0gJ2xvdWQtc2hlbGwtdjYwMyc7"
+          def dec(k):
+              return base64.b64decode(P[k]).decode('utf-8')
+          def rep(path, old, new):
+              p = Path(path)
+              s = p.read_text(encoding='utf-8')
+              assert s.count(old) == 1, (path, s.count(old))
+              with p.open('w', encoding='utf-8', newline='\n') as f:
+                  f.write(s.replace(old, new, 1))
+          rep('js/views/learn.js', dec('learn1_old'), dec('learn1_new'))
+          rep('js/views/learn.js', dec('learn2_old'), dec('learn2_new'))
+          rep('css/extras.css', dec('css_old'), dec('css_new'))
+          with Path('v603-sw.js').open('w', encoding='utf-8', newline='\n') as f:
+              f.write(dec('wrapper'))
+          Path('_v603').mkdir(exist_ok=True)
+          with Path('_v603/sw-001-001.txt').open('w', encoding='utf-8', newline='\n') as f:
+              f.write(dec('fragment'))
+          h_learn = hashlib.sha256(Path('js/views/learn.js').read_bytes()).hexdigest()
+          h_css = hashlib.sha256(Path('css/extras.css').read_bytes()).hexdigest()
+          assert h_learn == '2702fcbc48f57529cf912c755265c626db2ddebbe1a048cdab10f875b2752210', h_learn
+          assert h_css == 'a11720c3708e6385a552441eb5dc4c57938cd1c7d5e093bfe49bb3cd763a7ec6', h_css
+          print('v603 files applied and hashes match local')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add js/views/learn.js css/extras.css v603-sw.js _v603/sw-001-001.txt
+          git rm .github/workflows/v603-apply.yml
+          git commit -m "v603 publish: add Last played card to Home"
+          git push
