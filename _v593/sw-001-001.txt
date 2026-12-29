@@ -1,0 +1,6 @@
+const CACHE_VERSION = 'loud-shell-v592';@@V593@@// v593 adds 100 new songs in song batch 252 (song expansion 254): Colombian chirimía and currulao song, Trinidadian steelpan and extempo song, Jamaican dancehall and ska song, Puerto Rican danza and décima song, and Brazilian marchinha and carnival song (four suggested lanes swapped for fresh nearby traditions; final scan has 0 hits).
+const CACHE_VERSION = 'loud-shell-v593';@@V593@@  './js/song-expansion253-defs.js',
+  './js/song-expansion253-charts.js',@@V593@@  './js/song-expansion254-defs.js',
+  './js/song-expansion254-charts.js',
+  './js/song-expansion253-defs.js',
+  './js/song-expansion253-charts.js',

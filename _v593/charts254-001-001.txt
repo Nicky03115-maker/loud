@@ -1,0 +1,12 @@
+// Full chord charts for the 100 songs in song-expansion254-defs.js.
+// Chords only. No sung text or word cues.
+// Every chart has 11 sections in song order. Each section has 8 written bars and is played
+// once or twice, so every section runs 8 bars or 16 bars with four beats per bar.
+// All charts are in standard tuning with no capo.
+
+import { EXPANSION254_DEFS, EXPANSION254_PATTERNS } from './song-expansion254-defs.js';
+
+const NOTES = {
+  "CCU_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Colombian chirimía and currulao recordings often use marimba de chonta, clarinet, guasá, drums, bass and voices; these guitar charts outline the chord movement.",
+  "TSP_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Trinidadian steelpan and extempo recordings often use steelpan orchestras, brass, drums, bass and voices; these guitar charts outline the chord movement.",
+  "JDS_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Jamaican dancehall and ska recordings often use trombone, saxophone, guitars, bass, drums, keybo
