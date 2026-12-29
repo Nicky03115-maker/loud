@@ -1,0 +1,3 @@
+import { songPracticeHistoryMarkup } from '../practice-history.js';@@V580@@import { bindSongPracticeHistory, songPracticeHistoryMarkup } from '../practice-history.js';@@V580@@  const cleanupSongToolkit = bindSongToolkit(view, song);@@V580@@  const cleanupSongToolkit = bindSongToolkit(view, song);
+  const cleanupPracticeHistory = bindSongPracticeHistory(view, song);@@V580@@    cleanupSongToolkit();@@V580@@    cleanupSongToolkit();
+    cleanupPracticeHistory();
