@@ -52,3 +52,5 @@ exclude:
   - js/song-expansion250-charts.js
   - js/song-bar-by-bar.js
   - css/bar-by-bar.css
+  - js/song-expansion251-defs.js
+  - js/song-expansion251-charts.js
