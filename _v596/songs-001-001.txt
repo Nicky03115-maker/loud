@@ -1,0 +1,27 @@
+export function renderSong(view, song, options = {}) {@@V596@@const STRUM_LINES = Object.freeze({
+  steadyDown: 'Strumming: down, down, down, down. Try it slow first.',
+  downAndUp: 'Strumming: down, down-up, down, down-up. Keep it light and even.',
+  movingHand: 'Strumming: down, down-up, down-up, down-up. Let your hand keep moving.',
+  fullStrum: 'Strumming: down, down-up, up-down-up. Try it slow first, then speed up.'
+});
+
+// Pick one of four plain strumming lines from the song's existing grade and tempo.
+function strummingSuggestionFor(song) {
+  const rawLevel = Number(song && song.difficulty && song.difficulty.level);
+  const level = Number.isFinite(rawLevel) && rawLevel > 0 ? rawLevel : 3;
+  const rawBpm = Number(song && song.bpm);
+  const bpm = Number.isFinite(rawBpm) && rawBpm > 0 ? Math.round(rawBpm) : 0;
+  if (level <= 2 && bpm > 0 && bpm < 95) return { id: 'steady-down', line: STRUM_LINES.steadyDown };
+  if (level <= 2 || (level === 3 && bpm > 0 && bpm < 110)) return { id: 'down-and-up', line: STRUM_LINES.downAndUp };
+  if (level === 3 || (bpm > 0 && bpm < 120)) return { id: 'moving-hand', line: STRUM_LINES.movingHand };
+  return { id: 'full-strum', line: STRUM_LINES.fullStrum };
+}
+
+function songToolkitWithStrum(song) {
+  const suggestion = strummingSuggestionFor(song);
+  const marker = '<div class="song-toolkit-tune">';
+  const line = `<p class="song-toolkit-strum" data-toolkit-strum data-strum-pattern="${esc(suggestion.id)}">${esc(suggestion.line)}</p>`;
+  return songToolkitMarkup(song).replace(marker, `${marker}${line}`);
+}
+
+export function renderSong(view, song, options = {}) {@@V596@@${songToolkitMarkup(song)}@@V596@@${songToolkitWithStrum(song)}
