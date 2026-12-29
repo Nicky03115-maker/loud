@@ -3,7 +3,7 @@ lass="bar-by-bar-where" data-bar-where role="status" aria-live="polite"></p>
 @@V590@@          <input id="${esc(countInId)}" type="checkbox" role="switch" data-bar-countin aria-label="Count-in"${countInOn ? ' checked' : ''}>
           <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
         </label>
-@@V590@@          <input id="${esc(countInId)}" type="checkbox" role="switch" data-bar-count-in aria-label="Count-in"${countInOn ? ' checked' : ''}>
+@@V590@@          <input id="${esc(countInId)}" type="checkbox" role="switch" data-bar-countin aria-label="Count-in"${countInOn ? ' checked' : ''}>
           <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
         </label>
         <div class="bar-by-bar-loop-row">
