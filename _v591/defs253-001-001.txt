@@ -1,0 +1,14 @@
+// Catalog definitions for the 100 songs added in song expansion 253 (song batch 251).
+// Five fresh roots and world-music lanes, 50 acts and 100 songs:
+// Mississippi fife and drum and hill country blues song (MFD), Ozark folk and fiddle song (OZF), Rapa Nui patautau and himene song (RPN), Mexican banda sinaloense and tambora song (BSN), Bolivian caporal and morenada song (BCM).
+// All five suggested lanes collided with older catalog coverage, so each was swapped for a
+// fresh neighboring real tradition: Louisiana zydeco and Cajun two-step -> Mississippi fife and
+// drum and hill country blues; Appalachian old-time and bluegrass -> Ozark folk and fiddle;
+// Hawaiian hapa haole and slack-key -> Rapa Nui patautau and himene; Tejano and norteño
+// accordion -> Mexican banda sinaloense and tambora; Quechua huayno and carnaval -> Bolivian
+// caporal and morenada. See tmp/v591_build_proof.json.
+// All five final lane names, aliases and codes were checked against the full catalog:
+// 25,286 songs, 10,983 bands, 395 lane-name strings and 831 lane codes, plus every
+// existing expansion file's text. Final scan has 0 name, code, alias, full-text, act,
+// title and act/title pair hits. All 50 acts and 100 final titles have 0 existing hits
+// and 0 inside-batch duplicates. Every song uses

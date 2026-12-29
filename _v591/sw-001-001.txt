@@ -1,0 +1,6 @@
+const CACHE_VERSION = 'loud-shell-v590';@@V591@@// v591 adds 100 new songs in song batch 251 (song expansion 253): Mississippi fife and drum and hill country blues song, Ozark folk and fiddle song, Rapa Nui patautau and himene song, Mexican banda sinaloense and tambora song, and Bolivian caporal and morenada song (all five suggested lanes swapped for fresh nearby traditions; final scan has 0 hits).
+const CACHE_VERSION = 'loud-shell-v591';@@V591@@  './js/song-expansion252-defs.js',
+  './js/song-expansion252-charts.js',@@V591@@  './js/song-expansion253-defs.js',
+  './js/song-expansion253-charts.js',
+  './js/song-expansion252-defs.js',
+  './js/song-expansion252-charts.js',
