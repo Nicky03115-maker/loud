@@ -1,8 +1,0 @@
-) sectionLoopBtn.addEventListener('click', onSectionLoopClick);
-  const waitFor = async (test, tries = 40) => {@@V542@@  if (sectionLoopBtn) sectionLoopBtn.addEventListener('click', onSectionLoopClick);
-  const barByBarBtn = view.querySelector('[data-song-bar-by-bar-open]');
-  const barByBarPanel = view.querySelector('[data-song-bar-by-bar-panel]');
-  const closeBarByBar = (moveFocus = false) => {
-    if (barByBarCleanup) {
-      try { barByBarCleanup(); } catch { /* ignore cleanup errors */ }
- 

@@ -1,5 +1,0 @@
-left-handed', applyHanded);
-    window.removeEventListener('pagehide', onStop);
-    document.removeEventListener('visibilitychange', onVisibility);
-  };
-}

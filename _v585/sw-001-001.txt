@@ -1,8 +1,0 @@
-// v584 adds feature 281: a weekly practice goal on the This week card on the Me page. A plain progress line shows minutes done against a 30, 45, 60, 90 or 120 minute goal, and the Set goal or Change goal link opens a short inline choice with No goal. It stores the goal in loud.goals.v1 and merges with other goal data. No new storage key.
-const CACHE_VERSION = 'loud-shell-v584';@@V585@@// v584 adds feature 281: a weekly practice goal on the This week card on the Me page. A plain progress line shows minutes done against a 30, 45, 60, 90 or 120 minute goal, and the Set goal or Change goal link opens a short inline choice with No goal. It stores the goal in loud.goals.v1 and merges with other goal data. No new storage key.
-// v585 adds 100 new songs in song batch 248 (song expansion 250): Native American powwow and round dance song, Métis fiddle and jig song, Burmese pop and rock song, Bolivian Andean folk and saya song, and Cambodian rock and kantrum song (draft colliding acts and titles swapped for verified fresh ones; final scan has 0 hits).
-const CACHE_VERSION = 'loud-shell-v585';@@V585@@  './js/song-expansion249-defs.js',
-  './js/song-expansion249-charts.js',@@V585@@  './js/song-expansion250-defs.js',
-  './js/song-expansion250-charts.js',
-  './js/song-expansion249-defs.js',
-  

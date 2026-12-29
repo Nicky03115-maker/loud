@@ -1,9 +1,0 @@
- </div>
-      </div>`;
-}
-
-@@V543@@  const sections = full ? song.sections : [];
-@@V543@@  const sections = full ? song.sections : [];
-  const chartTextSize = getChartTextSize();
-@@V543@@    <section class="sheet song-section song-wc-section" id="chords-in-order" data-easy-version="${easyOn ? 'on' : 'off'}" data-easy-changed="${easyChanged}" aria-labelledby="wc-title">
-@@V543@@    <section class="sheet song-section song-wc-section" id="chords-in-order" data-easy-version="${easyOn ? 'on' : 'off'}"

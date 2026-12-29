@@ -1,8 +1,0 @@
--sihr-aynak-al-aman", "Min sihr 'aynak al-aman", "Ahmed Ushaysh", 71, 3, "Am"],
-  ["ahmed-ushaysh-akhdar-limeh", "Akhdar limeh", "Ahmed Ushaysh", 76, 2, "G"],
-  ["yahya-al-nunu-ayyu-shayyin-ara-wa-asma-u-hamsa", "Ayyu shayyin ara wa-asma'u hamsa", "Yahya al-Nunu", 78, 2, "G"],
-  ["yahya-al-nunu-salli-ya-rabbi", "Salli ya Rabbi", "Yahya al-Nunu", 83, 3, "D"],
-  ["hamud-al-junayd-khatr-ghusn-al-qana", "Khatr ghusn al-qana", "Hamud al-Junayd", 85, 2, "D"],
-  ["hamud-al-junayd-fi-tariq-al-habb", "Fi tariq al-habb", "Hamud al-Junayd", 90, 3, "C"],
-  ["kawkabani-brothers-you-said-that-you-would-forget-me", "You Said That You Would Forget Me", "Kawkabani Brothers", 92, 3, "C"],
-  ["kawkabani-brothers-wa-seed-ana-lak-min-al-khodan", "Wa Seed Ana Lak Min Al Khodan", "Kawkabani Brothers", 97, 2, "Em

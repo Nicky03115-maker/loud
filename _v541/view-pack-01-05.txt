@@ -1,3 +1,0 @@
-      ${chordsInOrderMarkup(song)}
-
-      ${chordSummaryMarkup(song, songChordCheck)}@@V541@@

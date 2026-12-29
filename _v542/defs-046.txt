@@ -1,6 +1,0 @@
-asawmi-aeyoh-veedeoh-anda-maganay`, `Aeyoh Veedeoh Anda Maganay`, `Chinapa Virasawmi`, 93, 2, `G`],
-  [`chinapa-virasawmi-radha-engay-madhawa`, `Radha Engay Madhawa`, `Chinapa Virasawmi`, 102, 3, `D`],
-  [`kavita-gawrinauth-prabhuji-sukh-ka-saagar-hai`, `Prabhuji Sukh Ka Saagar Hai`, `Kavita Gawrinauth`, 98, 2, `C`],
-  [`kavita-gawrinauth-prabhu-kaa-dhyaan`, `Prabhu Kaa Dhyaan`, `Kavita Gawrinauth`, 78, 2, `Em`],
-  [`samuel-medas-stadium`, `Stadium`, `Samuel Medas`, 103, 2, `Am`],
-  [`samuel-med

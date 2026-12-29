@@ -1,9 +1,0 @@
-róðrar`, 87, 2, `D`]]],
-    [`Bára Grímsdóttir & Chris Foster`, [[`Króka-Refs rímur`, 83, 2, `C`], [`Ræningjarímur`, 92, 3, `Em`]]],
-    [`Þórður Guðbjartsson`, [[`Breiðfirðingavísur`, 88, 3, `Am`], [`Rímur af Bernótus Borneyjarkappa`, 68, 2, `G`]]],
-    [`Gísli Gíslason`, [[`Rímur af Gísla Súrssyni`, 64, 2, `D`], [`Draumur Hallbjarnar Bergmann`, 73, 2, `C`]]],
-    [`Jón Oddsson`, [[`Hjálmarskviða`, 69, 3, `Em`], [`Rímur af Andra jarli`, 78, 2, `Am`]]],
-    [`Hallgrímur Jónsson`, [[`Rímur af Reimari og Fal`, 74, 2, `G`], [`Gránuvísur`, 83, 2, `D`]]]
-    ] },
-  { code: `ATN`, name: `Asturian gaita and tonada`, blurb: `Asturian gaita and tonada songs, with bright bagpipe reels, drone and drum pulse, open mountain melodies and proud folk dance tunes.`,
-    actN

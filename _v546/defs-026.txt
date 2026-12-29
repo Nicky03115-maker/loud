@@ -1,9 +1,0 @@
-azuhei-takeshita-shunryu-bushi`, `Shunryu Bushi`, `Kazuhei Takeshita`, 84, 3, `D`],
-  [`prokopiy-yadrikhinsky-abasy-uolun-yryata`, `Abasy Uolun Yryata`, `Prokopiy Yadrikhinsky`, 86, 2, `Em`],
-  [`prokopiy-yadrikhinsky-soruk-bollur-yryata`, `Soruk Bollur Yryata`, `Prokopiy Yadrikhinsky`, 95, 3, `Am`],
-  [`alexey-popov-toyuk-bukhatyyr-ayona`, `Toyuk Bukhatyyr Ayona`, `Alexey Popov`, 91, 2, `G`],
-  [`alexey-popov-mootuna`, `Mootuna`, `Alexey Popov`, 69, 2, `D`],
-  [`nikolay-alekseev-yuryung-uolan-yryata`, `Yuryung Uolan Yryata`, `Nikolay Alekseev`, 96, 2, `C`],
-  [`nikolay-alekseev-aiyy-toyon-yryata`, `Aiyy Toyon Yryata`, `Nikolay Alekseev`, 74, 2, `Em`],
-  [`prokopiy-sleptsov-algys-shamana`, `Algys Shamana`, `Prokopiy Sleptsov`, 70, 3, `Am`],
-  [`prokopiy-sleptsov-pesnya-kuropatki`, `Pesnya 

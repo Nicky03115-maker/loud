@@ -1,3 +1,0 @@
-  './js/song-expansion249-charts.js',
-  './js/song-expansion248-defs.js',
-  './js/song-expansion248-charts.js',

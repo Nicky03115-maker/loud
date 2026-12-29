@@ -1,6 +1,0 @@
-semble from Persirlany in Yadrin District, led by Yuliya Eremkina and recorded in 2004.`,
-    [`Narspi Ensemble of Verkhneignashkino Village`]: `Chuvash village ensemble founded in 1978 in Orenburg Region and recorded in November 2024.`,
-    [`Merchen Ensemble of Tolbazy Village`]: `Lower Chuvash village ensemble led by Nikolai Vasilyev, featuring Vitaly Zakharov on the Chuvash shapar bagpipe.`,
-    [`Zinaida Ignatyeva & Arseniy Yaytsov`]: `Mountain Mari singer Zinaida Ignatyeva and Arseniy Yaytsov from Mikryakovo in Gornomariysky District, recorded in 2020.`,
-    [`Shiy Pamash Ural Ensemble`]: `Ural Mari ensemble from Mariyskie Karshi in Achitsky District, founded in 1991 and led by Elena Vlasova.`,
-    [`Mari El State Song and Dance Ensemble`]: `Flagship state song and dance ensemble of 

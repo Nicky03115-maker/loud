@@ -1,3 +1,0 @@
-hord-text.css">
-@@V551@@hord-text.css">
-  <link rel="stylesheet" href="./css/read-the-tab.css">

@@ -1,5 +1,0 @@
-            <button type="button" class="sf-chord-btn" data-sf-chord="${esc(chord.name)}" aria-pressed="false" aria-label="${esc(chord.name)} chord">${esc(chord.name)}</button>`).join('')}
-@@V545@@            <button type="button" class="sf-chord-btn" data-sf-chord="${esc(chord.name)}" data-sf-alias="${esc(chord.alias)}" aria-pressed="false" aria-label="${esc(chord.alias ? `${chord.name} or ${chord.alias} chord` : `${chord.name} chord`)}"><span class="sf-chord-name">${esc(chord.name)}</span>${chord.alias ? `<span class="sf-chord-alias"> · ${esc(chord.alias)}</span>` : ''}</button>`).join('')}
-@@V545@@        const match = !query || button.dataset.sfChord.toLowerCase().includes(query);
-@@V545@@        const names = [button.dataset.sfChord || '', button.dataset.sfAlias || ''];
-        const match = !query || names.some((name) => name.toLowerCase().includes(query));

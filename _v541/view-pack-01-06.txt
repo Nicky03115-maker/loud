@@ -1,5 +1,0 @@
-      ${chordsInOrderMarkup(song)}
-
-      <div id="song-bar-by-bar-panel" class="song-bar-by-bar-panel" data-song-bar-by-bar-panel hidden></div>
-
-      ${chordSummaryMarkup(song, songChordCheck)}@@V541@@

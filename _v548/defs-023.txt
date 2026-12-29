@@ -1,9 +1,0 @@
-oza`, `Talal Graish`, 77, 2, `Em`],
-  [`nineveh-music-group-nisen-rishe-di-shataydan`, `Nisen Rishe Di Shataydan`, `Nineveh Music Group`, 110, 2, `Am`],
-  [`nineveh-music-group-ninos-halyo`, `Ninos Halyo`, `Nineveh Music Group`, 82, 3, `G`],
-  [`steindor-andersen-atlarimur-i`, `Atlarímur I`, `Steindór Andersen`, 87, 2, `C`],
-  [`steindor-andersen-gunnarsrimur`, `Gunnarsrímur`, `Steindór Andersen`, 67, 3, `Em`],
-  [`sveinbjorn-beinteinsson-voluspa`, `Völuspá`, `Sveinbjörn Beinteinsson`, 92, 2, `Am`],
-  [`sveinbjorn-beinteinsson-havamal`, `Hávamál`, `Sveinbjörn Beinteinsson`, 72, 2, `G`],
-  [`kvae-amannafelagi-i-unn-numi-hvitum-hesti-rei`, `Númi hvítum hesti reið`, `Kvæðamannafélagið Iðunn`, 68, 2, `D`],
-  [`kvae-amannafelagi-i-unn-u-ert-hljo-ur-rostur-minn`, `Þú ert hlj

@@ -1,6 +1,0 @@
-a, maga, Matsikene`, 79, 2, `C`], [`Õhtu ilu`, 88, 2, `Em`]]],
-    [`Vox Clamantis`, [[`Päeval ei pea päikene`, 84, 2, `Am`], [`Kui suur on meie vaesus`, 93, 2, `G`]]]
-    ] },
-  { code: `KBO`, name: `Korean ballad and drama OST`, blurb: `Korean ballad and drama OST songs, with clear voices, piano and string colors, steady slow beats and big sing-along choruses.`,
-    actNotes: {
-    [`Baek Ji-young`]: `South Korean singer active since 1999; That Woman is a Secret Garden soundtrack song and w

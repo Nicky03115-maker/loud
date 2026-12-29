@@ -1,7 +1,0 @@
----
-permalink: /js/views/songs.js
----
-{% capture base %}{% include_relative v576-songs-view.js %}{% endcapture %}{% assign strip = '---
-permalink: /js/views/songs.js
----
-' %}{% assign old = base | remove_first: strip %}{% capture p577 %}{% include_relative _v577/songs-001-001.txt %}{% include_relative _v577/songs-001-002.txt %}{% include_relative _v577/songs-001-003.txt %}{% include_relative _v577/songs-001-004.txt %}{% include_relative _v577/songs-001-005.txt %}{% endcapture %}{% assign q577 = p577 | split: '@@V577@@' %}{% assign r0o = q577[0] %}{% assign r0n = q577[1] %}{% assign r1o = q577[2] %}{% assign r1n = q577[3] %}{% assign r2o = q577[4] %}{% assign r2n = q577[5] %}{% assign r3o = q577[6] %}{% assign r3n = q577[7] %}{% assign r4o = q577[8] %}{% assign r4n = q577[9] %}{% assign r5o = q577[10] %}{% assign r5n = q577[11] %}{% assign r6o = q577[12] %}{% assign r6n = q577[13] %}{% assign r7o = q577[14] %}{% assign r7n = q577[15] %}{% assign r8o = q577[16] %}{% assign r8n = q577[17] %}{% assign r9o = q577[18] %}{% assign r9n = q577[19] %}{% assign r10o = q577[20] %}{% assign r10n = q577[21] %}{% assign r11o = q577[22] %}{% assign r11n = q577[23] %}{% assign r12o = q577[24] %}{% assign r12n = q577[25] %}{{ old | replace: r0o, r0n | replace: r1o, r1n | replace: r2o, r2n | replace: r3o, r3n | replace: r4o, r4n | replace: r5o, r5n | replace: r6o, r6n | replace: r7o, r7n | replace: r8o, r8n | replace: r9o, r9n | replace: r10o, r10n | replace: r11o, r11n | replace: r12o, r12n }}

@@ -1,7 +1,0 @@
-l], LEARN_OPEN[level],
-    { key: info.key, pattern, repeat, note: code + '_OPEN' }
-  ];
-});
-export const EXPANSION233_KEYS = Object.fromEntries(
-  ROWS.map((row, index) => [row[0], EXPANSION233_DEFS[index][10].key])
-);

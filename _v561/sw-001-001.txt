@@ -1,2 +1,0 @@
-const CACHE_VERSION = 'loud-shell-v560@@V561@@// v561 adds feature 258: Print this chart on song pages. It opens the browser print dialog with a print-only chord sheet that shows the title, band, standard tuning, capo if present, every section and bar with chord names and fret numbers in chart order, left-handed chord diagrams, the chart text size, no split bars or orphaned section headings, and a From LOUD line with the song page address. Uses the existing print sheet. No new storage key.
-const CACHE_VERSION = 'loud-shell-v561

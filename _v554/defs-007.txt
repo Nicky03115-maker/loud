@@ -1,7 +1,0 @@
-   ["Turdi Akhun"]: "Yarkand master (1881 to 1956) whose 1950s recordings became a basis of the Twelve Muqam canon.",
-    ["Abliz Shakir"]: "Ghulja-born muqamchi known for Ili-style muqam suites and cassette recordings of Rak, Chebiyat and Nawa.",
-    ["Sanubar Tursun"]: "Leading female Uyghur muqam and folk singer heard on Borderlands and the album Arzu.",
-    ["Hesenjan Tursun"]: "Ghulja folk singer with a solo and duet turn on the Smithsonian Folkways album Borderlands.",
-    ["Abdulla Majnun"]: "Khotan-trained muqamchi and diltar player featured on Borderlands with mäshräp pieces.",
-    ["Abdurehim Heyit"]: "Dutar virtuoso and singer with recordings on Duttarim 1 and Kink Gong.",
-    ["Ayshemgul Memet"]: "Female muqam and folk singer heard on The Female Voice of Uyghur Muqams and Fol

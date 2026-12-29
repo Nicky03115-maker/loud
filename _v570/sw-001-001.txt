@@ -1,6 +1,0 @@
-202-charts.js',
-@@V568@@202-charts.js',
-  './js/song-expansion243-defs.js',
-  './js/song-expansion243-charts.js',
-@@V568@@const CACHE_VERSION = 'loud-shell-v569@@V568@@// v570 adds 100 new songs in song batch 241 (song expansion 243): Mardin and Halabja song, Absheron estrada and jazz song, Caucasus ashugh song, Yazidi and Nineveh plains song, and Hindu Kush and Chitral song (swaps for the colliding Kurdish dengbej, Azerbaijani ashiq, Armenian ashugh, Assyrian and Yazidi, and Kalash and Nuristani lanes).
-const CACHE_VERSION = 'loud-shell-v570

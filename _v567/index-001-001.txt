@@ -1,3 +1,0 @@
-notes-map.css">
-@@V567@@notes-map.css">
-  <link rel="stylesheet" href="./css/fretboard-notes.css">

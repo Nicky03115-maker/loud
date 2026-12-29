@@ -1,8 +1,0 @@
-aites-del-infiernu`, `Gaites del Infiernu`, `Tejedor`, 94, 2, `C`],
-  [`vicente-diaz-campanines-de-mi-aldea`, `Campanines de mi aldea`, `Vicente Díaz`, 90, 2, `Em`],
-  [`vicente-diaz-voy-pa-llanes`, `Voy pa Llanes`, `Vicente Díaz`, 99, 3, `Am`],
-  [`mari-luz-cristobal-caunedo-onde-la-nublina-posa`, `Onde la ñublina posa`, `Mari Luz Cristóbal Caunedo`, 95, 3, `G`],
-  [`mari-luz-cristobal-caunedo-la-soberana`, `La Soberana`, `Mari Luz Cristóbal Caunedo`, 104, 2, `D`],
-  [`anabel-santiago-cantar-del-home-solu`, `Cantar del home solu`, `Anabel Santiago`, 100, 2, `C`],
-  [`anabel-santiago-el-galan-d-esta-villa`, `El galán d'esta villa`, `Anabel Santiago`, 109, 3, `Em`],
-  [`banda-gaites-camin-de-fierro-flacos-y-ensin-peinar`, `Flacos y Ensin Peinar`, `Banda Gaites Camín de Fierro`, 105, 

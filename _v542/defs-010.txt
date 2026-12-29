@@ -1,5 +1,0 @@
-trospective.`,
-    [`Tartu Ülikooli Akadeemiline Naiskoor`]: `University of Tartu Academic Women's Choir, heard on the 2011 Eesti Kooriühing retrospective.`,
-    [`Tartu Ülikooli Kammerkoor`]: `University of Tartu Chamber Choir, heard on the 2021 album Ilma hääl.`,
-    [`Kammerkoor Head Ööd, Vend`]: `Tallinn chamber choir founded in 2008 and conducted by Pärt Uusberg, heard on the album Õhtul.`,
-    [`Vox Clamantis`]: `Tallinn vocal ensemble founded in 1996 and directed by Jaan-Eik Tulv

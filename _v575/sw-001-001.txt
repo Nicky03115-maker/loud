@@ -1,2 +1,0 @@
-const CACHE_VERSION = 'loud-shell-v574@@V575@@// v575 adds feature 272: Beats per bar on the metronome page. It adds a 2, 3, 4, 6 or 8 beats-per-bar selector, keeps the beat 1 accent and adds a small bar cycle indicator. The choice saves in loud.metronome.v1 only. Tap tempo is unchanged and the bar resets when the BPM changes.
-const CACHE_VERSION = 'loud-shell-v575

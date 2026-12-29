@@ -1,8 +1,0 @@
-y.`,
-    [`Akino Fuchise`]: `Ainu singer heard on Japan: Ainu Songs performing the rimse dance song and yaysama.`,
-    [`Umeko Ando`]: `Ainu elder vocalist and mukkuri player who recorded traditional songs with OKI on the album Ihunke.`,
-    [`Marewrew`]: `Ainu women's vocal group performing upopo, featured on the album Ukouk: Round Singing Voices of the Ainu.`,
-    [`Kapiw & Apappo`]: `Sister duo from Akanko Ainu Kotan whose album PAYKAR records traditional Ainu songs and instruments.`,
-    [`OKI DUB AINU BAND`]: `OKI's Ainu dub-rock band, combining tonkori and Ainu song material with reggae and dub.`,
-    [`OKI`]: `Ainu tonkori player and singer Oki Kano, performing traditional-based material as a solo artist.`,
-    [`Fusa Kanaya`]: `Sakhalin Ainu tonkori player and singer heard on the C

@@ -1,0 +1,47 @@
+@  function pulseClickBar() {
+@@V586@@  function startClickRun(withCountIn) {
+@@V586@@    if (!clickOn || disposed) return;
+@@V586@@    const timing = readClickTiming();
+    clickBpm = timing.bpm;
+    clickBeats = timing.beatsPerBar;
+    beatMs = 60000 / clickBpm;
+    paintClickTiming();
+    countInBeat = 0;
+    countInTotal = withCountIn ? clickBeats : 0;
+    if (withCountIn) {
+      clickPhase = 'counting';
+      paintCountInDisplay(1);
+    } else {
+      clickPhase = 'bars';
+      clearCountInDisplay('bars');
+    }
+    if (!clickOn || disposed) {
+      clickPhase = 'idle';
+      clearCountInDisplay('idle');
+      return;
+    }
+@@V586@@      if (!audio || audio.state === 'closed') return;
+@@V586@@      if (!audio || audio.state === 'closed') {
+        clickPhase = 'idle';
+        clearCountInDisplay('idle');
+        return;
+      }
+@@V586@@      scheduleClickTick(token);
+    });
+@@V586@@      scheduleClickTick(token);
+    });
+  }
+
+  function pulseClickBar(withCountIn = false) {
+    startClickRun(withCountIn === true);
+@@V586@@    clickOn = false;
+    clickRunToken += 1;
+    clearClickTimer();
+@@V586@@    clickOn = false;
+    clickPhase = 'idle';
+    countInBeat = 0;
+    countInTotal = 0;
+    clickRunToken += 1;
+    clearClickTimer();
+    clearCountInDisplay('idle');
+@@V586@@   

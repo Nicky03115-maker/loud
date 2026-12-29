@@ -1,9 +1,0 @@
->${icon('grid')} Songs I c@@V565@@ aria-label="I know these chords" title="I know these chords">${icon('grid')} C@@V565@@Your known@@V565@@I know these@@V565@@chords as known in <a class="known-empty-link" href="#/tools/chords" data-known-review-link>Chord review</a> first@@V565@@some chords as known first in the <a class="known-empty-link" href="#/tools/chords" data-known-review-link>chord library</a>@@V565@@ return songEntries().@@V565@@ const pool = BROWSER.view === 'favourites'
-    ? songEntries().filter(isFavouriteEntry)
-    : songEntries();
-  return pool.@@V565@@s = KNOWN_MATCHER.prepare(savedList, { easy: false }).id@@V565@@s = PLAYABLE_NOW_MATCHER.prepare(savedList).id@@V565@@Songs I can play now chip with the current search and
-//@@V565@@I know these chords chip with the current tab, search
-// and@@V565@@= KNOWN_MATCHER.prepare(savedList, { easy: false });@@V565@@= PLAYABLE_NOW_MATCHER.prepare(savedList);@@V565@@S);
-@@V565@@S);
-const PLAYABLE_NOW_MATCHER = createLibraryChordMatcher(SONGS);
-@@V565@@, lo@@V565@@, createLibraryChordMatcher, lo

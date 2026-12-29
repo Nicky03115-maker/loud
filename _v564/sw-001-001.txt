@@ -1,6 +1,0 @@
-202-charts.js',
-@@V564@@202-charts.js',
-  './js/song-expansion240-defs.js',
-  './js/song-expansion240-charts.js',
-@@V564@@const CACHE_VERSION = 'loud-shell-v563@@V564@@// v564 adds 100 new songs in song batch 238 (song expansion 240): Qirim and Dobruja Tatar folk song, Nenets and Khanty song, Sámi folk and vocal song, Chamorro and Carolinian song, and Tuvaluan fatele and siva song (swaps for the colliding Crimean Tatar and Dobruja Tatar lane, the colliding Sami yoik and joik lane, and the colliding CHC and CHM codes).
-const CACHE_VERSION = 'loud-shell-v564

@@ -1,9 +1,0 @@
->
-    <h4 class="chord-panel-string-notes-title" data-chord-panel-string-notes-title>Notes on each string</h4>
-    <ul class="chord-panel-string-notes-list" data-chord-panel-string-notes-list>${rows}</ul>
-  </section>`;
-}
-
-@@V549@@ry.js';
-@@V549@@ry.js';
-import { chordNoteInfo, shapeStringNotes } from './chord-notes.js';

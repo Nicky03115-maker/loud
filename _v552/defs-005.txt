@@ -1,6 +1,0 @@
-he Old Timers"]: "Long-running Nuku'alofa string band heard on field recordings of Tongan faikava and lakalaka gatherings.",
-    ["Kaliopasi Fe'iloakitau Kaho and the Combined Villages of Lifuka"]: "Tongan punake master poet whose lakalaka Lofia was composed in 1943 and revived by the villages of Lifuka in 1970.",
-    ["Takuilau Catholic School"]: "Tongan school group known for performing Queen Sālote's lakalaka works, including Takafalu for Lapaha.",
-    ["Tonga High School"]: "Tongan secondary school group known for staging Queen Sālote's lakalaka, including 'Ofa He Siale.",
-    ["Queen Salote College Choir"]: "Tongan college choir heard on archival recordings of lakalaka and devotional songs.",
-    ["Villagers of Lapaha"]: "Village performers from Lapaha recorded in the Chants from th

@@ -1,0 +1,38 @@
+const safe = clamp(Math.round(Number(beatNumber) || 1), 1, total);
+    if (countInDisplayEl) {
+      const numbers = Array.from({ length: total }, (_, index) => {
+        const n = index + 1;
+        return `<span class="bar-by-bar-countin-num${n === safe ? ' is-active' : ''}" data-bar-countin-num="${n}">${n}</span>`;
+      }).join(' ');
+      countInDisplayEl.hidden = false;
+      countInDisplayEl.innerHTML = numbers;
+      countInDisplayEl.setAttribute('aria-label', `Count-in, beat ${safe} of ${total}`);
+    }
+    setCountInStage('counting', safe);
+  }
+
+  function paintCountIn() {
+    if (countInInput) countInInput.checked = countInOn;
+    if (stage) stage.dataset.countinOn = countInOn ? 'true' : 'false';
+  }
+
+@@V586@@    const accent = clickBeat === 0;
+@@V586@@    if (clickPhase === 'counting' && countInBeat >= countInTotal) {
+      clickPhase = 'bars';
+      clickBeat = 0;
+      countInBeat = 0;
+      clearCountInDisplay('bars');
+    }
+    let accent = false;
+    if (clickPhase === 'counting') {
+      accent = countInBeat === 0;
+      paintCountInDisplay(countInBeat + 1);
+      countInBeat += 1;
+    } else {
+      accent = clickBeat === 0;
+      clickBeat = (clickBeat + 1) % clickBeats;
+    }
+@@V586@@    }
+    clickBeat = (clickBeat + 1) % BEATS_PER_BAR;
+@@V586@@    }
+@@V586@

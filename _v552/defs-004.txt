@@ -1,7 +1,0 @@
-e: "TLB", name: "Tongan lakalaka and Tongan string band song", blurb: "Tongan lakalaka and string band songs, with ringing ukulele and guitar strums, sweet island harmonies, stately sung-dance lines and stories from the villages of Tonga.",
-    actNotes: {
-    ["Funga Veimumuni Group"]: "Tongan string band heard on the PAN Records collection Afo 'o e 'Ofa with sweet ukulele-led island songs.",
-    ["Mohe Taha Band"]: "Tongan string band on the same collection, known for gentle harmonies and ringing guitar lines.",
-    ["Sikaoma 'o e Halamangaono"]: "Tongan string band from the PAN Records collection with bright island melodies and close vocal harmony.",
-    ["Lolohea Brothers"]: "Tongan brother duo on the PAN Records collection, mixing string band backing with warm close harmony.",
-    ["T

@@ -1,0 +1,28 @@
+ecked);
+  }
+
+  function onCountInChange() {
+    if (disposed) return;
+    const value = countInInput ? countInInput.checked === true : countInOn;
+    countInOn = value;
+    paintCountIn();
+    if (typeof store.setBarCountIn === 'function') store.setBarCountIn(value);
+    if (!value && clickOn && clickPhase === 'counting') startClickRun(false);
+  }
+
+@@V586@@    if (disposed) return;
+    stopBarAudio();
+    setAudioStatus('');
+    render();
+    if (clickOn) pulseClickBar();
+@@V586@@    if (disposed) return;
+    stopBarAudio();
+    setAudioStatus('');
+    render();
+    if (clickOn) pulseClickBar(false);
+@@V586@@    setSectionBounds(sectionIndex);
+    render();
+    if (clickOn) pulseClickBar();
+@@V586@@    setSectionBounds(sectionIndex);
+    render();
+    if (clickOn) pulseClickBar(false);

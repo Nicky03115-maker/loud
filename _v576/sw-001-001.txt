@@ -1,6 +1,0 @@
-202-charts.js',
-@@V576@@202-charts.js',
-  './js/song-expansion246-defs.js',
-  './js/song-expansion246-charts.js',
-@@V576@@const CACHE_VERSION = 'loud-shell-v575@@V576@@// v576 adds 100 new songs in song batch 244 (song expansion 246): Uruguayan canto popular and milonga song, Chilean canto nuevo and neofolclor song, Filipino rondalla and sarswela song, Kazakh estrada and pop song, and Bengali Rabindra and Nazrul geeti song (swaps for the colliding Uruguayan candombe and murga, Chilean cueca and tonada, Filipino kundiman and tinikling, Kazakh kuresi and zhyrau, and Bhutanese zhungdra and boedra lanes).
-const CACHE_VERSION = 'loud-shell-v576

@@ -1,4 +1,0 @@
-ANSION231_DEFS }@@V546@@ANSION232_DEFS } from '../song-expansion232-defs.js';
-import { EXPANSION231_DEFS }@@V546@@LES = [
-@@V546@@LES = [
-  EXPANSION232_DEFS,

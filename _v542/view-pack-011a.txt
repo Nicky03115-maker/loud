@@ -1,6 +1,0 @@
-anel]')
-      || target.closest('[data-hear-play]')
-      || target.closest('[data-hear-strum]')
-      || target.closest('[data-song-practice-open]')
-      || target.closest('[data-song-play-along-open]')
-      || target.closest('[data-song-section-l

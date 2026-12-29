@@ -1,0 +1,40 @@
+ clickInput = container.querySelector('[data-bar-click]');
+@@V586@@  const clickInput = container.querySelector('[data-bar-click]');
+  const clickSubEl = container.querySelector('[data-bar-click-sub]');
+  const countInInput = container.querySelector('[data-bar-countin]');
+  const countInDisplayEl = container.querySelector('[data-bar-countin-display]');
+@@V586@@      return null;
+    }
+  }
+
+@@V586@@      return null;
+    }
+  }
+
+  function paintClickTiming() {
+    if (clickSubEl) clickSubEl.textContent = `Click at ${clickBpm} BPM, ${clickBeats} ${clickBeats === 1 ? 'beat' : 'beats'} per bar.`;
+    if (stage) {
+      stage.dataset.clickBpm = String(clickBpm);
+      stage.dataset.clickBeats = String(clickBeats);
+      stage.dataset.countinBeats = String(clickBeats);
+    }
+  }
+
+  function setCountInStage(phase, beat) {
+    if (!stage) return;
+    stage.dataset.countinPhase = phase;
+    stage.dataset.countinBeat = String(beat || 0);
+  }
+
+  function clearCountInDisplay(phase = 'idle') {
+    if (countInDisplayEl) {
+      countInDisplayEl.hidden = true;
+      countInDisplayEl.innerHTML = '';
+      countInDisplayEl.setAttribute('aria-label', 'Count-in');
+    }
+    setCountInStage(phase, 0);
+  }
+
+  function paintCountInDisplay(beatNumber) {
+    const total = countInTotal || clickBeats;
+    

@@ -1,2 +1,0 @@
-const CACHE_VERSION = 'loud-shell-v562@@V563@@// v563 adds feature 260: Capo shapes helper on song pages. A small Capo control near the chart offers No capo and frets 1 to 7. Chart chord names stay the shapes to play and each chord shows what it sounds as. One plain rule sentence explains the capo. The chosen fret saves in the existing loud.capo.v1 key. Songs with a chart capo start on that fret. Works with Bar by bar, Print this chart, left-handed, small screens and bigger chart text. No new storage key.
-const CACHE_VERSION = 'loud-shell-v563

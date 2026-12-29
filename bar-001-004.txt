@@ -1,0 +1,16 @@
+
+@@V586@@            <span class="switch-sub">Metronome click at ${songBpm} BPM.</span>
+@@V586@@            <span class="switch-sub" data-bar-click-sub>Click at ${clickBpm} BPM, ${clickBeats} beats per bar.</span>
+@@V586@@          <input id="${esc(clickId)}" type="checkbox" role="switch" data-bar-click aria-label="Click">
+@@V586@@          <input id="${esc(clickId)}" type="checkbox" role="switch" data-bar-click aria-label="Click">
+          <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+        </label>
+        <label class="switch-row bar-by-bar-click-switch bar-by-bar-countin-switch" for="${esc(countInId)}">
+          <span class="switch-copy">
+            <span class="switch-title">Count-in</span>
+            <span class="switch-sub">One bar of clicks before the bars start.</span>
+          </span>
+          <input id="${esc(countInId)}" type="checkbox" role="switch" data-bar-countin aria-label="Count-in"${countInOn ? ' checked' : ''}>
+@@V586@@      <p class="fineprint bar-by-bar-fineprint">Click uses your saved metronome click. Nothing is saved while you practice.</p>
+@@V586@@      <p class="fineprint bar-by-bar-fineprint">Click uses your saved metronome click and tempo. Count-in saves with your metronome settings.</p>
+@@V586@@  const

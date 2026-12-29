@@ -1,8 +1,0 @@
-ext-size role="group" aria-labelledby="wc-text-size-label">
-        <span class="wc-text-size-label" id="wc-text-size-label">Chart text size</span>
-        <div class="wc-text-size-picker">
-          ${CHART_TEXT_SIZES.map((id) => {
-            const on = current === id;
-            return `<button type="button" class="wc-text-size-btn${on ? ' is-active' : ''}" data-wc-text-size-btn="${id}" aria-pressed="${on ? 'true' : 'false'}">${CHART_TEXT_LABELS[id]}</button>`;
-          }).join('')}
-       

@@ -1,7 +1,0 @@
-vel], LEARN_OPEN[level],
-    { key: KEY_BY_KIND[kind], pattern, repeat: bpm <= 92 ? 'REP80' : 'REP88', note: code + '_OPEN' }
-  ];
-});
-export const EXPANSION235_KEYS = Object.fromEntries(
-  ROWS.map((row, index) => [row[0], EXPANSION235_DEFS[index][10].key])
-);

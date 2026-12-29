@@ -1,3 +1,0 @@
- Object.fromEntries(
-  ROWS.map((row, index) => [row[0], EXPANSION230_DEFS[index][10].key])
-);

@@ -1,9 +1,0 @@
-d-group-devnarayan-ji-ki-gatha", "Devnarayan Ji Ki Gatha", "Amra Ram Bhopa & Group", 86, 2, "Em"],
-  ["taaza-ram-and-group-pabuji-ki-phad", "Pabuji Ki Phad", "Taaza Ram and Group", 88, 2, "Em"],
-  ["taaza-ram-and-group-pabuji-rathod-ki-gatha", "Pabuji Rathod Ki Gatha", "Taaza Ram and Group", 93, 3, "Am"],
-  ["narayan-bhopa-pabuji-na-phad", "Pabuji Na Phad", "Narayan Bhopa", 95, 3, "Am"],
-  ["narayan-bhopa-pabuji-ri-katha", "Pabuji Ri Katha", "Narayan Bhopa", 100, 2, "G"],
-  ["hari-ram-bhopa-ravanhatta-geet", "Ravanhatta Geet", "Hari Ram Bhopa", 71, 3, "G"],
-  ["hari-ram-bhopa-pabuji-bhajan", "Pabuji Bhajan", "Hari Ram Bhopa", 76, 2, "D"],
-  ["patashi-devi-bhopi-pabuji-ki-gatha", "Pabuji Ki Gatha", "Patashi Devi Bhopi", 78, 2, "D"],
-  ["patashi-devi-bhopi-pabu-ji-ro-byavalo", "Pabu Ji Ro By

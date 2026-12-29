@@ -1,9 +1,0 @@
-const RECENT_ADDED_FILES = [
-  EXPANSION225_DEFS,@@V542@@const RECENT_ADDED_FILES = [
-  EXPANSION230_DEFS,
-  EXPANSION229_DEFS,
-  EXPANSION228_DEFS,
-  EXPANSION227_DEFS,
-  EXPANSION226_DEFS,
-  EXPANSION225_DEFS,@@V542@@          <button type="button" class="btn btn-secondary btn-block song-section-loop-open" data-song-section-loop-open aria-expanded="false" aria-controls="song-section-loop-panel">${icon('reset')} Loop a section</button>
-          <div class="song-hear-chords" data-song-hear-chor

@@ -1,7 +1,0 @@
-`meinir-gwilym-dwi-m-yn-cofio`, `Dwi'm yn Cofio`, `Meinir Gwilym`, 93, 2, `Am`],
-  [`brigyn-os-na-wnei-di-adael-nawr`, `Os Na Wnei Di Adael Nawr`, `Brigyn`, 89, 2, `G`],
-  [`brigyn-haleliwia`, `Haleliwia`, `Brigyn`, 98, 2, `D`],
-  [`cowbois-rhos-botwnnog-clawdd-eithin`, `Clawdd Eithin`, `Cowbois Rhos Botwnnog`, 94, 3, `C`],
-  [`cowbois-rhos-botwnnog-adenydd`, `Adenydd`, `Cowbois Rhos Botwnnog`, 103, 2, `Em`],
-  [`calan-pe-cawn-i-hon`, `Pe Cawn i Hon`, `Calan`, 99, 2, `Am`],
-  [`calan-adar-man-y-

@@ -1,6 +1,0 @@
-fore the chorus.` };
-const KEY_BY_KIND = { G: `G major`, D: `D major`, C: `C major`, Em: `E minor`, Am: `A minor` };
-const ROWS = [
-  [`9bach-lliwiau`, `Lliwiau`, `9Bach`, 93, 2, `G`],
-  [`9bach-llwynog`, `Llwynog`, `9Bach`, 102, 2, `D`],
-  [`bwncath

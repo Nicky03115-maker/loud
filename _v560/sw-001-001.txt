@@ -1,6 +1,0 @@
-202-charts.js',
-@@V560@@202-charts.js',
-  './js/song-expansion238-defs.js',
-  './js/song-expansion238-charts.js',
-@@V560@@const CACHE_VERSION = 'loud-shell-v559@@V560@@// v560 adds 100 new songs in song batch 236 (song expansion 238): Oromo and Ethiopian krar song, Sudanese haqeeba and daloka song, Turkmen dutar and bagshy song, Chechen and Ingush folk song, and Puerto Rican jíbaro and aguinaldo song (replacement for the colliding Puerto Rican bomba and plena lane).
-const CACHE_VERSION = 'loud-shell-v560

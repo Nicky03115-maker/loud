@@ -1,2 +1,0 @@
-  let hearChordsCleanup = null;
-  let sectionLoopCapo = 0;@@V541@@

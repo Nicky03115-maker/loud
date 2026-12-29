@@ -1,9 +1,0 @@
-barByBarBtn.setAttribute('aria-busy', 'false');
-      if (!songDisposed && barByBarPanel) {
-        barByBarPanel.hidden = false;
-        barByBarPanel.innerHTML = '<section class="sheet song-section song-bar-by-bar"><p class="fineprint">Bar by bar could not load. Refresh the page and try again.</p></section>';
-      }
-    }
-  };
-  if (barByBarBtn) barByBarBtn.addEventListener('click', onBarByBarClick);
-  const waitFor = async (test, tries = 40) => {@@V542@@    if (target.closest('[data-song-pla

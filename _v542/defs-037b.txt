@@ -1,3 +1,0 @@
-ene`, `Maga, maga, Matsikene`, `Kammerkoor Head Ööd, Vend`, 79, 2, `C`],
-  [`kammerkoor-head-ood-vend-ohtu-ilu`, `Õhtu ilu`, `Kammerkoor Head Ööd, Vend`, 88, 2, `Em`],
-  [`vox-clamantis-paeval-ei-pea-paikene`, `Päeval ei pea päikene`, `Vox Cla

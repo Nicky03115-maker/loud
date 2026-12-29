@@ -1,4 +1,0 @@
----
-permalink: /css/chord-text.css
----
-{% capture old %}{% include_relative css/chord-text.css %}{% endcapture %}{% capture p2 %}{% include_relative _v543/chordcss-001.txt %}{% include_relative _v543/chordcss-002.txt %}{% include_relative _v543/chordcss-003.txt %}{% include_relative _v543/chordcss-004.txt %}{% include_relative _v543/chordcss-005.txt %}{% include_relative _v543/chordcss-006.txt %}{% include_relative _v543/chordcss-007.txt %}{% endcapture %}{% assign q = p2 | split: '@@V543@@' %}{% assign c0o = q[0] %}{% assign c0n = q[1] %}{{ old | replace: c0o, c0n }}

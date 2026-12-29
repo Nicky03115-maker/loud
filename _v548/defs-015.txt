@@ -1,8 +1,0 @@
-Mei Lanfang`]: `Male dan star of Peking opera and founder of the Mei school, whose recordings define the art's classic repertory.`,
-    [`Zhang Huoding`]: `Cheng-school qingyi star of Peking opera, known for tragic heroines and refined vocal phrasing.`,
-    [`Yu Kuizhi`]: `Leading Peking opera laosheng and frequent stage partner of Li Shengsu.`,
-    [`Li Shengsu`]: `Mei-school dan star of Peking opera and long-standing stage partner of Yu Kuizhi.`,
-    [`Wang Peiyu`]: `Female laosheng of the Yu school, nicknamed Little Emperor of the Yu school.`,
-    [`Meng Guanglu`]: `Painted-face hualian star of the Qiu school and a leading Tianjin Peking opera performer.`,
-    [`Zhang Jiqing`]: `Jiangsu Kunqu dan star celebrated for her dream scenes and the first Kunqu Plum Blossom Award.`,
-    [`Cai Zh

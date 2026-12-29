@@ -1,7 +1,0 @@
-t or word cues. Every chord is already in the
-// chord library. Every chart has 11 sections in song order.
-
-const SCENE_SONGS = [
-  { code: `WLC`, name: `Welsh contemporary folk and language pop`, blurb: `Welsh contemporary folk and language pop, with Welsh-language voices, harp and guitar colors, close harmonies and bright modern folk-pop melodies.`,
-    actNotes: {
-    [`9Bach`]: `North Wales band led by Lisa Jên and Martin Hoyland, reworking Welsh folk material with contemporary textures and

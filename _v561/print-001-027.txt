@@ -1,5 +1,0 @@
-istener('click', onClick);
-    const el = document.getElementById('song-print-view');
-    if (el && el.classList.contains('is-open')) hideSongPrint(false);
-  };
-}

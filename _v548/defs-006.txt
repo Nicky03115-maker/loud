@@ -1,8 +1,0 @@
- and a benchmark voice of Assyrian folk and dabke.`,
-    [`Linda George`]: `Baghdad-born Assyrian singer who blended traditional singing with contemporary arrangements from the 1980s.`,
-    [`Ashur Bet Sargis`]: `Baghdad-born Assyrian singer, composer and guitarist known for patriotic songs and 1970s dance records.`,
-    [`Evin Agassi`]: `Iraqi Assyrian singer with a long recording career known for dabke-ready party songs and wedding classics.`,
-    [`Sargon Gabriel`]: `Chicago-based Assyrian musician from Habbaniyah whose folk style features zurna and dawola.`,
-    [`Juliana Jendo`]: `Tel Tamer-born Assyrian singer who records folklore and dance songs in Sureth, Turoyo and Arabic.`,
-    [`Ninos David`]: `Assyrian pop and folk singer with a large catalog of albums and ballads.`,
-    [`Rams

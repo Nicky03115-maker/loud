@@ -1,6 +1,0 @@
-, `Granpèr té si mon zépol`, `Davy Sicard`, 91, 2, `Am`],
-  [`davy-sicard-au-nom-de-mes-peres`, `Au nom de mes pères`, `Davy Sicard`, 100, 2, `G`],
-  [`maya-kamaty-sovaz`, `Sovaz`, `Maya Kamaty`, 96, 2, `D`],
-  [`maya-kamaty-kartel`, `Kartel`, `Maya Kamaty`, 105, 2, `C`],
-  [`shri-prakash-gossai-aye-bhi-akhela-jaaye-bhi-akhela`, `Aye Bhi Akhela, Jaaye Bhi Akhela`, `Shri Prakash Gossai`, 78, 2, `Am`],
-  [`shri-prakash-gossai-yaha-kasta-haran`, `Yaha Kasta Haran`, `Shri Prakash Gossai`, 87, 2,

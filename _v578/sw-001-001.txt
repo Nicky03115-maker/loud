@@ -1,8 +1,0 @@
-// v577 adds feature 274: a small in-memory transpose control on song pages near the capo helper. Down, Up and Normal key show half steps and the new key, a plain key sentence, and update the chart, Bar by bar, section labels that contain chords, and Print this chart. Chords with no library match stay plain and are called out. Capo shapes still show the shapes, and the words keep the sounding key clear. No new storage key.
-const CACHE_VERSION = 'loud-shell-v577';@@V578@@// v577 adds feature 274: a small in-memory transpose control on song pages near the capo helper. Down, Up and Normal key show half steps and the new key, a plain key sentence, and update the chart, Bar by bar, section labels that contain chords, and Print this chart. Chords with no library match stay plain and are called out. Capo shapes still show the shapes, and the words keep the sounding key clear. No new storage key.
-// v578 adds 100 new songs in song batch 245 (song expansion 247): Tajik falak and Pamiri song, Saudi sawt and samri song, Karakalpak and Khorezm song, Zanzibari taarab and chakacha song, and Torres Strait ailan and church song (swaps for the colliding Tajik falak and maqom, Yemeni Sanaani and Lahji, Kalmyk dombra and tuul, Burundian inanga and ikinimba, and Papuan peroveta and string band lanes).
-const CACHE_VERSION = 'loud-shell-v578';@@V578@@  './js/song-expansion246-defs.js',
-  './js/song-expansion246-charts.js',@@V578@@  './js/song-expansion247-defs.js',
-  './js/song-expansion247-charts.js',
-  './js/song-expansion246-defs.js',
-  './js/song-expansion246-charts.js',

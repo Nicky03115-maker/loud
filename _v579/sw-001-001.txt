@@ -1,7 +1,0 @@
-// v578 adds 100 new songs in song batch 245 (song expansion 247): Tajik falak and Pamiri song, Saudi sawt and samri song, Karakalpak and Khorezm song, Zanzibari taarab and chakacha song, and Torres Strait ailan and church song (swaps for the colliding Tajik falak and maqom, Yemeni Sanaani and Lahji, Kalmyk dombra and tuul, Burundian inanga and ikinimba, and Papuan peroveta and string band lanes).
-const CACHE_VERSION = 'loud-shell-v578';@@V579@@// v578 adds 100 new songs in song batch 245 (song expansion 247): Tajik falak and Pamiri song, Saudi sawt and samri song, Karakalpak and Khorezm song, Zanzibari taarab and chakacha song, and Torres Strait ailan and church song (swaps for the colliding Tajik falak and maqom, Yemeni Sanaani and Lahji, Kalmyk dombra and tuul, Burundian inanga and ikinimba, and Papuan peroveta and string band lanes).
-// v579 adds feature 276: a read-only Your practice strip under the song tools area on song pages. It shows the last 5 saved sessions for the song with a short date and minutes, a quiet empty line when there is no usable list, and a plain earlier-session count. It reads only loud.songPractice.v1 and writes nothing. No new storage key.
-const CACHE_VERSION = 'loud-shell-v579';@@V579@@  './js/song-toolkit.js',
-  './js/song-hear-chords.js',@@V579@@  './js/song-toolkit.js',
-  './js/practice-history.js',
-  './js/song-hear-chords.js',

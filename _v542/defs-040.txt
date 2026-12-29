@@ -1,8 +1,0 @@
- [`k-will-please-don-t`, `Please Don't...`, `K.Will`, 85, 3, `C`],
-  [`k-will-i-need-you`, `I Need You`, `K.Will`, 94, 2, `Em`],
-  [`davichi-don-t-say-goodbye`, `Don't Say Goodbye`, `Davichi`, 90, 2, `Am`],
-  [`davichi-8282`, `8282`, `Davichi`, 70, 2, `G`],
-  [`m-c-the-max-love-poem`, `Love Poem`, `M.C the Max`, 95, 3, `D`],
-  [`m-c-the-max-wind-that-blows`, `Wind That Blows`, `M.C the Max`, 75, 3, `C`],
-  [`4men-my-girlfriend`, `My Girlfriend`, `4Men`, 71, 2, `Em`],
-  [`4men-at-least-once-in-li

@@ -1,8 +1,0 @@
-on) => section.bars.forEach((bar) => bar.forEach((name) => {
-    if (!name || seen.has(name)) return;
-    seen.add(name);
-    refs.push({ name, full: name });
-  })));
-  return refs@@V563@@t {
-@@V563@@t {
-  chartCapoFor,

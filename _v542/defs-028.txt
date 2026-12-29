@@ -1,8 +1,0 @@
- G D A`, `Bm G A A`, `G D A Bm`, `Bm G A A`, `D G A Bm`, `D A D D`),
-  [`C`]: P(`C C G C`, `C F G C`, `Am F G G`, `F C G Am`, `Dm Am F G`, `C F G C`, `C G C C`),
-  [`Em`]: P(`Em Em C Em`, `Em C G D`, `Am C D D`, `C G D Em`, `Am Em B7 B7`, `Em C G D`, `Em D Em Em`),
-  [`Am`]: P(`Am Am F Am`, `Am Dm G Am`, `F C G G`, `C G Am F`, `Dm Am E E`, `Am F G Am`, `Am G Am Am`)
-};
-const LANE_CODES = [`WLC`, `ESF`, `KBO`, `RKC`, `GYD`];
-export const EXPANSION230_PATTERNS = Object.fromEntries(
-  LANE_CODES.fl

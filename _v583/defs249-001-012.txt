@@ -1,1 +1,0 @@
-t.fromEntries(EXPANSION249_DEFS.map((d) => [d[0], d[10].key]));

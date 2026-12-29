@@ -1,7 +1,0 @@
-r('loud:left-handed', onHandedChange);
-
-  return () => {
-    root.removeEventListener('click', onClick);
-    window.removeEventListener('loud:left-handed', onHandedChange);
-  };
-}

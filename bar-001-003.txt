@@ -1,0 +1,16 @@
+let countInOn = typeof store.getBarCountIn === 'function' ? store.getBarCountIn() !== false : true;
+@@V586@@  let clickBeat = 0;
+@@V586@@  let clickBeat = 0;
+  let clickPhase = 'idle';
+  let countInBeat = 0;
+  let countInTotal = 0;
+@@V586@@  const clickId = `bar-by-bar-click-${String((song && song.id) || 'song').replace(/[^a-zA-Z0-9_-]/g, '')}`;
+@@V586@@  const clickId = `bar-by-bar-click-${String((song && song.id) || 'song').replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  const countInId = `bar-by-bar-countin-${String((song && song.id) || 'song').replace(/[^a-zA-Z0-9_-]/g, '')}`;
+@@V586@@      data-click="off" data-bar-audio="idle" data-song-id="${esc((song && song.id) || '')}"
+@@V586@@      data-click="off" data-bar-audio="idle" data-song-id="${esc((song && song.id) || '')}"
+      data-countin-on="${countInOn ? 'true' : 'false'}" data-countin-phase="idle" data-countin-beat="0"
+      data-countin-beats="${clickBeats}" data-click-bpm="${clickBpm}" data-click-beats="${clickBeats}"
+@@V586@@      <p class="bar-by-bar-where" data-bar-where role="status" aria-live="polite"></p>
+@@V586@@      <p class="bar-by-bar-where" data-bar-where role="status" aria-live="polite"></p>
+      <p class="bar-by-bar-countin" data-bar-countin-display role="status" aria-live="polite" aria-label="Count-in" hidden></p>

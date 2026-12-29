@@ -1,0 +1,20 @@
+// Bar by bar for song pages (v541, feature 240).
+@@V586@@// Bar by bar for song pages (v541, feature 240; v586 adds feature 283 count-in).
+@@V586@@// at a time in a 4-bar window. Uses the existing metronome click sound with
+// the saved click choice and the existing chord audio. Stays in memory and
+// writes no storage. Chords only.
+@@V586@@// at a time in a 4-bar window. Uses the existing metronome click sound and
+// tempo settings. The Count-in switch saves in loud.metronome.v1. Chords only.
+@@V586@@const BEATS_PER_BAR = 4;
+@@V586@@const DEFAULT_BEATS_PER_BAR = 4;
+@@V586@@  const songBpm = clamp(Math.round(Number(song && song.bpm) || 100), 40, 220);
+  const beatMs = 60000 / songBpm;
+@@V586@@  const songBpm = clamp(Math.round(Number(song && song.bpm) || 100), 40, 220);
+@@V586@@  let capo = clamp(Math.round(Number(options.capo) || 0), 0, 7);
+@@V586@@  let capo = clamp(Math.round(Number(options.capo) || 0), 0, 7);
+
+  function readClickTiming() {
+    const settings = typeof store.getMetronomeSettings === 'function' ? (store.getMetronomeSettings() || {}) : {};
+    const raw = typeof store.getRawMetronomeSettings === 'function' ? store.getRawMetronomeSettings() : null;
+    const rawIsObject = Boolean(raw && typeof raw === 'object' && !Array.isArray(raw));
+    const explicitOff = Boo

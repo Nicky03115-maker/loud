@@ -1,7 +1,0 @@
-teady strum with clean chord changes and room to breathe.`, 3: `A driving strum with steady changes and tight timing.` };
-const LEARE_OPEN = { 2: `Loop the verse chords slowly. Keep the beat steady.`, 3: `Start at half speed. Loop the verse chords before the chorus.` };
-const KEY_BY_KIND = { G: `G major`, D: `D major`, C: `C major`, Em: `E minor`, Am: `A minor` };
-const ROWS = [
-  [`9bach-lliwiau`, `Lliwiau`, `9Bach`, 93, 2, `G`],
-  [`9bach-llwynog`, `Llwynog`, `9Bach`, 102, 2, `D`],
-  [`bwncath

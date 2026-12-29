@@ -1,9 +1,0 @@
- Arabe.",
-    ["Hasan al-Ajami"]: "Homayni singer and qanbus player heard on the album Sanaan Singing.",
-    ["Ahmed Ushaysh"]: "Sanaani homayni singer and sahn mimiyeh player on the album Sanaan Singing.",
-    ["Yahya al-Nunu"]: "Sanaani singer and lute player heard on Le chant de Sanaa.",
-    ["Hamud al-Junayd"]: "Sanaani singer and oud player on the Nimbus album Traditional Yemeni Songs.",
-    ["Kawkabani Brothers"]: "Sanaani singers and oud players recorded in Sanaa in 1973 for Music From Yemen Arabia.",
-    ["Ali Abu Bakr Ba Sharahil"]: "Sanaani homayni master and qanbus player who recorded for Odeon in the early twentieth century.",
-    ["Molatif Hamidi"]: "Yemeni bara percussionist credited with the tasa on two modern bara singles.",
-    ["Yaman Dandanah wa Tarab"]: "Yemeni bara ens

@@ -1,8 +1,0 @@
-unn-duane-eddy',
-    title: 'Peter Gunn',
-    band: 'Duane Eddy',
-    stringNo: 6,
-    stringLine: LOW_E,
-    label: 'The Peter Gunn theme, Duane Eddy version, all on the 6th string (low E)',
-    note: 'This is the Duane Eddy version, which ends on fret 3. On the low E string, 0 is E, 2 is F sharp, 3 is G and 5 is A. Play all eight numbers, then start again at 0.',
-    frets: Object.freeze([0, 0, 

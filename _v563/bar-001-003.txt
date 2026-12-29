@@ -1,5 +1,0 @@
-ions.mapChord : (name) => name;
-  let capo = clamp(Math.round(Number(options.capo) || 0), 0, 7);
-@@V563@@ew.js';
-@@V563@@ew.js';
-import { transposeChordName } from './song-tools.js';

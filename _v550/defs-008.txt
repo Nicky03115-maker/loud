@@ -1,9 +1,0 @@
-`Hor O Jamroon`, 100, 2, `G`], [`Washboay Malaar`, 109, 3, `D`]]],
-    [`Saeid Shanbehzadeh`, [[`Malle Baloutchan`, 105, 3, `C`], [`Djadou`, 73, 2, `Em`]]],
-    [`Arif Baloch`, [[`Chahre Zand Mani`, 110, 2, `Am`], [`Janan Zanga`, 78, 3, `G`]]]
-    ] },
-  { code: `SLN`, name: `Sri Lankan nadagam and sinhala light song`, blurb: `Sri Lankan nadagam and Sinhala light songs, with theatrical stage-drama melodies, gentle waltz and sarala gee phrasing, violin lines and warm village stories.`,
-    actNotes: {
-    [`W. D. Amaradeva`]: `Pandit Amaradeva, the pioneer of Sinhala light song who shaped the sarala gee style on Radio Ceylon.`,
-    [`Nanda Malini`]: `Leading Sinhala light song singer whose recordings shaped the female sarala gee repertoire.`,
-    [`Sunil Edirisinghe`]: `Sinhala light song s

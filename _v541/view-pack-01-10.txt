@@ -1,8 +1,0 @@
-      if (hearChordsCleanup && typeof hearChordsCleanup.setCapo === 'function') {
-        hearChordsCleanup.setCapo(() => sectionLoopCapo);
-      }
-      if (barByBarCleanup && typeof barByBarCleanup.setChords === 'function') {
-        barByBarCleanup.setChords(sectionLoopChordMap);
-      }
-    }
-  };@@V541@@

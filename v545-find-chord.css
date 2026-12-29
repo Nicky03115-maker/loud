@@ -1,4 +1,0 @@
----
-permalink: /css/find-chord.css
----
-{% capture old %}{% include_relative css/find-chord.css %}{% endcapture %}{% capture p545 %}{% include_relative _v545/findchord-001.txt %}{% endcapture %}{% assign q545 = p545 | split: '@@V545@@' %}{% assign findchord0o = q545[0] %}{% assign findchord0n = q545[1] %}{{ old | replace: findchord0o, findchord0n }}

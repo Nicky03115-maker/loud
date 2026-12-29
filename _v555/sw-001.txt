@@ -1,2 +1,0 @@
-const CACHE_VERSION = 'loud-shell-v554';@@V555@@// v555 restores the lost Tools tabs and Songs CSS base in tools-songs.css. No new storage key.
-const CACHE_VERSION = 'loud-shell-v555';

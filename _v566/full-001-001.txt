@@ -1,5 +1,0 @@
-ION200_CHARTS);
-@@V566@@ION200_CHARTS);
-Object.assign(FULL_CHARTS, EXPANSION241_CHARTS);
-@@V566@@rt { EXPANSION240_CHARTS } from @@V566@@rt { EXPANSION241_CHARTS } from './song-expansion241-charts.js';
-import { EXPANSION240_CHARTS } from 

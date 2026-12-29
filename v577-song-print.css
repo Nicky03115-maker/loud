@@ -1,7 +1,0 @@
----
-permalink: /css/song-print.css
----
-{% capture base %}{% include_relative v563-song-print.css %}{% endcapture %}{% assign strip = '---
-permalink: /css/song-print.css
----
-' %}{% assign old = base | remove_first: strip %}{% capture p577 %}{% include_relative _v577/printcss-001-001.txt %}{% endcapture %}{% assign q577 = p577 | split: '@@V577@@' %}{% assign r0o = q577[0] %}{% assign r0n = q577[1] %}{{ old | replace: r0o, r0n }}

@@ -1,6 +1,0 @@
-202-charts.js',
-@@V562@@202-charts.js',
-  './js/song-expansion239-defs.js',
-  './js/song-expansion239-charts.js',
-@@V562@@const CACHE_VERSION = 'loud-shell-v561@@V562@@// v562 adds 100 new songs in song batch 237 (song expansion 239): Tibetan Ache Lhamo and glu song, Nepali adhunik and ghazal song, Buryat and Kalmyk folk song, Hmong kwv txhiaj and qeej song, and Malagasy tsapiky and kilalaky song (swaps for the colliding Tibetan nangma and toshe, Nepali lok dohori and madal, and Malagasy salegy and tsapiky lanes).
-const CACHE_VERSION = 'loud-shell-v562

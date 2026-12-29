@@ -1,0 +1,36 @@
+   pulseClickBar();
+@@V586@@      pulseClickBar(countInOn);
+@@V586@@      clickRunToken += 1;
+      clearClickTimer();
+@@V586@@      clickRunToken += 1;
+      clickPhase = 'idle';
+      countInBeat = 0;
+      countInTotal = 0;
+      clearClickTimer();
+      clearCountInDisplay('idle');
+@@V586@@    currentIndex = nextIndex;
+    stopBarAudio();
+    setAudioStatus('');
+    render();
+    if (clickOn) pulseClickBar();
+@@V586@@    currentIndex = nextIndex;
+    stopBarAudio();
+    setAudioStatus('');
+    render();
+    if (clickOn) pulseClickBar(false);
+@@V586@@  if (clickInput) clickInput.addEventListener('change', onInputChange);
+@@V586@@  if (clickInput) clickInput.addEventListener('change', onInputChange);
+  if (countInInput) countInInput.addEventListener('change', onCountInChange);
+@@V586@@  setSectionBounds(options.sectionIndex);
+  paintClick();
+@@V586@@  setSectionBounds(options.sectionIndex);
+  paintClick();
+  paintCountIn();
+  paintClickTiming();
+@@V586@@    if (clickInput) clickInput.removeEventListener('change', onInputChange);
+@@V586@@    if (clickInput) clickInput.removeEventListener('change', onInputChange);
+    if (countInInput) countInInput.removeEventListener('change', onCountInChange);
+@@V586@@    setClickOn(clickInput.checked);
+  }
+
+@@V586@@    setClickOn(clickInput.ch

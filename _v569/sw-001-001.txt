@@ -1,2 +1,0 @@
-const CACHE_VERSION = 'loud-shell-v568@@V569@@// v569 adds feature 266: Practice one section of a song at a time. The song page gets a section picker with Whole song first, then one button per chart section with its bar count. Picking a section shows only that part of the chart, works with Bar by bar, bigger chart text, print, the capo helper and left-handed mode, and stays in memory with no new storage key.
-const CACHE_VERSION = 'loud-shell-v569

@@ -1,9 +1,0 @@
- D","C":"C F G C","Em":"Em C D Em","Am":"Am Dm G Am"};
-const HARD_OPEN = { 2: 'A steady strum with clean chord changes and room to breathe.', 3: 'A driving strum with steady changes and tight timing.' };
-const LEARN_OPEN = { 2: 'Loop the verse chords slowly. Keep the beat steady.', 3: 'Start at half speed. Loop the verse chords before the chorus.' };
-const KEY_BY_KIND = {"G":"G major","D":"D major","C":"C major","Em":"E minor","Am":"A minor"};
-const ROWS = [
-  ["funga-veimumuni-group-alua", "'Aluā", "Funga Veimumuni Group", 93, 2, "G"],
-  ["funga-veimumuni-group-kapuana", "Kapuana", "Funga Veimumuni Group", 98, 3, "D"],
-  ["mohe-taha-band-lou-olive", "Lou 'Ōlive", "Mohe Taha Band", 100, 3, "D"],
-  ["mohe-taha-band-si-i-matangi-kuo-ma-ilinoa", "Si'i Matangi Kuo Ma'ilinoa", "Mohe Taha Band

@@ -1,3 +1,0 @@
-`, `Ma laulan suust ja südamest`, `Tartu Ülikooli Kammerkoor`, 74, 2, `G`],
-  [`tartu-ulikooli-kammerkoor-kas-on-linnukesel-muret`, `Kas on linnukesel muret?`, `Tartu Ülikooli Kammerkoor`, 83, 3, `D`],
-  [`kammerkoor-head-ood-vend-maga-maga-matsik

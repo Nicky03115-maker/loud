@@ -1,7 +1,0 @@
-óður þröstur minn`, `Kvæðamannafélagið Iðunn`, 77, 2, `C`],
-  [`kvae-amannafelag-hafnarfjar-ar-olafur-liljuros`, `Ólafur Liljurós`, `Kvæðamannafélag Hafnarfjarðar`, 73, 3, `Em`],
-  [`kvae-amannafelag-hafnarfjar-ar-sveinn-palsson-og-kopur`, `Sveinn Pálsson og Kópur`, `Kvæðamannafélag Hafnarfjarðar`, 82, 3, `Am`],
-  [`kvae-amannafelagi-i-fjallabygg-ornefnavisur`, `Örnefnavísur`, `Kvæðamannafélagið Í Fjallabyggð`, 78, 2, `G`],
-  [`kvae-amannafelagi-i-fjallabygg-hefja-rae-u-hro-rar`, `Hefja ræðu hróðrar`, `Kvæðamannafélagið Í Fjallabyggð`, 87, 2, `D`],
-  [`bara-grimsdottir-and-chris-foster-kroka-refs-rimur`, `Króka-Refs rímur`, `Bára Grímsdóttir & Chris Foster`, 83, 2, `C`],
-  [`bara-grimsdottir-and-chris-foster-raeningjarimur`, `Ræningjarímur`, `B

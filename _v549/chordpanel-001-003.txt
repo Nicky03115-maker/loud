@@ -1,7 +1,0 @@
-s run from
-// thick low E (string 6) to thin high e (string 1), the same for both hands.
-function chordPanelStringNotesMarkup(chord, shape, diagram, name, index) {
-  const result = shapeStringNotes(chord, diagram || shape);
-  const chordName = chord && chord.name ? chord.name : String(name || '').trim();
-  const rows = result.strings.map((entry) => `<li class="chord-panel-string-note" data-chord-panel-string-note="${entry.string}" data-chord-panel-string-state="${esc(entry.state)}">${esc(entry.text)}</li>`).join('');
-  return `<section class="chord-panel-string-notes" data-chord-panel-string-notes data-chord-panel-string-notes-shape="${index}" data-chord-panel-string-notes-state="${esc(result.state)}" data-chord-panel-string-notes-chord="${esc(chordName)}" aria-label="Notes on each string"

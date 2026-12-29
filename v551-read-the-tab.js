@@ -1,4 +1,0 @@
----
-permalink: /js/views/read-the-tab.js
----
-{% include_relative _v551/view-001.txt %}{% include_relative _v551/view-002.txt %}{% include_relative _v551/view-003.txt %}{% include_relative _v551/view-004.txt %}{% include_relative _v551/view-005.txt %}{% include_relative _v551/view-006.txt %}{% include_relative _v551/view-007.txt %}{% include_relative _v551/view-008.txt %}{% include_relative _v551/view-009.txt %}{% include_relative _v551/view-010.txt %}{% include_relative _v551/view-011.txt %}{% include_relative _v551/view-012.txt %}{% include_relative _v551/view-013.txt %}{% include_relative _v551/view-014.txt %}{% include_relative _v551/view-015.txt %}{% include_relative _v551/view-016.txt %}{% include_relative _v551/view-017.txt %}

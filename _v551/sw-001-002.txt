@@ -1,3 +1,0 @@
-.css',
-@@V551@@const CACHE_VERSION = 'loud-shell-v550@@V551@@// v551 adds feature 250: Read the tab at #/tools/read-the-tab and #/read-the-tab. Six short chart steps, a real first-bar example, three in-memory checks, and no new storage key.
-const CACHE_VERSION = 'loud-shell-v551

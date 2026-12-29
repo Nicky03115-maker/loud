@@ -1,8 +1,0 @@
-fe`, `At Least Once in Life`, `4Men`, 80, 2, `Am`],
-  [`monday-kiz-bye-bye-bye`, `Bye Bye Bye`, `Monday Kiz`, 76, 2, `G`],
-  [`monday-kiz-a-man`, `A Man`, `Monday Kiz`, 85, 2, `D`],
-  [`ziskakan-bato-fou`, `Bato Fou`, `Ziskakan`, 109, 3, `Em`],
-  [`ziskakan-romans-pou-rico`, `Romans pou Rico`, `Ziskakan`, 89, 2, `Am`],
-  [`granmoun-lele-namouniman`, `Namouniman`, `Granmoun Lélé`, 85, 2, `G`],
-  [`granmoun-lele-bien-de-fon`, `Bien de fon`, `Granmoun Lélé`, 94, 3, `D`],
-  [`firmin-viry-valet-v

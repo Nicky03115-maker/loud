@@ -1,8 +1,0 @@
-"],
-  ["ali-abu-bakr-ba-sharahil-ya-man-atayah", "Ya man atayah", "Ali Abu Bakr Ba Sharahil", 99, 2, "Em"],
-  ["ali-abu-bakr-ba-sharahil-azim-al-shan", "Azim al-shan", "Ali Abu Bakr Ba Sharahil", 65, 3, "Am"],
-  ["molatif-hamidi-al-bar-ah-al-harithiyya", "Al-Bar'ah al-Harithiyya", "Molatif Hamidi", 67, 3, "Am"],
-  ["molatif-hamidi-bar-a-ma-a-al-hadrami", "Bar'a ma'a al-Hadrami", "Molatif Hamidi", 72, 2, "G"],
-  ["yaman-dandanah-wa-tarab-bar-a-folklory-min-al-turath-al-sha-bi-1", "Bar'a Folklory min al-Turath al-Sha'bi 1", "Yaman Dandanah wa Tarab", 74, 3, "G"],
-  ["yaman-dandanah-wa-tarab-bar-a-folklory-min-al-turath-al-sha-bi-2", "Bar'a Folklory min al-Turath al-Sha'bi 2", "Yaman Dandanah wa Tarab", 79, 2, "D"],
-  ["mohammed-bin-shamikh-ataha-rasuli", "Ataha rasuli", "Mohammed bin Shamikh

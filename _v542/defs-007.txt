@@ -1,8 +1,0 @@
-`], [`Dwi'm yn Cofio`, 93, 2, `Am`]]],
-    [`Brigyn`, [[`Os Na Wnei Di Adael Nawr`, 89, 2, `G`], [`Haleliwia`, 98, 2, `D`]]],
-    [`Cowbois Rhos Botwnnog`, [[`Clawdd Eithin`, 94, 3, `C`], [`Adenydd`, 103, 2, `Em`]]],
-    [`Calan`, [[`Pe Cawn i Hon`, 99, 2, `Am`], [`Adar Mân y Mynydd`, 108, 2, `G`]]],
-    [`Gwyneth Glyn`, [[`Tanau`, 104, 2, `D`], [`Cân y Cŵn`, 84, 3, `C`]]],
-    [`Lowri Evans`, [[`Ble'r wyt ti'n myned`, 80, 2, `Em`], [`Yr un hen gi`, 89, 2, `Am`]]]
-    ] },
-  { code: `ESF`, na

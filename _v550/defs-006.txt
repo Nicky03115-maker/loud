@@ -1,8 +1,0 @@
-k album spread Balochi folk songs.`,
-    [`Abdulrahman Surizehi`]: `Balochi singer and benju master known for Rakhshani love songs and trance recordings.`,
-    [`Akbar Rahi`]: `Popular Balochi wedding and folk singer with a long list of BalochSaaz tracks.`,
-    [`Pervez Baloch`]: `Koh Sulemani Balochi folk singer from Dera Bugti with hundreds of recorded songs.`,
-    [`Rahmin Baloch`]: `Contemporary Balochi folk singer with a run of recent singles on streaming catalogs.`,
-    [`Asghar Dad`]: `Balochi devotional and folk singer whose tracks top BalochSaaz playlists.`,
-    [`Khair Jan Baqri`]: `Balochi folk singer known for modern Balochi pop melodies and wedding dance songs.`,
-    [`Saeid Shanbehzadeh`]: `Iranian-Balochi ensemble leader whose Pour-Afrigha album mixes benju, ney and Balochi 

@@ -1,5 +1,0 @@
-me: `Estonian choral and song festival`, blurb: `Estonian choral and song festival music, with massed voices, folk melody, clear harmony and the proud pulse of laulupidu singing.`,
-    actNotes: {
-    [`Eesti Filharmoonia Kammerkoor`]: `Estonian Philharmonic Chamber Choir, a professional choir recorded under Tõnu Kaljuste on the album Kaunimad laulud.`,
-    [`Eesti Rahvusmeeskoor (RAM)`]: `Estonian National Male Choir, heard on the album Eesti muusika II under Gustav Ernesaks and Olev Oja.`,
-  

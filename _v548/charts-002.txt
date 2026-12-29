@@ -1,4 +1,0 @@
-. Assyrian folk and dabke records often use zurna, dawola, balaban, oud, violin, keyboards and group vocals; these guitar charts outline the chord movement.",
-  "IRM_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Icelandic rímur and sagnakvæði traditions are mainly unaccompanied voice, sometimes with fiddle, harmonium or choir support; these guitar charts outline the chord movement.",
-  "ATN_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Asturian gaita and tonada records often use gaita, bombo, tambor, fiddle, bouzouki, accordion and voice; these guitar charts outline the chord movement.",
-  "CXQ_OPEN": 

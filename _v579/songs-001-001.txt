@@ -1,5 +1,0 @@
-import { bindSongToolkit, songToolkitMarkup } from '../song-toolkit.js';@@V579@@import { bindSongToolkit, songToolkitMarkup } from '../song-toolkit.js';
-import { songPracticeHistoryMarkup } from '../practice-history.js';@@V579@@      ${songToolkitMarkup(song)}
-@@V579@@      ${songToolkitMarkup(song)}
-
-      ${songPracticeHistoryMarkup(song)}

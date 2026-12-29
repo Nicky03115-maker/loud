@@ -1,5 +1,0 @@
-is-active {
-  background: var(--card-3);
-  color: var(--ink);
-}
-@@V573@@

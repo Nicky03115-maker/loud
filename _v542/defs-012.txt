@@ -1,5 +1,0 @@
-`TTÜ Akadeemiline Meeskoor`, [[`See on eesti laul`, 86, 2, `Am`], [`Rukkivihud rehe all`, 95, 2, `G`]]],
-    [`Tallinna Kammerkoor`, [[`Tuljak`, 91, 2, `D`], [`Kõver kuuseke`, 100, 2, `C`]]],
-    [`Tartu Ülikooli Akadeemiline Naiskoor`, [[`Vahtral valgõ pilve pääle`, 96, 2, `Em`], [`Kevade kullendav taevas`, 78, 2, `Am`]]],
-    [`Tartu Ülikooli Kammerkoor`, [[`Ma laulan suust ja südamest`, 74, 2, `G`], [`Kas on linnukesel muret?`, 83, 3, `D`]]],
-    [`Kammerkoor Head Ööd, Vend`, [[`Mag

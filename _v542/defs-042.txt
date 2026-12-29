@@ -1,6 +1,0 @@
-alet-pretez-moi-vos-fusils`, `Valet, valet, prêtez-moi vos fusils`, `Firmin Viry`, 90, 2, `C`],
-  [`firmin-viry-somin-grands-bois`, `Somin grands bois`, `Firmin Viry`, 99, 2, `Em`],
-  [`francoise-guimbert-tantine-zaza`, `Tantine Zaza`, `Françoise Guimbert`, 95, 2, `Am`],
-  [`francoise-guimbert-ca-y-gate-pas`, `Ça y gâte pas`, `Françoise Guimbert`, 104, 2, `G`],
-  [`michou-maloya-ton-tisane`, `Maloya ton tisane`, `Michou`, 100, 3, `D`],
-  [`michou-tombe-leve`, `Tombé levé`, `Michou`, 109, 

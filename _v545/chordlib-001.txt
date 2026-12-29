@@ -1,9 +1,0 @@
-  const name = `${root.name}${type.suffix}`;
-@@V545@@  const name = `${root.name}${type.suffix}`;
-  const secondRoot = (root.aliases || []).find((alias) => alias !== root.name) || '';
-  const alias = secondRoot ? `${secondRoot}${type.suffix}` : '';
-@@V545@@    id: `${root.name}:${type.id}`,
-    name,
-@@V545@@    id: `${root.name}:${type.id}`,
-    name,
-    alias,

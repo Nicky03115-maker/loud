@@ -1,4 +1,0 @@
-s. Ainu yukar and upopo records often use voice, mukkuri, tonkori, frame drum and clapping; these guitar charts outline the chord movement.",
-  "RYS_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Ryukyu sanshin and island folk records often use sanshin, voice, taiko, hand drums, guitar and flute; these guitar charts outline the chord movement.",
-  "OLO_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Sakha olonkho and folk records often use voice, khomus, kyl, drum, flute and ensemble strings; these guitar charts outline the chord movement.",
-  "CMF_OPEN": "Standard tuning, no capo, for standard guitar. Open 

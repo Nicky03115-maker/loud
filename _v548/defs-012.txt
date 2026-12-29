@@ -1,8 +1,0 @@
-otes: {
-    [`Hevia`]: `Villaviciosa-born bagpiper and co-inventor of the MIDI gaita, known for the album Tierra de Nadie.`,
-    [`Llan de Cubel`]: `Asturian folk band founded in 1984, a reference name for gaita- and fiddle-led Asturian music.`,
-    [`Xuacu Amieva`]: `Llanes-area gaitero and teacher who won the Macallan bagpipe trophy at Lorient in 1986.`,
-    [`Manolo Quirós`]: `Ricao de Quirós gaitero, luthier and teacher who modernized the gaita's public image.`,
-    [`Tejedor`]: `Avilés sibling band led by gaitero José Manuel Tejedor, composing Asturian dance and song repertoire.`,
-    [`Vicente Díaz`]: `Soto del Barco-born tonada singer known as a king of Asturian romerías.`,
-    [`Mari Luz Cristóbal Caunedo`]: `Tineo-born tonada singer whose Onde la ñublina posa marked a turn

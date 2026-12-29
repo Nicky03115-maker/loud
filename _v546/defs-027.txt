@@ -1,9 +1,0 @@
-Kuropatki`, `Prokopiy Sleptsov`, 79, 2, `G`],
-  [`nikolay-osipov-ostrov-kyllakh`, `Ostrov Kyllakh`, `Nikolay Osipov`, 75, 2, `D`],
-  [`nikolay-osipov-zapev-osuokhaya`, `Zapev Osuokhaya`, `Nikolay Osipov`, 84, 2, `C`],
-  [`choir-of-yakut-television-and-radio-osuokhai`, `Osuokhai`, `Choir of Yakut Television and Radio`, 80, 2, `Em`],
-  [`choir-of-yakut-television-and-radio-snegir-moi-belenkii`, `Snegir Moi Belenkii`, `Choir of Yakut Television and Radio`, 89, 2, `Am`],
-  [`state-vocal-ensemble-tuymaada-bihigi-baarbit-sakhalar`, `Bihigi Baarbit - Sakhalar!`, `State Vocal Ensemble Tuymaada`, 85, 2, `G`],
-  [`state-vocal-ensemble-tuymaada-kyys-amma`, `Kyys Amma`, `State Vocal Ensemble Tuymaada`, 94, 3, `D`],
-  [`elena-charpykova-urui-buollun`, `Urui Buollun`, `Elena Charpykova`, 90, 2, `C`],
-  

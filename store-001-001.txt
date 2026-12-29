@@ -1,0 +1,40 @@
+  return number === 1 ? 1 : 0;
+}
+
+@@V586@@  return number === 1 ? 1 : 0;
+}
+
+function cleanMetronomeBarCountIn(value) {
+  if (typeof value === 'boolean') return value;
+  return true;
+}
+
+function readRawMetronomeSettings() {
+  const saved = read(METRONOME_KEY);
+  return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : null;
+}
+
+@@V586@@  const settings = {
+    bpm,
+    timeSignature: metronomeSignatureForBeats(beatsPerBar),
+    beatsPerBar,
+    accentFirstBeat: cleanMetronomeAccent(rawAccent),
+    subdivision: rhythm !== 'quarter',
+    rhythm,
+    volume: cleanMetronomeVolume(source.volume),
+    sound: cleanMetronomeSound(source.sound),
+    countInBars: cleanMetronomeCountInBars(source.countInBars)
+@@V586@@  const settings = {
+    bpm,
+    timeSignature: metronomeSignatureForBeats(beatsPerBar),
+    beatsPerBar,
+    accentFirstBeat: cleanMetronomeAccent(rawAccent),
+    subdivision: rhythm !== 'quarter',
+    rhythm,
+    volume: cleanMetronomeVolume(source.volume),
+    sound: cleanMetronomeSound(source.sound),
+    countInBars: cleanMetronomeCountInBars(source.countInBars),
+    barCountIn: cleanMetronomeBarCountIn(source.barCountIn !== undefined ? source.barCountIn : source.barByBarCountIn)
+@@V586@@  const payload = {
+    bpm,
+    timeSignature: metronomeSignatureFo

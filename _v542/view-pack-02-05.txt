@@ -1,4 +1,0 @@
-    if (barByBarBtn) barByBarBtn.removeEventListener('click', onBarByBarClick);
-    closeBarByBar(false);
-    closeSectionLoop(false);
-    view.removeEventListener('pointerdown', onViewPointerDown, true);@@V542@@

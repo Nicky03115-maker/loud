@@ -1,7 +1,0 @@
-ian Khöömii, known for magtaal and overtone pieces.",
-    ["Duo Temuzhin"]: "Mongolian folk duo heard on Altai-Khangain-Ayalguu with praise songs and mountain melodies.",
-    ["Khusugtun"]: "Ulaanbaatar six-piece folk group blending throat singing, morin khuur and polyphonic arrangements.",
-    ["Tserendavaa & Tsogtgerel"]: "Mongolian Altai father-and-son duo known for overtone singing, magtaal and tsuur.",
-    ["Dörvön Berkh"]: "Mongolian quartet of overtone masters whose album Four Shagai Bones features magtaal and horse songs.",
-    ["Baatarjav Erdenetsogt"]: "Uriankhai tsuur player and bard from Khovd whose tsuur melodies appear on Routes Nomades recordings.",
-    ["Munkhbat Myagmarjav"]: "Khovd-born tsuur and khoomii performer carrying a fifth-generation family throat-singing trad

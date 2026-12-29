@@ -1,4 +1,0 @@
-= 1 ? 'goal' : 'goals'} done. Pick a new one.`;
-  }
-  return { activeCount: active.length, doneCount, active, line };
-}

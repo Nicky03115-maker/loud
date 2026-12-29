@@ -1,4 +1,0 @@
----
-permalink: /js/store.js
----
-{% capture base %}{% include_relative _v575/base-store.txt %}{% endcapture %}{% assign old = base %}{% capture p575 %}{% include_relative _v575/store-001-001.txt %}{% endcapture %}{% assign q575 = p575 | split: '@@V575@@' %}{% assign st0o = q575[0] %}{% assign st0n = q575[1] %}{% assign st1o = q575[2] %}{% assign st1n = q575[3] %}{% assign st2o = q575[4] %}{% assign st2n = q575[5] %}{% assign st3o = q575[6] %}{% assign st3n = q575[7] %}{% assign st4o = q575[8] %}{% assign st4n = q575[9] %}{% assign st5o = q575[10] %}{% assign st5n = q575[11] %}{{ old | replace: st0o, st0n | replace: st1o, st1n | replace: st2o, st2n | replace: st3o, st3n | replace: st4o, st4n | replace: st5o, st5n }}

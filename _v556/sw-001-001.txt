@@ -1,2 +1,0 @@
-const CACHE_VERSION = 'loud-shell-v555@@V556@@// v556 adds feature 254: Hear each string in the shared chord shapes panel. Play one string or hear them low E to high E, left-handed layout mirrors, and everything stays in memory. No new storage key.
-const CACHE_VERSION = 'loud-shell-v556

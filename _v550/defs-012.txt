@@ -1,8 +1,0 @@
-`,
-    [`Detune Band`]: `Maldivian band heard on the Min-On music journey of the Maldives with modern island arrangements.`,
-    [`Traphic Jam`]: `Maldivian band with a flowing Dhivehi pop sound featured on the Min-On Maldives program.`,
-    [`Sharim`]: `Maldivian singer and Habeys Boduberu vocalist with a string of popular Dhivehi tracks.`,
-    [`Thola`]: `Maldivian vocalist heard on Habeys Boduberu recordings and bodu beru dance songs.`,
-    [`Raattey (Abdul Raziq)`]: `Maldivian singer whose Sissuvaali album with Faruma Boduberu Group carries bodu beru songs.`,
-    [`Faruma Boduberu Group`]: `Maldivian bodu beru ensemble from the Sissuvaali sessions with driving drum-led arrangements.`,
-    [`Unoosha`]: `Maldivian singer and songwriter whose Udhuhila album blends island lullabies and pop

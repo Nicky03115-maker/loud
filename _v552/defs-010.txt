@@ -1,9 +1,0 @@
-Berkh", [["Xöömij Magtaal", 78, 2, "C"], ["Xurdan Morini Magtaal", 83, 3, "Em"]]],
-    ["Baatarjav Erdenetsogt", [["Tsuuryn Shüteltseet Ayalguu", 85, 3, "Em"], ["Eeviin Gol", 90, 2, "Am"]]],
-    ["Munkhbat Myagmarjav", [["Booral Altai", 92, 3, "Am"], ["Khökhöö Namjil", 66, 2, "G"]]],
-    ["Altai Khangai", [["Mongol Naadam", 68, 2, "G"], ["Minii Saikhan Eej", 73, 3, "D"]]]
-    ] },
-  { code: "RBR", name: "Rajasthani Bhopa and ravanhatta folk song", blurb: "Rajasthani Bhopa and ravanhatta songs, with bowed string drones, long epic episodes, night-long story cycles and strong desert rhythms.",
-    actNotes: {
-    ["Rama Lall Bhopa"]: "Rajasthani Bhopa singer heard on the Ballads of Rajasthan album with ravanhatta accompaniment.",
-    ["Sovan Bhopa"]: "Rajasthani Bhopa recorded by Rupaya

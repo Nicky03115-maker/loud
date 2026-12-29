@@ -1,8 +1,0 @@
-ye was its debut single.`
-    },
-    acts: [
-    [`Baek Ji-young`, [[`Like Being Hit by a Bullet`, 89, 3, `C`], [`That Woman`, 69, 2, `Em`]]],
-    [`Kim Bum-soo`, [[`Last Love`, 94, 2, `Am`], [`Once Upon a Day`, 74, 2, `G`]]],
-    [`Shin Seung-hun`, [[`Invisible Love`, 70, 2, `D`], [`After a Long Time`, 79, 3, `C`]]],
-    [`Sung Si-kyung`, [[`On the Street`, 75, 2, `Em`], [`You Touched My Heart`, 84, 2, `Am`]]],
-    [`Lee Seung-gi`, [[`Because You're My Woman`, 80, 2, `G`], [`Will You Marry Me?`

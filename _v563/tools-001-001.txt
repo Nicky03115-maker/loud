@@ -1,5 +1,0 @@
-y {
-    transition: none;
-  }
-}
-@@V563@@

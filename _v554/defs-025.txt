@@ -1,9 +1,0 @@
-troupe-bash-bayawan-muqam", "Bash Bayawan Muqam", "Makit Dolan Muqam Troupe", 89, 3, "Am"],
-  ["makit-dolan-muqam-troupe-jula-muqam", "Jula Muqam", "Makit Dolan Muqam Troupe", 94, 2, "G"],
-  ["shadiyana-bu-dunya", "Bu Dunya", "Shadiyana", 96, 2, "G"],
-  ["shadiyana-layligul", "Läyligül", "Shadiyana", 101, 3, "D"],
-  ["mohammad-al-harithi-li-llah-ma-yahwi-hadha-l-maqam", "Li-llah ma yahwi hadha-l-maqam", "Mohammad al-Harithi", 96, 2, "C"],
-  ["mohammad-al-harithi-sadat-fu-adi-bi-l-uyun-al-milah", "Sadat fu'adi bi-l-'uyun al-milah", "Mohammad al-Harithi", 101, 3, "Em"],
-  ["hasan-al-ajami-ya-bi-ruhi-min-al-ghid", "Ya bi ruhi min al-ghid", "Hasan al-Ajami", 64, 3, "Em"],
-  ["hasan-al-ajami-ya-mughir-al-ghazaleh", "Ya mughir al-ghazaleh", "Hasan al-Ajami", 69, 2, "Am"],
-  ["ahmed-ushaysh-min

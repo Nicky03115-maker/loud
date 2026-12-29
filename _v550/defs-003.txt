@@ -1,8 +1,0 @@
-e father of Logari music, who brought the style to Kabul through Radio Afghanistan.`,
-    [`Faiz Karizi`]: `Logari-region singer with a long Radio Afghanistan career and a catalog of landay and ghazal recordings.`,
-    [`Bilton`]: `Kabul Logari singer known for his first Radio Afghanistan recording and more than 200 memorized songs.`,
-    [`Zainab Herawi`]: `Herat wedding singer and harmonium player recorded by Smithsonian Folkways in 1975 and 1976.`,
-    [`Anar Gol`]: `Herat wedding singer and tabla player heard on the same logari and wedding dance recordings.`,
-    [`Madar-e Abdul`]: `Herat daireh player and singer documented in the 1976 wedding recordings.`,
-    [`Mah Gol & Shah Gol`]: `Herat vocal duo recorded singing short landay and wedding songs in 1977.`,
-    [`Salam Logari`]: `Log

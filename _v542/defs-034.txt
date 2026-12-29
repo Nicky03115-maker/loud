@@ -1,5 +1,0 @@
-lharmoonia-kammerkoor-ei-saa-mitte-vaiki-olla`, `Ei saa mitte vaiki olla`, `Eesti Filharmoonia Kammerkoor`, 75, 3, `C`],
-  [`eesti-rahvusmeeskoor-ram-paike-vajus-parnapuule`, `Päike vajus pärnapuule`, `Eesti Rahvusmeeskoor (RAM)`, 98, 2, `Em`],
-  [`eesti-rahvusmeeskoor-ram-naarisokk`, `Näärisokk`, `Eesti Rahvusmeeskoor (RAM)`, 80, 2, `Am`],
-  [`eesti-raadio-segakoor-mu-suda`, `Mu süda`, `Eesti Raadio Segakoor`, 76, 2, `G`],
-  [`eesti-raadio-segakoor-pohjavaim`, `Põhjavaim`, `Eesti Raadio S

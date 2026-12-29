@@ -1,4 +1,0 @@
----
-permalink: /js/views/tools.js
----
-{% capture old %}{% include_relative js/views/tools.js %}{% endcapture %}{% capture p545 %}{% include_relative _v545/viewtools-001.txt %}{% endcapture %}{% assign q545 = p545 | split: '@@V545@@' %}{% assign viewtools0o = q545[0] %}{% assign viewtools0n = q545[1] %}{% assign viewtools1o = q545[2] %}{% assign viewtools1n = q545[3] %}{% assign viewtools2o = q545[4] %}{% assign viewtools2n = q545[5] %}{% assign viewtools3o = q545[6] %}{% assign viewtools3n = q545[7] %}{% assign viewtools4o = q545[8] %}{% assign viewtools4n = q545[9] %}{% assign viewtools5o = q545[10] %}{% assign viewtools5n = q545[11] %}{% assign viewtools6o = q545[12] %}{% assign viewtools6n = q545[13] %}{{ old | replace: viewtools0o, viewtools0n | replace: viewtools1o, viewtools1n | replace: viewtools2o, viewtools2n | replace: viewtools3o, viewtools3n | replace: viewtools4o, viewtools4n | replace: viewtools5o, viewtools5n | replace: viewtools6o, viewtools6n }}

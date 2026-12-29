@@ -1,7 +1,0 @@
----
-permalink: /css/tools-songs.css
----
-{% capture base %}{% include_relative v549-tools-songs.css %}{% endcapture %}{% assign strip = '---
-permalink: /css/tools-songs.css
----
-' %}{% assign cur = base | remove_first: strip %}{% capture oldbase %}{% include_relative _v555/toolssongs-base.txt %}{% endcapture %}{{ oldbase }}{{ cur }}

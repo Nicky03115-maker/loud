@@ -1,7 +1,0 @@
----
-permalink: /index.html
----
-{% capture base %}{% include_relative v557-index.html %}{% endcapture %}{% assign strip = '---
-permalink: /index.html
----
-' %}{% assign old = base | remove_first: strip %}{% capture p557 %}{% include_relative _v567/index-001-001.txt %}{% endcapture %}{% assign q557 = p557 | split: '@@V567@@' %}{% assign idx0o = q557[0] %}{% assign idx0n = q557[1] %}{{ old | replace: idx0o, idx0n }}

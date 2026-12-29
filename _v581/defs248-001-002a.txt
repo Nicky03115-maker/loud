@@ -1,3 +1,0 @@
-// chords only, no lyrics or word cues, with 11 sections.
-// Compact data module: lane, description, act notes, titles, BPM, difficulty and key.
-const S = [["BGA","Balinese gamelan and arja song","Balinese gamelan and arja songs, with interlocking bronze keys, gongs, bamboo angklung, drum breaks and sung dance-drama lines.",[["Arja Geguntangan of Belaluan, Denpasar","Arja dance-drama troupe from Belaluan, Denpasar, recorded on Bali 1928 Vol. V: Vocal Music in Dance Dramas (World Arbiter WA-2017).",[["Dangdang Silandri",80,2,"G"],["Sinom Salya",85,3,"D"]]],["Arja Geguntangan of Sésétan, Denpasar","Arja dance-drama troupe from Sesetan, Denpasar, heard on the same Bali 1928 Vol. V arja recordings.",[["Ginada Arjuna Wijaya",87,3,"D"],["Ginada D

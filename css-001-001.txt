@@ -1,0 +1,54 @@
+html[data-theme="contrast"] .bar-by-bar-big-sound {
+  color: var(--ink);
+}
+@@V586@@html[data-theme="contrast"] .bar-by-bar-big-sound {
+  color: var(--ink);
+}
+
+/* v586 Feature 283: count-in before the Bar by bar click starts. */
+.bar-by-bar-countin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card-2);
+}
+
+.bar-by-bar-countin[hidden] {
+  display: none !important;
+}
+
+.bar-by-bar-countin-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 2px 6px;
+  border-radius: 10px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.bar-by-bar-countin-num.is-active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.bar-by-bar-countin-switch {
+  min-height: 52px;
+}
+
+.bar-by-bar-countin-switch .switch-track {
+  min-width: 52px;
+}

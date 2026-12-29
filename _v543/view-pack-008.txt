@@ -1,9 +1,0 @@
-song-view theme-${song.theme}" data-big-chords="${bigChords ? 'on' : 'off'}" data-easy-version="${easyOn ? 'on' : 'off'}">
-@@V543@@    <article class="song-view theme-${song.theme}" data-big-chords="${bigChords ? 'on' : 'off'}" data-easy-version="${easyOn ? 'on' : 'off'}" data-chart-text="${chartTextSize}">
-@@V543@@    undo.destroy();
-  };
-}
-@@V543@@    undo.destroy();
-  };
-}
-

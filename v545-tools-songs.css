@@ -1,4 +1,0 @@
----
-permalink: /css/tools-songs.css
----
-{% capture old %}{% include_relative css/tools-songs.css %}{% endcapture %}{% capture p545 %}{% include_relative _v545/toolssongs-001.txt %}{% endcapture %}{% assign q545 = p545 | split: '@@V545@@' %}{% assign toolssongs0o = q545[0] %}{% assign toolssongs0n = q545[1] %}{% assign toolssongs1o = q545[2] %}{% assign toolssongs1n = q545[3] %}{% assign toolssongs2o = q545[4] %}{% assign toolssongs2n = q545[5] %}{{ old | replace: toolssongs0o, toolssongs0n | replace: toolssongs1o, toolssongs1n | replace: toolssongs2o, toolssongs2n }}

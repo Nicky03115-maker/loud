@@ -1,0 +1,3 @@
+const CACHE_VERSION = 'loud-shell-v585';
+@@V586@@// v586 adds feature 283: a count-in before the Bar by bar click starts on song pages. One bar of clicks plays first with beat 1 accented, plain numbers 1 2 3 4 show while it counts and clear when the bars start. A Count-in switch is on by default and saves in loud.metronome.v1 with no new storage key. It reads the metronome tempo, beats per bar and sound without changing metronome behavior.
+const CACHE_VERSION = 'loud-shell-v586';

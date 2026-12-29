@@ -1,7 +1,0 @@
-avalo", "Patashi Devi Bhopi", 83, 3, "C"],
-  ["juan-onatibia-ezpata-dantza", "Ezpata-Dantza", "Juan Oñatibia", 107, 2, "Em"],
-  ["juan-onatibia-aurresku", "Aurresku", "Juan Oñatibia", 112, 3, "Am"],
-  ["banda-municipal-de-txistularis-de-donostia-san-sebastian-ikurrin-dantza", "Ikurrin Dantza", "Banda Municipal de Txistularis de Donostia / San Sebastián", 114, 3, "Am"],
-  ["banda-municipal-de-txistularis-de-donostia-san-sebastian-aita-san-miguel", "Aita San Miguel", "Banda Municipal de Txistularis de Donostia / San Sebastián", 119, 2, "G"],
-  ["banda-municipal-de-txistularis-de-bilbao-bizkaia-maite", "Bizkaia Maite", "Banda Municipal de Txistularis de Bilbao", 121, 3, "G"],
-  ["banda-municipal-de-txistularis-de-bilbao-baldorba", "Baldorba", "Banda Municipal de Txistularis de Bilbao", 83

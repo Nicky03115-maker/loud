@@ -1,6 +1,0 @@
-202-charts.js',
-@@V572@@202-charts.js',
-  './js/song-expansion244-defs.js',
-  './js/song-expansion244-charts.js',
-@@V572@@const CACHE_VERSION = 'loud-shell-v571@@V572@@// v572 adds 100 new songs in song batch 242 (song expansion 244): Davis Strait polka and two-row song, Druk boedra and rigsar song, Red River ca trù and hát văn song, Alazani mravalzhamieri and supra song, and Kigali pop and R&B song (swaps for the colliding Greenlandic polka and kalattuut, Bhutanese zhungdra and boedra, Vietnamese ca trù and hát văn, Georgian mravalzhamieri and supra, and Rwandan inanga and ikinimba lanes).
-const CACHE_VERSION = 'loud-shell-v572

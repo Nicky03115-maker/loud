@@ -1,2 +1,0 @@
-const CACHE_VERSION = 'loud-shell-v564@@V565@@// v565 adds feature 262: I know these chords filter on the Songs page. Can play now shows only songs whose chart chords are all in loud.knownChords.v1, with a match count. Marking chords as known works in the chord shapes panel from the chord library. No new storage key.
-const CACHE_VERSION = 'loud-shell-v565

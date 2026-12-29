@@ -1,8 +1,0 @@
--and-arseniy-yaytsov-ficus-yshtash`, `Ficus Yshtash`, `Zinaida Ignatyeva & Arseniy Yaytsov`, 96, 2, `Am`],
-  [`zinaida-ignatyeva-and-arseniy-yaytsov-suan-myry`, `Suan Myry`, `Zinaida Ignatyeva & Arseniy Yaytsov`, 105, 2, `G`],
-  [`shiy-pamash-ural-ensemble-aista-udyr-vlak-ik-ermakym-yshtena`, `Aista, Udyr-Vlak, Ik Ermakym Yshtena`, `Shiy Pamash Ural Ensemble`, 101, 2, `D`],
-  [`shiy-pamash-ural-ensemble-suan-tolesh`, `Suan Tolesh`, `Shiy Pamash Ural Ensemble`, 77, 2, `C`],
-  [`mari-el-state-song-and-dance-ensemble-vysy-vysy`, `Vysy, Vysy`, `Mari El State Song and Dance Ensemble`, 106, 3, `Em`],
-  [`mari-el-state-song-and-dance-ensemble-salym-sola`, `Salym-Sola`, `Mari El State Song and Dance Ensemble`, 82, 3, `Am`],
-  [`ida-krylova-una-muro`, `Una Muro`, `Ida Krylova`, 78, 2, `G`],
-  [`ida

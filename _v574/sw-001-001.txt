@@ -1,6 +1,0 @@
-const CACHE_VERSION = 'loud-shell-v573';@@V574@@// v574 adds 100 new songs in song batch 243 (song expansion 245): Erzya and Moksha Mordvin folk song, Altai kai and topshur song, Apulian pizzica and tarantella song, Garhwali jagar and lok geet song, and Saharan gnawa and guedra song (swaps for the colliding Mari and Udmurt, Tuvan khoomei and igil, Sicilian cuntu and stornello, and Kashmiri chakri and rouf lanes).
-const CACHE_VERSION = 'loud-shell-v574';@@V574@@  './js/song-expansion244-defs.js',
-  './js/song-expansion244-charts.js',@@V574@@  './js/song-expansion245-defs.js',
-  './js/song-expansion245-charts.js',
-  './js/song-expansion244-defs.js',
-  './js/song-expansion244-charts.js',
