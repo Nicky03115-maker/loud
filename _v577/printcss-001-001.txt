@@ -1,0 +1,26 @@
+  html body #song-print-view .song-print-chord-sound {
+    color: #000 !important;
+  }
+}
+@@V577@@  html body #song-print-view .song-print-chord-sound {
+    color: #000 !important;
+  }
+}
+
+/* v577 Feature 274: say plainly when a chord has no library match. */
+.song-print-view .song-print-chord-nolib {
+  margin: 0;
+  color: #333;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 7pt;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+@media print {
+  html body #song-print-view .song-print-chord-nolib {
+    color: #000 !important;
+  }
+}

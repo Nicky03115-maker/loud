@@ -41,3 +41,4 @@ exclude:
   - js/views/gear.js
   - js/store.js
   - js/metronome.js
+  - js/song-tools.js
