@@ -187,6 +187,14 @@ export function getPracticeStreak(now = new Date()) {
   };
 }
 
+// Plain Home streak line. It reads loud.practiceLog.v1 only and writes nothing.
+export function getPracticeStreakLine(now = new Date()) {
+  const streak = getPracticeStreak(now);
+  if (!streak.hasHistory || streak.current < 1) return 'Practice streak: start today.';
+  if (streak.current === 1) return 'Practice streak: 1 day.';
+  return `Practice streak: ${streak.current} days in a row.`;
+}
+
 export function getPracticeSummary(now = new Date()) {
   const entries = readPracticeLog();
   const todayKey = practiceDateKey(now);

@@ -11,6 +11,7 @@ import { playSuccess } from '../sound.js';
 import { stepListenMarkup, listenCoachMarkup, setupLessonListening } from '../lesson-listen.js';
 import { hasLaneForLesson } from '../lane-lessons.js';
 import { getExtras, getPracticeIdea, recordLessonDone, recordManualPracticeDay, recordPracticeIdea } from '../extras.js';
+import { getPracticeStreakLine } from '../practice-timer.js';
 import { getToday, todayDoneCount, todayNextStep, TODAY_STEP_LABELS, TODAY_TOTAL } from '../today.js';
 import { bindLessonPrint, lessonPrintButtonMarkup } from '../lesson-print.js';
 import { getChordOfDay } from '../chord-of-day.js';
@@ -174,6 +175,7 @@ export function renderLearn(view) {
     ? 'You finished every lesson. Choose a ready song from Songs and run it in the lane.'
     : `Today: ${esc(nextLesson.subtitle)}. Do it slowly 3 times, then tick it off.`;
   const practiceNext = getPracticeNext(new Date());
+  const practiceStreakLine = getPracticeStreakLine(new Date());
   const extras = getExtras();
   const practiceIdea = getPracticeIdea();
   const todayPlan = getToday();
@@ -247,6 +249,9 @@ export function renderLearn(view) {
 
   view.innerHTML = `
     ${topbar('Offline ready')}
+    <section class="sheet home-practice-streak-card" data-home-practice-streak>
+      <p class="home-practice-streak-line" data-home-practice-streak-line>${esc(practiceStreakLine)}</p>
+    </section>
     ${dailyCheckInHTML()}
     ${chordOfDayCardHTML(cotd, { idPrefix: 'home-cotd', className: 'learn-cotd-card' })}
     <section class="learn-lane-card learn-today-card${todayPlanAllDone ? ' is-done' : ''}" aria-labelledby="learn-today-title" data-learn-today-card>

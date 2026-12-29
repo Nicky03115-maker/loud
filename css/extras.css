@@ -113,6 +113,30 @@
   padding-top: 2px;
 }
 
+/* Home: small practice log streak line (feature 295) */
+
+.home-practice-streak-card {
+  min-width: 0;
+  margin: 0 0 16px;
+  padding: 12px 16px;
+}
+
+.home-practice-streak-line {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+@media print {
+  .home-practice-streak-card,
+  .home-practice-streak-line {
+    display: none !important;
+  }
+}
+
 .streak-day {
   display: block;
   width: 9px;
