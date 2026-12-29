@@ -47,3 +47,4 @@ exclude:
   - js/weekly-practice-summary.js
   - js/song-expansion249-defs.js
   - js/song-expansion249-charts.js
+  - js/goals.js
