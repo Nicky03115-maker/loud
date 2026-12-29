@@ -1,0 +1,17 @@
+// Catalog definitions for the 100 songs added in song expansion 250 (song batch 248).
+// Five fresh world-music lanes, 50 acts and 100 songs:
+// Native American powwow and round dance song (PWW), Métis fiddle and jig song (MTF),
+// Burmese pop and rock song (MMR), Bolivian Andean folk and saya song (BLV),
+// and Cambodian rock and kantrum song (KHM).
+// All five lane names, codes and final aliases were checked against the full catalog:
+// 24,986 songs, 10,833 bands, 380 lane-name strings and 816 lane codes, plus every
+// existing expansion file's text. No final lane, act or title needed a swap; draft
+// choices that collided were replaced (see tmp/v585_build_proof.json). Bare aliases
+// round dance, Myanmar rock and Khmer rock were left out because existing expansion
+// text already contains those phrases.
+// All 50 acts and 100 final titles have 0 existing hits and 0 inside-batch duplicates.
+// Every song uses a real act name and a real released or traditional title.
+// Every chart is standard tuning, no capo, chords only, no lyrics or word cues,
+// with 11 sections and chords only from the existing 228-chord library.
+// Compact data module: lane, description, act notes, titles, BPM, difficulty and key.
+const S = [["PWW","Native American powwow and round dance song","Native Am
