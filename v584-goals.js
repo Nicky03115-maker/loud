@@ -1,0 +1,4 @@
+---
+permalink: /js/goals.js
+---
+{% include_relative _v584/goals-001-001.txt %}{% include_relative _v584/goals-001-002.txt %}{% include_relative _v584/goals-001-003.txt %}{% include_relative _v584/goals-001-004.txt %}{% include_relative _v584/goals-001-005.txt %}{% include_relative _v584/goals-001-006.txt %}{% include_relative _v584/goals-001-007.txt %}{% include_relative _v584/goals-001-008.txt %}{% include_relative _v584/goals-001-009.txt %}{% include_relative _v584/goals-001-010.txt %}{% include_relative _v584/goals-001-011.txt %}{% include_relative _v584/goals-001-012.txt %}{% include_relative _v584/goals-001-013.txt %}{% include_relative _v584/goals-001-014.txt %}{% include_relative _v584/goals-001-015.txt %}

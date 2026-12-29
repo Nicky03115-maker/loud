@@ -1,0 +1,38 @@
+ preset.id)) return { ok: false, reason: 'exists' };
+  if (data.done.some((item) => item.id === preset.id)) return { ok: false, reason: 'exists' };
+  if (data.active.length >= MAX_ACTIVE_GOALS) return { ok: false, reason: 'full' };
+  data.active.push({
+    id: preset.id,
+    start: metricValue(preset.metric),
+    addedAt: now.getTime()
+  });
+  const saved = saveGoals(data);
+  return { ok: saved, reason: saved ? '' : 'save', data: loadGoals() };
+}
+
+export function removeGoal(id, kind = 'active') {
+  const target = String(id || '');
+  const data = loadGoals();
+  if (kind === 'done') data.done = data.done.filter((item) => item.id !== target);
+  else data.active = data.active.filter((item) => item.id !== target);
+  const saved = saveGoals(data);
+  return { ok: saved, data: loadGoals() };
+}
+
+// Build the page state. Completed goals move to done once.
+export function checkGoals(now = new Date()) {
+  const data = loadGoals();
+  const completed = [];
+  const active = [];
+  for (const item of data.active) {
+    const preset = goalPreset(item.id);
+    if (!preset) continue;
+    const progress = progressFor(preset, item);
+    if (progress.done) {
+      data.done.unshift({
+        id: item.id,
+        start: item.start,
+        doneAt: now.getTime(),
+        date: dateKey(now)
+      });
+    

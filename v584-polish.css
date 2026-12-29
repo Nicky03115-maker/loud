@@ -1,0 +1,7 @@
+---
+permalink: /css/polish.css
+---
+{% capture base %}{% include_relative v582-polish.css %}{% endcapture %}{% assign strip = '---
+permalink: /css/polish.css
+---
+' %}{% assign old = base | remove_first: strip %}{% capture p584 %}{% include_relative _v584/polish-001-001.txt %}{% include_relative _v584/polish-001-002.txt %}{% endcapture %}{% assign q584 = p584 | split: '@@V584@@' %}{% assign polish0o = q584[0] %}{% assign polish0n = q584[1] %}{{ old | replace: polish0o, polish0n }}

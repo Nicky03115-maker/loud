@@ -1,0 +1,2 @@
+const CACHE_VERSION = 'loud-shell-v583';@@V584@@// v584 adds feature 281: a weekly practice goal on the This week card on the Me page. A plain progress line shows minutes done against a 30, 45, 60, 90 or 120 minute goal, and the Set goal or Change goal link opens a short inline choice with No goal. It stores the goal in loud.goals.v1 and merges with other goal data. No new storage key.
+const CACHE_VERSION = 'loud-shell-v584';

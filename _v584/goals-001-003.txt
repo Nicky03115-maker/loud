@@ -1,0 +1,39 @@
+   if (key !== 'updatedAt' && value && typeof value === 'object' && !Array.isArray(value)) direct[key] = value;
+  }
+  return direct;
+}
+
+function finishedPracticeSongs() {
+  const songs = practiceSongsMap();
+  let total = 0;
+  for (const [songId, sections] of Object.entries(songs)) {
+    if (!songId || songId.length > 80) continue;
+    const song = getSong(songId);
+    if (!song) continue;
+    let parts = [];
+    try { parts = buildPracticeSections(song); } catch { parts = []; }
+    if (!Array.isArray(parts) || !parts.length) continue;
+    const done = obj(sections);
+    if (parts.every((part) => part && part.name && done[part.name])) total += 1;
+  }
+  return Math.min(total, 9999);
+}
+
+function setlistCount() {
+  const saved = readJson('loud.setlist.v1');
+  const source = Array.isArray(saved) ? saved : (saved && typeof saved === 'object' ? saved.songs : []);
+  const out = [];
+  for (const raw of list(source)) {
+    const id = typeof raw === 'string' ? raw.trim() : '';
+    if (!id || id.length > 160 || out.includes(id)) continue;
+    out.push(id);
+  }
+  return Math.min(out.length, 999);
+}
+
+function chordTrainerBest() {
+  const best = obj(obj(readJson('loud.chordTrainer.v1')).best);
+  let top = 0;
+  for (const score of Object.values(best)) {
+    const value = int(score, 9999);
+    if
