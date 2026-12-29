@@ -1,0 +1,16 @@
+// Catalog definitions for the 100 songs added in song expansion 254 (song batch 252).
+// Five fresh world-music lanes, 50 acts and 100 songs:
+// Colombian chirimía and currulao song (CCU), Trinidadian steelpan and extempo song (TSP),
+// Jamaican dancehall and ska song (JDS), Puerto Rican danza and décima song (PRX),
+// and Brazilian marchinha and carnival song (BMC).
+// Four suggested lanes collided with older catalog coverage, so each was swapped for a fresh
+// neighboring real tradition: Colombian cumbia and vallenato -> Colombian chirimía and
+// currulao; Trinidadian calypso and soca -> Trinidadian steelpan and extempo; Puerto Rican
+// bomba and plena -> Puerto Rican danza and décima; Brazilian forró and frevo -> Brazilian
+// marchinha and carnival. See tmp/v593_build_proof.json.
+// All five final lane names, aliases and codes were checked against the full catalog:
+// 25,386 songs, 11,033 bands, 400 lane-name strings and 836 lane codes, plus every
+// existing expansion file's text. Final scan has 0 name, code, alias, full-text, act,
+// title and act/title pair hits. All 50 acts and 100 final titles have 0 existing hits
+// and 0 inside-batch duplicates. Every song uses a real act name and a real released
+// or traditional title. Every chart is standard tuning, no capo, chords 
