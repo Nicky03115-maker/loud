@@ -42,3 +42,6 @@ exclude:
   - js/store.js
   - js/metronome.js
   - js/song-tools.js
+  - js/views/me.js
+  - css/polish.css
+  - js/weekly-practice-summary.js
