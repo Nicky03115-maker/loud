@@ -1,0 +1,35 @@
+// Full chord charts for the 100 songs in song-expansion252-defs.js.
+// Chords only. No sung text or word cues.
+// Every chart has 11 sections in song order. Each section has 8 written bars and is played
+// once or twice, so every section runs 8 bars or 16 bars with four beats per bar.
+// All charts are in standard tuning with no capo.
+
+import { EXPANSION252_DEFS, EXPANSION252_PATTERNS } from './song-expansion252-defs.js';
+
+const NOTES = {
+  "TSM_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Tanzanian singeli and mchiriku recordings often use drum machines, keyboards, electric guitar, bass and voices; these guitar charts outline the chord movement.",
+  "CNI_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Canarian isa and folía recordings often use timple, guitar, bandurria, laúd and voices; these guitar charts outline the chord movement.",
+  "EGM_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Egyptian mahraganat and shaabi recordings often use drum machines, synthesizers, electric guitar, bass and voices; these guitar charts outline the chord movement.",
+  "BSH_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Turkish Black Sea horon and kemençe recordings often use kemençe, bağlama, tulum, davul and voices; these guitar charts outline the chord movement.",
+  "PRD_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Persian radif and dastgah recordings often use tar, setar, santur, kamancheh, ney, tombak and voices; these guitar charts outline the chord movement."
+};
+
+const barsOf = (text) => String(text).trim().split(/\s+/).filter((token) => token && token !== '|').map((token) => [token]);
+
+const sec = (name, bars, repeat = 1) => ({
+  name,
+  bars: barsOf(bars),
+  ...(repeat > 1 ? { repeat } : {})
+});
+
+const makeChart = ({ bpm, note, pattern }) => {
+  const p = pattern;
+  const sections = [
+    sec('Intro', p.i, 1),
+    sec('Verse 1', p.v, 2),
+    sec('Pre-Chorus 1', p.p, 1),
+    sec('Chorus 1', p.c, 2),
+    sec('Verse 2', p.v, 2),
+    sec('Pre-Chorus 2', p.p, 1),
+    sec('Chorus 2', p.c, 2),
+    sec('B

@@ -1,0 +1,135 @@
+  ]
+        ]
+      ],
+      [
+        "Meja Kunta",
+        "Tanzanian singeli singer and MC known for dance-floor collaborations.",
+        [
+          [
+            "Chuu",
+            147,
+            2,
+            "Em"
+          ],
+          [
+            "Tabia Mbaya",
+            152,
+            3,
+            "Am"
+          ]
+        ]
+      ],
+      [
+        "Mzee wa Bwax",
+        "Rising Dar es Salaam singeli star featured in Afropop scene reports.",
+        [
+          [
+            "Jibinue",
+            154,
+            2,
+            "Am"
+          ],
+          [
+            "Nampakia Mkongo",
+            96,
+            3,
+            "G"
+          ]
+        ]
+      ],
+      [
+        "Balaa MC",
+        "Dar es Salaam singeli MC named among the scene leading male artists.",
+        [
+          [
+            "Nalia",
+            98,
+            3,
+            "G"
+          ],
+          [
+            "Stress",
+            103,
+            2,
+            "D"
+          ]
+        ]
+      ],
+      [
+        "Seneta Kilaka",
+        "Tanzanian singeli artist with a run of popular street singles.",
+        [
+          [
+            "Mwanangu Soma",
+            105,
+            2,
+            "D"
+          ],
+          [
+            "Ukinichiti",
+            110,
+            3,
+            "C"
+          ]
+        ]
+      ],
+      [
+        "Kadilida",
+        "Dar es Salaam singeli MC named among the leading female artists in the scene.",
+        [
+          [
+            "Tuachane",
+            112,
+            3,
+            "C"
+          ],
+          [
+            "Yule Yule",
+            117,
+            2,
+            "Em"
+          ]
+        ]
+      ],
+      [
+        "Bamba Pana",
+        "Dar es Salaam singeli producer and MC heard on the album Poaa (Nyege Nyege Tapes, 2018).",
+        [
+          [
+            "Agaba Kibati",
+            119,
+            3,
+            "Em"
+          ],
+          [
+            "Biti Three",
+            124,
+            2,
+            "Am"
+          ]
+        ]
+      ],
+      [
+        "Jamaica Mnanda",
+        "Kinondoni mchiriku group heard on the EP Maisha Ya Mtaani (2025).",
+        [
+          [
+            "Maisha Ya Mtaani",
+            126,
+            2,
+            "Am"
+          ],
+          [
+            "Tumetoka Mbali",
+            131,
+            3,
+            "G"
+          ]
+        ]
+      ]
+    ]
+  ],
+  [
+    "CNI",
+    "Canarian isa and folía song",
+    "Canarian isa and folía song

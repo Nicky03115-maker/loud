@@ -1,0 +1,114 @@
+          2,
+            "D"
+          ],
+          [
+            "Salefny Dehketak",
+            140,
+            3,
+            "C"
+          ]
+        ]
+      ]
+    ]
+  ],
+  [
+    "BSH",
+    "Turkish Black Sea horon and kemençe song",
+    "Turkish Black Sea horon and kemençe songs from Trabzon, Rize, Görele and Maçka, with quick shoulder-to-shoulder dance rhythms, kemençe lines and bright türkü melodies.",
+    [
+      [
+        "Picoğlu Osman",
+        "Görele kemençe master heard on 78 rpm recordings such as Trabzon Şarkısı (Fadime).",
+        [
+          [
+            "Trabzon Şarkısı (Fadime)",
+            102,
+            2,
+            "Em"
+          ],
+          [
+            "Geminin İçineyum",
+            107,
+            3,
+            "Am"
+          ]
+        ]
+      ],
+      [
+        "Hüseyin Dilaver",
+        "Sürmene kemençe player heard on Gemiciler Kalkalum and Ah Dağlar Serin Dağlar.",
+        [
+          [
+            "Gemiciler Kalkalum",
+            109,
+            3,
+            "Am"
+          ],
+          [
+            "Ah Dağlar Serin Dağlar",
+            114,
+            2,
+            "G"
+          ]
+        ]
+      ],
+      [
+        "Hüseyin Köse",
+        "Trabzon kemençe player remembered for Ben Kemençe Çalamam and Kız Sana Demedim Mi.",
+        [
+          [
+            "Ben Kemençe Çalamam",
+            116,
+            3,
+            "G"
+          ],
+          [
+            "Kız Sana Demedim Mi",
+            121,
+            2,
+            "D"
+          ]
+        ]
+      ],
+      [
+        "Hasan Tunç",
+        "Maçka kemençe player and singer heard on Kirez Çiçek Açayi and Divane Âşık Gibi.",
+        [
+          [
+            "Kirez Çiçek Açayi",
+            123,
+            2,
+            "D"
+          ],
+          [
+            "Divane Âşık Gibi",
+            128,
+            3,
+            "C"
+          ]
+        ]
+      ],
+      [
+        "Erkan Ocaklı",
+        "Maçka singer and bağlama player with a long run of Black Sea records from 1971.",
+        [
+          [
+            "Mısırı Kuruttun Mu",
+            130,
+            2,
+            "C"
+          ],
+          [
+            "Çayeli’nden O Yani",
+            135,
+            3,
+            "Em"
+          ]
+        ]
+      ],
+      [
+        "Kâmil Sönmez",
+        "Ordu-born Black Sea türkü singer heard on his first 45 rpm, Hekimoğlu and İnce Memed.",
+        [
+          [
+            "Hekimoğl

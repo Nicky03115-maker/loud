@@ -1,0 +1,117 @@
+d on Canciones y Folclore de Canarias (Canary Records, 1973).",
+        [
+          [
+            "Y si esto no es una isa",
+            80,
+            2,
+            "C"
+          ],
+          [
+            "Detente y oye mi voz",
+            85,
+            3,
+            "Em"
+          ]
+        ]
+      ],
+      [
+        "AFU La Laguna",
+        "La Laguna university folk group heard on Bailes de Candil and its Canarian anthology.",
+        [
+          [
+            "Isa del Uno",
+            87,
+            3,
+            "Em"
+          ],
+          [
+            "Malagueñas de Lanzarote",
+            92,
+            2,
+            "Am"
+          ]
+        ]
+      ],
+      [
+        "Agrupación Folklórica San Antonio de Tías",
+        "Lanzarote folk group heard on the CD A mi isla (1996) and earlier singles.",
+        [
+          [
+            "Isa popular de Lanzarote",
+            94,
+            3,
+            "Am"
+          ],
+          [
+            "Folías",
+            99,
+            2,
+            "G"
+          ]
+        ]
+      ],
+      [
+        "Achamán",
+        "La Laguna folk group heard on Con el alma en la música (2011) and 40 Años de Amistad (2017).",
+        [
+          [
+            "Folías de mi Bandera",
+            101,
+            2,
+            "G"
+          ],
+          [
+            "Isa de la Amistad",
+            106,
+            3,
+            "D"
+          ]
+        ]
+      ]
+    ]
+  ],
+  [
+    "EGM",
+    "Egyptian mahraganat and shaabi song",
+    "Egyptian mahraganat and shaabi songs from Cairo and the Nile Delta, with hard electronic beats, rap-style hooks, wedding-party energy and streetwise melodies.",
+    [
+      [
+        "Sadat El 3almy",
+        "Cairo mahraganat producer and MC behind the scene-defining track Al-Shaab wal Hokuma.",
+        [
+          [
+            "Al-Shaab wal Hokuma",
+            129,
+            2,
+            "C"
+          ],
+          [
+            "Holako",
+            134,
+            3,
+            "Em"
+          ]
+        ]
+      ],
+      [
+        "Alaa Fifty",
+        "Cairo mahraganat MC and longtime partner of Sadat, heard on the scene early tracks.",
+        [
+          [
+            "Hooga",
+            136,
+            3,
+            "Em"
+          ],
+          [
+            "Enjex",
+            141,
+            2,
+            "Am"
+          ]
+        ]
+      ],
+      [
+        "Oka Wi Ortega",
+        "Cairo shaabi and mahraganat duo heard on El3ab Yalla (2017).",
+  

@@ -1,0 +1,131 @@
+      [
+          [
+            "El3ab Yalla",
+            143,
+            3,
+            "Am"
+          ],
+          [
+            "Dala3 Banat",
+            148,
+            2,
+            "G"
+          ]
+        ]
+      ],
+      [
+        "El Sawareekh",
+        "Egyptian mahraganat group heard on the singles Laa and Ekhwaty.",
+        [
+          [
+            "Laa",
+            150,
+            2,
+            "G"
+          ],
+          [
+            "Ekhwaty",
+            98,
+            3,
+            "D"
+          ]
+        ]
+      ],
+      [
+        "Hassan Shakoush",
+        "Egyptian mahraganat singer heard on Mahragan Bent El Geran and Arfodek.",
+        [
+          [
+            "Mahragan Bent El Geran",
+            100,
+            2,
+            "D"
+          ],
+          [
+            "Arfodek",
+            105,
+            3,
+            "C"
+          ]
+        ]
+      ],
+      [
+        "Omar Kamal",
+        "Egyptian mahraganat singer heard on Enty Maalma and Oud El Batal.",
+        [
+          [
+            "Enty Maalma",
+            107,
+            3,
+            "C"
+          ],
+          [
+            "Oud El Batal",
+            112,
+            2,
+            "Em"
+          ]
+        ]
+      ],
+      [
+        "Hamo Bika",
+        "Egyptian mahraganat singer heard on Shams El Magara and Wada3 Ya Donia.",
+        [
+          [
+            "Shams El Magara",
+            114,
+            2,
+            "Em"
+          ],
+          [
+            "Wada3 Ya Donia",
+            119,
+            3,
+            "Am"
+          ]
+        ]
+      ],
+      [
+        "Ali Adora",
+        "Egyptian mahraganat singer heard on Hashtaka and Mahragan El Hekaya.",
+        [
+          [
+            "Hashtaka",
+            121,
+            3,
+            "Am"
+          ],
+          [
+            "Mahragan El Hekaya",
+            126,
+            2,
+            "G"
+          ]
+        ]
+      ],
+      [
+        "Nour El Tot",
+        "Egyptian mahraganat singer heard on Rab El Kon Mayezna Bmeeza and Qamar El TikTokaya.",
+        [
+          [
+            "Rab El Kon Mayezna Bmeeza",
+            128,
+            3,
+            "G"
+          ],
+          [
+            "Qamar El TikTokaya",
+            133,
+            2,
+            "D"
+          ]
+        ]
+      ],
+      [
+        "Abdel Basset Hamouda",
+        "Egyptian shaabi singer heard on Ana Mesh Arefny and Salefny Dehketak.",
+        [
+          [
+            "Ana Mesh Arefny",
+            135,
+  

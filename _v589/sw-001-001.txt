@@ -1,0 +1,8 @@
+// v588 adds feature 285: a compact Chords in this song panel under the Your practice strip on song pages. It lists every chart chord with its count, sorted most used first, links each chord to its shape page, opens closed behind a Chords in this song (N) toggle, remembers only the open or closed state in memory, hides from print and adds no storage key.
+const CACHE_VERSION = 'loud-shell-v588';@@V589@@// v588 adds feature 285: a compact Chords in this song panel under the Your practice strip on song pages. It lists every chart chord with its count, sorted most used first, links each chord to its shape page, opens closed behind a Chords in this song (N) toggle, remembers only the open or closed state in memory, hides from print and adds no storage key.
+// v589 adds 100 new songs in song batch 250 (song expansion 252): Tanzanian singeli and mchiriku song, Canarian isa and folía song, Egyptian mahraganat and shaabi song, Turkish Black Sea horon and kemençe song, and Persian radif and dastgah song (all five suggested lanes swapped for fresh nearby traditions; final scan has 0 hits).
+const CACHE_VERSION = 'loud-shell-v589';@@V589@@  './js/song-expansion251-defs.js',
+  './js/song-expansion251-charts.js',@@V589@@  './js/song-expansion252-defs.js',
+  './js/song-expansion252-charts.js',
+  './js/song-expansion251-defs.js',
+  './js/song-expansion251-charts.js',

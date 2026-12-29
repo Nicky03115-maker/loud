@@ -1,0 +1,113 @@
+s from Tenerife, Gran Canaria and Lanzarote, with bright plucked strings, call-and-response verses, timple turns and island dance rhythms.",
+    [
+      [
+        "Los Sabandeños",
+        "Tenerife folk group founded in 1966 and heard on Antología: Una Historia Musical del Folklore de Canarias en Vivo (2004).",
+        [
+          [
+            "Folías de la Libertad",
+            91,
+            2,
+            "D"
+          ],
+          [
+            "Malagueñas a la Madre",
+            96,
+            3,
+            "C"
+          ]
+        ]
+      ],
+      [
+        "Los Gofiones",
+        "Gran Canaria folk group heard on their 1971 Columbia LP Los Gofiones.",
+        [
+          [
+            "Isa Gofiona",
+            98,
+            3,
+            "C"
+          ],
+          [
+            "Folías Antiguas de Gáldar",
+            103,
+            2,
+            "Em"
+          ]
+        ]
+      ],
+      [
+        "Ajei de San Bartolomé",
+        "Lanzarote folk group heard on 1960s Alhambra singles.",
+        [
+          [
+            "Eres más hermosa que todas las flores",
+            105,
+            3,
+            "Em"
+          ],
+          [
+            "Malagueña",
+            110,
+            2,
+            "Am"
+          ]
+        ]
+      ],
+      [
+        "Agrupación Roque Nublo",
+        "Gran Canaria folk group directed by Juan Lemes, heard on 1966 Columbia recordings.",
+        [
+          [
+            "Una folía que llora",
+            112,
+            2,
+            "Am"
+          ],
+          [
+            "En el burro mando yo",
+            117,
+            3,
+            "G"
+          ]
+        ]
+      ],
+      [
+        "Grupo de Coros y Danzas de Santa Cruz de Tenerife",
+        "Tenerife folk group heard on Canciones y Danzas de las Islas Canarias (Hispavox, 1963).",
+        [
+          [
+            "Tiene mi Santa Crucera",
+            119,
+            2,
+            "G"
+          ],
+          [
+            "Tenerife como un niño",
+            124,
+            3,
+            "D"
+          ]
+        ]
+      ],
+      [
+        "Laly y Los Isleños",
+        "Canarian folk group heard on an Aries single from 1971.",
+        [
+          [
+            "En el campo las flores",
+            73,
+            3,
+            "D"
+          ],
+          [
+            "Un niño guanche lloró",
+            78,
+            2,
+            "C"
+          ]
+        ]
+      ],
+      [
+        "Trío Acaymo",
+        "Canarian trio hear

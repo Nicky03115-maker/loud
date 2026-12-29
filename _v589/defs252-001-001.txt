@@ -1,0 +1,73 @@
+// Catalog definitions for the 100 songs added in song expansion 252 (song batch 250).
+// Five fresh world-music lanes, 50 acts and 100 songs:
+// Tanzanian singeli and mchiriku song (TSM), Canarian isa and folía song (CNI),
+// Egyptian mahraganat and shaabi song (EGM), Turkish Black Sea horon and kemençe song (BSH),
+// and Persian radif and dastgah song (PRD).
+// All five suggested lanes collided with older catalog coverage, so each was swapped for a
+// fresh neighboring real tradition; see tmp/v589_build_proof.json.
+// All five final lane names, aliases and codes were checked against the full catalog:
+// 25,186 songs, 10,933 bands, 390 lane-name strings and 826 lane codes, plus every
+// existing expansion file's text. Final scan has 0 name, code, alias, full-text, act,
+// title and act/title pair hits. All 50 acts and 100 final titles have 0 existing hits
+// and 0 inside-batch duplicates. Every song uses a real act name and a real released
+// or traditional title. Every chart is standard tuning, no capo, chords only, no lyrics
+// or word cues, with 11 sections and chords only from the existing 228-chord library.
+// Compact data module: lane, description, act notes, titles, BPM, difficulty and key.
+const S = [
+  [
+    "TSM",
+    "Tanzanian singeli and mchiriku song",
+    "Tanzanian singeli and mchiriku songs from Dar es Salaam, with fast street beats, call-and-response hooks, rhumba guitar turns and driving dance rhythms.",
+    [
+      [
+        "Msaga Sumu",
+        "Dar es Salaam singeli pioneer heard on the album Mwanaume Mashine (2018) and the scene hit Mama wa Kambo.",
+        [
+          [
+            "Mama wa Kambo",
+            126,
+            2,
+            "G"
+          ],
+          [
+            "Babu wa Luanga",
+            131,
+            3,
+            "D"
+          ]
+        ]
+      ],
+      [
+        "Sholo Mwamba",
+        "Dar es Salaam singeli singer and MC with a long list of scene hits.",
+        [
+          [
+            "Sembe Tembele",
+            133,
+            3,
+            "D"
+          ],
+          [
+            "Kazi Kazi",
+            138,
+            2,
+            "C"
+          ]
+        ]
+      ],
+      [
+        "Dulla Makabila",
+        "Tanzanian singeli artist heard on top singeli lists and Dar street releases.",
+        [
+          [
+            "Pita Huku",
+            140,
+            3,
+            "C"
+          ],
+          [
+            "Sema Kweli",
+            145,
+            2,
+            "Em"
+        

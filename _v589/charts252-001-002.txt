@@ -1,0 +1,17 @@
+ridge', p.b, 1),
+    sec('Solo', p.so, 1),
+    sec('Chorus 3', p.c, 2),
+    sec('Outro', p.o, 1)
+  ];
+  return { bpm, note, sections };
+};
+
+export const EXPANSION252_CHARTS = Object.fromEntries(EXPANSION252_DEFS.map((def) => {
+  const bpm = def[7];
+  const options = def[10];
+  return [def[0], makeChart({
+    bpm,
+    note: NOTES[options.note],
+    pattern: EXPANSION252_PATTERNS[options.pattern]
+  })];
+}));
