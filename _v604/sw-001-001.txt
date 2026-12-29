@@ -1,0 +1,6 @@
+// v603 adds feature 298: a Last played card on the Home screen. It reads only loud.recentSongs.v1, names the last opened song and artist in one plain line, and offers an Open song link that opens that song page like the song list. It hides when the list is empty or the song is missing from the library, hides in print, adds no storage key, and writes nothing.
+const CACHE_VERSION = 'loud-shell-v603';@@V604@@// v603 adds feature 298: a Last played card on the Home screen. It reads only loud.recentSongs.v1, names the last opened song and artist in one plain line, and offers an Open song link that opens that song page like the song list. It hides when the list is empty or the song is missing from the library, hides in print, adds no storage key, and writes nothing.
+// v604 adds 100 new songs in song batch 257 (song expansion 259): Maltese festa band march and klarinett song, Malagasy vakodrazana and famadihana song, Hmong ua neeb and hu plig song, Tibetan gar and shonnu song, and Basque alboka and pandero song (all five suggested colliding lanes swapped for fresh free lanes; final scan has 0 hits).
+const CACHE_VERSION = 'loud-shell-v604';@@V604@@  './js/song-expansion258-defs.js',
+  './js/song-expansion258-charts.js',@@V604@@  './js/song-expansion259-defs.js',
+  './js/song-expansion2

@@ -1,0 +1,17 @@
+// Catalog definitions for the 100 songs added in song expansion 259 (song batch 257).
+// Five fresh world-music lanes, 50 acts and 100 songs:
+// Maltese festa band march and klarinett song (MFK), Malagasy vakodrazana and famadihana
+// song (MVF), Hmong ua neeb and hu plig song (HUP), Tibetan gar and shonnu song (TGS),
+// and Basque alboka and pandero song (BAP).
+// All five suggested lanes collided (Maltese ghana name and aliases, Madagascar salegy
+// and hira gasy code and existing scene notes, Hmong kwv txhiaj alias, Tibetan nangma
+// and toshe full text, Basque trikitixa alias), so each was swapped for a free lane in
+// the same country or tradition. All final lane names, codes and aliases were checked
+// against the full catalog: 25,886 songs, 11,283 bands, 425 lane-name strings and 861
+// lane codes, plus every existing expansion file's text. Final scan has 0 name, code,
+// alias, full-text, act, title and act/title pair hits (see tmp/v604_build_proof.json).
+// All 50 acts and 100 final titles have 0 existing hits and 0 inside-batch duplicates.
+// Every song uses a new act name and a new title.
+// Every chart is standard tuning, no capo, chords only, no lyrics or word cues,
+// with 11 sections and chords only from the existing 228-chord library.
+// Compact data module: lane
