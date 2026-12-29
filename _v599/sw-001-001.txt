@@ -1,0 +1,6 @@
+const CACHE_VERSION = 'loud-shell-v598';@@V599@@// v599 adds 100 new songs in song batch 255 (song expansion 257): Scots ballad and bothy song, Argentine zamba and gato song, Nepali acoustic and indie song, Bhutanese Buddhist chant and lama dance song, and Angolan rebita and merengue song (five suggested colliding lanes swapped for fresh free lanes; final scan has 0 hits).
+const CACHE_VERSION = 'loud-shell-v599';@@V599@@  './js/song-expansion256-defs.js',
+  './js/song-expansion256-charts.js',@@V599@@  './js/song-expansion257-defs.js',
+  './js/song-expansion257-charts.js',
+  './js/song-expansion256-defs.js',
+  './js/song-expansion256-charts.js',

@@ -1,0 +1,6 @@
+existing expansion file's text.
+// Every song uses a real act name and a real released or traditional title.
+// Every chart is standard tuning, no capo, chords only, no lyrics or word cues,
+// with 11 sections and chords only from the existing chord library.
+// Compact data module: lane, description, act notes, titles, BPM, difficulty and key.
+const S = [["SBL","Scots ballad and bothy song","Scots ballads and bothy songs from the Highlands, Aberdeenshire, Dundee and the Borders, with long narrative ballads, farm-work songs, fiddle and guitar lines and plain strong voices.",[["Dick Gaughan","Glasgow-born singer and guitarist heard on Handful of Earth and A Different Kind of Love Song.",[["Both Sides the Tweed",117,2,"G"],["Erin-Go-Bragh",122,3,"D"]]],["Jean Redpath","Edinburgh-born folk singer heard on Scottish Ballad Book and The Songs of Robert Burns.",[["The Twa Corbies",124,3,"D"],["The Dowie Dens o' Yarrow",129,2,"C"]]],["Ewan MacColl","Scottish folk singer and songwriter heard on Bothy Songs and Ballads and The Manchester Angel.",[["The Baron o' Brackley",131,3,"C"],["The Guise o' Tough",79,2,"Em"]]],["Archie Fisher","Scottish singer, guitarist and songwriter heard on Will Ye Go to Flanders and The Man with a Rhyme.",[["The Witch of the Westmorland",81,2,"Em"],["The Night Vi

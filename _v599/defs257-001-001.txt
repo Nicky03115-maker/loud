@@ -1,0 +1,19 @@
+// Catalog definitions for the 100 songs added in song expansion 257 (song batch 255).
+// Five fresh lanes, 50 acts and 100 songs:
+// Scots ballad and bothy song (SBL),
+// Argentine zamba and gato song (AZG),
+// Nepali acoustic and indie song (NAI),
+// Bhutanese Buddhist chant and lama dance song (BUC),
+// and Angolan rebita and merengue song (ART).
+// All five suggested lanes collided with existing lanes or aliases and were swapped
+// for free lanes in the same country or tradition: Faroese kvæði chain dance song
+// (Faroese kvæði and visur FKV, Faroese indie and pop FIP, and older Faroese lanes),
+// Ecuadorian albazo and sanjuanito song (Ecuadorian sanjuanito and albazo SJA and
+// Ecuadorian pasillo and sanjuanito ECU), Nepali lok dohori song (Nepali lok geet and
+// dohori NPL and Nepali adhunik and ghazal song NAG), Bhutanese zhungdra and boedra
+// song (Bhutanese zhungdra and Bhutanese folk song BTZ and Druk boedra and rigsar
+// song DBR), and Angolan semba and kuduro song (Angolan semba and kizomba ANG and
+// Angolan kuduro KUD). Final scan has 0 lane-name, lane-code, alias, full-text phrase,
+// act, title and act/title pair hits, and 0 inside-batch duplicates across 25,686
+// existing songs, 11,183 existing bands, 415 lane-name strings and 851 lane codes,
+// plus every 
