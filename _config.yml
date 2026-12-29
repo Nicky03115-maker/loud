@@ -48,3 +48,5 @@ exclude:
   - js/song-expansion249-defs.js
   - js/song-expansion249-charts.js
   - js/goals.js
+  - js/song-expansion250-defs.js
+  - js/song-expansion250-charts.js
