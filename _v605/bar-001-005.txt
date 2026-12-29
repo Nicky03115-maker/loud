@@ -1,0 +1,15 @@
+tLoop();
+      if (clickOn) pulseClickBar(false);
+    }
+  };
+  cleanup.setSlowBpm = (value) => {
+    if (disposed) return;
+    slowBpmOverride = cleanSlowBpm(value);
+    const timing = readClickTiming();
+    clickBpm = timing.bpm;
+    clickBeats = timing.beatsPerBar;
+    beatMs = 60000 / clickBpm;
+    paintClickTiming();
+    if (clickOn) startClickRun(clickPhase === 'counting');
+  };
+  return cleanup;

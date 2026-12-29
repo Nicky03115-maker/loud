@@ -1,0 +1,38 @@
+> 0;
+    const savedBeats = Number(settings.beatsPerBar);
+    const beatsPerBar = metronomeSaved && [2, 3, 4, 6, 8].includes(savedBeats) ? savedBeats : DEFAULT_BEATS_PER_BAR;
+    if (slowBpmOverride > 0) {
+      return { bpm: slowBpmOverride, beatsPerBar, source: 'slow' };
+    }
+    if ((!metronomeSaved || explicitOff) && hasSongBpm) {
+      return { bpm: clamp(Math.round(rawSongBpm), 40, 220), beatsPerBar: DEFAULT_BEATS_PER_BAR, source: 'song' };
+    }
+    const savedBpm = Number(settings.bpm);
+    const bpm = Number.isFinite(savedBpm)
+      ? clamp(Math.round(savedBpm), 40, 220)
+      : (hasSongBpm ? clamp(Math.round(rawSongBpm), 40, 220) : 100);
+    return { bpm, beatsPerBar, source: metronomeSaved ? 'metronome' : 'default' };
+  }
+@@V605@@  cleanup.setSection = (sectionIndex) => {
+    if (disposed) return;
+    stopBarAudio();
+    setAudioStatus('');
+    setSectionBounds(sectionIndex);
+    render();
+    if (loopOn) {
+      startLoopPlayback();
+    } else {
+      paintLoop();
+      if (clickOn) pulseClickBar(false);
+    }
+  };
+  return cleanup;@@V605@@  cleanup.setSection = (sectionIndex) => {
+    if (disposed) return;
+    stopBarAudio();
+    setAudioStatus('');
+    setSectionBounds(sectionIndex);
+    render();
+    if (loopOn) {
+      startLoopPlayback();
+    } else {
+      pain

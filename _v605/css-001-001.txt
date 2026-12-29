@@ -1,0 +1,65 @@
+orm: none;
+  }
+}
+
+@media print {
+  .song-chord-panel,
+  .song-chord-panel-strum,
+  .chord-panel-strum {
+    display: none !important;
+  }
+}
+@@V605@@orm: none;
+  }
+}
+
+@media print {
+  .song-chord-panel,
+  .song-chord-panel-strum,
+  .chord-panel-strum {
+    display: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Song page: Slow start button (feature 299)                         */
+/* ------------------------------------------------------------------ */
+
+.song-fact-bpm .song-slow-start-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.song-slow-start-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 6px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card-2);
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.song-slow-start-btn[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.song-slow-start-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.song-slow-st

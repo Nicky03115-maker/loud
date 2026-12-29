@@ -1,0 +1,24 @@
+ let barByBarCleanup = null;
+  let barByBarLoading = false;
+  let slowStartOn = false;
+@@V605@@      barByBarCleanup = mountBarByBar(barByBarPanel, song, {
+        mapChord: sectionLoopChordMap,
+        capo: sectionLoopCapo,
+        sectionIndex: pickedChartSectionForView(view),
+        onClose: () => closeBarByBar(true)
+      });@@V605@@      barByBarCleanup = mountBarByBar(barByBarPanel, song, {
+        mapChord: sectionLoopChordMap,
+        capo: sectionLoopCapo,
+        sectionIndex: pickedChartSectionForView(view),
+        slowBpm: slowStartOn ? slowBpm : null,
+        onClose: () => closeBarByBar(true)
+      });@@V605@@  if (barByBarBtn) barByBarBtn.addEventListener('click', onBarByBarClick);
+  const onSongSectionPick = (event) => {@@V605@@  if (barByBarBtn) barByBarBtn.addEventListener('click', onBarByBarClick);
+  const slowStartBtn = view.querySelector('[data-song-slow-start]');
+  const slowStartLine = view.querySelector('[data-song-slow-start-line]');
+  const bpmFactEl = view.querySelector('.song-fact-bpm');
+  const onSlowStartClick = () => {
+    if (!slowStartBtn || slowBpm === null) return;
+    slowStartOn = !slowStartOn;
+    slowStartBtn.textContent = slowStartOn ? 'Full speed' : 'Slow start';
+    slowStartBtn.setAttribute('aria-pressed', slowStartOn ? 'true' : 'fals

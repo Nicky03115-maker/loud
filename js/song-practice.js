@@ -29,6 +29,16 @@ export function practiceBpm(songBpm, speedPct) {
   return Math.max(1, Math.round((bpm * pct) / 100));
 }
 
+// Feature 299: Slow start uses 60 percent of the song BPM, rounded to the
+// nearest whole BPM, and never goes under 40 BPM. A song with no BPM has no
+// Slow start value.
+export function slowStartBpm(songBpm) {
+  const bpm = Number(songBpm);
+  if (songBpm === null || songBpm === undefined || !Number.isFinite(bpm) || bpm <= 0) return null;
+  const slow = Math.round((bpm * 60) / 100);
+  return Math.max(40, slow);
+}
+
 // The chart data has no time signature field. Use any time signature already
 // written in the song notes, and use 4/4 when the song does not name one.
 export function timeSignatureFor(song) {

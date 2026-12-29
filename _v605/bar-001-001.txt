@@ -1,0 +1,19 @@
+// Bar by bar for song pages (v541, feature 240; v586 adds feature 283 count-in;
+// v590 adds feature 287 loop). Loaded only when "Bar by bar" is pressed.
+// Steps through the chart one bar at a time in a 4-bar window. Uses the existing
+// metronome click sound and tempo settings. The Count-in switch saves in
+// loud.metronome.v1. Loop is memory only and resets to off on reload. Chords only.
+@@V605@@// Bar by bar for song pages (v541, feature 240; v586 adds feature 283 count-in;
+// v590 adds feature 287 loop; v605 adds feature 299 Slow start click tempo).
+// Loaded only when "Bar by bar" is pressed.
+// Steps through the chart one bar at a time in a 4-bar window. Uses the existing
+// metronome click sound and tempo settings. The Count-in switch saves in
+// loud.metronome.v1. Loop is memory only and resets to off on reload. Chords only.
+// Slow start is a memory-only per-song view override and never changes the saved
+// metronome tempo.
+@@V605@@  let mapChord = typeof options.mapChord === 'function' ? options.mapChord : (name) => name;
+  let capo = clamp(Math.round(Number(options.capo) || 0), 0, 7);
+
+  function readClickTiming() {
+    const settings = typeof store.getMetronomeSettings === 'function' ? (store.getMetronomeSettings() || {}) : {};
+    const raw = typeof store.getRawMet

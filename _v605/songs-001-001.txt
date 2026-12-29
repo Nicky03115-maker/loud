@@ -1,0 +1,14 @@
+import { buildPracticeSections } from '../song-practice.js';@@V605@@import { buildPracticeSections, slowStartBpm } from '../song-practice.js';@@V605@@  const bpmClamped = hasBpm && metroBpm !== songBpm;
+@@V605@@  const bpmClamped = hasBpm && metroBpm !== songBpm;
+  const slowBpm = hasBpm ? slowStartBpm(rawBpmValue) : null;
+@@V605@@          ${hasBpm ? `
+          <div class="song-fact song-fact-bpm" data-song-bpm="${songBpm}">
+            <div class="fact-label-row">
+              <span class="fact-label">BPM</span>
+              <a class="song-metronome-btn" href="#/tools/metronome" data-song-metronome data-bpm="${metroBpm}" aria-label="Open the metronome at ${metroBpm} beats per minute">${icon('metro')}<span>Metronome</span></a>
+              <a class="song-metronome-btn song-strumming-btn" href="#/strumming?bpm=${metroBpm}" data-song-strumming data-bpm="${metroBpm}" aria-label="Open the strumming helper at ${metroBpm} beats per minute">${icon('bolt')}<span>Strum pattern</span></a>
+            </div>
+            <div class="fact-value"><strong>${songBpm}</strong></div>
+            <span class="fact-sub">${bpmClamped ? `Metronome uses ${metroBpm} BPM` : 'Beats per minute'}</span>
+          </div>` : ''}@@V605@@          ${hasBpm ? `
+          <div class="song-fact song-fact-bpm"

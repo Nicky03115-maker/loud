@@ -1,0 +1,22 @@
+onome' : 'default' };
+  }
+@@V605@@  let mapChord = typeof options.mapChord === 'function' ? options.mapChord : (name) => name;
+  let capo = clamp(Math.round(Number(options.capo) || 0), 0, 7);
+
+  function cleanSlowBpm(value) {
+    const number = Number(value);
+    return Number.isFinite(number) && number > 0 ? clamp(Math.round(number), 40, 220) : 0;
+  }
+  let slowBpmOverride = cleanSlowBpm(options.slowBpm);
+
+  function readClickTiming() {
+    const settings = typeof store.getMetronomeSettings === 'function' ? (store.getMetronomeSettings() || {}) : {};
+    const raw = typeof store.getRawMetronomeSettings === 'function' ? store.getRawMetronomeSettings() : null;
+    const rawIsObject = Boolean(raw && typeof raw === 'object' && !Array.isArray(raw));
+    const explicitOff = Boolean(rawIsObject && (raw.on === false || raw.metronomeOn === false || raw.enabled === false));
+    const hasNumber = (value) => value !== null && value !== undefined && String(value).trim() !== '' && Number.isFinite(Number(value));
+    const metronomeSaved = Boolean(rawIsObject && !explicitOff && (
+      hasNumber(raw.bpm) || hasNumber(raw.beatsPerBar) || typeof raw.timeSignature === 'string'
+    ));
+    const rawSongBpm = Number(song && song.bpm);
+    const hasSongBpm = Number.isFinite(rawSongBpm) && rawSongBpm 

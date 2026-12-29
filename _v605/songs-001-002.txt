@@ -1,0 +1,15 @@
+ data-song-bpm="${songBpm}" data-slow-start-bpm="${slowBpm}" data-current-tempo="${songBpm}">
+            <div class="fact-label-row">
+              <span class="fact-label">BPM</span>
+              <a class="song-metronome-btn" href="#/tools/metronome" data-song-metronome data-bpm="${metroBpm}" aria-label="Open the metronome at ${metroBpm} beats per minute">${icon('metro')}<span>Metronome</span></a>
+              <a class="song-metronome-btn song-strumming-btn" href="#/strumming?bpm=${metroBpm}" data-song-strumming data-bpm="${metroBpm}" aria-label="Open the strumming helper at ${metroBpm} beats per minute">${icon('bolt')}<span>Strum pattern</span></a>
+            </div>
+            <div class="fact-value"><strong>${songBpm}</strong></div>
+            <div class="song-slow-start-row">
+              <button type="button" class="song-slow-start-btn" data-song-slow-start aria-pressed="false">Slow start</button>
+            </div>
+            <p class="song-tempo-line" data-song-tempo-line data-song-slow-start-line role="status" aria-live="polite">Tempo: ${songBpm} BPM</p>
+            <span class="fact-sub">${bpmClamped ? `Metronome uses ${metroBpm} BPM` : 'Beats per minute'}</span>
+          </div>` : ''}@@V605@@  let barByBarCleanup = null;
+  let barByBarLoading = false;
+@@V605@@ 

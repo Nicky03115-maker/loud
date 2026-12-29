@@ -1,0 +1,19 @@
+ronomeSettings === 'function' ? store.getRawMetronomeSettings() : null;
+    const rawIsObject = Boolean(raw && typeof raw === 'object' && !Array.isArray(raw));
+    const explicitOff = Boolean(rawIsObject && (raw.on === false || raw.metronomeOn === false || raw.enabled === false));
+    const hasNumber = (value) => value !== null && value !== undefined && String(value).trim() !== '' && Number.isFinite(Number(value));
+    const metronomeSaved = Boolean(rawIsObject && !explicitOff && (
+      hasNumber(raw.bpm) || hasNumber(raw.beatsPerBar) || typeof raw.timeSignature === 'string'
+    ));
+    const rawSongBpm = Number(song && song.bpm);
+    const hasSongBpm = Number.isFinite(rawSongBpm) && rawSongBpm > 0;
+    if ((!metronomeSaved || explicitOff) && hasSongBpm) {
+      return { bpm: clamp(Math.round(rawSongBpm), 40, 220), beatsPerBar: DEFAULT_BEATS_PER_BAR, source: 'song' };
+    }
+    const savedBpm = Number(settings.bpm);
+    const bpm = Number.isFinite(savedBpm)
+      ? clamp(Math.round(savedBpm), 40, 220)
+      : (hasSongBpm ? clamp(Math.round(rawSongBpm), 40, 220) : 100);
+    const savedBeats = Number(settings.beatsPerBar);
+    const beatsPerBar = [2, 3, 4, 6, 8].includes(savedBeats) ? savedBeats : DEFAULT_BEATS_PER_BAR;
+    return { bpm, beatsPerBar, source: metronomeSaved ? 'metr

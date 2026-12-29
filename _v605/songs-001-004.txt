@@ -1,0 +1,17 @@
+e');
+    if (slowStartLine) {
+      slowStartLine.textContent = slowStartOn
+        ? `Tempo: ${slowBpm} BPM (60% of the song)`
+        : `Tempo: ${songBpm} BPM`;
+    }
+    if (bpmFactEl) bpmFactEl.dataset.currentTempo = String(slowStartOn ? slowBpm : songBpm);
+    if (barByBarCleanup && typeof barByBarCleanup.setSlowBpm === 'function') {
+      barByBarCleanup.setSlowBpm(slowStartOn ? slowBpm : null);
+    }
+  };
+  if (slowStartBtn) slowStartBtn.addEventListener('click', onSlowStartClick);
+  const onSongSectionPick = (event) => {@@V605@@    if (metroBtn) metroBtn.removeEventListener('click', onMetroClick);
+    if (strumBtn) strumBtn.removeEventListener('click', onStrumClick);
+@@V605@@    if (metroBtn) metroBtn.removeEventListener('click', onMetroClick);
+    if (strumBtn) strumBtn.removeEventListener('click', onStrumClick);
+    if (slowStartBtn) slowStartBtn.removeEventListener('click', onSlowStartClick);
