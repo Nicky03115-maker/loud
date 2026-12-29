@@ -1,0 +1,31 @@
+try again.';
+  }
+
+  function onListClick(event) {
+    const target = event.target && event.target.closest ? event.target.closest('[data-stp-pick]') : null;
+    if (!target || !listEl.contains(target)) return;
+    const index = SP_PATTERNS.findIndex((pattern) => pattern.id === target.dataset.stpPick);
+    if (index < 0) return;
+    selectPattern(index);
+  }
+
+  function onPlay() {
+    if (playing) return;
+    start();
+  }
+
+  function onStop() {
+    if (!playing) {
+      statusEl.textContent = 'Stopped. Tap Play to try again.';
+      return;
+    }
+    stopPlayback('Stopped. Tap Play to try again.');
+  }
+
+  function onTempo() {
+    setBpm(tempoInput.value);
+  }
+
+  function onVisibility() {
+    if (document.hidden || document.visibilityState === 'hidden') {
+      if (playing) stopPlayback('Stop

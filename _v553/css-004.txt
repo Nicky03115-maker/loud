@@ -1,0 +1,61 @@
+;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.hir-art[data-handed='left'] {
+  transform: scaleX(-1);
+}
+
+.hir-art-neck {
+  max-width: 220px;
+}
+
+.hir-svg-belly {
+  stroke: var(--line-strong, #3b3b44);
+  stroke-width: 3;
+  stroke-dasharray: 5 5;
+  stroke-linecap: round;
+}
+
+.hir-svg-body {
+  fill: #8f3b19;
+  stroke: #ff8a4c;
+  stroke-width: 3;
+}
+
+.hir-svg-hole {
+  fill: #0d0d12;
+  stroke: #2b1a10;
+  stroke-width: 3;
+}
+
+.hir-svg-bridge,
+.hir-svg-head {
+  fill: #4a2a18;
+  stroke: #ff8a4c;
+  stroke-width: 2;
+}
+
+.hir-svg-neck {
+  fill: #5d351d;
+  stroke: #ff8a4c;
+  stroke-width: 2;
+}
+
+.hir-svg-string {
+  stroke: #f4d7b8;
+  stroke-width: 1.4;
+  opacity: 0.85;
+}
+
+.hir-svg-board {
+  fill: #1d1510;
+  stroke: #5a4030;
+  stroke-width: 2;
+}
+
+.hir-svg-nut {
+  fill: var(--yellow, #ffd23f);
+}

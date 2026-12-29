@@ -1,0 +1,15 @@
+EARN_OPEN = { 2: 'Loop the verse chords slowly. Keep the beat steady.', 3: 'Start at half speed. Loop the verse chords before the chorus.' };
+const KEY_BY_KIND = {"G":"G major","D":"D major","C":"C major","Em":"E minor","Am":"A minor"};
+const ROWS = [
+  ["luman-seidjalilov-karshidan", "Karshidan", "Luman Seidjalilov", 87, 2, "D"],
+  ["luman-seidjalilov-osman-pasha", "Osman Pasha", "Luman Seidjalilov", 92, 3, "C"],
+  ["enver-izmailov-boina", "Boina", "Enver Izmailov", 94, 3, "C"],
+  ["enver-izmailov-tatarlugum", "Tatarlugum", "Enver Izmailov", 99, 2, "Em"],
+  ["q-r-m-ensemble-coban-qaytarmas", "Çoban Qaytarması", "Qırım Ensemble", 101, 3, "Em"],
+  ["q-r-m-ensemble-erecebim", "Erecebim", "Qırım Ensemble", 106, 2, "Am"],
+  ["maqam-ensemble-ag-r-ava", "Ağır ava", "Maqam Ensemble", 108, 2, "Am"],
+  ["maqam-ensemble-haytarma", "Haytarma", "Maqam Ensemble", 113, 3, "G"],
+  ["haytarma-ensemble-y-rla-saz-m", "Yırla, sazım", "Haytarma Ensemble", 115, 2, "G"],
+  ["haytarma-ensemble-ag-r-ava-ve-haytarma", "Ağır ava ve Haytarma", "Haytarma Ensemble", 120, 3, "D"],
+  ["arsen-bekirov-seni-seven", "Seni Seven", "Arsen Bekirov", 122, 3, "D"],
+  ["arsen-bekirov-elya-kozlum", "Elya Közl

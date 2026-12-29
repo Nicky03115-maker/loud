@@ -1,0 +1,19 @@
+// Read the tab (#/tools/read-the-tab, alias #/read-the-tab).
+// Feature 250. Short lesson page that teaches the app's chart pieces.
+// Chords only. In-memory only. No storage keys.
+
+import { getSong } from '../song-data.js';
+import { makeTab } from '../core-data.js';
+import { detailTopbar, esc } from '../ui.js';
+import { icon } from '../icons.js';
+import { store } from '../store.js';
+import { getChartTextSize } from '../extras.js';
+
+const EXAMPLE_ID = 'three-little-birds';
+const CHECK_QUESTIONS = Object.freeze([
+  Object.freeze({
+    question: 'Which string is the thinnest?',
+    options: Object.freeze([
+      Object.freeze({ label: 'Low E string', correct: false }),
+      Object.freeze({ label: 'Thin e string', correct: true }),
+      Object.freeze({ label: 'G string', correct: false })

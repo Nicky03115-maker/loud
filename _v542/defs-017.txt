@@ -1,0 +1,8 @@
+, 89, 3, `D`]]],
+    [`K.Will`, [[`Please Don't...`, 85, 3, `C`], [`I Need You`, 94, 2, `Em`]]],
+    [`Davichi`, [[`Don't Say Goodbye`, 90, 2, `Am`], [`8282`, 70, 2, `G`]]],
+    [`M.C the Max`, [[`Love Poem`, 95, 3, `D`], [`Wind That Blows`, 75, 3, `C`]]],
+    [`4Men`, [[`My Girlfriend`, 71, 2, `Em`], [`At Least Once in Life`, 80, 2, `Am`]]],
+    [`Monday Kiz`, [[`Bye Bye Bye`, 76, 2, `G`], [`A Man`, 85, 2, `D`]]]
+    ] },
+  { code: `RKC`, name: `Reunion kabar and Creole song`, blurb: `Reunion k

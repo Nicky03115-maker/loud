@@ -1,0 +1,11 @@
+e Kingdom of Tonga survey."
+    },
+    acts: [
+    ["Funga Veimumuni Group", [["'Aluā", 93, 2, "G"], ["Kapuana", 98, 3, "D"]]],
+    ["Mohe Taha Band", [["Lou 'Ōlive", 100, 3, "D"], ["Si'i Matangi Kuo Ma'ilinoa", 105, 2, "C"]]],
+    ["Sikaoma 'o e Halamangaono", [["Lupepau'u", 68, 3, "C"], ["Tangi Mei Tu'Aliku", 73, 2, "Em"]]],
+    ["Lolohea Brothers", [["Lose", 75, 2, "Em"], ["Nofoā Si'i Tonga", 80, 3, "Am"]]],
+    ["The Old Timers", [["Dateline Hotel", 82, 2, "Am"], ["Faikava Kanokupolu", 87, 3, "G"]]],
+    ["Kaliopasi Fe'iloakitau Kaho and the Combined Villages of Lifuka", [["Ko e Lakalaka Lofia", 89, 3, "G"], ["Lofia, Koe Kumi Tu'i", 94, 2, "D"]]],
+    ["Takuilau Catholic School", [["Takafalu", 96, 2, "D"], ["Sangone", 101, 3, "C"]]],
+    ["Tonga High School", [["'Ofa He Siale", 103,

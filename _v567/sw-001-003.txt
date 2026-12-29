@@ -1,0 +1,8 @@
+  './js/views/fretboard.js',
+@@V567@@  './js/views/fretboard.js',
+  './js/views/fretboard-notes.js',
+@@V567@@notes-map.css',
+@@V567@@notes-map.css',
+  './css/fretboard-notes.css',
+@@V567@@const CACHE_VERSION = 'loud-shell-v566@@V567@@// v567 adds feature 264: Fretboard notes at #/tools/fretboard and #/fretboard. Shows six strings and frets 0 to 12 for the player's handedness, with open strings high E first and low E last. Tap any spot to see the note, string, fret and octave. Pick one of 12 notes to light up every spot and show the count. No new storage key.
+const CACHE_VERSION = 'loud-shell-v567

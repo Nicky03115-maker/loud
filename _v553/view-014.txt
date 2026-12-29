@@ -1,0 +1,19 @@
+> item.id === state.choice);
+    resultEl.hidden = false;
+    resultEl.dataset.state = state.correct ? 'right' : 'wrong';
+    resultEl.textContent = `${state.correct ? 'Right.' : 'Wrong.'} ${option ? option.reason : ''}`;
+    if (tryEl) tryEl.hidden = false;
+  }
+
+  function paintAnswers() {
+    CHECK_QUESTIONS.forEach((_, checkIndex) => paintAnswer(checkIndex));
+  }
+
+  function onClick(event) {
+    const target = event.target instanceof Element ? event.target.closest('[data-hir-option], [data-hir-try]') : null;
+    if (!target || !root.contains(target)) return;
+    const checkEl = target.closest('[data-hir-check]');
+    if (!checkEl) return;
+    const checkIndex = Number(checkEl.dataset.hirCheck);
+    if (!Number.isInteger(checkIndex) || !CHECK_QUESTIONS[checkIndex]) return;
+    if (target

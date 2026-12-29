@@ -1,0 +1,17 @@
+"wc-line is-active rtt-chord-line">
+                <span class="wc-chords"><span class="wc-chord"><span class="wc-chord-name">C</span></span></span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="sheet rtt-step" data-rtt-step="4">
+          <div class="rtt-step-head">
+            <span class="rtt-step-n" aria-hidden="true">4</span>
+            <h2>Small numbers under the chord are the beat.</h2>
+          </div>
+          <p class="rtt-sentence">The small numbers 1, 2, 3 and 4 under the chord are the beats; count them slow and even.</p>
+          <div class="rtt-picture">
+            <div class="rtt-beat-chart" data-rtt-beat-chart>
+              <div class="wc-line is-active rtt-chord-line">
+                <span class="wc-chords"><spa

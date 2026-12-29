@@ -1,0 +1,50 @@
+ect(new URL('#/tools/sing-it-back', self.registration.scope).href, 302));
+      return;
+    }
+    if (/\/sing-it-back$/.test(aliasPath)) {
+      event.respondWith(Response.redirect(new URL('#/sing-it-back', self.registration.scope).href, 302));
+      return;
+    }
+    if (/\/tools\/find-your-range$/.test(aliasPath)) {
+      event.respondWith(Response.redirect(new URL('#/tools/find-your-range', self.registration.scope).href, 302));
+      return;
+    }
+    if (/\/find-your-range$/.test(aliasPath)) {
+      event.respondWith(Response.redirect(new URL('#/find-your-range', self.registration.scope).href, 302));
+      return;
+    }
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_VERSION);
+      const cached = (await cache.match('./index.html')) || (await cache.match('./'));
+      const network = fetch(request).then(async (response) => {
+        if (response && response.ok) await cache.put('./index.html', response.clone());
+        return response;
+      }).catch(() => null);
+
+      if (cached) {
+        event.waitUntil(network);
+        return cached;
+      }
+      const fresh = await network;
+      return fresh || new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });
+    })());
+    return;
+  }
+
+  // Files: cached copy first. Fetch a fresh copy in the background when online.
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_VERSION);
+    const cached = await cache.match(request, { ignoreSearch: true });
+    const network = fetch(request).then(async (response) => {
+      if (response && response.ok) await cache.put(request, response.clone());
+      return response;
+    }).catch(() => null);
+
+    if (cached) {
+      event.waitUntil(network);
+      return cached;
+    }
+    const fresh = await network;
+    return fresh || new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });
+  })());
+});

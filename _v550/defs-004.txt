@@ -1,0 +1,11 @@
+ari vocalist and teacher of Bilton who carried the Logari lineup into the radio era.`,
+    [`Ustad Rahim Bakhsh`]: `Afghan classical and folk singer known for long-form ghazals and fluid pashto landay lines.`
+    },
+    acts: [
+    [`Zarsanga`, [[`Rasha Gule Rasha`, 102, 2, `G`], [`Da Bangriwal Pa Choli Ma Za`, 111, 3, `D`]]],
+    [`Ustad Doray Logari`, [[`Dilbar Naz Shakaram`, 107, 3, `C`], [`Laila Tamasha Rafte`, 116, 2, `Em`]]],
+    [`Faiz Karizi`, [[`Qataghani`, 112, 2, `Am`], [`Adam Ka Ta Jawana`, 121, 3, `G`]]],
+    [`Bilton`, [[`Dil Man Za Amayat Para Para`, 117, 3, `D`], [`Wakhli Khabar Ay Nigara`, 83, 2, `C`]]],
+    [`Zainab Herawi`, [[`Bibi Gol Afruz`, 122, 2, `Em`], [`Shishkebab`, 88, 3, `Am`]]],
+    [`Anar Gol`, [[`Mustafa`, 84, 3, `G`], [`Logari`, 93, 2, `D`]]],
+    [`Madar-e 

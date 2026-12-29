@@ -1,0 +1,12 @@
+On the A string, 2 is B, 4 is C sharp and 5 is D.',
+    frets: Object.freeze([2, 2, 4, 5, 5, 5, 4, 4, 2])
+  }),
+  Object.freeze({
+    id: 'lonely-boy-low-e',
+    songId: 'lonely-boy-black-keys',
+    title: 'Lonely Boy',
+    band: 'The Black Keys',
+    stringNo: 6,
+    stringLine: LOW_E,
+    label: 'The main riff, all on the 6th string (low E)',
+    note: 'Play these nine numbers four times. On the

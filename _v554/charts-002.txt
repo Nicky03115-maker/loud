@@ -1,0 +1,4 @@
+shapes with a few seventh and barre shapes plus open-chord Easy versions. Uyghur muqam and folk records often use voice, satar, dutar, tanbur, dap and rawap; these guitar charts outline the chord movement.",
+  "YMN_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Yemeni homayni and bara records often use voice, oud, qanbus, sahn mimiyeh and bara drums; these guitar charts outline the chord movement.",
+  "SDH_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Somali dhaanto and heello records often use voice, kaban, oud, durbaan, shaggo and hand claps; these guitar charts outline the chord movement.",
+  "ZMB_OPEN"

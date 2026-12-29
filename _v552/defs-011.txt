@@ -1,0 +1,7 @@
+n Sansthan singing the ballad of Raja Bharthari with ravanhatta.",
+    ["Chuna Ram Bhopa"]: "Bhopa singer and ravanhatta player recorded by Rupayan Sansthan in the 1970s.",
+    ["Raju Devi and Group"]: "Bhopa-Bhopi group from the Pushkar area keeping the Pabuji phad wedding episodes alive.",
+    ["Bhanwari Devi & Krishan Bhopa"]: "Rajasthani Bhopi singer and her son, heard on Jaipur Virasat Foundation recordings of Bharthari and bhakti songs.",
+    ["Amra Ram Bhopa & Group"]: "Bhopa group from the Malasar hills heard on Anahad Foundation recordings of the Devnarayan epic.",
+    ["Taaza Ram and Group"]: "Bheel ravanhatta player and storyteller from Mewar who performs the epic of Pabuji.",
+    ["Narayan Bhopa"]: "Jodhpur Bhopa who performs the Pabuji phad in red robes with ravanhatta and ank

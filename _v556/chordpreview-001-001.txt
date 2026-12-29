@@ -1,0 +1,19 @@
+ate() {
+@@V556@@ate() {
+  if (activeStringSession) {
+    return {
+      active: true,
+      kind: activeStringSession.kind,
+      strums: activeStringSession.played,
+      maxStrums: activeStringSession.notes.length,
+      string: activeStringSession.currentString
+    };
+  }
+@@V556@@!session) return false;
+  return stopHearSession(session, 'stopped')@@V556@@session) stopped = stopHearSession(session, 'stopped') || stopped;
+  const stringSession = activeStringSession;
+  if (stringSession) stopped = stopStringSession(stringSession, 'stopped') || stopped;
+  return stopped@@V556@@opHearChord() {
+@@V556@@opHearChord() {
+  let stopped = false;
+@@V556@@// Stop the Hear it strum or the Strum repeat now.@@V556@@

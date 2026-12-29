@@ -1,0 +1,19 @@
+Btn) barByBarBtn.removeEventListener('click', onBarByBarClick);
+@@V569@@Btn) barByBarBtn.removeEventListener('click', onBarByBarClick);
+    view.removeEventListener('loud:song-section-pick', onSongSectionPick);
+@@V569@@BarBtn) barByBarBtn.addEventListener('click', onBarByBarClick);
+@@V569@@BarBtn) barByBarBtn.addEventListener('click', onBarByBarClick);
+  const onSongSectionPick = (event) => {
+    const sectionIndex = event && event.detail ? event.detail.sectionIndex : null;
+    if (barByBarCleanup && typeof barByBarCleanup.setSection === 'function') {
+      barByBarCleanup.setSection(sectionIndex);
+    }
+  };
+  view.addEventListener('loud:song-section-pick', onSongSectionPick);
+@@V569@@        capo: sectionLoopCapo,
+@@V569@@        capo: sectionLoopCapo,
+        sectionIndex: pickedChartSectionForView(view),
+@@V569@@ge);
+}
+
+@@V569@@

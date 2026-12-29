@@ -1,0 +1,3 @@
+const CACHE_VERSION = 'loud-shell-v544';
+@@V545@@// v545 adds feature 244: Same chord, other name in the chord library. Chords with two common spellings show their second name on the chord shapes panel and in search results, and search finds them by either name. No new chords, shapes, chart changes or storage keys.
+const CACHE_VERSION = 'loud-shell-v545';

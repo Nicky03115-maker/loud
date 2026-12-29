@@ -1,0 +1,10 @@
+ because SOM is already a legacy pattern prefix in expansions 99 and 167. The older
+//   "Zimbabwean and Zambian rock" lane in expansion 98 only mentions Zamrock in a header
+//   comment; no older lane is a kalindula or Zamrock lane.
+// Candidate acts and titles already in the catalog were dropped and replaced from the same
+// scenes: 1 Yemeni act (Mohammed Murshid Naji, expansion 163) and its title Ya Sa'ili An
+// Hawa Al-Mahbub were replaced by Ali Abu Bakr Ba Sharahil with Ya man atayah and Azim
+// al-shan; 3 Zambian acts already in the catalog (Chrissy Zebby Tembo, Blackfoot,
+// Crossbones) and 2 trial replacements that also collided (Keith Mlevhu and Fireballs: act
+// and the title Love And Freedom / She Devil) were replaced by Five Revolutions, Masasu
+// Band and Junior Mulemena Boys

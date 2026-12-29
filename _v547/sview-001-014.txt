@@ -1,0 +1,18 @@
+pBtn.disabled = !playing;
+    playBtn.classList.toggle('is-running', playing);
+    stopBtn.classList.toggle('is-ready', playing);
+  }
+
+  function paintHint() {
+    const on = store.getSoundOn();
+    hintEl.textContent = on
+      ? 'The click uses the same sound as the metronome. Beat 1 is accented. Tempo and pattern stay for this visit only. Nothing on this page is saved.'
+      : 'Sound is off in Me. The arrows still move, but the click is quiet. Tempo and pattern stay for this visit only. Nothing on this page is saved.';
+  }
+
+  function paintTempo() {
+    const fill = ((bpm - SP_BPM.min) / (SP_BPM.max - SP_BPM.min)) * 100;
+    tempoInput.value = String(bpm);
+    tempoInput.style.setProperty('--fill', `${fill}%`);
+    tempoInput.setAttribute('aria-valuetext', `${bpm} beats per minute`);
+ 

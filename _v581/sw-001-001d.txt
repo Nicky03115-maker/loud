@@ -1,0 +1,6 @@
+y, Trinidadian calypso and soca, and Haitian kompa and twoubadou lanes).
+const CACHE_VERSION = 'loud-shell-v581';@@V581@@  './js/song-expansion247-defs.js',
+  './js/song-expansion247-charts.js',@@V581@@  './js/song-expansion248-defs.js',
+  './js/song-expansion248-charts.js',
+  './js/song-expansion247-defs.js',
+  './js/song-expansion247-charts.js',

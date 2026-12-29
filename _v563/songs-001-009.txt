@@ -1,0 +1,23 @@
+s(song).length ? songChartChordNames(song) : songChordNames(song);
+  const seen = new Set();
+  const entries = [];
+  names.forEach((name) => {
+    const shape = typeof shapeFor === 'function' ? shapeFor(name) : null;
+    const shapeName = String((shape && shape.name) || name || '').trim();
+    if (!shapeName || seen.has(shapeName)) return;
+    seen.add(shapeName);
+    entries.push({ shape: shapeName, sound: transposeChordName(shapeName, fret), original: name });
+  });
+  return entries;
+}
+
+function songCapoPanelMarkup(song, offset = 0) {
+  const capo = defaultCapoForSong(song);
+  const entries = chartCapoShapeEntries(song, capo, offset, (name) => capoShapeForSong(song, name, offset, capo));
+  const disabled = isStandardTuning(song) ? '' : ' disabled';
+  const lines = entries.map((entry) => `<li class="song-capo-shape" data-song-capo-shape="${esc(entry.shape)}" data-song-capo-sounds="${esc(entry.sound)}">Play ${esc(entry.shape)} shape, sounds as ${esc(entry.sound)}</li>`).join('');
+  return `
+    <div class="song-capo-panel" data-song-capo-panel data-song-capo-fret="${capo}">
+      <div class="song-capo-row">
+        <label class="song-capo-label" for="song-chart-capo">Capo</label>
+ 

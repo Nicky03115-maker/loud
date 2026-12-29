@@ -1,0 +1,14 @@
+n="true">2</span>
+            <h2>How to hold the guitar</h2>
+          </div>
+          <p class="hir-copy">Rest the body of the guitar against your belly. Angle the neck up a little. Keep your fretting hand free to move.</p>
+          <p class="hir-copy hir-note" data-hir-lefty-note>LOUD is built for a left-handed player who strums with the left hand and frets with the right. The same rules apply with the sides swapped.</p>
+          <div class="hir-picture">
+            ${guitarArt(leftHanded)}
+            <p class="hir-caption">Rest the body on the strumming-hand side and angle the neck up a little.</p>
+          </div>
+        </article>
+
+        <article class="sheet hir-card" data-hir-card="3">
+          <div class="hir-card-head">
+            <span class="hir-card-n" aria-hidden="t

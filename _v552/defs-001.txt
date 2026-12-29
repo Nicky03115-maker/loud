@@ -1,0 +1,10 @@
+// Catalog definitions for the 100 songs added in song expansion 235 (song batch 233).
+// Five scene lanes, 50 fresh acts, 100 songs. All lane names, aliases, codes, acts, titles,
+// pairs and ids were checked against the 23,486-song v551 catalog: 4 suggested lanes collide
+// with older lanes under a different code or slightly different name:
+// - Tongan lakalaka and Tongan string band song: fresh lane (older TON lane covers pop, R&B,
+//   soul, reggae and nose flute; it is not a lakalaka/string band lane).
+// - Mongolian urtiin duu (long song) and khoomei song: collides with MUF Mongolian urtyn duu
+//   and morin khuur folk (expansion 206), so swapped for a fresh Mongolian magtaal and tsuur
+//   folk song lane from the same region and scene.
+// - Rajasthani Manganiyar and Langa folk song:

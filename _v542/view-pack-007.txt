@@ -1,0 +1,16 @@
+nup) {
+      closeBarByBar(true);
+      return;
+    }
+    if (barByBarLoading) return;
+    barByBarLoading = true;
+    barByBarBtn.setAttribute('aria-busy', 'true');
+    try {
+      const { mountBarByBar } = await import('../song-bar-by-bar.js');
+      if (songDisposed || !view.isConnected || !view.contains(barByBarPanel)) {
+        barByBarLoading = false;
+        barByBarBtn.setAttribute('aria-busy', 'false');
+        return;
+      }
+      barByBarPanel.hidden = false;
+      barByBarCleanup = 

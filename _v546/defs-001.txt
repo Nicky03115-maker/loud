@@ -1,0 +1,10 @@
+// Catalog definitions for the 100 songs added in song expansion 232 (song batch 230).
+// Five new scene lanes, 50 fresh acts, 100 songs. All lane names, aliases, acts, titles and pairs
+// were checked against the 23,186-song v545 catalog: 0 existing lane, act, title, pair or id hits.
+// The suggested Okinawan shimauta and sanshin song lane collides with the older Okinawan
+// shima-uta and island pop lane (expansion 214, code OKI), so it is swapped for a fresh Ryukyu
+// sanshin and island folk song lane from the same region. The other four suggested lanes are fresh.
+// Candidate acts and titles already in the catalog were dropped and replaced from the same scenes
+// (0 acts and 1 titles).
+// Every song uses a real act name and a real released or traditional song title.
+// Every song is in 

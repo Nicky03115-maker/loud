@@ -1,0 +1,26 @@
+'Island',
+    description: 'The quicker one: down and up between every beat.',
+    slots: Object.freeze(['down', 'up', 'down', 'up', 'down', 'up', 'down', 'up'])
+  }),
+  Object.freeze({
+    id: 'three-and-four',
+    name: 'Three and four',
+    description: 'Down strokes on 1, 2, 3 and 4. Mute the strokes on 2 and 4.',
+    slots: Object.freeze(['down', 'rest', 'mute', 'rest', 'down', 'rest', 'mute', 'rest'])
+  })
+]);
+
+let visitPatternId = SP_PATTERNS[0].id;
+let visitBpm = SP_BPM.default;
+
+export function spClampBpm(value) {
+  const number = Math.round(Number(value));
+  if (!Number.isFinite(number)) return SP_BPM.default;
+  return Math.min(SP_BPM.max, Math.max(SP_BPM.min, number));
+}
+
+export function spBeatForSlot(index) {
+  return Math.floor(index / 2) + 1;
+}
+
+export function spIsOffBeat(in

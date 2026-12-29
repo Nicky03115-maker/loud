@@ -1,0 +1,32 @@
+fret = chartCapoFor(song);
+  return fret > 0 ? `Capo on fret ${fret}` : '';
+}
+
+function clampPrintCapo(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return 0;
+  return Math.max(0, Math.min(7, Math.round(n)));
+}
+
+// The chosen capo controls the shapes in the printed chart. Without a chosen
+// fret, a song that notes a chart capo prints at that capo as before.
+function printCapoState(song, capo) {
+  const baseCapo = chartCapoFor(song);
+  const hasChoice = capo !== undefined && capo !== null && capo !== '';
+  const selected = hasChoice ? clampPrintCapo(capo) : baseCapo;
+  const label = selected > 0
+    ? `Capo on fret ${selected}`
+    : (baseCapo > 0 ? 'No capo' : capoLabel(song));
+  return { baseCapo, selected, label, rule: capoRuleLine(selected) };
+}
+
+function capoRuleLine(capo) {
+  const fret = clampPrintCapo(capo);
+  if (!fret) return '';
+  return `With a capo on fret ${fret}, every shape sounds ${fret} ${fret === 1 ? 'fret' : 'frets'} higher.`;
+}
+
+function printChordRefs(song, sections, offset) {
+  const refs = transposedChordsForSong(song, offset).slice();
+  const seen = new Set(refs.map((chord) => chord && chord.name).filter(Boolean));
+  sections.forEach((secti

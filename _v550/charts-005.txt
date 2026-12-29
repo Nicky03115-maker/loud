@@ -1,0 +1,4 @@
+s.pattern],
+    rep: options.repeat
+  })];
+}));

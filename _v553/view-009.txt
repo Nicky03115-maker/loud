@@ -1,0 +1,16 @@
+rue">3</span>
+            <h2>Where to press</h2>
+          </div>
+          <p class="hir-copy">Press just behind the fret. Do not press on the metal bar. Do not press in the middle of the space.</p>
+          <div class="hir-picture">
+            ${fretboardArt(leftHanded)}
+            <p class="hir-caption">The dot sits just behind the metal fret bar, not on it and not in the middle of the space.</p>
+          </div>
+        </article>
+
+        <article class="sheet hir-card" data-hir-card="4">
+          <div class="hir-card-head">
+            <span class="hir-card-n" aria-hidden="true">4</span>
+            <h2>How to press</h2>
+          </div>
+          <p class="hir-copy">Use the tips of your fingers. Keep your fingers curled. Keep your palm away from the neck so the strings can ring

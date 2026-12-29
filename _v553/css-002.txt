@@ -1,0 +1,55 @@
+n] {
+  display: none !important;
+}
+
+.hir-head {
+  margin-bottom: 14px;
+}
+
+.hir-title {
+  font-size: clamp(32px, 10.5vw, 50px);
+  line-height: 0.95;
+  overflow-wrap: anywhere;
+}
+
+.hir-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  margin-bottom: 16px;
+}
+
+.hir-card {
+  min-width: 0;
+  margin: 0;
+  padding: 14px;
+}
+
+.hir-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin-bottom: 8px;
+}
+
+.hir-card-n {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--orange-hot);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.hir-card h2 {
+  min-width: 0;
+  margin: 0;
+  font-size

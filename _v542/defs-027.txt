@@ -1,0 +1,10 @@
+[`Mess to a Messenger`, 88, 3, `C`]]],
+    [`Eddie Neblett`, [[`We Can Make It`, 84, 2, `Em`], [`Love N' Unity`, 93, 2, `Am`]]],
+    [`Shawn English`, [[`Blinded`, 89, 2, `G`], [`Focus`, 98, 2, `D`]]],
+    [`Curtela Lewis`, [[`Confess`, 94, 3, `C`], [`Rise Above It`, 103, 2, `Em`]]]
+    ] }
+];
+const P = (i, v, p, c, b, so, o) => ({ i, v, p, c, b, so, o });
+const BASE_PATTERNS = {
+  [`G`]: P(`G G C G`, `G C G D`, `Em C D D`, `C G D Em`, `Em C D D`, `G C D Em`, `G D G G`),
+  [`D`]: P(`D D G D`, `D

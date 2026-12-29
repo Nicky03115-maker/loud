@@ -1,0 +1,47 @@
+`Su distaccu penosu (Ballu Seriu)`, 88, 2, `D`]]]
+    ] },
+  { code: `SPU`, name: `Sao Tome puita and ussua`, blurb: `Sao Tome puita and ussua, with hand drums, call-and-response singing and the old island dance rhythms of Sao Tome and Principe.`,
+    actNotes: {
+    [`Tonecas Prazeres`]: `Santomean singer and bandleader born in Principe, known for the album Afrovungo Project.`,
+    [`Gilberto Gil Umbelina`]: `Santomean singer from Principe known for the album Vôa, Papagaio, Vôa! and roots songs.`,
+    [`Conjunto Leonino`]: `Santomean roots group founded in 1959, known as Os Leoninos and for the classic Gandú.`,
+    [`Conjunto Victoria`]: `Santomean conjunto from the 1970s with recordings on the Ngola label.`,
+    [`Xinha`]: `Santomean singer and former Os Úntués member known for albums such as Arcoíris.`,
+    [`Conjunto Mindelo`]: `Santomean conjunto known for the single Taji océdo and island dance grooves.`,
+    [`Tiny das Neves e Conjunto Sol d'África`]: `Santomean conjunto with a 1983 single on the island music circuit.`,
+    [`Izék Costa`]: `Santomean singer known for the album Ovacao and songs such as Nocêntxi.`,
+    [`Orquestras RIZOMA`]: `Santomean youth orchestra project known for the album track Puita cuá Tela.`,
+    [`Kalu Mendes`]: `Santomean singer and bandleader known for island roots songs and dance rhythms.`
+    },
+    acts: [
+    [`Tonecas Prazeres`, [[`Susana`, 100, 2, `Em`], [`Dexa Modéno`, 109, 3, `Am`]]],
+    [`Gilberto Gil Umbelina`, [[`Vôa, Papagaio, Vôa!`, 105, 3, `G`], [`Ponta Mina Qui Bon Fa`, 114, 2, `D`]]],
+    [`Conjunto Leonino`, [[`Gandú`, 110, 2, `C`], [`Leonino fla ê sa pema`, 90, 2, `Em`]]],
+    [`Conjunto Victoria`, [[`Cabeça Sã Lemblá`, 115, 3, `Am`], [`Tudo povo bi tendê`, 95, 3, `G`]]],
+    [`Xinha`, [[`Tudu cua cu deçu fé`, 91, 2, `D`], [`Fia n'guion`, 100, 2, `C`]]],
+    [`Conjunto Mindelo`, [[`Taji océdo`, 96, 2, `Em`], [`Toni Fada Quintino`, 105, 3, `Am`]]],
+    [`Tiny das Neves e Conjunto Sol d'África`, [[`Cladênço padê cluço`, 101, 3, `G`], [`Áfria é`, 110, 2, `D`]]],
+    [`Izék Costa`, [[`Nocêntxi`, 106, 2, `C`], [`Mácu`, 115, 2, `Em`]]],
+    [`Orquestras RIZOMA`, [[`Puita cuá Tela`, 111, 3, `Am`], [`Códo Dónçom`, 91, 3, `G`]]],
+    [`Kalu Mendes`, [[`Cacharamba`, 116, 2, `D`], [`Léve-Léve`, 96, 2, `C`]]]
+    ] },
+  { code: `KCS`, name: `Kashmiri chakri and Kashmiri sufi song`, blurb: `Kashmiri chakri and Kashmiri sufi song, with chorus singing, sarangi, rabab, harmonium and the classical mukaam modes of the valley.`,
+    actNotes: {
+    [`Ustad Ghulam Ahmad Sofi`]: `Kashmiri singer known as Ama Sofi, a master of chakri and Sufiana kalam from Srinagar.`,
+    [`Ustad Ghulam Hassan Sofi`]: `Kashmiri singer known for chakri and Sufi song recordings and a long career in the valley.`,
+    [`Ghulam Mohammad Dar`]: `Kashmiri singer from Bhagwan Pora, Srinagar, known for chakri settings of Kashmiri poets.`,
+    [`Gopi Nath (Gupa Bacha)`]: `Kashmiri singer from Anantnag known for chakri and lullaby songs of the valley.`,
+    [`Abdul Ahad Neyma`]: `Kashmiri singer known for long narrative and Sufi song recordings.`,
+    [`Abdul Rahim Bhat`]: `Kashmiri singer known for Sufi kalam and chakri performances.`,
+    [`Ghulam Nabi Shah (Bulbul)`]: `Kashmiri singer known for chakri and Sufi song recordings.`,
+    [`Gulzar Ahmad Ganai`]: `Kashmiri singer known for songs such as Maenzi Raat and Yousuf Nama.`,
+    [`Mohammad Yousuf Wani`]: `Kashmiri Sufi singer known for kalam recordings such as Chu Saaqi Manz.`,
+    [`Gulzar Ahmed Mir`]: `Kashmiri singer known for chakri and Sufi song releases.`
+    },
+    acts: [
+    [`Ustad Ghulam Ahmad Sofi`, [[`Sheshrang`, 94, 3, `Am`], [`Afsoos Duniya`, 103, 3, `G`]]],
+    [`Ustad Ghulam Hassan Sofi`, [[`Rozu Rozy`, 99, 2, `D`], [`Awaaz Vatchina`, 108, 2, `C`]]],
+    [`Ghulam Mohammad Dar`, [[`Kral Koor`, 104, 2, `Em`], [`Akanandun`, 84, 3, `Am`]]],
+    [`Gopi Nath (Gupa Bacha)`, [[`Varivian Sute Vara Chas No`, 80, 3, `G`], [`Gura Gura Karyo`, 89, 2, `D`]]],
+    [`Abdul Ahad Neyma`, [[`Chandan Kul`, 85, 2, `C`], [`Dastan-e-Mursalan`, 94, 2, `Em`]]],
+    [`Abdul Rahim Bhat`, [[`Waale Baer Zulfi Kham Baeliyay`, 90, 3, `Am`],

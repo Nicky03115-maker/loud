@@ -1,0 +1,3 @@
+tSize)}
+@@V561@@tSize)}
+        <button type="button" class="btn btn-secondary btn-block wc-print-chart-btn" data-wc-print-chart>${icon('print')}<span>Print this chart</span></button>

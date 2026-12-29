@@ -1,0 +1,28 @@
+er('click', onBackClick);
+    if (nextBtn) nextBtn.removeEventListener('click', onNextClick);
+    if (hearBtn) hearBtn.removeEventListener('click', onHearClick);
+    if (clickInput) clickInput.removeEventListener('change', onInputChange);
+    if (closeBtn) closeBtn.removeEventListener('click', onCloseClick);
+    window.removeEventListener('loud:left-handed', onLeftHandedChange);
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+    window.removeEventListener('pagehide', onPageHide);
+    window.removeEventListener('beforeunload', onBeforeUnload);
+    window.removeEventListener('hashchange', onRouteChange);
+    if (container.contains(stage)) container.innerHTML = '';
+  }
+
+  function onInputChange() {
+    setClickOn(clickInput.checked);
+  }
+
+  cleanup.setChords = (map) => {
+    mapChord = typeof map === 'function' ? map : (name) => name;
+    shapeCache.clear();
+    if (disposed) return;
+    stopBarAudio();
+    setAudioStatus('');
+    render();
+    if (clickOn) pulseClickBar();
+  };
+  return cleanup;
+}

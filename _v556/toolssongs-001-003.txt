@@ -1,0 +1,124 @@
+ine-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.chord-panel-hear-string-tuning {
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.chord-panel-hear-string-place {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 2px 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.chord-panel-hear-string[data-chord-panel-hear-string-state="open"] .chord-panel-hear-string-place {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.chord-panel-hear-string-note {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.chord-panel-hear-string-play {
+  box-sizing: border-box;
+  grid-column: 2;
+  grid-row: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 11px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chord-panel-hear-string-play[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.chord-panel-hear-string.is-sounding {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.chord-panel-hear-string.is-not-played {
+  grid-template-columns: minmax(0, 1fr);
+  border-style: dashed;
+  background: var(--card);
+  color: var(--ink-soft);
+}
+
+.chord-panel-hear-string.is-not-played .chord-panel-hear-string-name {
+  color: var(--ink-soft);
+}
+
+.chord-panel-hear-string.is-not-played .chord-panel-hear-string-place {
+  border-style: dashed;
+  color: var(--ink-soft);
+}
+
+.chord-panel-hear-strings[data-handed="left"] .chord-panel-hear-strings-head {
+  flex-direction: row-reverse;
+}
+
+.chord-panel-hear-strings[data-handed="left"] .chord-panel-hear-strings-title,
+.chord-panel-hear-strings[data-handed="left"] .chord-panel-hear-strings-status {
+  text-align: right;
+}
+
+.chord-panel-hear-strings[data-handed="left"] .chord-panel-hear-string {
+  grid-template-columns: auto minmax(0, 1fr);
+  text-align: right;
+}
+
+.chord-panel-hear-strings[data-handed="left"] .chord-panel-hear-string-play {
+  grid-column: 1;
+}
+
+.chord-panel-hear-strings[data-handed="left"] .chord-panel-hear-string-main {
+  grid-column: 2;
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+  text-align: right;
+}
+
+.chord-panel-hear-strings[data-handed="left"] .chord-panel-hear-string.is-sounding {
+  box-shadow: inset -3px 0 0 var(--accent);
+}
+
+.chord-panel-hear-strings[data-handed="left"] 

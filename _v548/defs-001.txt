@@ -1,0 +1,9 @@
+// Catalog definitions for the 100 songs added in song expansion 233 (song batch 231).
+// Five new scene lanes, 50 fresh acts, 100 songs. All lane names, aliases, acts, titles and pairs
+// were checked against the 23,286-song v547 catalog: 0 existing lane, act, title, pair or id hits.
+// The suggested Kurdish dengbej and halparke lane collides with the older Kurdish dengbêj and
+// folk song lane (expansion 220, code KDF), so it is swapped for a fresh Kurdish halparke and
+// wedding dance song lane from the same region. The suggested Galician gaita and muneira lane
+// collides with the older Galician folk lane (expansion 217, code GAL), which already covers
+// bagpipes and muiñeiras, so it is swapped for a fresh Asturian gaita and tonada lane from the
+// same Iberian Celtic scene. The oth

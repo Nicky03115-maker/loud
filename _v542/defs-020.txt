@@ -1,0 +1,7 @@
+adio ident.`,
+    [`Kayambé`]: `Group formed in 1989 by singer-guitarist Maximin Boyer; its song Kaskavèl was voted Reunion's favorite song.`,
+    [`Davy Sicard`]: `Maloya, blues and folk songwriter who coined the term Maloya Kabosé; his album Ker Maron brought him international notice.`,
+    [`Maya Kamaty`]: `Daughter of Gilbert Pounia and storyteller Any Grondin, blending maloya with folk, pop and electronic colors.`
+    },
+    acts: [
+    [`Ziskakan`, [[`Bato Fou`, 109, 3, `Em`], [`Romans 

@@ -1,0 +1,34 @@
+x');
+  el.setAttribute('aria-hidden', 'true');
+  el.dataset.printKind = 'chart';
+  el.dataset.printHanded = data.leftHanded ? 'left' : 'right';
+  el.dataset.printChartText = data.chartTextSize;
+  el.innerHTML = `<div class="song-print-paper">${printSongMarkup(song, offset, {
+    ...options,
+    chartMode: true,
+    pageUrl: options.pageUrl || data.pageAddress
+  })}</div>`;
+  chartAfterPrintHandler = () => {
+    chartAfterPrintHandler = null;
+    clearChartPrintSheet();
+  };
+  window.addEventListener('afterprint', chartAfterPrintHandler);
+  window.print();
+  return el;
+}
+
+export function showSongPrint(song, offset = 0) {
+  const data = printDataForSong(song, offset);
+  const existing = document.getElementById('song-print-view');
+  if (!existing || !existing.classList.contains('is-open')) {
+    const active = document.activeElement;
+    printReturnFocus = active && active !== document.body ? active : null;
+  }
+  cancelChartAfterPrint();
+  const el = printRoot();
+  el.className = 'song-print-view is-open';
+  el.removeAttribute('data-print-kind');
+  el.removeAttribute('data-print-handed');
+  el.removeAttribute('data-print-chart-text');
+  el.setAttribute('role', 'dialog');
+  el.setAttri

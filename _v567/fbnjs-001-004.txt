@@ -1,0 +1,18 @@
+  const note = noteAt(number, fret);
+      const lit = selectedPc !== null && note.pc === selectedPc;
+      const picked = Boolean(pickedSpot && pickedSpot.string === number && pickedSpot.fret === fret);
+      const classes = [
+        'fbn-spot',
+        fret === 0 ? 'is-open' : '',
+        lit ? 'is-lit' : '',
+        picked ? 'is-picked' : ''
+      ].filter(Boolean).join(' ');
+      const aria = `${note.name} on string ${number}, ${info.openLabel}, fret ${fret}, ${note.octaveText}`;
+      return `<button type="button" class="${classes}" data-fbn-spot data-string="${number}" data-fret="${fret}" data-note-pc="${note.pc}" data-note-label="${esc(note.name)}" data-octave="${note.octave}" data-pitch="${esc(note.pitch)}" aria-pressed="${picked ? 'true' : 'false'}" aria-label="${esc(aria)}"><span class="fbn-spot-label" aria-hidden="true">${esc(note.name)}</span></button>`;
+    }).join('');
+    return `<div class="fbn-row fbn-string-row" data-fbn-string-row="${number}">
+        <span class="fbn-string-label" aria-hidden="true"><b>${number}</b><small>${esc(info.openLabel)}</small></span>
+        ${cells}
+      </div>`;
+  }).join('');
+  const label = `Fretboard notes, frets 0 to 12. ${left

@@ -1,0 +1,13 @@
+isu mín", 88, 3, "Am"], ["Hver sem að reisir hæga byggð", 93, 2, "G"]]],
+    ["Schola Cantorum Reykjavík", [["Hafís", 95, 2, "G"], ["Vorvísa", 100, 3, "D"]]],
+    ["Hamrahlíð Choir", [["Ísland, farsælda frón", 102, 2, "D"], ["Vísur Vatnsenda-Rósu", 107, 3, "C"]]],
+    ["Kammerkór Norðurlands", [["Heyr þú oss himnum á", 109, 3, "C"], ["Víst ertu Jesú kóngur klár", 71, 2, "Em"]]],
+    ["Kvæðakórinn", [["Láta gjalla létt og hátt", 73, 2, "Em"], ["Morgunstjarna", 78, 3, "Am"]]],
+    ["Kór Hallgrímskirkju", [["Vaktu, minn Jesú, vaktu í mér", 80, 3, "Am"], ["Á Hvítasunnudag", 85, 2, "G"]]],
+    ["Kordía Chamber Choir", [["Nú er á himni og jörð", 87, 3, "G"], ["Heim himnaveginn", 92, 2, "D"]]],
+    ["Söngfjarkinn Vocal Quartet", [["Vorsól", 94, 2, "D"], ["Sumarsöngur", 99, 3, "C"]]]
+    ] },
+  { code: "FIP", name: "Faroese indie and pop song", blurb: "Faroese indie and pop songs, with North Atlantic synth waves, clear island voices, guitar-led ballads and bright Faroese-language hooks.",
+    actNotes: {
+    ["ORKA"]: "Faroese art-pop and experimental project led by composer Jens L. Thomsen.",
+    ["Byrta"]: "Faroese electropop duo known for the 

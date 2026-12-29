@@ -1,0 +1,8 @@
+`Atai Ensemble`, 85, 3, `C`],
+  [`sur-en-ensemble-avatat-avatat-pirn-kokkuk`, `Avatat, Avatat Pirn Kokkuk`, `Sur En Ensemble`, 81, 2, `Em`],
+  [`sur-en-ensemble-atal-shyve-pite-asla`, `Atal Shyve Pite Asla`, `Sur En Ensemble`, 90, 2, `Am`],
+  [`narspi-ensemble-of-verkhneignashkino-village-cemert-cecki-curalsan`, `Cemert Cecki Curalsan`, `Narspi Ensemble of Verkhneignashkino Village`, 86, 2, `G`],
+  [`narspi-ensemble-of-verkhneignashkino-village-cere-yurri`, `Cere Yurri`, `Narspi Ensemble of Verkhneignashkino Village`, 95, 2, `D`],
+  [`merchen-ensemble-of-tolbazy-village-cimek-kase`, `Cimek Kase`, `Merchen Ensemble of Tolbazy Village`, 91, 3, `C`],
+  [`merchen-ensemble-of-tolbazy-village-khana-yurri`, `Khana Yurri`, `Merchen Ensemble of Tolbazy Village`, 100, 3, `Em`],
+  [`zinaida-ignatyeva

@@ -1,0 +1,18 @@
+ the Dandiya King for stadium garba shows and dayro-style singing.`,
+    [`Aditya Gadhvi`]: `Gujarati folk singer known for garba recordings and the song Khalasi.`,
+    [`Geeta Rabari`]: `Gujarati folk and garba singer from Kutch known as the Kutchi Koyal with many nonstop garba sets.`
+    },
+    acts: [
+    [`Atul Purohit`, [[`Tara Vina Shyam`, 123, 2, `Em`], [`Hu Gokul No Govadiyo`, 132, 2, `Am`]]],
+    [`Falguni Pathak`, [[`Maine Payal Hai Chhankai`, 128, 3, `G`], [`Meri Chunar Udd Udd Jaye`, 108, 2, `D`]]],
+    [`Hemant Chauhan`, [[`Maa Taro Garbo Zakam`, 104, 3, `C`], [`Chamunda Che Ranchandi`, 113, 3, `Em`]]],
+    [`Praful Dave`, [[`Maa Taro Garbo Jakam Zol`, 109, 2, `Am`], [`Ho Maa Avi Nortani Raat Ho`, 118, 3, `G`]]],
+    [`Diwaliben Bhil`, [[`Mare Garbe Betho Mor`, 114, 2, `D`], [`Ram Kare So Hoy Re`, 123, 2, `C`]]],
+    [`Karsan Sagathia`, [[`Sona No Garbo Shire`, 119, 3, `Em`], [`Garbo Jamyo Gabbarwadi`, 128, 3, `Am`]]],
+    [`Bhikhudan Gadhvi`, [[`Sonal Garbo Shire Ambema`, 124, 3, `G`], [`Indhana Vinva Gayeti`, 104, 3, `D`]]],
+    [`Kirtidan Gadhvi`, [[`Gori Radha Ne Kalo Kaan`, 129, 2, `C`], [`Jantar Vage`, 109, 2, `Em`]]],
+    [`Aditya Gadhvi`, [[`Rang Bhini Radha`, 105, 3, `Am`], [`Jobaniyu`, 114, 3, `G`]]],
+    [`Geeta Rabari`, [[`Garbe Haal`, 110, 3, `D`], [`Dhol Nagada`, 119, 3, `C`]]]
+    ] }
+];
+const P = (i, v, p, c, b, so, o) => ({ i, v, p, c, b, so, o });

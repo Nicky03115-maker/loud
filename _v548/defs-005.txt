@@ -1,0 +1,10 @@
+Evan`, [[`Sari yazmalim`, 112, 2, `Em`], [`Din u din`, 121, 3, `Am`]]],
+    [`Viyan Dilan`, [[`Ki Zava Grani`, 117, 3, `G`], [`Gırani Her Qımıl`, 85, 2, `D`]]],
+    [`Elif û Remzi`, [[`Meyro`, 122, 2, `C`], [`He Dare`, 90, 3, `Em`]]],
+    [`Lawje`, [[`Memyane`, 86, 3, `Am`], [`Yar Herê Leyle`, 95, 2, `G`]]],
+    [`Koma Dengê Azadî`, [[`Roj Wê Bê`, 91, 2, `D`], [`Lêlê Bejnê`, 100, 3, `C`]]],
+    [`Abdulla Herkî`, [[`Şengê`, 96, 3, `Em`], [`Yar Yêran`, 105, 2, `Am`]]]
+    ] },
+  { code: `ASY`, name: `Assyrian folk song and dabke`, blurb: `Assyrian folk songs and dabke dance tunes, with bright zurna and dawola pulse, wedding circle dances, nimble 6/8 rhythms and proud village melodies.`,
+    actNotes: {
+    [`Janan Sawa`]: `Duhok-born Assyrian singer based in the United States

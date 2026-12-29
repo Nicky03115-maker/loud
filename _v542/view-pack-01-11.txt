@@ -1,0 +1,2 @@
+  if (sectionLoopBtn) sectionLoopBtn.addEventListener('click', onSectionLoopClick);
+  const waitFor = async (test, tries = 40) => {@@V542@@

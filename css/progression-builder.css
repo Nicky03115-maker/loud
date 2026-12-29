@@ -1,0 +1,346 @@
+/* Chord Progression Builder page (#/progressions). Theme-aware: colors come from app vars. */
+
+.pb-head {
+  margin-bottom: 14px;
+}
+
+.pb-picker .section-head,
+.pb-stage-head {
+  align-items: flex-end;
+}
+
+.pb-style-head {
+  margin-top: 18px;
+}
+
+.pb-key-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.pb-key-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.pb-key-btn.is-active {
+  border-color: var(--orange);
+  background: var(--accent-soft);
+  color: var(--orange-hot);
+  box-shadow: inset 0 0 0 1px var(--orange);
+}
+
+.pb-key-btn:active {
+  transform: scale(0.97);
+}
+
+.pb-style-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.pb-style-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.pb-style-btn.is-active {
+  border-color: var(--orange);
+  background: var(--accent-soft);
+  color: var(--orange-hot);
+  box-shadow: inset 0 0 0 1px var(--orange);
+}
+
+.pb-style-btn:active {
+  transform: scale(0.97);
+}
+
+.pb-key-btn:focus-visible,
+.pb-style-btn:focus-visible,
+.pb-hear:focus-visible,
+.pb-shuffle:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.pb-stage {
+  margin-top: 14px;
+}
+
+.pb-stage-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 9vw, 42px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+
+.pb-tip {
+  margin: 10px 0 14px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--orange);
+  border-radius: 0 12px 12px 0;
+  background: var(--accent-soft);
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.pb-chords {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pb-chord-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 12px 10px 10px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+
+.pb-chord-card.is-sounding {
+  border-color: var(--orange);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 2px var(--accent-glow), 0 0 22px var(--accent-glow);
+  transform: translateY(-2px);
+}
+
+.pb-chord-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+}
+
+.pb-roman {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--orange-hot);
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.pb-shape-tag {
+  overflow: hidden;
+  max-width: 100%;
+  padding: 3px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pb-chord-name {
+  margin: 4px 0 2px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(34px, 10vw, 46px);
+  font-weight: 900;
+  line-height: 0.95;
+}
+
+.pb-diagram {
+  width: 100%;
+  max-width: 150px;
+  margin: 4px auto 0;
+}
+
+.pb-diagram .chord-diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.pb-chord-full {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.pb-bars {
+  margin-top: 12px;
+}
+
+.pb-bar-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pb-bar-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+  padding: 6px 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink-soft);
+}
+
+.pb-bar-cell strong {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.pb-bar-cell span {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pb-bar-cell.is-current {
+  border-color: var(--orange);
+  background: var(--accent-soft);
+  color: var(--orange-hot);
+}
+
+.pb-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.pb-controls .btn {
+  min-width: 0;
+  min-height: 48px;
+}
+
+.pb-hear.is-playing {
+  box-shadow: 0 0 0 2px var(--accent-glow);
+}
+
+.pb-status {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.pb-explain {
+  margin-top: 14px;
+}
+
+.pb-explain p {
+  margin: 0 0 8px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.pb-explain p:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 360px) {
+  .pb-key-grid {
+    gap: 6px;
+  }
+
+  .pb-key-btn {
+    min-height: 44px;
+    font-size: 20px;
+  }
+
+  .pb-style-grid {
+    gap: 6px;
+  }
+
+  .pb-style-btn {
+    min-height: 44px;
+    font-size: 14px;
+  }
+
+  .pb-chords {
+    gap: 8px;
+  }
+
+  .pb-chord-card {
+    padding: 10px 7px 8px;
+  }
+
+  .pb-chord-name {
+    font-size: 34px;
+  }
+
+  .pb-shape-tag {
+    padding: 2px 5px;
+    font-size: 9px;
+  }
+
+  .pb-diagram {
+    max-width: 124px;
+  }
+
+  .pb-controls {
+    gap: 8px;
+  }
+}

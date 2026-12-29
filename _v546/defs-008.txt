@@ -1,0 +1,9 @@
+79, 2, `Em`]]],
+    [`Fusa Kanaya`, [[`Too Kito Ranran`, 75, 3, `Am`], [`Tusu Hechiri`, 84, 2, `G`]]]
+    ] },
+  { code: `RYS`, name: `Ryukyu sanshin and island folk song`, blurb: `Ryukyu sanshin and island folk songs, with bright sanshin patterns, slow shimauta lines, festive drum grooves and warm island choruses.`,
+    actNotes: {
+    [`Seijin Noborikawa`]: `Veteran Okinawan utasha (1932-2013) and central figure of postwar Okinawa min'yo.`,
+    [`Shuken Maekawa`]: `Okinawan min'yo singer known for the hit Kanasando, heard here on his 2023 album Chaaganjuu.`,
+    [`Sadao China`]: `Okinawan singer, sanshin player and former leader of Nenezu, a key shimauta recording artist.`,
+    [`Rinsho Kadekaru`]: `Legendary Okinawan min'yo singer (1922-1999) heard on Nippon Columbia's Okinawan island s

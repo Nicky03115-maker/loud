@@ -1,0 +1,8 @@
+d kaban player whose songs helped shape modern Somali music.",
+    ["Xaaji Baalbaal"]: "Traditional dhaanto and dheel singer recorded in Mogadishu by Francesco Giannattasio.",
+    ["Khadijo Qalanjo"]: "Classic singer who brought dhaanto and saylici into the modern band era.",
+    ["Sharero Band"]: "Mogadishu band whose dhaanto-inflected groove backed Faadumo Qaasim on 1970s dance records.",
+    ["Xaliimo Khaliif Magool"]: "Classic heello and qaraami singer with a long catalog of singles and cassettes.",
+    ["Axmed Cali Cigaal"]: "Waaberi composer and singer known for his album Marwo.",
+    ["Aamina Cabdullaahi"]: "Classic female singer known for duets and a long run of greatest-hits cassettes.",
+    ["Sahra Dawo"]: "Mogadishu singer and composer who led Dur-Dur Band and later recorded und

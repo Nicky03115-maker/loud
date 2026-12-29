@@ -1,0 +1,23 @@
+n', 'rest', 'down', 'rest'])
+  }),
+  Object.freeze({
+    id: 'down-down-up',
+    name: 'Down down up',
+    description: 'The basic one: down, down, up, then down, down, up again.',
+    slots: Object.freeze(['down', 'rest', 'down', 'up', 'down', 'rest', 'down', 'up'])
+  }),
+  Object.freeze({
+    id: 'down-down-up-up-down-up',
+    name: 'Down down up up down up',
+    description: 'The classic one. Down, down, up, up, down, up.',
+    slots: Object.freeze(['down', 'rest', 'down', 'up', 'up', 'rest', 'down', 'up'])
+  }),
+  Object.freeze({
+    id: 'folk',
+    name: 'Folk',
+    description: 'Down, down, up, up, down, up. The up strokes land between the beats.',
+    slots: Object.freeze(['down', 'rest', 'down', 'up', 'rest', 'up', 'down', 'up'])
+  }),
+  Object.freeze({
+    id: 'island',
+    name: 

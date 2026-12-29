@@ -1,0 +1,10 @@
+// Catalog definitions for the 100 songs added in song expansion 236 (song batch 234).
+// Five scene lanes, 50 fresh acts, 100 songs. All lane names, aliases, codes, acts, titles,
+// pairs and ids were checked against the 23,586-song v553 catalog: 1 of 5 candidate lanes
+// collides with an older lane under a different code or slightly different name:
+// - Kazakh kui and zhyrau song: collides with KZK "Kazakh dombra küy and Kazakh folk
+//   song" (expansion 222; kui is the same genre as küy), so swapped for a fresh Kyrgyz
+//   komuz and akyn song lane from the same Central Asian scene and pick fresh acts for it.
+// - Uyghur muqam and folk song, Yemeni homayni and bara song, Somali dhaanto and heello
+//   song, and Zambian kalindula and Zamrock are fresh. The Somali lane uses code SDH
+//  

@@ -1,0 +1,37 @@
+ngify(data));
+    return { ok: true, weeklyGoal: value };
+  } catch {
+    return { ok: false, weeklyGoal: getWeeklyGoal() };
+  }
+}
+
+// Beginner Path ticks live inside loud.goals.v1 so no new storage key is added.
+export function getBeginnerPathTicks() {
+  const data = loadGoals();
+  return data.beginnerPath && data.beginnerPath.ticks ? { ...data.beginnerPath.ticks } : {};
+}
+
+export function setBeginnerPathTick(step, on) {
+  const key = BEGINNER_PATH_STEPS.includes(step) ? step : '';
+  if (!key) return { ok: false, reason: 'unknown', ticks: getBeginnerPathTicks() };
+  const data = loadGoals();
+  const ticks = cleanBeginnerPath(data.beginnerPath).ticks;
+  if (on) ticks[key] = true;
+  else delete ticks[key];
+  data.beginnerPath = { ticks };
+  const saved = saveGoals(data);
+  return { ok: saved, reason: saved ? '' : 'save', ticks: getBeginnerPathTicks() };
+}
+
+export function resetBeginnerPath() {
+  const data = loadGoals();
+  data.beginnerPath = { ticks: {} };
+  const saved = saveGoals(data);
+  return { ok: saved, reason: saved ? '' : 'save', ticks: getBeginnerPathTicks() };
+}
+
+export function addGoal(id, now = new Date()) {
+  const preset = goalPreset(id);
+  if (!preset) return { ok: false, reason: 'unknown' };
+  const data = loadGoals();
+  if (data.active.some((item) => item.id ===

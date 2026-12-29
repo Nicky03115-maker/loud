@@ -1,0 +1,73 @@
+/* Riffs on one string: feature 256. In-memory teaching page. */
+
+.osr-page {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.osr-page [hidden] {
+  display: none !important;
+}
+
+.osr-head {
+  margin-bottom: 14px;
+}
+
+.osr-page .osr-head .eyebrow {
+  font-size: 14px;
+}
+
+.osr-title {
+  font-size: clamp(32px, 10.5vw, 50px);
+  line-height: 0.95;
+  overflow-wrap: anywhere;
+}
+
+.osr-grow {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--orange, var(--accent));
+  border-radius: 12px;
+  background: var(--card-2, var(--panel));
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.osr-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  margin-bottom: 16px;
+}
+
+.osr-card {
+  min-width: 0;
+  margin: 0;
+  padding: 14px;
+  overflow-wrap: anywhere;
+}
+
+.osr-card.is-target {
+  border-color: var(--orange, var(--accent));
+  box-shadow: inset 0 0 0 2px var(--orange, var(--accent));
+}
+
+.osr-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  margin-bottom: 8px;
+}
+
+.osr-card-titlewrap {
+  min-width: 0;
+}
+
+.osr-band {
+  margi

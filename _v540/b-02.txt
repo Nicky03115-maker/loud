@@ -1,0 +1,48 @@
+eole song.`,
+    [`Martha Weatherburn`]: `Belizean brukdown singer heard on the Caye Records album Christmas Braam.`,
+    [`Terry "Brukdong Gyal" Ledlan`]: `Belizean brukdong singer known for Oh Lawd Mary and Ready fi Christmas.`,
+    [`Faraoh King`]: `Belizean brukdown singer based in Los Angeles, formerly of Di Plaga.`,
+    [`Bro David`]: `Belizean bandleader known for cungo music and the album Modern Music from Belize.`,
+    [`The Tigers`]: `Belizean brukdown group heard on the 1994 Corason compilation Brukdon: Shine Eye Gal.`
+    },
+    acts: [
+    [`Mini-Musical Female Duet`, [[`Go Mango Walk`, 110, 2, `D`], [`People Who Have Bad Mind`, 90, 2, `C`]]],
+    [`Brad Pattico`, [[`Boil Di Cabbage Don`, 86, 3, `Em`], [`Tata Daniel`, 95, 3, `Am`]]],
+    [`Leela Vernon`, [[`Ah Wah Know Who Seh Creole No Gah No Culture`, 91, 2, `G`], [`Balahu`, 100, 2, `D`]]],
+    [`Cocono Bwai`, [[`Border to Border`, 96, 2, `C`], [`Proud Belizean`, 105, 3, `Em`]]],
+    [`Bella Carib`, [[`Bruck Bram Di Yah`, 101, 3, `Am`], [`Proud A Mi Culture`, 110, 2, `G`]]],
+    [`Martha Weatherburn`, [[`Drink ah Rum on Christmas Maaning`, 106, 2, `D`], [`Good Maaning Ms. Lady`, 86, 2, `C`]]],
+    [`Terry "Brukdong Gyal" Ledlan`, [[`Oh Lawd Mary`, 111, 3, `Em`], [`Ready fi Christmas`, 91, 3, `Am`]]],
+    [`Faraoh King`, [[`Round and Around`, 87, 2, `G`], [`Joe Grine (Mango Seed)`, 96, 2, `D`]]],
+    [`Bro David`, [[`Experience`, 92, 2, `C`], [`Cungo Music`, 101, 3, `Em`]]],
+    [`The Tigers`, [[`Good Morning Miss Hadey`, 97, 3, `Am`], [`Freetown Girl`, 106, 2, `G`]]]
+    ] },
+  { code: `SKK`, name: `Surinamese kaseko`, blurb: `Surinamese kaseko, with big band horns, skratji drum, cowbell, call-and-response singing and Creole dance rhythm.`,
+    actNotes: {
+    [`The Happy Boys`]: `Surinamese kaseko band and Lieve Hugo backing group, known for the 1977 album Akoeba.`,
+    [`The Cosmo Stars`]: `Surinamese kaseko band also called Cosje, known for the single Sexy Meid.`,
+    [`The Exmo Stars`]: `Surinamese-Dutch kaseko band formed from Cosmo Stars members, known for the single Ette Pette.`,
+    [`The Funmasters`]: `Amsterdam kaseko band led by singer Iwan Esseboom, known for the album Tamaling.`,
+    [`La Rouge`]: `Surinamese kaseko and kawina band known for the album Love & Kawina.`,
+    [`Yakki Famirie`]: `Surinamese kaseko band with Caribbean and salsa influences, known for the album Gowtu.`,
+    [`Ghabiang Boys`]: `Surinamese-Dutch kaseko group founded in 1987 with a long run of dance singles.`,
+    [`Master Blaster`]: `Surinamese-Dutch kaseko band led by Ramon Laparra, known for the single Bedi De Seki.`,
+    [`Conjunto Latinos`]: `Surinamese kaseko band led by Randolph Mathurin, heard on the album Kaseeko A Go Go.`,
+    [`The Kaseko Masters`]: `Surinamese kaseko band led by saxophonist Mighty Philips, known for the album Kolebrie.`
+    },
+    acts: [
+    [`The Happy Boys`, [[`Akoeba`, 120, 2, `C`], [`Memoria Foe Iko`, 98, 2, `Em`]]],
+    [`The Cosmo Stars`, [[`Sexy Meid`, 94, 3, `Am`], [`Bala Nolea`, 103, 3, `G`]]],
+    [`The Exmo Stars`, [[`Ette Pette`, 99, 2, `D`], [`Bala 'Njoema`, 108, 2, `C`]]],
+    [`The Funmasters`, [[`Tamaling`, 104, 2, `Em`], [`Koeli Mang Meradja`, 113, 3, `Am`]]],
+    [`La Rouge`, [[`Geen Ander Voor Mij`, 109, 3, `G`], [`Un Sabi Fa We Tikin`, 118, 2, `D`]]],
+    [`Yakki Famirie`, [[`Basi Tongo`, 114, 2, `C`], [`Oye Mi Canto`, 92, 2, `Em`]]],
+    [`Ghabiang Boys`, [[`Fano Lobi Mi`, 119, 3, `Am`], [`Kaashi Abaa`, 97, 3, `G`]]],
+    [`Master Blaster`, [[`Bedi De Seki`, 93, 2, `D`], [`Te Mi Lobi Oema`, 102, 2, `C`]]],
+    [`Conjunto Latinos`, [[`Ma Maisa`, 98, 2, `Em`], [`Redi Borsoe Manja`, 107, 3, `Am`]]],
+    [`The Kaseko Masters`, [[`Boroe`, 103, 3, `G`], [`Fisi Man Boto`, 112, 2, `D`]]]
+    ] },
+  { code: `BTZ`, name: `Bhutanese zhungdra and Bhutanese folk song`, blurb: `Bhutanese zhungdra and Bhutanese folk song, with long ornamental vocal lines, dramnyen lute, chiwang fiddle and yangchen hammered dulcimer.`,
+    actNotes: {
+    [`Kheng Sonam Dorji`]: `Bhutanese singer and founder of the Music of Bhutan research archive, known for Music from the Mountains of Bhutan.`,
+    [`Jigme Drukpa`]: `Bhutanese singer and dramnyen player k

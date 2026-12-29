@@ -1,0 +1,97 @@
+       <span class="switch-title">Click</span>
+            <span class="switch-sub">Metronome click at ${songBpm} BPM.</span>
+          </span>
+          <input id="${esc(clickId)}" type="checkbox" role="switch" data-bar-click aria-label="Click">
+          <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+        </label>
+      </div>
+      <p class="bar-by-bar-audio-status" data-bar-audio-status role="status" aria-live="polite"></p>
+      <p class="bar-by-bar-end" data-bar-end role="status" aria-live="polite" hidden></p>
+      <p class="fineprint bar-by-bar-fineprint">Click uses your saved metronome click. Nothing is saved while you practice.</p>
+    </section>`;
+
+  const stage = container.querySelector('[data-bar-by-bar-stage]');
+  const whereEl = container.querySelector('[data-bar-where]');
+  const nowEl = container.querySelector('[data-bar-now]');
+  const windowEl = container.querySelector('[data-bar-window]');
+  const backBtn = container.querySelector('[data-bar-back]');
+  const nextBtn = container.querySelector('[data-bar-next]');
+  const hearBtn = container.querySelector('[data-bar-hear]');
+  const clickInput = container.querySelector('[data-bar-click]');
+  const closeBtn = container.querySelector('[data-bar-close]');
+  const audioStatusEl = container.querySelector('[data-bar-audio-status]');
+  const endEl = container.querySelector('[data-bar-end]');
+
+  function mappedName(raw) {
+    const mapped = mapChord(raw);
+    return String(mapped || raw || '').trim() || 'C';
+  }
+
+  function shapeFor(name) {
+    if (!shapeCache.has(name)) shapeCache.set(name, chordShapeFor(song, name));
+    return shapeCache.get(name);
+  }
+
+  function setAudioStatus(text) {
+    if (audioStatusEl) audioStatusEl.textContent = text || '';
+  }
+
+  function paintHearButton(playing) {
+    if (!hearBtn) return;
+    hearBtn.classList.toggle('is-playing', playing);
+    hearBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+  }
+
+  function windowFor(bar) {
+    const section = sections[bar.sectionIndex];
+    const total = section.barCount;
+    const local = bar.localIndex;
+    let start = 0;
+    if (total > WINDOW_SIZE) {
+      start = Math.min(Math.floor(local / WINDOW_SIZE) * WINDOW_SIZE, total - WINDOW_SIZE);
+    }
+    return {
+      section,
+      total,
+      local,
+      start,
+      bars: section.bars.slice(start, start + WINDOW_SIZE)
+    };
+  }
+
+  function cellMarkup(bar, current) {
+    const names = bar.chords.map(mappedName);
+    const details = names.map((name) => {
+      const frets = fretTextFor(song, name);
+      return `<span class="bar-by-bar-cell-chord"><strong class="bar-by-bar-cell-name">${esc(name)}</strong><span class="bar-by-bar-cell-frets">${esc(frets)}</span></span>`;
+    }).join('');
+    const spoken = names.map((name) => {
+      const frets = fretTextFor(song, name);
+      return frets ? `${name}, frets ${frets}` : name;
+    }).join('; ');
+    return `
+      <li class="bar-by-bar-cell${current ? ' is-current' : ''}" data-bar-cell="${bar.localIndex}" data-bar-global="${bar.globalIndex}"
+        data-bar-current="${current ? 'true' : 'false'}"${current ? ' aria-current="true"' : ''}
+        aria-label="Bar ${bar.localIndex + 1} of ${bar.sectionBarCount}, ${esc(spoken)}">
+        <span class="bar-by-bar-cell-top">
+          <span class="bar-by-bar-cell-num">Bar ${bar.localIndex + 1}</span>
+          ${current ? '<span class="bar-by-bar-now-tag">Now</span>' : ''}
+        </span>
+        <span class="bar-by-bar-cell-chords">${details}</span>
+      </li>`;
+  }
+
+  function render() {
+    if (disposed) return;
+    const bar = lines[currentIndex];
+    if (!bar) return;
+    const win = windowFor(bar);
+    const names = bar.chords.map(mappedName);
+    bar.sectionBarCount = win.total;
+    if (whereEl) whereEl.textContent = `${bar.sectionName}, bar ${bar.localIndex + 1} of ${win.total}`;
+    if (nowEl) {
+      nowEl.innerHTML = names.map((name) => {
+        const frets = fretTextFor(song, name);
+        return `<span class="bar-by-bar-big-item" data-bar-big-chord="${esc(name)}">
+          <strong class="bar-by-bar-big-chord">${esc(name)}</strong>
+          <span class="bar-by-bar-big-frets">${

@@ -1,0 +1,9 @@
+// Catalog definitions for the 100 songs added in song expansion 242 (song batch 240).
+// Five fresh scene lanes, 50 acts and 100 songs. Swaps and drops are recorded in
+// tmp/v568_build_proof.json: Ainu upopo -> Hokkaido rock (HKR), Okinawan shima-uta ->
+// Sakishima island (SKI), Korean pansori and minyo -> Korean sanjo and sinawi (KSJ),
+// GLAY -> Dohatsuten, Sakanaction -> Maki Ohguro, plus replaced titles for YUKI,
+// Dreams Come True, Kim Nacko and Biung Wang. All final lanes, aliases, codes, acts,
+// titles, pairs and ids had 0 hits in the v567 catalog and every older expansion.
+// Compact data module: lane, description, act notes, titles, BPM, difficulty and key.
+const S = [["HKR","Hokkaido rock song","Hokkaido rock songs, with Sapporo and Hakodate guitar anthems, folk-rock ballads, wintry melodies and big northern choruses.",[["Dohatsuten","Sapporo rock band formed in 1984 and known for the songs Otona no Susume and Guden Guden.",[["Otona no Susume",118,2,"D"],["Guden Guden",123,3,"C"]]],["Maki Ohguro","Sapporo-born singer-songwriter known for the singles Anata dake Mitsumeteru and DA KA RA.",[["Anata dake Mitsumeteru",125,3,"C"],["DA KA RA",73,2,"Em"]]],["Galileo Galilei"

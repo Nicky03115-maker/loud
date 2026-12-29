@@ -1,0 +1,515 @@
+/* Fingerpicking Pattern Trainer (#/learn/fingerpick). Theme-aware: colors come from app vars. */
+
+.fp-page {
+  min-width: 0;
+}
+
+.fp-head {
+  margin-bottom: 12px;
+}
+
+.fp-handed-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--orange);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.fp-handed-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  color: var(--orange);
+}
+
+.fp-pattern-card,
+.fp-stage,
+.fp-tips-card,
+.fp-songs-card {
+  min-width: 0;
+  margin-bottom: 14px;
+  padding: 14px;
+  overflow-wrap: anywhere;
+}
+
+.fp-section-head {
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.fp-section-head > div:first-child {
+  min-width: 0;
+}
+
+.fp-section-head h2 {
+  overflow-wrap: anywhere;
+}
+
+.fp-pattern-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.fp-pattern-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  padding: 10px 12px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--card-2);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fp-pattern-btn:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.fp-pattern-btn.is-active {
+  border-color: var(--orange);
+  background: var(--accent-soft);
+}
+
+.fp-pick-num {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.fp-pattern-btn.is-active .fp-pick-num {
+  border-color: var(--orange);
+}
+
+.fp-pick-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fp-pick-name {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.fp-pick-meta {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.fp-pattern-line {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.fp-board {
+  min-width: 0;
+  margin: 0 0 12px;
+  padding: 10px 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.fp-countin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+
+.fp-countin.is-off {
+  display: none;
+}
+
+.fp-countin-label {
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.fp-countin-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fp-countin-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  background: var(--card-2);
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.fp-countin-dot.is-active {
+  border-color: var(--orange);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.fp-steps {
+  --fp-cols: 4;
+  display: grid;
+  grid-template-columns: repeat(var(--fp-cols), minmax(0, 1fr));
+  gap: 4px;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+}
+
+.fp-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 72px;
+  padding: 6px 2px;
+  border: 2px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card-2);
+  color: var(--ink);
+  transition: opacity 120ms ease, border-color 120ms ease, background-color 120ms ease;
+}
+
+.fp-step.is-done {
+  opacity: 0.35;
+  border-color: var(--line);
+}
+
+.fp-step.is-active {
+  border-color: var(--orange);
+  background: var(--accent-soft);
+  color: var(--ink);
+  opacity: 1;
+  box-shadow: 0 0 0 2px var(--orange);
+}
+
+.fp-step-beat {
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.fp-step-finger {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.fp-step-string {
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.fp-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 10px;
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.fp-legend strong {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.fp-status {
+  min-height: 44px;
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--orange);
+  border-radius: 12px;
+  background: var(--card-2);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.fp-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.fp-actions .btn {
+  min-width: 0;
+  min-height: 48px;
+  touch-action: manipulation;
+}
+
+.fp-controls {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.fp-tempo {
+  min-width: 0;
+}
+
+.fp-tempo-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 6px;
+  min-width: 0;
+}
+
+.fp-step-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  border: 2px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card-2);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fp-step-btn:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.fp-bpm-readout {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.fp-bpm-readout strong {
+  font-size: 20px;
+}
+
+.fp-speed {
+  display: block;
+  min-width: 0;
+}
+
+.fp-speed .range {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  accent-color: var(--orange);
+  touch-action: manipulation;
+}
+
+.fp-countin-switch {
+  min-height: 48px;
+  align-items: center;
+  touch-action: manipulation;
+}
+
+.fp-hint {
+  margin: 10px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.fp-tips {
+  margin: 10px 0 0;
+  padding-left: 20px;
+  color: var(--ink);
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+
+.fp-tips li {
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+
+.fp-tips li:last-child {
+  margin-bottom: 0;
+}
+
+.fp-songs {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  min-width: 0;
+}
+
+.fp-song-link {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card-2);
+  color: var(--ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fp-song-link:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.fp-song-title {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.fp-song-meta {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.fp-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+@media (hover: hover) {
+  .fp-pattern-btn:hover,
+  .fp-step-btn:hover,
+  .fp-song-link:hover {
+    border-color: var(--orange);
+  }
+}
+
+@media (max-width: 340px) {
+  .fp-pattern-card,
+  .fp-stage,
+  .fp-tips-card,
+  .fp-songs-card {
+    padding: 12px;
+  }
+
+  .fp-board {
+    padding: 10px 4px;
+  }
+
+  .fp-steps {
+    gap: 2px;
+  }
+
+  .fp-step {
+    min-height: 64px;
+    padding: 5px 1px;
+    border-radius: 10px;
+  }
+
+  .fp-step-beat {
+    font-size: 10px;
+  }
+
+  .fp-step-finger {
+    font-size: 20px;
+  }
+
+  .fp-step-string {
+    font-size: 9.5px;
+  }
+
+  .fp-legend {
+    gap: 4px 8px;
+    font-size: 10.5px;
+  }
+}

@@ -1,0 +1,12 @@
+,
+  [`evin-agassi-libba-shidana`, `Libba Shidana`, `Evin Agassi`, 89, 3, `Em`],
+  [`sargon-gabriel-parzona`, `Parzona`, `Sargon Gabriel`, 85, 3, `Am`],
+  [`sargon-gabriel-bassy-bassy`, `Bassy Bassy`, `Sargon Gabriel`, 94, 2, `G`],
+  [`juliana-jendo-mardita`, `Mardita`, `Juliana Jendo`, 90, 2, `D`],
+  [`juliana-jendo-bereethah-dabke-dance`, `Bereethah (Dabke Dance)`, `Juliana Jendo`, 99, 3, `C`],
+  [`ninos-david-min-shareta`, `Min Shareta`, `Ninos David`, 95, 3, `Em`],
+  [`ninos-david-khayla-d-khobbi`, `Khayla D'khobbi`, `Ninos David`, 104, 2, `Am`],
+  [`ramsen-sheeno-sahda`, `Sahda`, `Ramsen Sheeno`, 100, 2, `G`],
+  [`ramsen-sheeno-dushela`, `Dushela`, `Ramsen Sheeno`, 109, 3, `D`],
+  [`talal-graish-goreh-d-tyareh`, `Goreh D'Tyareh`, `Talal Graish`, 105, 3, `C`],
+  [`talal-graish-goza`, `G

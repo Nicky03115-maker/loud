@@ -1,0 +1,14 @@
+, ["Msawa Nurkum", 108, 3, "C"]]],
+    ["Ibrahim Al-Kashif", [["Elhabeeb Wain", 69, 3, "C"], ["Falaq Al-Sabah", 74, 2, "Em"]]],
+    ["Badi Mohamed Eltayeb", [["Lahzak Al-Jarrah", 76, 3, "Em"], ["Laila Brouqaha Talouh Fi Ghamamaha", 81, 2, "Am"]]],
+    ["Awlad Al Mourada", [["Ajsamna Leh Jismain", 83, 2, "Am"], ["Hawak Wa Hawai Be Jaroo", 88, 3, "G"]]],
+    ["Awlad Shambat", [["Naeem Al-Dunya", 90, 2, "G"], ["Wajh Elqamar Safar", 95, 3, "D"]]],
+    ["Gisma", [["Al Adeel wal Zein", 97, 3, "D"], ["Min Fire3 Al Ban", 102, 2, "C"]]],
+    ["Setona", [["Komssou", 104, 2, "C"], ["Koli Koli", 68, 3, "Em"]]],
+    ["Hanan Bulu Bulu", [["Alamy Wa Shagiya", 70, 3, "Em"], ["Banat Sudan", 75, 2, "Am"]]],
+    ["Omdurman Women's Ensemble", [["Daloka Bet El Mal", 77, 3, "Am"], ["Chant One", 82, 2, "G"]]],
+    ["Asha Al Falateya", [["Ani Malom", 84, 2, "G"], ["Simsim el Gedarif", 89, 3, "D"]]]
+    ] },
+  { code: "TDB", name: "Turkmen dutar and bagshy song", blurb: "Turkmen dutar and bagshy songs, with two-string lute patterns, long epic poems, warm singing, wedding dances and the measured damana style of the Balkan region.",
+    actNotes: {
+    ["Oghlan Bakhshi"]: "Turkmen bagshy and dutar player Moh

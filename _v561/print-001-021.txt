@@ -1,0 +1,35 @@
+bute('aria-modal', 'true');
+  el.setAttribute('aria-label', `Print sheet for ${data.title}`);
+  el.setAttribute('aria-hidden', 'false');
+  el.setAttribute('tabindex', '-1');
+  el.innerHTML = `${songPrintToolbarMarkup()}
+    <div class="song-print-scroll">
+      <div class="song-print-paper">${printSongMarkup(song, offset)}</div>
+    </div>`;
+  document.body.classList.add('song-print-open');
+  const app = document.querySelector('.app');
+  if (app && 'inert' in app) app.inert = true;
+  if (printKeyHandler) document.removeEventListener('keydown', printKeyHandler);
+  printKeyHandler = (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      hideSongPrint();
+    }
+  };
+  document.addEventListener('keydown', printKeyHandler);
+  const closeBtn = el.querySelector('[data-song-print-close]');
+  const runBtn = el.querySelector('[data-song-print-run]');
+  if (closeBtn) {
+    closeBtn.onclick = (event) => {
+      event.preventDefault();
+      hideSongPrint();
+    };
+  }
+  if (runBtn) {
+    runBtn.onclick = (event) => {
+      event.preventDefault();
+      window.print();
+    };
+  }
+  if (closeBtn) {
+    try { closeBtn.focus({ preventScroll: true }); } catch { closeBtn.f

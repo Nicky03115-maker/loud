@@ -1,0 +1,13 @@
+nfo = { key: KEY_BY_KIND[kind], easy: KEY_INFO[kind] };
+  if (!info.key || !info.easy) throw new Error('Unknown key info in ' + id + ': ' + kind);
+  const repeat = bpm <= 100 ? 'REP80' : 'REP88';
+  const code = pattern.split('_')[0];
+  return [
+    id, title, artist, 'standard', level, p.v + ' | ' + p.p + ' | ' + p.c + ' | ' + p.v, info.easy, bpm,
+    HARD_OPEN[level], LEARN_OPEN[level],
+    { key: info.key, pattern, repeat, note: code + '_OPEN' }
+  ];
+});
+export const EXPANSION234_KEYS = Object.fromEntries(
+  ROWS.map((row, index) => [row[0], EXPANSION234_DEFS[index][10].key])
+);

@@ -1,0 +1,14 @@
+Atauttikkut", 75, 3, "Am"]]],
+    ["Riit", [["Imiqtaq", 77, 3, "Am"], ["Tavva", 82, 2, "G"]]],
+    ["Aasiva", [["Anaanaquluqa", 84, 2, "G"], ["Piqatiikka", 89, 3, "D"]]],
+    ["Quantum Tangle", [["Tiny Hands", 91, 3, "D"], ["Freeze, Melt, Boil", 96, 2, "C"]]],
+    ["Ivaluarjuk", [["Qimmiruluapik 3-Way", 98, 3, "C"], ["Kuurvaluk", 103, 2, "Em"]]],
+    ["Susan Aglukark", [["O Siem", 105, 2, "Em"], ["Hina Na Ho (Celebration)", 110, 3, "Am"]]]
+    ] },
+  { code: "EOS", name: "Evenki and Oroqen song", blurb: "Evenki and Oroqen songs, with taiga melodies, hunting calls, shaman-song pulse, deer-herder rhythms and Tungusic vocal lines from Inner Mongolia, Heilongjiang and Siberia.",
+    actNotes: {
+    ["Nei Shumei"]: "Oroqen folk singer from the Greater Khingan region heard on the Naxos anthology Folk Music of China Vol. 2.",
+    ["Man Zhujin"]: "Oroqen folk singer from Gankui heard on the Naxos anthology Folk Music of China Vol. 2.",
+    ["Meng Jinhong"]: "Oroqen folk singer heard on the Naxos anthology Folk Music of China Vol. 2.",
+    ["Bao Yin"]: "Evenki folk singer heard on the Naxos anthology Folk Music of China Vol. 2.",
+    ["Te Mu Er Meng He"]: "Evenki folk singer heard on the Na

@@ -1,0 +1,9 @@
+  [`Elena Charpykova`, [[`Urui Buollun`, 90, 2, `C`], [`Uigu-Byyang Olokh`, 68, 2, `Em`]]],
+    [`Matvey Lobanov`, [[`Bilchut Yryata`, 95, 2, `Am`], [`Sakham Sire Barakhsan`, 73, 2, `G`]]],
+    [`Khatylaev Duet`, [[`Bastaky Taptalym`, 69, 3, `D`], [`Sakha Kharagha`, 78, 2, `C`]]]
+    ] },
+  { code: `CMF`, name: `Chuvash and Mari folk song`, blurb: `Chuvash and Mari folk songs, with close village harmonies, bright accordion lines, shapar bagpipe drones and steady dance rhythms.`,
+    actNotes: {
+    [`Shordan Ensemble`]: `Village women's and folk ensemble from Koderkasy in Cheboksary District, led around accordionist Gennady Yakimov.`,
+    [`Atai Ensemble`]: `Upper Chuvash ensemble from Bolshie Katrasi, also managed by accordionist Gennady Yakimov.`,
+    [`Sur En Ensemble`]: `Traditional en

@@ -1,0 +1,18 @@
+n class="wc-chord"><span class="wc-chord-name">C</span></span></span>
+              </div>
+              <div class="rtt-beat-row" role="img" aria-label="One bar with beats 1, 2, 3 and 4 under chord C">
+                <span class="rtt-beat" data-rtt-beat="1">1</span>
+                <span class="rtt-beat" data-rtt-beat="2">2</span>
+                <span class="rtt-beat" data-rtt-beat="3">3</span>
+                <span class="rtt-beat" data-rtt-beat="4">4</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="sheet rtt-step" data-rtt-step="5">
+          <div class="rtt-step-head">
+            <span class="rtt-step-n" aria-hidden="true">5</span>
+            <h2>The section names tell you where you are.</h2>
+          </div>
+          <p c

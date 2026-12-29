@@ -1,0 +1,2 @@
+const CACHE_VERSION = 'loud-shell-v572@@V573@@// v573 adds feature 270: Tap tempo on the metronome page. Tap in time and the metronome sets itself to the speed from the last 4 to 8 taps. Shows the found BPM and the tap count, clamps to 40 to 220 BPM, stops counting after 3 seconds and keeps the BPM, ignores an old first tap, keeps the last steady BPM when taps are uneven, works while running or stopped, and saves only in loud.metronome.v1. No new storage key.
+const CACHE_VERSION = 'loud-shell-v573

@@ -1,0 +1,8 @@
+---
+permalink: /js/views/songs.js
+---
+import { EXPANSION229_DEFS } from '../song-expansion229-defs.js';
+import { EXPANSION228_DEFS } from '../song-expansion228-defs.js';
+import { EXPANSION227_DEFS } from '../song-expansion227-defs.js';
+import { EXPANSION226_DEFS } from '../song-expansion226-defs.js';
+{% capture old %}{% include_relative js/views/songs.js %}{% endcapture %}{% capture packed %}{% include_relative _v541/view-pack-01-01.txt %}{% include_relative _v541/view-pack-01-02.txt %}{% include_relative _v541/view-pack-01-03.txt %}{% include_relative _v541/view-pack-01-04.txt %}{% include_relative _v541/view-pack-01-05.txt %}{% include_relative _v541/view-pack-01-06.txt %}{% include_relative _v541/view-pack-01-07.txt %}{% include_relative _v541/view-pack-01-08.txt %}{% include_relative _v541/view-pack-01-09.txt %}{% include_relative _v541/view-pack-01-10.txt %}{% include_relative _v541/view-pack-01-11.txt %}{% include_relative _v541/view-pack-02.txt %}{% endcapture %}{% assign parts = packed | split: '@@V541@@' %}{% assign v0o = parts[0] %}{% assign v0n = parts[1] %}{% assign v1o = parts[2] %}{% assign v1n = parts[3] %}{% assign v2o = parts[4] %}{% assign v2n = parts[5] %}{% assign v3o = parts[6] %}{% assign v3n = parts[7] %}{% assign v4o = parts[8] %}{% assign v4n = parts[9] %}{% assign v5o = parts[10] %}{% assign v5n = parts[11] %}{% assign v6o = parts[12] %}{% assign v6n = parts[13] %}{% assign v7o = parts[14] %}{% assign v7n = parts[15] %}{{ old | replace: v0o, v0n | replace: v1o, v1n | replace: v2o, v2n | replace: v3o, v3n | replace: v4o, v4n | replace: v5o, v5n | replace: v6o, v6n | replace: v7o, v7n }}

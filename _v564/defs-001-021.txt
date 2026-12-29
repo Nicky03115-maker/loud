@@ -1,0 +1,17 @@
+e-alofa", "Se A Te Uiga O Te Alofa", "The Niutao Community on Funafuti", 117, 3, "C"],
+  ["the-niutao-community-on-funafuti-tu-mo-amioga", "Tu Mo Amioga", "The Niutao Community on Funafuti", 122, 2, "Em"],
+  ["the-manu-tagi-malie-group-selamete-e-fakamataku", "Selamete E Fakamataku", "The Manu Tagi Malie Group", 124, 3, "Em"],
+  ["the-manu-tagi-malie-group-days-in-hospital", "Days in Hospital", "The Manu Tagi Malie Group", 129, 2, "Am"],
+  ["te-vaka-pate-pate", "Pate Pate", "Te Vaka", 131, 2, "Am"],
+  ["te-vaka-tutuki", "Tutuki", "Te Vaka", 83, 3, "G"]
+];
+export const EXPANSION240_DEFS = ROWS.map(([id, title, artist, bpm, level, kind]) => {
+  const pattern = SCENE_SONGS.find((scene) => scene.acts.some(([a]) => a === artist)).code + '_' + kind;
+  const p = EXPANSION240_PATTERNS[pattern];
+  if (!p) throw new Error('Unknown pattern in ' + id + ': ' + pattern);
+  const info = { key: KEY_BY_KIND[kind].replace(' major', '').replace(' minor', 'm'), easy: KEY_INFO[kind] };
+  if (!info.key || !info.easy) throw new Error('Unknown key info in ' + id + ': ' + kind);
+  const code = pattern.split('_')[0];
+  return [
+    id, title, artist, 'standard', level,
+    p.v.split(' ').slice(0, 4).join(' 

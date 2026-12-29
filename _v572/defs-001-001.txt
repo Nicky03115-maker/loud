@@ -1,0 +1,13 @@
+// Catalog definitions for the 100 songs added in song expansion 244 (song batch 242).
+// Five fresh scene lanes, 50 acts and 100 songs. Swaps and drops are recorded in
+// tmp/v572_build_proof.json: Greenlandic polka and kalattuut -> Davis Strait polka
+// and two-row (DSP), Bhutanese zhungdra and boedra -> Druk boedra and rigsar (DBR),
+// Vietnamese ca trù and hát văn -> Red River ca trù and hát văn (CTV), Georgian
+// mravalzhamieri and supra -> Alazani mravalzhamieri and supra (AMS), and Rwandan
+// inanga and ikinimba -> Kigali pop and R&B (KPR). Eigil Petersen was dropped for
+// the existing title Arnannguaq Kavaajalik and replaced by Ole Løvstrøm; Aup Tsheten
+// Dorji was dropped for the existing title Changla Chichang Nichang and replaced by
+// Choney Zangmo. All final lanes, aliases, codes, acts, titles, pairs and ids had
+// 0 hits in the v571 catalog and every older expansion.
+// Compact data module: lane, description, act notes, titles, BPM, difficulty and key.
+const S = [["DSP","Davis Strait polka and two-row song","Davis Strait polka and two-row songs, with bright two-row accordion polkas, fiddle dance tunes and steady communal kalattuut rhythms.",[["Anders Jerimia

@@ -1,0 +1,14 @@
+ets song and dance ensemble founded in Naryan-Mar in 1962, with archival Melodiya recordings.",
+    ["Semyon Nyaruy"]: "First professional Nenets composer and co-founder of the Syoyotey Yamal ensemble.",
+    ["Valentina Shvetsova"]: "Khanty singer from Amnya whose songs are archived in the Ob-Ugrian folklore depository.",
+    ["Yomvosh Yokh"]: "Khanty folklore studio from Khanty-Mansiysk led by Faina Ishtimirova.",
+    ["Pinely-Pimochka"]: "Khanty family ensemble from Lyantor led by Svetlana Shengepova and founded in 2004.",
+    ["Trom Yovan Mokut"]: "Khanty ensemble from Trom-Agan with a published repertoire of traditional songs and tunes.",
+    ["Khaytnut Eryg"]: "Khanty ethno group from Khanty-Mansiysk led by Igor Sirenko, reworking old songs with modern sounds."
+    },
+    acts: [
+    ["Nyadma Nyaruy", [["Sengakotsya", 107, 2, "C"], ["Il Sekhery", 112, 3, "Em"]]],
+    ["Vy'sey", [["Yamal Syadota", 65, 3, "Em"], ["Iry Yalya Khana", 70, 2, "Am"]]],
+    ["Khaerako Sey", [["Nenets Pienzer", 72, 3, "Am"], ["Nareyma", 77, 2, "G"]]],
+    ["Khayar", [["Syra Sev", 79, 2, "G"], ["Kharta Ne Teta Ne", 84, 3, "D"]]],
+    ["Semyon Nyaruy", [["Sulyako", 86, 2, "D"], ["Ekhal Nenets Na Olenyakh

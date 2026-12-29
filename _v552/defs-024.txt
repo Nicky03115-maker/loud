@@ -1,0 +1,8 @@
+-the-combined-villages-of-lifuka-lofia-koe-kumi-tu-i", "Lofia, Koe Kumi Tu'i", "Kaliopasi Fe'iloakitau Kaho and the Combined Villages of Lifuka", 94, 2, "D"],
+  ["takuilau-catholic-school-takafalu", "Takafalu", "Takuilau Catholic School", 96, 2, "D"],
+  ["takuilau-catholic-school-sangone", "Sangone", "Takuilau Catholic School", 101, 3, "C"],
+  ["tonga-high-school-ofa-he-siale", "'Ofa He Siale", "Tonga High School", 103, 3, "C"],
+  ["tonga-high-school-nailasikau", "Nailasikau", "Tonga High School", 69, 2, "Em"],
+  ["queen-salote-college-choir-lotu-ae-iki", "Lotu Ae'iki", "Queen Salote College Choir", 71, 3, "Em"],
+  ["queen-salote-college-choir-tuaikaepau", "Tuaikaepau", "Queen Salote College Choir", 76, 2, "Am"],
+  ["villagers-of-lapaha-me-etu-upaki", "Me'etu'upaki", "Villagers of Lapaha",

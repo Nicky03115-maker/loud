@@ -1,0 +1,12 @@
+ Object.freeze({
+    statement: 'Use the tips of your fingers, keep them curled, and keep your palm away from the neck.',
+    options: Object.freeze([
+      Object.freeze({ id: 'right', label: 'Right', correct: true, reason: 'Curled fingertips and a palm clear of the neck let the strings ring.' }),
+      Object.freeze({ id: 'wrong', label: 'Wrong', correct: false, reason: 'The tips of the fingers and a palm clear of the neck let the strings ring.' })
+    ])
+  }),
+  Object.freeze({
+    statement: 'Sharp pain in your wrist or hand is normal. Push through it.',
+    options: Object.freeze([
+      Object.freeze({ id: 'right', label: 'Right', correct: false, reason: 'Sharp pain is not normal. Stop, shake the hand out, and try again later.' }),
+      Object.freeze({ id: 'wrong', label: 'Wrong', c

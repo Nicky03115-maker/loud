@@ -1,0 +1,7 @@
+const CACHE_VERSION = 'loud-shell-v543';
+@@V544@@// v544 adds 100 new songs in song batch 229 (song expansion 231): Malagasy hira gasy and valiha song, Palestinian mawwal and dabke song, Tatar and Bashkir folk song, Papuan string band and singsing, and Solomon Islands panpipe and string band.
+const CACHE_VERSION = 'loud-shell-v544';
+@@V544@@  './js/song-expansion202-charts.js',
+@@V544@@  './js/song-expansion202-charts.js',
+  './js/song-expansion231-defs.js',
+  './js/song-expansion231-charts.js',

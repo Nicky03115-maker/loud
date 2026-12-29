@@ -1,0 +1,5 @@
+ljak`, `Tallinna Kammerkoor`, 91, 2, `D`],
+  [`tallinna-kammerkoor-kover-kuuseke`, `Kõver kuuseke`, `Tallinna Kammerkoor`, 100, 2, `C`],
+  [`tartu-ulikooli-akadeemiline-naiskoor-vahtral-valgo-pilve-paale`, `Vahtral valgõ pilve pääle`, `Tartu Ülikooli Akadeemiline Naiskoor`, 96, 2, `Em`],
+  [`tartu-ulikooli-akadeemiline-naiskoor-kevade-kullendav-taevas`, `Kevade kullendav taevas`, `Tartu Ülikooli Akadeemiline Naiskoor`, 78, 2, `Am`],
+  [`tartu-ulikooli-kammerkoor-ma-laulan-suust-ja-sudamest

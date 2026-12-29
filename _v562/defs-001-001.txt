@@ -1,0 +1,15 @@
+// Catalog definitions for the 100 songs added in song expansion 239 (song batch 237).
+// Five scene lanes, 50 fresh acts, 100 songs. All lane names, aliases, codes, acts, titles,
+// pairs and ids were checked against the 23,886-song v561 catalog and every older expansion:
+// 3 of 5 requested lanes collide with existing lanes:
+// - Tibetan nangma and toshe song: "nangma and toshe" is already in TIB "Tibetan folk song
+//   and dranyi" (expansion 222), so swapped for the fresh same-region Tibetan Ache Lhamo
+//   and glu song lane. A tentative Tibetan Ache Lhamo and Bhutanese zhungdra song lane also
+//   collided with BTZ "Bhutanese zhungdra and Bhutanese folk song" (expansion 229), and
+//   5 of its Bhutanese acts plus 6 titles were already in the catalog, so it was dropped too.
+// - Nepali lok dohori and madal song: "dohori" is already the NPL "Nepali lok geet and
+//   dohori" lane (expansion 221), which also names madal, so swapped for the fresh same-
+//   region Nepali adhunik and ghazal song lane.
+// - Malagasy salegy and tsapiky song: code MST belongs to "Mauritian sega and sega tambour"
+//   (expansion 227), and salegy is already named in the older Malagasy scene (expansion
+// 

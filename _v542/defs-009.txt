@@ -1,0 +1,4 @@
+  [`Eesti Raadio Segakoor`]: `Estonian Radio mixed choir, heard on the 2011 Eesti Kooriühing retrospective.`,
+    [`EKE Inseneride Meeskoor`]: `Engineering male choir conducted by Ants Üleoja on the 1990 album Eesti meeskoorilaule.`,
+    [`TTÜ Akadeemiline Meeskoor`]: `Tallinn University of Technology academic male choir, heard on the 1990 album Eesti meeskoorilaule.`,
+    [`Tallinna Kammerkoor`]: `Tallinn Chamber Choir, heard under Ants Üleoja and Kuno Areng on the 2011 Eesti Kooriühing re

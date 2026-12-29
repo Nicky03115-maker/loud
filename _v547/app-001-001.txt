@@ -1,0 +1,19 @@
+e: 'chordQuiz', tab: 'learn' };
+@@V547@@e: 'chordQuiz', tab: 'learn' };
+  }
+  if (section === 'strumming-patterns' || (section === 'tools' && parts[1] === 'strumming-patterns')) {
+    return { name: 'strummingPatterns', tab: 'learn' };
+@@V547@@)));
+}
+
+@@V547@@)));
+}
+
+function addLearnStrummingPatternsLink(root) {
+  if (root.querySelector('[data-learn-strumming-patterns-link]')) return;
+  const anchor = root.querySelector('[data-learn-strum-trainer-link]');
+  if (!anchor || !anchor.parentNode) return;
+  anchor.insertAdjacentHTML('afterend', `<a class="trainer-tools-link sp-learn-link" href="#/tools/strumming-patterns" data-learn-strumming-patterns-link>
+      <span class="trainer-tools-icon" aria-hidden="true">${icon('pick')}</span>
+      <span class="trainer-tools-copy">
+        <strong>St

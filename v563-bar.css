@@ -1,0 +1,7 @@
+---
+permalink: /css/bar-by-bar.css
+---
+{% capture base %}{% include_relative v541-bar-css.css %}{% endcapture %}{% assign strip = '---
+permalink: /css/bar-by-bar.css
+---
+' %}{% assign old = base | remove_first: strip %}{% capture p563 %}{% include_relative _v563/barcss-001-001.txt %}{% include_relative _v563/barcss-001-002.txt %}{% include_relative _v563/barcss-001-003.txt %}{% endcapture %}{% assign q563 = p563 | split: '@@V563@@' %}{% assign barcss0o = q563[0] %}{% assign barcss0n = q563[1] %}{{ old | replace: barcss0o, barcss0n }}

@@ -1,0 +1,11 @@
+engren`]: `Shanghai Kunqu xiaosheng known as a living Emperor Minghuang and former troupe director.`,
+    [`Yue Meiti`]: `Shanghai Kunqu female xiaosheng and protégée of Yu Zhenfei, celebrated as Liu Mengmei.`,
+    [`Liang Guyin`]: `Shanghai Kunqu all-round actress known for her solo Si Fan and vivid stage characters.`
+    },
+    acts: [
+    [`Mei Lanfang`, [[`Guifei Zuijiu`, 63, 2, `Am`], [`Ba Wang Bie Ji`, 72, 3, `G`]]],
+    [`Zhang Huoding`, [[`Suolin Nang`, 68, 3, `D`], [`Chun Gui Meng`, 77, 2, `C`]]],
+    [`Yu Kuizhi`, [[`Da Jin Zhuan`, 73, 2, `Em`], [`Chi Bi`, 82, 2, `Am`]]],
+    [`Li Shengsu`, [[`Mu Guiying Gua Shuai`, 78, 3, `G`], [`Jin De Yu Xia`, 87, 3, `D`]]],
+    [`Wang Peiyu`, [[`Er Jin Gong`, 83, 2, `C`], [`Zhuo Fang Cao`, 92, 2, `Em`]]],
+    [`Meng Guanglu`, [[`Lian Huan T

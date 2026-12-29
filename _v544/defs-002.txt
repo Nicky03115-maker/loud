@@ -1,0 +1,38 @@
+r Dance Troupe`]: `Founded in 1979 and based in Ramallah, El-Funoun is a leading Palestinian dabke and folk dance troupe.`,
+    [`Rim Banna`]: `Nazareth-born singer and composer (1966-2018) known for reviving Palestinian lullabies and children's songs.`,
+    [`Abu Arab`]: `Born Ibrahim Muhammad Salih near Tiberias in 1931, the poet of the camps sang in a rural Palestinian accent.`,
+    [`Dalal Abu Amneh`]: `Nazareth singer whose Ya Sitti project reworks Palestinian women's folk songs with elder singers.`,
+    [`Ahmad Kaabour`]: `Nazareth singer and composer who set Tawfiq Zayyad's poem Ounadikom to music in 1975.`,
+    [`Le Trio Joubran`]: `Three Joubran brothers from Nazareth who perform as an oud trio.`,
+    [`47SOUL`]: `Palestinian and Jordanian collective that mixes dabke rhythms with electronic beats in its Shamstep sound.`,
+    [`Amal Murkus`]: `Galilee-born singer and leading voice in Palestinian art music since her 2000 debut Amal.`,
+    [`Nai Barghouti`]: `Ramallah singer and flautist who performs Palestinian folk songs alongside her own compositions.`,
+    [`Reem Kelani`]: `Britain-raised singer who arranged pre-1946 Palestinian songs for her 2006 debut Sprinting Gazelle.`
+    },
+    acts: [
+    [`El-Funoun Palestinian Popular Dance Troupe`, [[`Ya Zar'een al-Simsim`, 91, 2, `D`], [`Ya Zareef Al-Tool`, 100, 2, `C`]]],
+    [`Rim Banna`, [[`Ya Tala'een`, 96, 3, `Em`], [`Ya Lel Ma Atwalak`, 105, 3, `Am`]]],
+    [`Abu Arab`, [[`Min Sijn Akka`, 101, 2, `G`], [`Haddi ya Bahr`, 110, 2, `D`]]],
+    [`Dalal Abu Amneh`, [[`Ya Sitti Ya Sitti`, 106, 2, `C`], [`Baiae El Toufah`, 80, 2, `Em`]]],
+    [`Ahmad Kaabour`, [[`Ounadikom`, 111, 3, `Am`], [`Sob Bladi`, 85, 2, `G`]]],
+    [`Le Trio Joubran`, [[`Masar`, 81, 2, `D`], [`Hawas`, 90, 3, `C`]]],
+    [`47SOUL`, [[`Dabeekeh`, 86, 2, `Em`], [`Dabke System`, 95, 2, `Am`]]],
+    [`Amal Murkus`, [[`Hulum`, 91, 2, `G`], [`Al Rozana`, 100, 2, `D`]]],
+    [`Nai Barghouti`, [[`Yumma Mwel Al Hawa`, 96, 3, `C`], [`Lazim Ahkeelak`, 105, 3, `Em`]]],
+    [`Reem Kelani`, [[`Qata'en an-Nasraawiyyaat (As Nazarene Women Crossed the Meadow)`, 101, 2, `Am`], [`'Adthab el-Jammaal Qalbi (The Cameleer Tormented My Heart)`, 110, 2, `G`]]]
+    ] },
+  { code: `TBF`, name: `Tatar and Bashkir folk song`, blurb: `Tatar and Bashkir folk songs, with kurai flute lines, dombra and dumbyra pulses, throat singing and sturdy folk-rock drive.`,
+    actNotes: {
+    [`Ilham Shakirov`]: `Classic Tatar singer famed for reviving old Tatar long-drawn songs.`,
+    [`Rashid Vagapov`]: `One of the founders of Tatar concert vocal art, known for folk songs such as Galiyabanu.`,
+    [`Kadim Almet`]: `Almetyevsk ensemble founded in 2021 to revive regional Tatar musical traditions.`,
+    [`ZAKARIA`]: `Kazan vocal quartet of conservatory graduates named after the children's song Kariya-Zakariya.`,
+    [`Aq Bure`]: `Naberezhnye Chelny folk-metal band founded in 2013 that reworks Tatar and Kryashen folk songs.`,
+    [`Argymak`]: `Ufa ethno-rock band founded in 2009 that blends kurai, dumbyra and throat singing with rock.`,
+    [`AY YOLA`]: `Bashkir vocal trio founded in 2024 whose song Homay reached a wide international audience.`,
+    [`Yatagan`]: `Ufa ethno group named after the ancient yatagan instrument.`,
+    [`Magafur Khismatullin`]: `Classic Bashkir singer who recorded the folk song Azamat in 1937.`,
+    [`Miras Bashkir State Folk Ensemble`]: `Ufa song and dance ensemble whose choir performs Bashkir folk songs.`
+    },
+    acts: [
+    [`

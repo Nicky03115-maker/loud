@@ -1,0 +1,8 @@
+', onRootClick);
+    window.removeEventListener('loud:left-handed', onHandedChange);
+    window.removeEventListener('pagehide', onPageHide);
+    window.removeEventListener('beforeunload', onPageHide);
+    document.removeEventListener('visibilitychange', onVisibility);
+    runToken += 1;
+  };
+}

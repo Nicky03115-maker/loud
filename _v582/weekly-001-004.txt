@@ -1,0 +1,39 @@
+    if (key) break;
+  }
+  const minutes = minutesOf(entry);
+  if (key && minutes) out.push({ songId, key, minutes });
+}
+
+function addDateMap(value, fallbackId, out) {
+  for (const [date, raw] of Object.entries(value)) {
+    if (raw === null || raw === undefined) continue;
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+      pushSession({ date, ...raw }, fallbackId, out);
+    } else {
+      pushSession({ date, minutes: raw }, fallbackId, out);
+    }
+  }
+}
+
+function addValue(value, fallbackId, out) {
+  if (Array.isArray(value)) {
+    for (const entry of value) pushSession(entry, fallbackId, out);
+    return;
+  }
+  if (!value || typeof value !== 'object') return;
+  const listKeys = LIST_KEYS.filter((key) => value[key] !== undefined);
+  if (listKeys.length) {
+    for (const key of listKeys) addValue(value[key], fallbackId, out);
+    return;
+  }
+  if (looksLikeSession(value)) {
+    pushSession(value, fallbackId, out);
+    return;
+  }
+  const entries = Object.entries(value);
+  if (!entries.length) return;
+  if (entries.some(([key]) => dateInfo(key))) {
+    addDateMap(value, fallbackId, out);
+    return;
+  }
+  for (const [songId, raw] of entries) {

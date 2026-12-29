@@ -1,0 +1,31 @@
+topAuto();
+  }
+
+  function lineSectionIndex(index) {
+    const raw = Number(lines[index] && lines[index].sectionIndex);
+    return Number.isFinite(raw) ? raw : 0;
+  }
+
+  function visibleLineIndices() {
+    const all = lineEls.map((_, index) => index);
+    if (pickedSection === null) return all;
+    return all.filter((index) => lineSectionIndex(index) === pickedSection);
+  }
+
+  function paintPicker() {
+    const value = pickedSection === null ? 'all' : String(pickedSection);
+    if (picker) picker.dataset.songSectionPicked = value;
+    section.dataset.pickedSection = value;
+    timeline.dataset.pickedSection = value;
+    const songView = view.querySelector('.song-view');
+    if (songView) songView.dataset.pickedSection = value;
+    pickerButtons.forEach((button) => {
+      const raw = button.dataset.songSectionPickerBtn;
+      const on = value === 'all' ? raw === 'all' : Number(raw) === pickedSection;
+      button.classList.toggle('is-active', on);
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function setPickedSection(value, options = {}) {
+    const raw = value === null || value === undefined || value === '' || value === 'all' ? null : Number(val

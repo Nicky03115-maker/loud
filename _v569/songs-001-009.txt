@@ -1,0 +1,11 @@
+st bars = Math.max(0, Number(item.bars) || 0);
+    const barWord = bars === 1 ? 'bar' : 'bars';
+    return `<button type="button" class="song-section-picker-btn" data-song-section-picker-btn="${item.index}" data-song-section-index="${item.index}" data-song-section-name="${esc(item.name)}" data-song-section-bars="${bars}" aria-pressed="false">${esc(item.name)} ${bars} ${barWord}</button>`;
+  }).join('');
+  return `<div class="song-section-picker" data-song-section-picker data-song-section-picked="all" role="group" aria-label="Practice one section">
+      <div class="song-section-picker-row" data-song-section-picker-row>
+        <button type="button" class="song-section-picker-btn is-active" data-song-section-picker-btn="all" aria-pressed="true">Whole song</button>${buttons}
+      </div>
+    </div>`;
+}
+

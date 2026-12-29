@@ -1,0 +1,10 @@
+"]]],
+    ["Abdurehim Heyit", [["Qizil Gülüm", 68, 3, "D"], ["Uchrashqanda", 73, 2, "C"]]],
+    ["Ayshemgul Memet", [["Sigah Muqam", 75, 2, "C"], ["Ili Xalq Naxshisi", 80, 3, "Em"]]],
+    ["Abdukerim Osman Chimani", [["Bash Muqam", 82, 3, "Em"], ["Sänäm", 87, 2, "Am"]]],
+    ["Makit Dolan Muqam Troupe", [["Bash Bayawan Muqam", 89, 3, "Am"], ["Jula Muqam", 94, 2, "G"]]],
+    ["Shadiyana", [["Bu Dunya", 96, 2, "G"], ["Läyligül", 101, 3, "D"]]]
+    ] },
+  { code: "YMN", name: "Yemeni homayni and bara song", blurb: "Yemeni homayni and bara songs, with long Sanaani and Adani poems, oud and qanbus lines, call-and-response bara drum circles and high, clear voices.",
+    actNotes: {
+    ["Mohammad al-Harithi"]: "Sanaani homayni singer recorded on The Hour of Solomon for the Institut du Monde

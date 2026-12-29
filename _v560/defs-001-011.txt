@@ -1,0 +1,11 @@
+island interior.",
+    actNotes: {
+    ["Andrés Jiménez"]: "Puerto Rican singer and composer from Orocovis known as El Jíbaro, a leading voice of mountain music.",
+    ["Quique Domenech"]: "Puerto Rican cuatro player and singer known for jíbaro and trova albums and holiday concerts.",
+    ["Conjunto Típico Ladi"]: "Historic Puerto Rican conjunto led by Ladislao Martínez, heard on early aguinaldo and seis recordings.",
+    ["Quinteto La Plata"]: "Historic Puerto Rican group heard on 1930s recordings of aguinaldos and décimas.",
+    ["Los Cantores de Puerto Rico"]: "Puerto Rican ensemble led by Rolando Hernández with a bright Christmas and jíbaro repertoire.",
+    ["Taller Campesino"]: "Puerto Rican folk ensemble that performs jíbaro music, aguinaldos and seis traditions.",
+    ["Tavín Pumarejo"]: "Puerto Rican troubadour and comedian from Caguas known for humorous décimas and jíbaro songs.",
+    ["Priscilla Flores con Toñito Ferrer y sus Jíbaros Modernos"]: "Puerto Rican singer heard with Toñito Ferrer and his Jíbaros Modernos on the album Navidad.",
+    ["Miguel Santiago Díaz y Ecos de Borinquen"]: "Puerto Rican décima poet and ensemble heard on El Alma de Puerto

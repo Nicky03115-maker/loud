@@ -1,0 +1,19 @@
+ural ballet from Butare founded in 1991 by Tomas Bazatsinda with a large touring ensemble.`,
+    [`Urukerereza`]: `Rwandan national ballet founded in 1974 with a heritage repertoire that includes ikinimba.`
+    },
+    acts: [
+    [`Sophie Nzayisenga`, [[`Turabaramutsa`, 93, 3, `C`], [`Inyambo`, 102, 3, `Em`]]],
+    [`Vianey Mushabizi`, [[`Zaninka`, 98, 2, `Am`], [`Candali`, 107, 2, `G`]]],
+    [`Joseph Sebatunzi`, [[`Rukara`, 103, 2, `D`], [`Nyakwezi`, 112, 3, `C`]]],
+    [`Bernard Rujindiri`, [[`Imitoma`, 108, 3, `Em`], [`Kamujwara`, 86, 2, `Am`]]],
+    [`Athanase Sentore`, [[`Ndabakunda`, 82, 2, `G`], [`Mushisha`, 91, 2, `D`]]],
+    [`Daniel Ngarukiye`, [[`Bwiza`, 87, 3, `C`], [`Umwari w'i Rwanda`, 96, 3, `Em`]]],
+    [`Athanase Sibomana`, [[`Impaca`, 92, 2, `Am`], [`Assumpta`, 101, 2, `G`]]],
+    [`Inganzo Ngari`, [[`Rwanda Rwatubyaye`, 97, 2, `D`], [`Mbaririmbe`, 106, 3, `C`]]],
+    [`Urugangaze Ballet`, [[`Umuhororo`, 102, 3, `Em`], [`Benimana`, 111, 2, `Am`]]],
+    [`Urukerereza`, [[`Umunsi Muhire`, 107, 2, `G`], [`Umuremure W'umuyanjye`, 85, 2, `D`]]]
+    ] },
+  { code: `TWR`, name: `Comorian twarab`, blurb: `Comorian twarab from Grande Comore, Anjouan and Mohéli, with oud lines, violins, hand drums and graceful sung poetry.`,
+    actNotes: {
+    [`Mohamed Hassan`]: `Grande Comorian singer and oud and violin player known as a leading twarab voice of the late 1960s.`,
+   

@@ -1,0 +1,9 @@
+-gatha", "Raja Bharthari Ki Gatha", "Sovan Bhopa", 89, 2, "Am"],
+  ["chuna-ram-bhopa-gopichand", "Gopichand", "Chuna Ram Bhopa", 91, 3, "Am"],
+  ["chuna-ram-bhopa-dungji-jawarji", "Dungji-Jawarji", "Chuna Ram Bhopa", 96, 2, "G"],
+  ["raju-devi-and-group-pabuji-ka-bhywala", "Pabuji ka Bhywala", "Raju Devi and Group", 98, 2, "G"],
+  ["raju-devi-and-group-gogaram-ji-bhyawla", "Gogaram Ji Bhyawla", "Raju Devi and Group", 72, 3, "D"],
+  ["bhanwari-devi-and-krishan-bhopa-bhiksha-ghaalo", "Bhiksha Ghaalo", "Bhanwari Devi & Krishan Bhopa", 74, 2, "D"],
+  ["bhanwari-devi-and-krishan-bhopa-kattey", "Kattey", "Bhanwari Devi & Krishan Bhopa", 79, 3, "C"],
+  ["amra-ram-bhopa-and-group-devnarayan-ji-ki-janmpatri", "Devnarayan Ji Ki Janmpatri", "Amra Ram Bhopa & Group", 81, 3, "C"],
+  ["amra-ram-bhopa-an

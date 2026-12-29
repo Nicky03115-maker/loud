@@ -1,0 +1,15 @@
+// Catalog definitions for the 100 songs added in song expansion 241 (song batch 239).
+// Five scene lanes, 50 fresh acts, 100 songs. All lane names, aliases, codes, acts, titles,
+// pairs and ids were checked against the 24,086-song v565 catalog and every older expansion:
+// - Maltese għana song: "Maltese għana" and "għana" already exist in the Maltese għana and
+//   folk song lane (expansion 206) and the Maltese għana fil-għoli and tal-fatt lane
+//   (expansion 228), so swapped for the fresh same-region Maltese pop and indie song lane (MPI).
+// - Icelandic rímur and tvísöngur: "Icelandic rímur" and "rímur" already exist in the
+//   Icelandic rímur and sagnakvæði lane (expansion 233), so swapped for the fresh same-region
+//   Icelandic tvísöngur and hymn song lane (ITH).
+// - Faroese kvæði: "Faroese kvæði" and "kvæði" already exist in the Faroese kvæði and visur
+//   lane (expansion 237), and code FKV is already used, so swapped for the fresh same-region
+//   Faroese indie and pop song lane (FIP).
+// - Inuit katajjaq and aya song (IKA): fresh as requested.
+// - Evenki and Oroqen song (EOS): fresh as requested.
+// Candidate titles already in the catalog were

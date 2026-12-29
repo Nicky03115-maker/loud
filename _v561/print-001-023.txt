@@ -1,0 +1,24 @@
+etAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  el.setAttribute('aria-label', `Print sheet for ${setTitle}`);
+  el.setAttribute('aria-hidden', 'false');
+  el.setAttribute('tabindex', '-1');
+  el.innerHTML = `${songPrintToolbarMarkup('Back to setlist')}
+    <div class="song-print-scroll">
+      <div class="song-print-paper">
+        <header class="song-print-setlist-head" data-print-setlist-head>
+          <h1 class="song-print-setlist-title" data-print-setlist-title>${esc(setTitle)}</h1>
+          <p class="song-print-setlist-date" data-print-setlist-date>${esc(dateLabel)}</p>
+          <p class="song-print-setlist-count" data-print-setlist-count>${count} ${count === 1 ? 'song' : 'songs'}</p>
+        </header>
+        ${list.map((song, index) => printSongMarkup(song, 0, {
+          position: `Song ${index + 1} of ${count}`,
+          omitMissingTempo: true
+        })).join('')}
+      </div>
+    </div>`;
+  document.body.classList.add('song-print-open');
+  const app = document.querySelector('.app');
+  if (app && 'inert' in app) app.inert = true;
+  if (printKeyHandler) document.removeEventListener('keydown', printKeyHandler);
+  printKeyHandler = (event) => {

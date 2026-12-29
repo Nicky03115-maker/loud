@@ -1,0 +1,15 @@
+Kwv txhiaj singer and teacher behind the instructional set Kwv Txhiaj 12 Lub Suab.",
+    ["Nkauj Qhua Yaj"]: "Hmong kwv txhiaj singer whose performances circulate through Hmong talent showcases.",
+    ["Tub Siv Yis"]: "Hmong digital artist who records kwv txhiaj and wedding songs.",
+    ["Xyooj Thoj"]: "Hmong singer with self-released traditional kwv txhiaj singles.",
+    ["Maiv Ntxhee Vwj"]: "Hmong kwv txhiaj singer heard on the Suab Nkauj Hmoob music platform.",
+    ["Les Hmong"]: "Hmong ensemble from Vietnam recorded on the album Music and Singing of the Hmong."
+    },
+    acts: [
+    ["Boua Xou Mua", [["Qeej Kawm Ntawv", 101, 2, "Am"], ["Qeej Nqug Rooj", 106, 3, "G"]]],
+    ["Boua Long Vue", [["Qeej Ntsuag Txij Nkawm", 108, 3, "G"], ["Qeej Ntsuag Twm Zeej", 66, 2, "D"]]],
+    ["Paul Vang", [["Ntiv Qeej", 68, 3, "D"], ["Lwm Qab Nruas", 73, 2, "C"]]],
+    ["Aranvihn Thor", [["Xub", 75, 2, "C"], ["Zais Roj Xais Hneev", 80, 3, "Em"]]],
+    ["Pob Tsuas Lis", [["Kwv Txhiaj Plees", 82, 2, "Em"], ["Lwm Tiam Mam Los Hlub Koj Dua", 87, 3, "Am"]]],
+    ["Nkauj Qhua Yaj", [["Nkauj Nraug Kev Dleb", 89, 3, "Am"], ["Tsis Muaj Niam Tsis Muaj Txiv", 94, 2, "G"]]],
+    ["Tub Siv Yis", [["Lus Txa

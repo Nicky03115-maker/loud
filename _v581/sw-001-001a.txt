@@ -1,0 +1,2 @@
+// v580 adds feature 277: a Log practice row under the Your practice strip with a minutes picker, a fading confirmation line, and Remove with a confirm step. It writes only loud.songPractice.v1 in the strip format, merges with existing data, keeps 50 sessions per song, and hides the log row and strip from print. No new storage key.
+const CACHE_VERSI

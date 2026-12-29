@@ -1,0 +1,23 @@
+}
+
+@@V584@@function weeklyGoalLine(summary, goal) {
+  if (!goal) return '';
+  const total = Math.max(0, Number(summary.totalMinutes) || 0);
+  const line = `${total} of ${goal} minutes this week.`;
+  return total >= goal ? `${line} Nice week.` : line;
+}
+
+function weeklyGoalMarkup(goal) {
+  const optionMarkup = WEEKLY_GOAL_OPTIONS.map((minutes) => {
+    const on = goal === minutes;
+    return `<button type="button" class="weekly-goal-option${on ? ' is-active' : ''}" data-weekly-goal-pick="${minutes}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${minutes} minutes per week">${minutes} min</button>`;
+  }).join('');
+  const noGoal = !goal;
+  return `
+    <div class="weekly-goal-controls" data-weekly-goal-controls>
+      <button type="button" class="weekly-goal-toggle" data-weekly-goal-toggle aria-expanded="false" aria-controls="weekly-goal-picker">${goal ? 'Change goal' : 'Set goal'}</button>
+      <div class="weekly-goal-picker" id="weekly-goal-picker" data-weekly-goal-picker hidden>
+        <p class="weekly-goal-picker-title">Minutes per week</p>
+        <div class="weekly-goal-options" role="group" aria-label="Weekly practice goal">
+          ${optionMarkup}
+          <button type="button" class="weekly-goal-option${noGoal ? ' is-active' : ''}" data-weekly-goal-pick="none" a

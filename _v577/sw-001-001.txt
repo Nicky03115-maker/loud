@@ -1,0 +1,11 @@
+// v575 adds feature 272: Beats per bar on the metronome page. It adds a 2, 3, 4, 6 or 8 beats-per-bar selector, keeps the beat 1 accent and adds a small bar cycle indicator. The choice saves in loud.metronome.v1 only. Tap tempo is unchanged and the bar resets when the BPM changes.
+// v576 adds 100 new songs in song batch 244 (song expansion 246): Uruguayan canto popular and milonga song, Chilean canto nuevo and neofolclor song, Filipino rondalla and sarswela song, Kazakh estrada and pop song, and Bengali Rabindra and Nazrul geeti song (swaps for the colliding Uruguayan candombe and murga, Chilean cueca and tonada, Filipino kundiman and tinikling, Kazakh kuresi and zhyrau, and Bhutanese zhungdra and boedra lanes).
+const CACHE_VERSION = 'loud-shell-v576';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [
+@@V577@@// v575 adds feature 272: Beats per bar on the metronome page. It adds a 2, 3, 4, 6 or 8 beats-per-bar selector, keeps the beat 1 accent and adds a small bar cycle indicator. The choice saves in loud.metronome.v1 only. Tap tempo is unchanged and the bar resets when the BPM changes.
+// v576 adds 100 new songs in song batch 244 (song expansion 246): Uruguayan canto popular and milonga song, Chilean canto nuevo and neofolclor song, Filipino rondalla and sarswela song, Kazakh estrada and pop song, and Bengali Rabindra and Nazrul geeti song (swaps for the colliding Uruguayan candombe and murga, Chilean cueca and tonada, Filipino kundiman and tinikling, Kazakh kuresi and zhyrau, and Bhutanese zhungdra and boedra lanes).
+// v577 adds feature 274: a small in-memory transpose control on song pages near the capo helper. Down, Up and Normal key show half steps and the new key, a plain key sentence, and update the chart, Bar by bar, section labels that contain chords, and Print this chart. Chords with no library match stay plain and are called out. Capo shapes still show the shapes, and the words keep the sounding key clear. No new storage key.
+const CACHE_VERSION = 'loud-shell-v577';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [

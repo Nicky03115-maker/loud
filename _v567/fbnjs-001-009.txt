@@ -1,0 +1,29 @@
+ the neck hold ${meta.label}.`;
+      }
+    }
+    if (pickCurrentEl) {
+      pickCurrentEl.textContent = selectedPc === null ? 'All 12 notes' : `Lit: ${NOTE_META[selectedPc].label}`;
+    }
+    paintBoard();
+  }
+
+  function paintReadout(note) {
+    if (!readoutEl || !note) return;
+    readoutEl.dataset.readoutState = 'ready';
+    readoutEl.dataset.note = note.name;
+    readoutEl.dataset.string = String(note.string);
+    readoutEl.dataset.fret = String(note.fret);
+    readoutEl.dataset.octave = String(note.octave);
+    readoutEl.dataset.pitch = note.pitch;
+    if (readoutEmptyEl) readoutEmptyEl.hidden = true;
+    if (readoutBodyEl) readoutBodyEl.hidden = false;
+    if (readoutNoteEl) readoutNoteEl.textContent = note.name;
+    if (readoutStringEl) readoutStringEl.textContent = `String ${note.string}, ${note.stringLabel}`;
+    if (readoutFretEl) readoutFretEl.textContent = `Fret ${note.fret}`;
+    if (readoutOctaveEl) readoutOctaveEl.textContent = note.octaveText;
+  }
+
+  function onBoardClick(event) {
+    const spot = event.target instanceof Element ? event.target.closest('[data-fbn-spot]') : null;
+    if (!spot || !boardWrap || !boardWrap.contains(spot)) return;
+    const stringNumber

@@ -1,0 +1,7 @@
+ible Love`, `Shin Seung-hun`, 70, 2, `D`],
+  [`shin-seung-hun-after-a-long-time`, `After a Long Time`, `Shin Seung-hun`, 79, 3, `C`],
+  [`sung-si-kyung-on-the-street`, `On the Street`, `Sung Si-kyung`, 75, 2, `Em`],
+  [`sung-si-kyung-you-touched-my-heart`, `You Touched My Heart`, `Sung Si-kyung`, 84, 2, `Am`],
+  [`lee-seung-gi-because-you-re-my-woman`, `Because You're My Woman`, `Lee Seung-gi`, 80, 2, `G`],
+  [`lee-seung-gi-will-you-marry-me`, `Will You Marry Me?`, `Lee Seung-gi`, 89, 3, `D`],
+ 

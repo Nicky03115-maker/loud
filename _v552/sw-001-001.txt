@@ -1,0 +1,6 @@
+202-charts.js',
+@@V552@@202-charts.js',
+  './js/song-expansion235-defs.js',
+  './js/song-expansion235-charts.js',
+@@V552@@const CACHE_VERSION = 'loud-shell-v551@@V552@@// v552 adds 100 new songs in song batch 233 (song expansion 235): Tongan lakalaka and Tongan string band song, Mongolian magtaal and tsuur folk song, Rajasthani Bhopa and ravanhatta folk song, Basque txistu and dantza folk song, and Albanian kaba and saze song.
+const CACHE_VERSION = 'loud-shell-v552

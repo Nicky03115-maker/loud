@@ -1,0 +1,23 @@
+const sound = capoFret > 0 ? transposeChordName(name, capoFret) : '';
+      return `<span class="song-print-chord" data-print-chord-name="${esc(name)}"><span class="song-print-chord-name">${esc(name)}</span>${frets ? `<span class="song-print-fret" data-print-fret>${esc(frets)}</span>` : ''}${sound ? `<span class="song-print-chord-sound" data-print-chord-sound="${esc(sound)}">sounds as ${esc(sound@@V563@@>';
+@@V563@@>';
+    const capoFret = clampPrintCapo(options.capo);
+@@V563@@apo}`);
+@@V563@@apo}`);
+  if (data.capoRule) lines.push(data.capoRule);
+@@V563@@0) {
+  const data = printDataForSong(song, offset)@@V563@@0, capo) {
+  const data = printDataForSong(song, offset, capo)@@V563@@ections,
+    chords: printChord(transposedChordsForSong(song, steps), sections),
+@@V563@@ections,
+    chords: printChord(printChordRefs(song, sections, steps), sections),
+@@V563@@rtSections(song).map((section) => ({
+    name: section.name,
+    repeat: section.repeat,
+    bars: transposeBars(section.bars, steps)
+@@V563@@rtSections(song).map((section) => ({
+    name: section.name,
+    repeat: section.repeat,
+    bars: transposeBars(section.bars, shapeSteps)
+@@V563@@fset);
+@@V563@@

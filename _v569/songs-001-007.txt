@@ -1,0 +1,19 @@
+;
+      const visible = visibleLineIndices();
+      if (lines.length) setActive(visible.length ? visible[0] : 0, { scr@@V569@@ if (lines.length) setActive(0@@V569@@ const visible = visibleLineIndices();
+        if (lines.length) setActive(visible.length ? visible[0] : 0@@V569@@ctiveIndex = 0;
+@@V569@@ctiveIndex = 0;
+  let pickedSection = null;
+@@V569@@rd')]);
+@@V569@@rd')]);
+  const picker = section.querySelector('[data-song-section-picker]');
+  const pickerButtons = picker ? [...picker.querySelectorAll('[data-song-section-picker-btn]')] : [];
+  const pickerIndexes = new Set(songChartSectionItems(song).map((item) => item.index));
+@@V569@@ipMarkup(song)}
+@@V569@@ipMarkup(song)}
+      ${songSectionPickerMarkup(song)}
+@@V569@@index}" aria-cur@@V569@@index}" data-wc-line-section="${Number.isFinite(Number(line.sectionIndex)) ? Number(line.sectionIndex) : 0}" aria-cur@@V569@@  });
+  return out;
+}
+
+@@V569@@

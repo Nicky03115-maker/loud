@@ -1,0 +1,6 @@
+anda Municipal de Txistularis de Donostia / San Sebastián"]: "Donostia municipal txistu band carrying Basque ceremonial and dance tunes through the city.",
+    ["Banda Municipal de Txistularis de Bilbao"]: "Bilbao municipal txistu band whose Kantaldia programs arrange Basque songs for txistu and voice.",
+    ["Banda Municipal de Txistularis de Errenteria"]: "Errenteria municipal txistu band heard playing zortzikos and dianas for local feast days.",
+    ["Ereintza Txistulari Taldea"]: "Errenteria txistu group known for biribilketak and programs of Basque dance and traditional music.",
+    ["José Ignacio Ansorena"]: "Donostia txistu director and composer with a long catalog of txistu solos and band pieces.",
+    ["Isidro Ansorena"]: "Txistu player and bandleader heard on archival Donostia 

@@ -1,0 +1,14 @@
+ring" x1="24" y1="69" x2="276" y2="69" />
+      <rect class="hir-svg-nut" x="22" y="24" width="6" height="60" rx="2" />
+      <line class="hir-svg-fret" x1="98" y1="24" x2="98" y2="84" />
+      <line class="hir-svg-fret" x1="164" y1="24" x2="164" y2="84" />
+      <line class="hir-svg-fret" x1="226" y1="24" x2="226" y2="84" />
+      <circle class="hir-svg-press" cx="89" cy="54" r="9" />
+    </svg>`;
+}
+
+function thumbArt(leftHanded) {
+  return `
+    <svg class="hir-art hir-art-neck" data-hir-thumb data-handed="${leftHanded ? 'left' : 'right'}" viewBox="0 0 300 112" role="img" aria-label="Thumb resting halfway up the back of the neck">
+      <rect class="hir-svg-neck-back" x="112" y="10" width="76" height="92" rx="18" />
+      <line class="hir-svg-string" x1="120" y1="14" x2="120" y2="98" />

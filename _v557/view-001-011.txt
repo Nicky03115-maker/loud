@@ -1,0 +1,32 @@
+urrent', 'true');
+    }
+    card.dataset.osrActiveStep = String(step);
+    paintPage();
+    const fret = riff.frets[step];
+    const frequency = oneStringRiffFrequency(riff.stringNo, fret);
+    if (store.getSoundOn()) {
+      if (!session.audio) session.audio = primeAudio();
+      playTone(session, frequency, noteSeconds(session.bpm));
+    }
+    setStatus(session.riffId, `Playing fret ${fret}, step ${step + 1} of ${riff.frets.length}.`);
+  }
+
+  function tick(session) {
+    if (!active || active !== session) return;
+    if (session.phase === 'countin') {
+      const beat = session.countBeat;
+      if (session.audio && store.getSoundOn()) {
+        try {
+          const { sound, volume } = clickSettings();
+          playClick(session.audio, session.audio.currentTime + 0.01, beat === 1, false, volume, sound);
+        } catch { /* the click is optional */ }
+      }
+      setStatus(session.riffId, `Count in: ${beat} of ${OSR_COUNT_IN_BEATS}.`);
+      paintPage();
+      if (beat >= OSR_COUNT_IN_BEATS) {
+        session.phase = 'playing';
+        session.stepIndex = 0;
+        session.countBeat = 0;
+        paintPage();
+        setCardState(session.riffId);
+        scheduleTick(session, b

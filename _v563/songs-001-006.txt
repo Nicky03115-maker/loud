@@ -1,0 +1,10 @@
+@@V563@@ody]');
+  const chartCapoPanel = view.querySelector('[data-song-capo-panel]');
+  const chartCapoSelect = view.querySelector('[data-song-capo-select]');
+  const chartCapoRule = view.querySelector('[data-song-capo-rule]');
+  const chartCapoShapes = view.querySelector('[data-song-capo-shapes]');
+@@V563@@p()}@@V563@@p(defaultCapoForSong(song))}@@V563@@) {
+  return Array.from({ length: CAPO_MAX_FRET + 1 }, (_, fret) => `<option value="${fret}"${fret === 0@@V563@@selected = 0) {
+  const chosen = clampCapoFret(selected);
+  return Array.from({ length: CAPO_MAX_FRET + 1 }, (_, fret) => `<option value="${fret}"${fret === chosen@@V563@@d(n)));
+@@V563@@

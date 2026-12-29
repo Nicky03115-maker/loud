@@ -1,0 +1,50 @@
+  isStandardTuning,
+  keyInfo,
+  normalizeChordName,
+  simpleKeyLabel,
+@@V577@@  isStandardTuning,
+  keyInfo,
+  keySentenceFor,
+  libraryHasChordName,
+  normalizeChordName,
+  simpleKeyLabel,
+@@V577@@  transposedEasyNames,
+  transposeChordName,
+  transposeWords
+} from '../song-tools.js';
+@@V577@@  transposedEasyNames,
+  transposeChordName,
+  transposeControlText,
+  transposeWords
+} from '../song-tools.js';
+@@V577@@  const disabled = isStandardTuning(song) ? '' : ' disabled';
+  const lines = entries.map((entry) => `<li class="song-capo-shape" data-song-capo-shape="${esc(entry.shape)}" data-song-capo-sounds="${esc(entry.sound)}">Play ${esc(entry.shape)} shape, sounds as ${esc(entry.sound)}</li>`).join('');
+  return `
+    <div class="song-capo-panel" data-song-capo-panel data-song-capo-fret="${capo}">
+@@V577@@  const disabled = isStandardTuning(song) ? '' : ' disabled';
+  const lines = entries.map((entry) => `<li class="song-capo-shape" data-song-capo-shape="${esc(entry.shape)}" data-song-capo-sounds="${esc(entry.sound)}">Play ${esc(entry.shape)} shape, sounds as ${esc(entry.sound)}</li>`).join('');
+  const info = keyInfo(song, offset);
+  const nowWords = info.words || info.simple || 'the same key';
+  const statusText = capo > 0
+    ? `Capo ${capo} shows the shapes. The key you hear is ${nowWords}.`
+    : (offset !== 0 ? `The chart shows the chords in ${nowWords}.` : 'The chart shows the original chords.');
+  return `
+    <div class="song-capo-panel" data-song-capo-panel data-song-capo-fret="${capo}">
+@@V577@@      <p class="song-capo-rule" id="song-capo-rule" data-song-capo-rule>${esc(capoRuleText(capo))}</p>
+      <ul class="song-capo-shapes" data-song-capo-shapes aria-label="Capo shapes and how they sound"${entries.length ? '' : ' hidden'}>${lines}</ul>
+    </div>`;
+}
+@@V577@@      <p class="song-capo-rule" id="song-capo-rule" data-song-capo-rule>${esc(capoRuleText(capo))}</p>
+      <ul class="song-capo-shapes" data-song-capo-shapes aria-label="Capo shapes and how they sound"${entries.length ? '' : ' hidden'}>${lines}</ul>
+      <div class="song-transpose" data-song-transpose data-song-transpose-offset="${offset}">
+        <p class="song-key-sentence" data-song-key-sentence role="status" aria-live="polite">${esc(keySentenceFor(song, offset))}</p>
+        <div class="song-transpose-row" role="group" aria-label="Change song key">
+          <span class="song-transpose-label">Key</span>
+          <button type="button" class="song-transpose-btn" data-song-transpose-down aria-label="Down one half step">Down</button>
+          <span class="song-transpose-value" data-song-transpose-value aria-live="polite">${esc(transposeControlText(song, offset))}</span>
+          <button type="button" class="song-transpose-btn" data-song-transpose-up aria-label="Up one half step">Up</button>
+          <button type="button" class="song-transpose-btn song-transpose-normal" data-song-transpose-reset aria-label="Normal key"${offset === 0 ? ' disabled' : ''}>Normal key</button>
+        </div>
+        <p class="song-transpose-status" data-song-transpose-status>${esc(statusText)}</p>
+        <p class="song-transpose-warning" data-song-transpose-warning hidden></p>
+      </

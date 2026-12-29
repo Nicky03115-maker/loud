@@ -1,0 +1,11 @@
+ 104, 3, "Am"]]],
+    ["Ruslan Jumabaev", [["Kara Özgöy", 106, 2, "Am"], ["The Nightingale", 111, 3, "G"]]],
+    ["Salamat Sadikova", [["Ay nuru", 72, 3, "G"], ["Kirgiz jeri", 77, 2, "D"]]],
+    ["Dinara Kadyrkulova & Nurtai Nur", [["Chaikama", 79, 2, "D"], ["Kyz kerbez", 84, 3, "C"]]],
+    ["Kambarkan Folk Ensemble", [["Kerbez", 86, 3, "C"], ["Ak tamak, kok tamak", 91, 2, "Em"]]],
+    ["Toktogul Satylganov", [["Toguz kairyk", 93, 3, "Em"], ["Min kyial", 98, 2, "Am"]]],
+    ["Niyazaaly Boroshev", [["Sary barpy", 100, 2, "Am"], ["Ker tolgoo", 105, 3, "G"]]]
+    ] },
+  { code: "UYG", name: "Uyghur muqam and folk song", blurb: "Uyghur muqam and folk songs, with long muqam suites, dap frame drum pulses, plucked satar and dutar lines, and the warm dance songs of the oases.",
+    actNotes: {
+ 

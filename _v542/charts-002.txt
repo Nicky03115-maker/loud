@@ -1,0 +1,3 @@
+emporary folk and language pop acts usually use voice, harp, guitar, bass, keys and drums; these guitar charts outline the chord movement.",
+  "ESF_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Estonian choral and song festival records usually use mixed choir, male choir, women's choir, solo voice and piano or organ; these guitar charts outline the chord movement.",
+  "KBO_OPEN": "Standard tuning, no ca

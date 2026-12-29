@@ -1,0 +1,10 @@
+ song singer with a catalog of gentle melodic recordings.`
+    },
+    acts: [
+    [`W. D. Amaradeva`, [[`Mihiriyee Gaemi Landhe`, 74, 2, `C`], [`Mindhadha Hiisara`, 83, 2, `Em`]]],
+    [`Nanda Malini`, [[`Samanaliyane`, 79, 2, `Am`], [`Pipunu Male Ruwa`, 88, 3, `G`]]],
+    [`Sunil Edirisinghe`, [[`Gambheera Nedathi Constanthinu Puray`, 84, 3, `D`], [`Mata Ma Hamuwuna`, 93, 2, `C`]]],
+    [`Ridma Weerawardena`, [[`Nadagam Geeya (Heta Nadagame Man)`, 89, 2, `Em`], [`Soya Awa`, 67, 2, `Am`]]],
+    [`Victor Rathnayake`, [[`Aadara Poojasane`, 94, 3, `G`], [`Aadarayai Obai Tharam`, 72, 2, `D`]]],
+    [`Gunadasa Kapuge`, [[`Seethala Sandha Eliye`, 68, 2, `C`], [`Sudu Nanda Ai`, 77, 2, `Em`]]],
+    [`H. R. Jothipala`, [[`Hanga Gal Lene`, 73, 2, `Am`], [`Kothanaka Hitiyath Oba Melowe`, 82, 3, `G`]]

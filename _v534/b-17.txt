@@ -1,0 +1,23 @@
+e`, `Jantar Vage`, `Kirtidan Gadhvi`, 109, 2, `Em`],
+  [`aditya-gadhvi-rang-bhini-radha`, `Rang Bhini Radha`, `Aditya Gadhvi`, 105, 3, `Am`],
+  [`aditya-gadhvi-jobaniyu`, `Jobaniyu`, `Aditya Gadhvi`, 114, 3, `G`],
+  [`geeta-rabari-garbe-haal`, `Garbe Haal`, `Geeta Rabari`, 110, 3, `D`],
+  [`geeta-rabari-dhol-nagada`, `Dhol Nagada`, `Geeta Rabari`, 119, 3, `C`]
+];
+export const EXPANSION226_DEFS = ROWS.map(([id, title, artist, bpm, level, kind]) => {
+  const pattern = SCENE_SONGS.find((scene) => scene.acts.some(([a]) => a === artist)).code + '_' + kind;
+  const p = EXPANSION226_PATTERNS[pattern];
+  if (!p) throw new Error('Unknown pattern in ' + id + ': ' + pattern);
+  const info = { key: KEY_BY_KIND[kind], easy: KEY_INFO[kind] };
+  if (!info.key || !info.easy) throw new Error('Unknown key info in ' + id + ': ' + kind);
+  const repeat = bpm <= 100 ? 'REP80' : 'REP88';
+  const code = pattern.split('_')[0];
+  return [
+    id, title, artist, 'standard', level, p.v + ' | ' + p.p + ' | ' + p.c + ' | ' + p.v, info.easy, bpm,
+    HARD_OPEN[level], LEARN_OPEN[level],
+    { key: info.key, pattern, repeat, note: code + '_OPEN' }
+  ];
+});
+export const EXPANSION226_KEYS = Object.fromEntries(
+  ROWS.map((row, index) => [row[0], EXPANSION226_DEFS[index][10].key])
+);

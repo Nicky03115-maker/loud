@@ -1,0 +1,4 @@
+ByBarClick);
+    closeBarByBar(false);
+    closeSectionLoop(false);
+    

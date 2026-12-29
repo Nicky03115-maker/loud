@@ -1,0 +1,454 @@
+/* Capo Helper page (#/capo). Theme-aware: all colors come from app vars. */
+
+.capo-h-head {
+  margin-bottom: 14px;
+}
+
+.capo-h-picker .section-head,
+.capo-h-key .section-head {
+  align-items: flex-end;
+}
+
+.capo-h-fret-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.capo-h-fret-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 66px;
+  padding: 8px 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--ink-soft);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.capo-h-fret-btn strong {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 31px;
+  font-weight: 800;
+  line-height: 0.95;
+}
+
+.capo-h-fret-btn span {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.capo-h-fret-btn.is-active {
+  border-color: var(--orange);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--orange);
+}
+
+.capo-h-fret-btn.is-active strong {
+  color: var(--orange-hot);
+}
+
+.capo-h-fret-btn.is-active span {
+  color: var(--ink);
+}
+
+.capo-h-fret-btn:active {
+  transform: scale(0.97);
+}
+
+.capo-h-fret-btn:focus-visible,
+.capo-h-home-btn:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.capo-h-shapes > h2 {
+  font-size: 29px;
+}
+
+.capo-h-note {
+  margin: 0 0 10px;
+  padding: 9px 11px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.42;
+}
+
+.capo-h-shapes-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.capo-h-shape-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.capo-h-shape-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+}
+
+.capo-h-kicker {
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.capo-h-shape-name {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 43px;
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: 0.012em;
+}
+
+.capo-h-hold-hear {
+  margin: 2px 0 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+.capo-h-hold-hear b {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.capo-h-sound-pill {
+  display: inline-block;
+  margin-top: 2px;
+  padding: 4px 8px;
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--orange-hot);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.capo-h-shape-diagram {
+  display: flex;
+  flex: 0 0 124px;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.capo-h-shape-diagram .chord-diagram {
+  width: 100%;
+  max-width: 124px;
+  margin: 0;
+  padding-top: 0;
+}
+
+.capo-h-diagram-note {
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.capo-h-home-wrap {
+  margin-top: 2px;
+}
+
+.capo-h-field-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.capo-h-home-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.capo-h-home-btn {
+  min-width: 0;
+  min-height: 48px;
+  padding: 4px 2px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.capo-h-home-btn.is-active {
+  border-color: var(--orange);
+  background: var(--accent-soft);
+  color: var(--orange-hot);
+  box-shadow: inset 0 0 0 1px var(--orange);
+}
+
+.capo-h-home-btn:active {
+  transform: scale(0.96);
+}
+
+.capo-h-key-result {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.capo-h-key-banner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.capo-h-key-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.capo-h-key-name {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 46px;
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+}
+
+.capo-h-key-full {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+
+.capo-h-key-chip {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--orange-hot);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.capo-h-key-summary {
+  margin: 9px 0 10px;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.capo-h-key-summary b {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.capo-h-key-chords {
+  display: grid;
+  gap: 7px;
+}
+
+.capo-h-key-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 18px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.capo-h-degree {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--orange-hot);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.capo-h-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.capo-h-pair small {
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.capo-h-pair strong {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.capo-h-pair.is-hear strong {
+  color: var(--orange-hot);
+}
+
+.capo-h-arrow {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1;
+  text-align: center;
+}
+
+.capo-h-explain > p:not(.eyebrow):not(.fineprint) {
+  margin: 0 0 10px;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.capo-h-explain .fineprint {
+  margin: 0;
+}
+
+.capo-h-link {
+  margin-bottom: 16px;
+}
+
+@media (max-width: 360px) {
+  .capo-h-shapes > h2 {
+    font-size: 26px;
+  }
+
+  .capo-h-fret-grid {
+    gap: 6px;
+  }
+
+  .capo-h-fret-btn {
+    min-height: 62px;
+  }
+
+  .capo-h-fret-btn strong {
+    font-size: 28px;
+  }
+
+  .capo-h-shape-card {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .capo-h-shape-diagram {
+    flex-basis: 101px;
+  }
+
+  .capo-h-shape-diagram .chord-diagram {
+    max-width: 101px;
+  }
+
+  .capo-h-shape-name {
+    font-size: 37px;
+  }
+
+  .capo-h-hold-hear {
+    font-size: 13px;
+  }
+
+  .capo-h-diagram-note {
+    font-size: 9.5px;
+  }
+
+  .capo-h-home-grid {
+    gap: 6px;
+  }
+
+  .capo-h-home-btn {
+    min-height: 46px;
+    font-size: 20px;
+  }
+
+  .capo-h-key-name {
+    font-size: 41px;
+  }
+
+  .capo-h-key-row {
+    grid-template-columns: 30px minmax(0, 1fr) 14px minmax(0, 1fr);
+    gap: 5px;
+    padding: 8px;
+  }
+
+  .capo-h-pair strong {
+    font-size: 23px;
+  }
+}

@@ -1,0 +1,12 @@
+rse of Copinsay", 79, 3, "Em"]]]
+    ] },
+  { code: "KCP", name: "Keralan chenda and nadan pattu", blurb: "Keralan chenda and nadan pattu, with thunderous temple drums, thayambaka solos, panchavadyam ensembles, work songs and lively Malayalam folk ballads.",
+    actNotes: {
+    ["Peruvanam Kuttan Marar"]: "Peruvanam chenda melam leader known for Thrissur Pooram and the album Drummers from Heaven.",
+    ["Peruvanam Satheesan Marar"]: "Chenda melam leader and thimila player from Peruvanam with recordings of temple percussion.",
+    ["Mattannur Sankarankutty Marar"]: "Leading thayambaka soloist and melam pramani known for long solo chenda performances.",
+    ["Annamanada Parameswara Marar"]: "Thimila master who leads the panchavadyam temple ensemble on a classic two-part recording.",
+    ["Trippekulam Achutha Marar"]: "Melam and thimila master who led both panchavadyam and pandi melam at Thrissur Pooram.",
+    ["C. J. Kuttappan & troupe Thayillam"]: "Folklorist and nadan pattu singer from Thiruvalla with a troupe that stages Kerala folk song.",
+    ["Pranavam Sasi"]: "Nadan pattu singer with a large Malayalam folk catalog and a long-form chandanappottu style.",
+    ["Pradeep Irinjalak

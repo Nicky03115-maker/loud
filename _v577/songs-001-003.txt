@@ -1,0 +1,53 @@
+-transpose-down]') : null;
+  const compactUp = compactRoot ? compactRoot.querySelector('[data-song-transpose-up]') : null;
+  const compactReset = compactRoot ? compactRoot.querySelector('[data-song-transpose-reset]') : null;
+  const compactValue = compactRoot ? compactRoot.querySelector('[data-song-transpose-value]') : null;
+  const compactSentence = compactRoot ? compactRoot.querySelector('[data-song-key-sentence]') : null;
+  const compactStatus = compactRoot ? compactRoot.querySelector('[data-song-transpose-status]') : null;
+  const compactWarning = compactRoot ? compactRoot.querySelector('[data-song-transpose-warning]') : null;
+  const hardestEl = view.querySelector('[data-song-hardest-chord]');
+  const factValue = view.querySelector('[data-key-fact-value]');
+@@V577@@          if (!origName) return null;
+          const shape = capoShapeForName(origName, shapeSteps, true);
+          addFallback(fallbackMap, shape);
+          if (!shape.name) return null;
+          const obj = capoChordObject(shape.name);
+          return obj ? easySwapFor(obj, origName, easyPlanNow) : null;
+        }).filter(Boolean);
+        usedGrid.innerHTML = chordGrid(refs, { showTuning: false, savedShapes: store.getChordShapes() });
+@@V577@@          if (!origName) return null;
+          const shape = capoShapeForName(origName, shapeSteps, true);
+          if (!shape.name) return null;
+          const obj = capoChordObject(shape.name);
+          const chordObj = obj ? { ...obj, name: shape.name } : missingTransposeChordObject(shape.name);
+          return easySwapFor(chordObj, origName, easyPlanNow);
+        }).filter(Boolean);
+        usedGrid.innerHTML = chordGrid(refs, { showTuning: false, savedShapes: store.getChordShapes() });
+@@V577@@        const refs = sourceNames.map((name) => {
+          const shape = capoShapeForName(name, shapeSteps, true);
+          addFallback(fallbackMap, shape);
+          return shape.name ? capoChordObject(shape.name) : null;
+        }).filter(Boolean);
+        easyGrid.innerHTML = chordGrid(refs, { compact: true });
+@@V577@@        const refs = sourceNames.map((name) => {
+          const shape = capoShapeForName(name, shapeSteps, true);
+          if (!shape.name) return null;
+          const obj = capoChordObject(shape.name);
+          return obj ? { ...obj, name: shape.name } : missingTransposeChordObject(shape.name);
+        }).filter(Boolean);
+        easyGrid.innerHTML = chordGrid(refs, { compact: true });
+@@V577@@      knownShapesApplied = capoActive || offset !== 0;
+    }
+    const songView = view.querySelector('.song-view');
+    if (songView) {
+@@V577@@      knownShapesApplied = capoActive || offset !== 0;
+    }
+    if (compactRoot) {
+      compactRoot.dataset.songTransposeOffset = String(offset);
+      if (compactValue) compactValue.textContent = transposeControlText(song, offset);
+      if (compactSentence) compactSentence.textContent = keySentenceFor(song, offset);
+      if (compactDown) compactDown.disabled = offset <= -MAX_KEY_STEPS;
+      if (compactUp) compactUp.disabled = offset >= MAX_KEY_STEPS;
+      if (compactReset) compactReset.disabled = offset === 0;
+      if (compactStatus) {
+        const nowWords = info.word

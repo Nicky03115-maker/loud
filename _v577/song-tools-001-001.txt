@@ -1,0 +1,49 @@
+}
+
+export function transposeWords(semitones) {
+  const steps = Math.round(Number(semitones) || 0);
+@@V577@@}
+
+// Short key words for the transpose control. Major keys stay a single letter
+// so "D major" reads as plain "D" in "This song is written in D."
+export function shortKeyLabel(key) {
+  return simpleKeyLabel(key).replace(/\s+major$/i, '').trim();
+}
+
+// Plain label for the transpose control: Normal key, Up 2 (D), Down 1 (C#).
+// If the key cannot be worked out, keep just the half-step move.
+export function transposeControlText(song, semitones = 0) {
+  const steps = Math.round(Number(semitones) || 0);
+  if (!steps) return 'Normal key';
+  const dir = steps > 0 ? 'Up' : 'Down';
+  const size = Math.abs(steps);
+  const info = keyInfo(song, steps);
+  const key = String(info.compact || '').trim()
+    ? shortKeyLabel(info.words || info.simple || info.compact)
+    : '';
+  return key ? `${dir} ${size} (${key})` : `${dir} ${size}`;
+}
+
+// A short beginner sentence: "This song is written in D. You can play it in E."
+// Only use a key the app can work out from the song key or first chord.
+export function keySentenceFor(song, semitones = 0) {
+  const steps = Math.round(Number(semitones) || 0);
+  const base = keyInfo(song, 0);
+  const now = keyInfo(song, steps);
+  const known = (value) => Boolean(value) && value !== 'not noted' && value !== 'Key not noted';
+  const writtenRaw = base.derived ? base.originalWords : base.originalSimple;
+  const playRaw = now.words || now.simple;
+  if (!known(writtenRaw) || !known(playRaw)) return 'The key is not noted for this song.';
+  const written = shortKeyLabel(writtenRaw);
+  const play = shortKeyLabel(playRaw);
+  return `This song is written in ${written}. You can play it in ${play}.`;
+}
+
+export function libraryHasChordName(name) {
+  const raw = String(name || '').trim();
+  if (!raw) return false;
+  return LIB_BY_NAME.has(raw) || LIB_BY_NAME.has(normalizeChordName(raw));
+}
+
+export function transposeWords(semitones) {
+  const steps = Math.round(Number(semitones) || 0);

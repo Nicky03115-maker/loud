@@ -1,0 +1,16 @@
+of Faroese sung ring dance.",
+    ["Hanus G. Johansen"]: "Faroese singer and composer who set many of Poul F. Joensen poems to music in ballad form."
+    },
+    acts: [
+    ["Sumbingar", [["Guðbrands kvæði", 102, 2, "G"], ["Ungdómsvísa", 107, 3, "D"]]],
+    ["Annika Hoydal", [["Aldan", 109, 3, "D"], ["Kvinnuvísan", 73, 2, "C"]]],
+    ["Nólsoyingar", [["Fuglakvæðið", 75, 3, "C"], ["Grindavísan", 80, 2, "Em"]]],
+    ["Hamradun", [["Jallgríms Kvæði", 82, 2, "Em"], ["Sigmunds Deyði", 87, 3, "Am"]]],
+    ["Xperiment", [["Brestis kvæði", 89, 2, "Am"], ["Sigmundskvæði yngra", 94, 3, "G"]]],
+    ["KATA", [["Fuglakvæði eldra", 96, 3, "G"], ["Sigmundarkvæði yngra", 101, 2, "D"]]],
+    ["Enekk", [["Hákun ríður í timburskóg", 103, 2, "D"], ["Fýra nætur fyri jól", 108, 3, "C"]]],
+    ["Spælimenninir í Hoydølum", [["Verner Ravn", 110, 3, "C"], ["Nú er tann stundin", 74, 2, "Em"]]],
+    ["Dansifelagið í Havn", [["Leivur Øssursonar Kvæði", 76, 3, "Em"], ["Sigmundar Kvæði Eldra", 81, 2, "Am"]]],
+    ["Hanus G. Johansen", [["Troystarkvæðið", 83, 2, "Am"], ["Deyði Magnus Heinasonar", 88, 3, "G"]]]
+    ] },
+  { code: "SCT", name: "Sardinian cantu a chiterr

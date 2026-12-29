@@ -1,0 +1,53 @@
+/* Strumming patterns: feature 246. In-memory teaching page. */
+
+.stp-page {
+  min-width: 0;
+}
+
+.stp-page [hidden] {
+  display: none !important;
+}
+
+.stp-head .page-title {
+  overflow-wrap: anywhere;
+}
+
+.stp-page[data-stp-handed="left"] .stp-head {
+  text-align: right;
+}
+
+.stp-player,
+.stp-list-card {
+  min-width: 0;
+  margin-bottom: 16px;
+}
+
+.stp-player-head {
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+
+.stp-player-head > div {
+  min-width: 0;
+}
+
+.stp-player-head h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: clamp(27px, 8.6vw, 36px);
+}
+
+.stp-player-head .tag {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  white-space: nowrap;
+}
+
+.stp-page[data-stp-handed="left"] .stp-player-head {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+.stp-desc {
+  margin: 4px 0 10px;
+  color:

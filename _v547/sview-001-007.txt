@@ -1,0 +1,27 @@
+an>
+      ${gridMarkup(pattern)}
+      ${hasMute ? `<span class="stp-mute-note" data-stp-mute-note>${SP_MUTE_NOTE}</span>` : ''}
+    </button>`;
+}
+
+export function renderStrummingPatterns(root) {
+  let selectedIndex = SP_PATTERNS.findIndex((pattern) => pattern.id === visitPatternId);
+  if (selectedIndex < 0) selectedIndex = 0;
+  let bpm = spClampBpm(visitBpm);
+
+  let playing = false;
+  let ctx = null;
+  let schedulerId = 0;
+  let fallbackTimer = 0;
+  let runToken = 0;
+  let nextTime = 0;
+  let slotIndex = 0;
+  let activeSlot = -1;
+  const visualTimers = new Set();
+  let slotEls = [];
+  let beatEls = [];
+  const activeClicks = new Set();
+
+  root.innerHTML = `
+    ${detailTopbar('#/learn', 'Learn', `<span class="tag tag-yellow">${icon('pick')} 6 patterns</span>`)}
+    <div class="stp-page" d

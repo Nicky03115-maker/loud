@@ -1,0 +1,28 @@
+tPrint(song, currentOffset(view));
+@@V563@@tPrint(song, currentOffset(view), { capo: currentCapo(view) });
+@@V563@@w)))@@V563@@w), currentCapo(view)))@@V563@@w));@@V563@@w), { capo: currentCapo(view) });@@V563@@: 0;
+}
+
+@@V563@@: 0;
+}
+
+function currentCapo(view) {
+  const songView = view.querySelector('.song-view');
+  const raw = songView && songView.dataset ? songView.dataset.capo : '';
+  if (raw === undefined || raw === null || raw === '') return undefined;
+  const value = Number(raw);
+  return Number.isFinite(value) ? clampPrintCapo(value) : undefined;
+}
+
+@@V563@@lassName = 'song-print-view is-open';
+  el.removeAttribute('data-print-handed');
+  el.removeAttribute('data-print-chart-text');
+@@V563@@lassName = 'song-print-view is-open';
+  el.removeAttribute('data-print-handed');
+  el.removeAttribute('data-print-chart-text');
+  el.removeAttribute('data-print-capo');
+@@V563@@fset)}</@@V563@@fset, { capo: options.capo })}</@@V563@@  el.className = 'song-print-view is-open';
+  el.removeAttribute('data-print-kind');
+  el.removeAttribute('data-print-handed');
+  el.removeAttribute('data-print-chart-text');
+@@V563@@

@@ -1,0 +1,10 @@
+({ name: artist, lane: scene.name, description: scene.actNotes[artist] || '' }))
+);
+const KEY_INFO = { G: `G C D G`, D: `D G A D`, C: `C F G C`, Em: `Em C D Em`, Am: `Am Dm G Am` };
+const HARD_OPEN = { 2: `A steady strum with clean chord changes and room to breathe.`, 3: `A driving strum with steady changes and tight timing.` };
+const LEARN_OPEN = { 2: `Loop the verse chords slowly. Keep the beat steady.`, 3: `Start at half speed. Loop the verse chords before the chorus.` };
+const KEY_BY_KIND = { G: `G major`, D: `D major`, C: `C major`, Em: `E minor`, Am: `A minor` };
+const ROWS = [
+  [`nuka-alice-erninnut`, `ERNINNUT`, `Nuka Alice`, 88, 2, `G`],
+  [`nuka-alice-umahajaa`, `UMAHAJAA`, `Nuka Alice`, 97, 2, `D`],
+  [`anna-kuitse-thastum-qilaaler-natsarnangi-dimmiliva`, `Qilaaler Natsarnangi 

@@ -1,0 +1,47 @@
+/* Me tab                                                             */
+/* ------------------------------------------------------------------ */
+
+.me-progress-card {@@V582@@/* Me tab                                                             */
+/* ------------------------------------------------------------------ */
+
+.weekly-practice-card {
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(160deg, var(--card-2) 0%, var(--card) 78%);
+  box-shadow: var(--shadow-card);
+}
+
+.weekly-practice-card h2 {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(24px, 7.5vw, 30px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.weekly-practice-lines {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.weekly-practice-line,
+.weekly-practice-empty {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.weekly-practice-empty {
+  color: var(--muted);
+  font-size: 14.5px;
+}
+
+.me-progress-card {

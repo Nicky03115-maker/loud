@@ -1,0 +1,8 @@
+, 2, "D"],
+  ["banda-municipal-de-txistularis-de-errenteria-zezenetako-zortzikoa", "Zezenetako Zortzikoa", "Banda Municipal de Txistularis de Errenteria", 85, 2, "D"],
+  ["banda-municipal-de-txistularis-de-errenteria-idiarena", "Idiarena", "Banda Municipal de Txistularis de Errenteria", 90, 3, "C"],
+  ["ereintza-txistulari-taldea-alferra", "Alferra", "Ereintza Txistulari Taldea", 92, 2, "C"],
+  ["ereintza-txistulari-taldea-humboldt-alborada", "Humboldt Alborada", "Ereintza Txistulari Taldea", 97, 3, "Em"],
+  ["jose-ignacio-ansorena-birigarroa", "Birigarroa", "José Ignacio Ansorena", 99, 3, "Em"],
+  ["jose-ignacio-ansorena-maitatia", "Maitatia", "José Ignacio Ansorena", 104, 2, "Am"],
+  ["isidro-ansorena-agustin-shantin-ta-juan-jose", "Agustin, Shantin ta Juan Jose", "Isidro Ansorena", 10

@@ -1,0 +1,15 @@
+album Byrta and Faroese-language electronic pop.",
+    ["Elinborg"]: "Faroese singer and songwriter known for the singles Brimið and Vón mín.",
+    ["Lea Kampmann"]: "Faroese singer-songwriter known for the album Seinferð and quiet Faroese-language songs.",
+    ["Klingra"]: "Faroese collective blending classical, electronic and Faroese-language pop on the album ...eftir.",
+    ["TeleMama"]: "Faroese indie rock band active since 2021 with home-recorded guitar pop.",
+    ["Aggrasoppar"]: "Faroese punk and flower-punk band known for chaotic live shows and Faroese-language songs.",
+    ["Lena Anderssen"]: "Faroese singer-songwriter known for the album Let Your Scars Dance and Stones In My Pocket.",
+    ["Jazzygold"]: "Faroese pop and R&B singer known for the EP it's been a while and the single Cake.",
+    ["Tunghoyrt"]: "Faroese heavy indie band known for the album ÓJÓ and dark melodic songs."
+    },
+    acts: [
+    ["ORKA", [["Órógv", 103, 2, "Em"], ["Betri tíðir", 108, 3, "Am"]]],
+    ["Byrta", [["Eydnan", 110, 3, "Am"], ["Loyndarmál", 115, 2, "G"]]],
+    ["Elinborg", [["Brimið", 117, 3, "G"], ["Vón mín", 75, 2, "D"]]],
+    ["Lea Kampmann", [["Vestmanna í kava", 77, 2,

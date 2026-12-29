@@ -1,0 +1,22 @@
+ernsLink(view);
+@@V551@@ernsLink(view);
+    addLearnReadTheTabLink(view);
+@@V551@@ming patterns';
+@@V551@@ming patterns';
+  } else if (route.name === 'readTheTab') {
+    const [{ renderReadTheTab }] = await loadRoute('./views/read-the-tab.js');
+    if (stale()) return;
+    assignedCleanup = renderReadTheTab(view);
+    title = 'Read the tab';
+@@V551@@>`);
+}
+
+@@V551@@>`);
+}
+
+function addLearnReadTheTabLink(root) {
+  if (root.querySelector('[data-learn-read-the-tab-link]')) return;
+  const anchor = root.querySelector('[data-learn-beginner-path]');
+  if (!anchor || !anchor.parentNode) return;
+  anchor.insertAdjacentHTML('afterend', `<a class="trainer-tools-link rtt-learn-link" href="#/tools/read-the-tab" data-learn-read-the-tab-link>
+      <span class="trainer-tools-icon" aria-hidden="true">${

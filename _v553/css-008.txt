@@ -1,0 +1,40 @@
+nd: var(--card-2, var(--panel));
+  color: var(--ink);
+  font-size: var(--hir-result-size);
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.hir-result[data-state='right'] {
+  border-left-color: var(--green);
+  background: rgba(61, 220, 132, 0.09);
+}
+
+.hir-result[data-state='wrong'] {
+  border-left-color: var(--orange-hot);
+  background: var(--accent-soft);
+}
+
+.hir-try {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 9px;
+}
+
+@media (max-width: 360px) {
+  .hir-card,
+  .hir-checks {
+    padding: 12px;
+  }
+
+  .hir-option {
+    min-height: 44px;
+    padding: 9px 10px;
+  }
+
+  .hir-checks .section-head {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}

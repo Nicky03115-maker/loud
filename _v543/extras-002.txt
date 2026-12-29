@@ -1,0 +1,17 @@
+: value.daily && Number.isFinite(Number(value.daily.doneAt)) ? Number(value.daily.doneAt) : 0
+    },
+    chartTextSize: cleanChartTextSize(value.chartTextSize)
+@@V543@@    return false;
+  }
+@@V543@@    return false;
+  }
+}
+
+// Song page chart text size. Saved with the existing extras record.
+export function getChartTextSize() {
+  return cleanChartTextSize(state.chartTextSize);
+}
+
+export function setChartTextSize(size) {
+  if (!CHART_TEXT_SIZES.includes(size)) return false;
+  state.chartTextSize =

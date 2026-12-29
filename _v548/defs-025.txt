@@ -1,0 +1,8 @@
+ára Grímsdóttir & Chris Foster`, 92, 3, `Em`],
+  [`or-ur-gu-bjartsson-brei-fir-ingavisur`, `Breiðfirðingavísur`, `Þórður Guðbjartsson`, 88, 3, `Am`],
+  [`or-ur-gu-bjartsson-rimur-af-bernotus-borneyjarkappa`, `Rímur af Bernótus Borneyjarkappa`, `Þórður Guðbjartsson`, 68, 2, `G`],
+  [`gisli-gislason-rimur-af-gisla-surssyni`, `Rímur af Gísla Súrssyni`, `Gísli Gíslason`, 64, 2, `D`],
+  [`gisli-gislason-draumur-hallbjarnar-bergmann`, `Draumur Hallbjarnar Bergmann`, `Gísli Gíslason`, 73, 2, `C`],
+  [`jon-oddsson-hjalmarskvi-a`, `Hjálmarskviða`, `Jón Oddsson`, 69, 3, `Em`],
+  [`jon-oddsson-rimur-af-andra-jarli`, `Rímur af Andra jarli`, `Jón Oddsson`, 78, 2, `Am`],
+  [`hallgrimur-jonsson-rimur-af-reimari-og-fal`, `Rímur af Reimari og Fal`, `Hallgrímur Jónsson`, 74, 2

@@ -1,0 +1,20 @@
+Em"],
+  ["behaja-marolinta", "Marolinta", "Behaja", 107, 2, "Em"],
+  ["behaja-tantely-male-zay", "Tantely Male Zay", "Behaja", 112, 3, "Am"],
+  ["mahapoteke-bleu-bleu", "Bleu Bleu", "Mahapoteke", 114, 2, "Am"],
+  ["mahapoteke-manambara-fa-hoavy", "Manambara Fa Hoavy", "Mahapoteke", 119, 3, "G"],
+  ["mikea-tsy-mampirafy", "Tsy Mampirafy", "Mikea", 121, 3, "G"],
+  ["mikea-teany-ndra-raty", "Teany Ndra Raty", "Mikea", 126, 2, "D"],
+  ["tsiliva-oh-le-tsiliva", "Oh! Le Tsiliva", "Tsiliva", 128, 2, "D"],
+  ["tsiliva-be-zesta", "Be Zesta", "Tsiliva", 133, 3, "C"],
+  ["bagzana-siky-menamena", "Siky Menamena", "Bagzana", 135, 3, "C"],
+  ["bagzana-ampela-malagasy", "Ampela Malagasy", "Bagzana", 93, 2, "Em"],
+  ["barinjaka-bilo", "Bilo", "Barinjaka", 95, 3, "Em"],
+  ["barinjaka-vinavina", "Vinavina", "Barinjaka", 100, 2, "Am"],
+  ["tao-ravao-neny-be", "Neny Be", "Tao Ravao", 102, 2, "Am"],
+  ["tao-ravao-lazao-izy", "Lazao Izy", "Tao Ravao", 107, 3, "G"]
+];
+export const EXPANSION239_DEFS = ROWS.map(([id, title, artist, bpm, level, kind]) => {
+  const pattern = SCENE_SONGS.find((scene) => scene.acts.some(([a]) => a === artist)).code + '_' + kind;
+  const p = EXPANSION239_PATTERNS[pattern];
+  if

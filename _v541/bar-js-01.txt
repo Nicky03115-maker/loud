@@ -1,0 +1,122 @@
+// Bar by bar for song pages (v541, feature 240).
+// Loaded only when "Bar by bar" is pressed. Steps through the chart one bar
+// at a time in a 4-bar window. Uses the existing metronome click sound with
+// the saved click choice and the existing chord audio. Stays in memory and
+// writes no storage. Chords only.
+
+import { store } from './store.js';
+import { resolveChord, easyChordFor } from './core-data.js';
+import { CHORD_LIBRARY } from './chord-library.js';
+import { playClick } from './metronome.js';
+import { playHearChord, stopHearChord } from './chord-preview.js';
+
+const BEATS_PER_BAR = 4;
+const WINDOW_SIZE = 4;
+const LIB_BY_NAME = new Map(CHORD_LIBRARY.map((shape) => [shape.name, shape]));
+
+function esc(value) {
+  return String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function cleanChords(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((chord) => {
+      if (typeof chord === 'string') return chord.trim();
+      if (chord && typeof chord.name === 'string') return chord.name.trim();
+      return '';
+    })
+    .filter(Boolean);
+}
+
+function fallbackBarList(song) {
+  const progression = Array.isArray(song && song.progression)
+    ? song.progression.map(cleanChords).filter((bar) => bar.length)
+    : [];
+  const chords = cleanChords(song && song.chords);
+  const source = progression.length ? progression : (chords.length ? [chords] : []);
+  if (!source.length) return [];
+  const total = source.length >= WINDOW_SIZE ? source.length : WINDOW_SIZE;
+  return Array.from({ length: total }, (_, index) => source[index % source.length].slice());
+}
+
+// Mirrors the chart's expanded section repeats so the bar count matches the
+// Follow the chords chart on the same page.
+export function buildBarByBarSections(song) {
+  const sections = [];
+  const rawSections = Array.isArray(song && song.sections) ? song.sections : [];
+  rawSections.forEach((raw, sourceIndex) => {
+    if (!raw || typeof raw !== 'object') return;
+    const baseBars = (Array.isArray(raw.bars) ? raw.bars : [])
+      .map(cleanChords)
+      .filter((bar) => bar.length);
+    if (!baseBars.length) return;
+    const name = String(raw.name || `Part ${sourceIndex + 1}`).trim() || `Part ${sourceIndex + 1}`;
+    const rawRepeat = Math.round(Number(raw.repeat));
+    const repeat = Number.isFinite(rawRepeat) && rawRepeat > 1 ? rawRepeat : 1;
+    const index = sections.length;
+    const bars = [];
+    for (let repeatIndex = 0; repeatIndex < repeat; repeatIndex += 1) {
+      baseBars.forEach((chords, barIndex) => {
+        bars.push({
+          chords: chords.slice(),
+          sectionIndex: index,
+          sectionName: name,
+          baseBarIndex: barIndex,
+          repeatIndex,
+          repeat,
+          localIndex: bars.length
+        });
+      });
+    }
+    bars.forEach((bar) => { bar.sectionBarCount = bars.length; });
+    sections.push({
+      index,
+      sourceIndex,
+      name,
+      repeat,
+      baseBarCount: baseBars.length,
+      barCount: bars.length,
+      bars
+    });
+  });
+  if (sections.length) return sections;
+  const fallback = fallbackBarList(song);
+  if (!fallback.length) return [];
+  const bars = fallback.map((chords, localIndex) => ({
+    chords,
+    sectionIndex: 0,
+    sectionName: 'Song',
+    baseBarIndex: localIndex,
+    repeatIndex: 0,
+    repeat: 1,
+    localIndex,
+    sectionBarCount: fallback.length
+  }));
+  return [{
+    index: 0,
+    sourceIndex: 0,
+    name: 'Song',
+    repeat: 1,
+    baseBarCount: bars.length,
+    barCount: bars.length,
+    bars
+  }];
+}
+
+function chordShapeFor(song, rawName) {
+  const name = String(rawName || '').trim() || 'C';
+  const rawList = song && Array.isArray(song.chords) ? song.chords : [];
+  const raw = rawList.find((chord) => chord && chord.name === name) || resolveChord(name) || null;
+  const isTuned = Boolean(raw && raw.tuning && raw.tuningLabel);
+  const lib = !isTuned ? LIB_BY_NAME.get(name) : null;
+  const libShapes = lib && Array.isArray(lib.shapes) ? lib.shapes : [];
+  const libShape = libShapes.find((item) => item.isEasy) |

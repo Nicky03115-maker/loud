@@ -1,0 +1,28 @@
+saveBtn?.addEventListener('click', onSave);
+  chartPrintBtn?.addEventListener('click', onChartPrint);
+  return () => {
+    printBtn?.removeEventListener('click', onPrint);
+    saveBtn?.removeEventListener('click', onSave);
+    chartPrintBtn?.removeEventListener('click', onChartPrint);
+    cancelChartAfterPrint();
+    const el = document.getElementById('song-print-view');
+    if (el && el.classList.contains('is-open')) hideSongPrint(false);
+    clearChartPrintSheet();
+  };
+}
+
+export function bindSetlistPrint(view, options = {}) {
+  if (!view) return () => {};
+  const onClick = (event) => {
+    const btn = event.target && typeof event.target.closest === 'function' ? event.target.closest('[data-setlist-print]') : null;
+    if (!btn || !view.contains(btn) || btn.disabled) return;
+    event.preventDefault();
+    const songs = typeof options.getSongs === 'function' ? options.getSongs() : [];
+    const title = typeof options.getTitle === 'function' ? options.getTitle() : 'My setlist';
+    const printed = setlistPrintableSongs(songs);
+    if (!printed.length) return;
+    showSetlistPrint(title, printed);
+  };
+  view.addEventListener('click', onClick);
+  return () => {
+    view.removeEventL

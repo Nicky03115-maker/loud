@@ -1,0 +1,15 @@
+// Catalog definitions for the 100 songs added in song expansion 240 (song batch 238).
+// Five scene lanes, 50 fresh acts, 100 songs. All lane names, aliases, codes, acts, titles,
+// pairs and ids were checked against the 23,986-song v563 catalog and every older expansion:
+// - Crimean Tatar and Dobruja Tatar folk song: "Crimean Tatar" is already named in Jamala's
+//   act note in the older Ukrainian folk and folk rock lane (expansion 218), and Tatar is
+//   already in the Tatar and Bashkir folk song lane (expansion 231), so swapped for the fresh
+//   same-region Qirim and Dobruja Tatar folk song lane (QDT).
+// - Sami yoik and joik song: "Sámi joik" and "joik" already exist in the Sámi joik and Nordic
+//   folk lane (expansion 203), which also names yoik, so swapped for the fresh same-region
+//   Sámi folk and vocal song lane (SFS).
+// - Chamorro and Carolinian song: lane name and aliases are fresh, but codes CHC and CHM were
+//   already used, so the lane is kept with the fresh code CHR.
+// - Tuvaluan fatele and siva song: lane name and aliases are fresh; "siva" appears only inside
+//   the older song title "Siva Masina" (expansion 162), not in any lane name or alias.
+// The Ne

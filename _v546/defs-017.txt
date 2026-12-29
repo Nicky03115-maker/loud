@@ -1,0 +1,12 @@
+e`, [[`Cimek Kase`, 91, 3, `C`], [`Khana Yurri`, 100, 3, `Em`]]],
+    [`Zinaida Ignatyeva & Arseniy Yaytsov`, [[`Ficus Yshtash`, 96, 2, `Am`], [`Suan Myry`, 105, 2, `G`]]],
+    [`Shiy Pamash Ural Ensemble`, [[`Aista, Udyr-Vlak, Ik Ermakym Yshtena`, 101, 2, `D`], [`Suan Tolesh`, 77, 2, `C`]]],
+    [`Mari El State Song and Dance Ensemble`, [[`Vysy, Vysy`, 106, 3, `Em`], [`Salym-Sola`, 82, 3, `Am`]]],
+    [`Ida Krylova`, [[`Una Muro`, 78, 2, `G`], [`Toshto Oygan Mari Muro`, 87, 2, `D`]]],
+    [`A. Andrianov`, [[`Oi, Kushno, Kushno`, 83, 2, `C`], [`Myi Garmonym Sai Shoktem`, 92, 2, `Em`]]]
+    ] }
+];
+const P = (i, v, p, c, b, so, o) => ({ i, v, p, c, b, so, o });
+const BASE_PATTERNS = {
+  [`G`]: P(`G G C G`, `G C G D`, `Em C D D`, `C G D Em`, `Em C D D`, `G C D Em`, `G D G G`),
+  [`D`]: P(`D D

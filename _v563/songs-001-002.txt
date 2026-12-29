@@ -1,0 +1,31 @@
+apo = 0;
+    capoShown = false;
+    persistCapoIfUsed(base);
+@@V563@@();
+    manualCapo = 0;
+@@V563@@();
+    const base = defaultCapo();
+    manualCapo = base;
+@@V563@@revious, 'Undid capo shapes.');
+@@V563@@revious, 'Undid capo shapes.');
+      persistCapoIfUsed(previous.manualCapo);
+@@V563@@poShown = true;
+@@V563@@poShown = true;
+    saveCapoFret(suggested);
+@@V563@@tate(previous, 'Undid reset.');
+@@V563@@tate(previous, 'Undid reset.');
+      persistCapoIfUsed(previous.manualCapo);
+@@V563@@0, capoShown: false }, 'Back to the original key. The chord chart is reset.'@@V563@@base, capoShown: false }, 'Back to the original key. The chord chart is reset.');
+    persistCapoIfUsed(base@@V563@@if (offset === 0 && manualCapo === 0@@V563@@const base = defaultCapo();
+    if (offset === 0 && manualCapo === base@@V563@@us.manualCapo}.`);
+    });
+  }
+
+@@V563@@us.manualCapo}.`);
+    });
+  }
+
+  const defaultCapo = () => defaultCapoForSong(song);
+
+@@V563@@te(previous, wasZero ? 'Undid capo change. Capo is back to 0.' : `Undid capo change. Capo is back to ${previous.manualCapo}.`);
+@@V563@@

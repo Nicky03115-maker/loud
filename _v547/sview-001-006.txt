@@ -1,0 +1,16 @@
+" data-stp-beat-label="${index}" data-beat="${beat}"><span class="stp-beat-num">${beat}</span>${off ? '<span class="stp-beat-and">&amp;</span>' : ''}</span>`;
+        }).join('')}
+      </div>
+    </div>`;
+}
+
+function cardMarkup(pattern, index, selectedIndex) {
+  const selected = index === selectedIndex;
+  const hasMute = pattern.slots.includes('mute');
+  return `
+    <button type="button" class="stp-card${selected ? ' is-active' : ''}" data-stp-pick="${pattern.id}" data-stp-card="${pattern.id}" aria-pressed="${selected ? 'true' : 'false'}">
+      <span class="stp-card-head">
+        <span class="stp-card-num" aria-hidden="true">${index + 1}</span>
+        <span class="stp-card-name">${esc(pattern.name)}</span>
+      </span>
+      <span class="stp-card-desc">${esc(pattern.description)}</sp

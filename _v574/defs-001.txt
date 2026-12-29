@@ -1,0 +1,20 @@
+// Catalog definitions for the 100 songs added in song expansion 245 (song batch 243).
+// Five fresh scene lanes, 50 acts and 100 songs. Candidate swaps, with reasons:
+// Mari and Udmurt folk song -> Erzya and Moksha Mordvin folk song (MRD), because CMF
+// "Chuvash and Mari folk song" (expansion 232) already covers Mari folk song.
+// Tuvan khoomei and igil song -> Altai kai and topshur song (ALT), because TUV
+// "Tuvan throat singing and Siberian folk" (expansion 203) already covers Tuvan
+// khoomei and igil. Sicilian cuntu and stornello song -> Apulian pizzica and
+// tarantella song (APL), because SCF "Sicilian folk song" (expansion 224) already
+// covers Sicilian folk song. Kashmiri chakri and rouf song -> Garhwali jagar and
+// lok geet song (GRW), because KCS "Kashmiri chakri and Kashmiri sufi song"
+// (expansion 228) already covers Kashmiri chakri. Saharan gnawa and guedra song
+// (SGG) is kept: no existing lane covers gnawa or guedra. Noura Mint Seymali was
+// dropped because that act already has songs in the library and was replaced by
+// El Ferqa dial Guedra Goulimine; the Turk Kabay title Ochy Bala was dropped as an
+// internal duplicate of Alexei Kalkin's Ochy-Bala and replaced by Ushta. The
+// existing act Gnawa Diffusion is not reused. All final lanes, aliases, codes,
+// acts, titles, pairs and ids had 0 hits in the v573 catalog and every older
+// expansion. Proof was written before generation in tmp/v574_build_proof.json.
+// Compact data module: lane, description, act notes, titles, BPM, difficulty and key.
+const S = [["MRD","Erzya and Moksha Mordvin folk song","Erzya and Moksha Mordvin folk songs, with close village voices, bright accordion lines, wooden flutes and steady circle-dance rhythms.",[["Toorama","Erzya and Moksha male folk ensemble from Saransk founded by Vladimir Romashkin, with several albums of Mordvin songs.",[["Shenzha",78,3,"G"],["Kodamo Moro",88,2,"D"]]],["Merema","Erzya and Moksha folk ensemble from Saransk with three albums of traditional Mordvin song.",[["Kozon Kazanes Stroyatots",99,3,"C"],["Mastyan Chi, Paro Chi",79,2,"Em"]]],["Oyme","Erzya-led ethno-pop group from Mordovia that combines Mordvin folk songs with electronic and world music textures.",[["Vaya",90,3,"Am"],["Shakshata",100,2,"G"]]],["Kelu","Mordovian state folk ensemble founded in 1963, with a repertoire of Erzya and Moksha folk songs and dances.",[["Kelu",81,3,"D"],["Vir Chirese",91,2,"C"]]],["Umarina","Mordovian state song and dance ensemble from Saransk with arranged Erzya and Moksha vocal repertoire.",[["Kozon Chachnes Komolyav-Kas",102,3,"Em"],["Avo-Lin Simne Mon Vinado",82,2,"Am"]]],["Gaygi Vaygel","Erzya village folk ensemble from Novaya Pyrma, founded in 1953 and known for traditional Mordvin songs.",[["Mashtyt, Avakay",93,3,"G"],["Dovant Kolmo Teranzo",103,2,"D"]]],["Pizelks Chuvto","Moksha folk ensemble from Bashkortostan, also known as Ryabinushka, with a documented traditional repertoire.",[["Nadya Yaki Gorava",84,3,"C"],["Kolmo Zoryat",94,2,"Em"]]],["MastorYagida","Erzya folk ensemble from Verkhny Aktash in Tatarstan with a traditional Mordvin repertoire.",[["Velinem",105,3,"Am"],["Udok, Eydnem",85,2,"G"]]],["Aru Likhtibrya","Moksha village folk ensemble from Levzha in Mordovia, heard on the OyME Fest Ruzaevka collection.",[["Aldu Dugay",96,3,"D"],["Paksyat Kuchkasa Ivanon Filyus",106,2,"C"]]],["Likhtibryanya","Moksha folk ensemble from Levzha in Mordovia with songs on the OyME Fest Ruzaevka collection.",[["Diryuvon Fidyunes",87,3,"Em"],["Kalyada, Kalyada",9

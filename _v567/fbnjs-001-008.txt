@@ -1,0 +1,25 @@
+ctor('[data-fbn-readout-string]');
+  const readoutFretEl = view.querySelector('[data-fbn-readout-fret]');
+  const readoutOctaveEl = view.querySelector('[data-fbn-readout-octave]');
+
+  function paintBoard() {
+    if (boardWrap) boardWrap.innerHTML = boardMarkup(leftHanded, selectedPc, pickedSpot);
+    if (handedTagEl) handedTagEl.textContent = leftHanded ? 'Left-handed view' : 'Right-handed view';
+    if (scrollEl) {
+      scrollEl.setAttribute('aria-label', `Fretboard notes. ${leftHanded ? 'Left-handed view.' : 'Right-handed view.'} Swipe sideways to see frets 0 to 12.`);
+    }
+  }
+
+  function paintPickedNote() {
+    view.querySelectorAll('[data-fbn-note-pick]').forEach((button) => {
+      const on = selectedPc !== null && Number(button.dataset.fbnNotePick) === selectedPc;
+      button.classList.toggle('is-active', on);
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (countEl) {
+      if (selectedPc === null) {
+        countEl.textContent = 'Pick a note to see how many spots on the neck hold it.';
+      } else {
+        const meta = NOTE_META[selectedPc];
+        const count = NOTE_COUNTS[selectedPc];
+        countEl.textContent = `${count} spots on

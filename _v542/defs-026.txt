@@ -1,0 +1,6 @@
+kar Mere Devtaa`, 92, 2, `C`]]],
+    [`Pt. Chunelall Narine (with Manisha)`, [[`Rakh Laaj`, 88, 2, `Em`], [`Jai Shiva Shankar`, 97, 2, `Am`]]],
+    [`Chinapa Virasawmi`, [[`Aeyoh Veedeoh Anda Maganay`, 93, 2, `G`], [`Radha Engay Madhawa`, 102, 3, `D`]]],
+    [`Kavita Gawrinauth`, [[`Prabhuji Sukh Ka Saagar Hai`, 98, 2, `C`], [`Prabhu Kaa Dhyaan`, 78, 2, `Em`]]],
+    [`Samuel Medas`, [[`Stadium`, 103, 2, `Am`], [`Royalty`, 83, 2, `G`]]],
+    [`Saiku Andrews`, [[`Pillow Could Speak`, 79, 3, `D`], 

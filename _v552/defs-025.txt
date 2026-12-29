@@ -1,0 +1,9 @@
+ 78, 2, "Am"],
+  ["villagers-of-lapaha-ma-ulu-ulu", "Ma'ulu'ulu", "Villagers of Lapaha", 83, 3, "G"],
+  ["hosoo-and-transmongolia-tschoniin-suultschiin-ulilt", "Tschoniin Suultschiin Ulilt", "Hosoo & TransMongolia", 67, 2, "D"],
+  ["hosoo-and-transmongolia-uuliin-tumur", "Uuliin Tumur", "Hosoo & TransMongolia", 72, 3, "C"],
+  ["ensemble-khan-bogd-hoomijiin-khelkee-ayalguu", "Höömijiin Khelkee Ayalguu", "Ensemble Khan Bogd", 74, 3, "C"],
+  ["ensemble-khan-bogd-jargalant-altai-magtaal", "Jargalant Altai Magtaal", "Ensemble Khan Bogd", 79, 2, "Em"],
+  ["bayarbaatar-davaasuren-magtaal-ger", "Magtaal Ger", "Bayarbaatar Davaasuren", 81, 3, "Em"],
+  ["bayarbaatar-davaasuren-gurvan-shariin-nuruu-magtaal", "Gurvan Shariin Nuruu Magtaal", "Bayarbaatar Davaasuren", 86, 2, "Am"],
+  ["duo-temuzhin-bo

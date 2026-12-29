@@ -1,0 +1,10 @@
+a and ballu cantau", blurb: "Sardinian cantu a chiterra and ballu cantau, with improvised guitar-led singing contests, long Logudorese verses, Gallurese muttettu calls and dancing island reels.",
+    actNotes: {
+    ["Mariano Lilliu"]: "Sardinian cantadore heard on the New Cadis single Folk Sardo and in the Rai chiterra anthology.",
+    ["Serafino Murru"]: "Campidano-born cantadore known as the nightingale of Sardinia and a master of long improvised muttos.",
+    ["Tonino Canu"]: "Perfugas cantadore and muttos specialist heard in the classic Rai chiterra recordings.",
+    ["Maria Teresa Cau"]: "Ozieri-born singer and guitarist, a rare woman in the chiterra contests with many Vis Radio sides.",
+    ["Antonio Meloni & Giovanni Spanu"]: "Villanova Monteleone duo heard on Rai recordings of the sung ballu with guitar and accordion.",
+    ["Salvatore Virdis & Gianuario Carboni"]: "Castelsardo cantadore and partner heard on one of the oldest Rai chiterra tapes.",
+    ["Salvatore Stangoni"]: "Aggius cantadore known for the Gallurese muttettu style of declaimed verse and solo guitar.",
+    ["Maria Teresa Pirrigheddu & Vieri Mura"]: "Gallurese cantadora and guitarist whose album Rundinas giv

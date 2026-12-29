@@ -1,0 +1,13 @@
+-nu-er-tann-stundin", "Nú er tann stundin", "Spælimenninir í Hoydølum", 74, 2, "Em"],
+  ["dansifelagi-i-havn-leivur-ssursonar-kv-i", "Leivur Øssursonar Kvæði", "Dansifelagið í Havn", 76, 3, "Em"],
+  ["dansifelagi-i-havn-sigmundar-kv-i-eldra", "Sigmundar Kvæði Eldra", "Dansifelagið í Havn", 81, 2, "Am"],
+  ["hanus-g-johansen-troystarkv-i", "Troystarkvæðið", "Hanus G. Johansen", 83, 2, "Am"],
+  ["hanus-g-johansen-dey-i-magnus-heinasonar", "Deyði Magnus Heinasonar", "Hanus G. Johansen", 88, 3, "G"],
+  ["mariano-lilliu-a-tie-luiselle", "A tie Luiselle", "Mariano Lilliu", 102, 2, "D"],
+  ["mariano-lilliu-ballu-nuoresu-e-dintorni", "Ballu Nuoresu e dintorni", "Mariano Lilliu", 107, 3, "C"],
+  ["serafino-murru-domanda-de-amore", "Domanda de amore", "Serafino Murru", 68, 3, "C"],
+  ["serafino-murru-fa-diesis", "Fa diesis", "Serafino Murru", 73, 2, "Em"],
+  ["tonino-canu-sa-gara-est-terminada", "Sa gara est terminada", "Tonino Canu", 75, 3, "Em"],
+  ["tonino-canu-piaghesa-antica", "Piaghesa antica", "Tonino Canu", 80, 2, "Am"],
+  ["maria-teresa-cau-filugnana", "Filugnana", "Maria Teresa Cau", 82, 2, "Am"],
+  ["maria-teresa-cau-cantu-de-s-antiga-terra", "Cantu de s'antiga te

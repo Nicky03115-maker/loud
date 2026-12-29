@@ -1,0 +1,11 @@
+, 5, 0, 8, 0, 5, 0, 8, 0, 5, 0, 8, 0])
+  }),
+  Object.freeze({
+    id: 'satisfaction-a-fuzz',
+    songId: 'satisfaction-the-rolling-stones',
+    title: "(I Can't Get No) Satisfaction",
+    band: 'The Rolling Stones',
+    stringNo: 5,
+    stringLine: A_STRING,
+    label: 'The fuzz riff, all on the 5th string (the A string)',
+    note: 'Play these nine numbers twice, then play the whole line again. 

@@ -1,0 +1,10 @@
+ `Djadou`, `Saeid Shanbehzadeh`, 73, 2, `Em`],
+  [`arif-baloch-chahre-zand-mani`, `Chahre Zand Mani`, `Arif Baloch`, 110, 2, `Am`],
+  [`arif-baloch-janan-zanga`, `Janan Zanga`, `Arif Baloch`, 78, 3, `G`],
+  [`w-d-amaradeva-mihiriyee-gaemi-landhe`, `Mihiriyee Gaemi Landhe`, `W. D. Amaradeva`, 74, 2, `C`],
+  [`w-d-amaradeva-mindhadha-hiisara`, `Mindhadha Hiisara`, `W. D. Amaradeva`, 83, 2, `Em`],
+  [`nanda-malini-samanaliyane`, `Samanaliyane`, `Nanda Malini`, 79, 2, `Am`],
+  [`nanda-malini-pipunu-male-ruwa`, `Pipunu Male Ruwa`, `Nanda Malini`, 88, 3, `G`],
+  [`sunil-edirisinghe-gambheera-nedathi-constanthinu-puray`, `Gambheera Nedathi Constanthinu Puray`, `Sunil Edirisinghe`, 84, 3, `D`],
+  [`sunil-edirisinghe-mata-ma-hamuwuna`, `Mata Ma Hamuwuna`, `Sunil Edirisinghe`, 93, 2, `C`],
+  [`ridma

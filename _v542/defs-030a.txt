@@ -1,0 +1,2 @@
+teady strum with clean chord changes and room to breathe.`, 3: `A driving strum with steady changes and tight timing.` };
+const LEARN_OPEN = { 2: `Loop the verse chords slowly. Keep the beat steady.`, 3: `Start at half speed. Loop the verse chords be

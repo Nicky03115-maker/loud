@@ -1,0 +1,4 @@
+---
+permalink: /css/polish.css
+---
+{% capture base %}{% include_relative css/polish.css %}{% endcapture %}{% capture p582 %}{% include_relative _v582/polish-patch-001-001.txt %}{% endcapture %}{% assign q582 = p582 | split: '@@V582@@' %}{% assign polish0o = q582[0] %}{% assign polish0n = q582[1] %}{{ base | replace: polish0o, polish0n }}

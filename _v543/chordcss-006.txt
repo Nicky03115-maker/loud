@@ -1,0 +1,24 @@
+font-size: clamp(17px, 5.5vw, 23px);
+}
+
+.song-view[data-chart-text='large'] .bar-by-bar-cell-frets {
+  font-size: 11px;
+}
+
+.song-view[data-chart-text='xlarge'] .bar-by-bar-cell-frets {
+  font-size: 12px;
+}
+
+.song-view[data-chart-text='large'] .bar-by-bar-big-chord {
+  font-size: clamp(42px, 13.5vw, 70px);
+}
+
+.song-view[data-chart-text='xlarge'] .bar-by-bar-big-chord {
+  font-size: clamp(45px, 14.5vw, 78px);
+}
+
+.song-view[data-chart-text='large'] .bar-by-bar-big-frets {
+  font-size: 16px;
+}
+
+.son

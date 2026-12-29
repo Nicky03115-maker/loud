@@ -1,0 +1,35 @@
+ var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.stp-page[data-stp-handed="left"] .stp-desc {
+  text-align: right;
+}
+
+.stp-status {
+  margin: 0 0 12px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card-2, var(--panel));
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.stp-page[data-stp-phase="playing"] .stp-status {
+  border-left-color: var(--orange, var(--accent));
+  background: var(--accent-soft);
+}
+
+.stp-page[data-stp-handed="left"] .stp-status {
+  border-left: 1px solid var(--line);
+  border-right: 4px solid var(--line-strong);
+  text-align: right;
+}
+
+.stp-page[data-stp-handed="left"][data-stp-phase="playing"] .stp-status {

@@ -1,0 +1,36 @@
+npipe-ensemble-faa-ta-gwouna`, `Faa Ta Gwouna`, `'Au sisile panpipe ensemble`, 89, 2, `D`],
+  [`au-sisile-panpipe-ensemble-faa-gani-ae-boso`, `Faa Gani 'Ae Boso`, `'Au sisile panpipe ensemble`, 98, 2, `C`],
+  [`wasi-ka-nanara-pan-pipers-nau-e-moi`, `Nau E Moi`, `Wasi Ka Nanara Pan Pipers`, 94, 2, `Em`],
+  [`wasi-ka-nanara-pan-pipers-nokoi-raau`, `Nokoi Raau`, `Wasi Ka Nanara Pan Pipers`, 103, 2, `Am`],
+  [`solomon-islands-bamboo-band-teqenia-rau-da-tinalotanga`, `Teqenia Rau Da Tinalotanga`, `Solomon Islands Bamboo Band`, 99, 3, `G`],
+  [`solomon-islands-bamboo-band-ta-palaou`, `Ta Palaou`, `Solomon Islands Bamboo Band`, 77, 3, `D`],
+  [`nelson-meja-and-his-bamboo-band-tinazutu`, `Tinazutu`, `Nelson Meja And His Bamboo Band`, 104, 2, `C`],
+  [`nelson-meja-and-his-bamboo-band-tinoa-hola`, `Tinoa Hola`, `Nelson Meja And His Bamboo Band`, 82, 2, `Em`],
+  [`solomon-dakei-and-his-solomon-islanders-auki-love-song`, `Auki Love Song`, `Solomon Dakei And His Solomon Islanders`, 78, 2, `Am`],
+  [`solomon-dakei-and-his-solomon-islanders-puni-munu-munu`, `Puni Munu Munu`, `Solomon Dakei And His Solomon Islanders`, 87, 2, `G`],
+  [`kai-kai-string-band-mataniko-lava-lava`, `Mataniko (Lava, Lava)`, `Kai Kai String Band`, 83, 3, `D`],
+  [`kai-kai-string-band-ko-visu-mai`, `Ko Visu Mai`, `Kai Kai String Band`, 92, 2, `C`],
+  [`makai-sirihana-band-kana`, `Kana`, `Makai Sirihana Band`, 88, 2, `Em`],
+  [`makai-sirihana-band-wauwa`, `Wauwa`, `Makai Sirihana Band`, 97, 2, `Am`],
+  [`chrissa-sisters-string-band-malaita`, `Malaita`, `Chrissa Sisters String Band`, 93, 2, `G`],
+  [`chrissa-sisters-string-band-usugani-le-a-tara-ina`, `Usugani Le'a Tara'ina`, `Chrissa Sisters String Band`, 102, 2, `D`],
+  [`charles-maimarosia-rokahanua`, `Rokahanua`, `Charles Maimarosia`, 98, 2, `C`],
+  [`charles-maimarosia-hote-hote`, `Hote' Hote'`, `Charles Maimarosia`, 76, 2, `Em`]
+];
+export const EXPANSION231_DEFS = ROWS.map(([id, title, artist, bpm, level, kind]) => {
+  const pattern = SCENE_SONGS.find((scene) => scene.acts.some(([a]) => a === artist)).code + '_' + kind;
+  const p = EXPANSION231_PATTERNS[pattern];
+  if (!p) throw new Error('Unknown pattern in ' + id + ': ' + pattern);
+  const info = { key: KEY_BY_KIND[kind], easy: KEY_INFO[kind] };
+  if (!info.key || !info.easy) throw new Error('Unknown key info in ' + id + ': ' + kind);
+  const repeat = bpm <= 100 ? 'REP80' : 'REP88';
+  const code = pattern.split('_')[0];
+  return [
+    id, title, artist, 'standard', level, p.v + ' | ' + p.p + ' | ' + p.c + ' | ' + p.v, info.easy, bpm,
+    HARD_OPEN[level], LEARN_OPEN[level],
+    { key: info.key, pattern, repeat, note: code + '_OPEN' }
+  ];
+});
+export const EXPANSION231_KEYS = Object.fromEntries(
+  ROWS.map((row, index) => [row[0], EXPANSION231_DEFS[index][10].key])
+);

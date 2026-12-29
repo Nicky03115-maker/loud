@@ -1,0 +1,14 @@
+ [`Soulaiman Mzé Cheikh`]: `Comorian singer, guitarist and keyboardist known as a modernizer of twarab and founder of the group Mwezi.`,
+    [`Orchestre Saïf El Watan`]: `Comorian twarab orchestra founded in Mutsamudu on Anjouan in 1955 with singer-composer Saïd Omar Foidjou.`,
+    [`Orchestre Asmumo`]: `Comorian twarab club from Moroni in the 1960s with chief composer Maabadi Mzee.`,
+    [`Taanchik`]: `Comorian twarab group heard on the Sambe-Comores collection with songs by composer Saïd Mohamed Taanshik.`,
+    [`Moindjie Tabibou`]: `Comorian twarab pioneer known as Mbarouk, an early member of the Moroni association Ntiliba and a famous 1950s singer in Shingazidja.`,
+    [`Belle Lumière`]: `Comorian modern twarab band from Grande Comore with synthesizers and a young ensemble sound.`,
+    [`Sambeco`]: `Comorian group from Grande Comore with guitar-led songs on the border of twarab and sambe.`,
+    [`Mwezi Waq.`]: `Comorian heritage collective founded in 2012 that reworks old Comorian song with guitar and modern arrangements.`,
+    [`Dadiposlim`]: `Comorian singer Salim Sultan known for a modern twarab sound with oriental scales and songs such as Mwandzani.`
+    },
+    acts: [
+    [`Mohamed Hassan`, [[`Mri Uwalao`, 95, 2, `Am`], [`Ngama na Roho`, 104, 2, `G`]]],
+    [`Soulaiman Mzé Cheikh`, [[`Waheri`, 100, 2, `D`], [`Mahoza`, 82, 3, `C`]]],
+    [`Orchestre Saïf El Watan`, [[`D

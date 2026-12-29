@@ -1,0 +1,26 @@
+s = labels.map((_, row) => [row, 0, 0]);
+  const tab = makeTab(labels, [events], 9, 1);
+  return otherHandTab(tab, leftHanded);
+}
+
+function fretTab(leftHanded) {
+  return otherHandTab(makeTab(['e'], [[[0, 0, 0], [0, 1, 2], [0, 3, 5]]], 9, 1), leftHanded);
+}
+
+function exampleData(leftHanded) {
+  const song = getSong(EXAMPLE_ID);
+  return {
+    title: song ? song.title : 'Three Little Birds',
+    artist: song ? song.artist : 'Bob Marley',
+    chord: song && song.sections && song.sections[0] && song.sections[0].bars[0]
+      ? song.sections[0].bars[0][0]
+      : 'A',
+    tab: firstBarOfTab(otherHandTab(song && song.riff && song.riff.tab ? song.riff.tab : '', leftHanded))
+  };
+}
+
+export function renderReadTheTab(root) {
+  const answers = [null, null, null];
+
+  function markup() {
+    const lef

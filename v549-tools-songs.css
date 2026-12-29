@@ -1,0 +1,7 @@
+---
+permalink: /css/tools-songs.css
+---
+{% capture base %}{% include_relative v545-tools-songs.css %}{% endcapture %}{% assign strip = '---
+permalink: /css/tools-songs.css
+---
+' %}{% assign old = base | remove_first: strip %}{% capture p549 %}{% include_relative _v549/toolssongs-001-001.txt %}{% include_relative _v549/toolssongs-001-002.txt %}{% include_relative _v549/toolssongs-001-003.txt %}{% include_relative _v549/toolssongs-001-004.txt %}{% include_relative _v549/toolssongs-001-005.txt %}{% endcapture %}{% assign q549 = p549 | split: '@@V549@@' %}{% assign toolssongs0o = q549[0] %}{% assign toolssongs0n = q549[1] %}{% assign toolssongs1o = q549[2] %}{% assign toolssongs1n = q549[3] %}{% assign toolssongs2o = q549[4] %}{% assign toolssongs2n = q549[5] %}{% assign toolssongs3o = q549[6] %}{% assign toolssongs3n = q549[7] %}{% assign toolssongs4o = q549[8] %}{% assign toolssongs4n = q549[9] %}{{ old | replace: toolssongs0o, toolssongs0n | replace: toolssongs1o, toolssongs1n | replace: toolssongs2o, toolssongs2n | replace: toolssongs3o, toolssongs3n | replace: toolssongs4o, toolssongs4n }}

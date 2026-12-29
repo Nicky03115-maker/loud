@@ -1,0 +1,48 @@
+x;
+  margin-top: 6px;
+  padding: 0 12px;
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.rtt-beat {
+  display: block;
+  min-width: 0;
+  padding: 4px 0 0;
+  border-top: 1px solid var(--line);
+}
+
+.rtt-section-demo .wc-section-head {
+  margin: 0;
+  padding: 0;
+  border-top: 0;
+}
+
+.rtt-example {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rtt-example-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.rtt-example-song {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing

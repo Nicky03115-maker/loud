@@ -1,0 +1,2 @@
+SION = 'loud-shell-v552@@V551@@// v553 adds feature 252: Hold it right at #/tools/hold-it-right and #/hold-it-right. Six short posture cards, mirrored guitar diagrams, three in-memory Right or Wrong checks with reasons and Try again, and no new storage key.
+const CACHE_VERSION = 'loud-shell-v553

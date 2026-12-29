@@ -1,0 +1,15 @@
+from Times Fall.",
+    ["Saltfishforty"]: "Orkney duo of Douglas Montgomery on fiddle and Brian Cromarty on songs, guitar and mandola.",
+    ["Jennifer & Hazel Wrigley"]: "Orkney fiddle and guitar sister duo heard on the album Seelygoo."
+    },
+    acts: [
+    ["Tom Anderson & Aly Bain", [["Da Slockit Light", 113, 2, "Em"], ["Da Silver Bow", 118, 3, "Am"]]],
+    ["Fiddlers' Bid", [["On the Wings of a Scorie", 120, 3, "Am"], ["Milligarth Madness", 74, 2, "G"]]],
+    ["Chris Stout & Catriona McKay", [["Da Shaalds o' Foula", 76, 3, "G"], ["Hangman's Reel", 81, 2, "D"]]],
+    ["Filska", [["The West Shores of Quarff", 83, 2, "D"], ["Lay Dee at Dee", 88, 3, "C"]]],
+    ["Fullsceilidh Spelemannslag", [["Craa Dang Pussy", 90, 2, "C"], ["Spreefix", 95, 3, "Em"]]],
+    ["Ivan Drever", [["Orkney Anthem", 97, 3, "Em"], ["The Hard Road", 102, 2, "Am"]]],
+    ["The Chair", [["The Folky Gibbon", 104, 2, "Am"], ["Lily & Diana's", 109, 3, "G"]]],
+    ["Fara", [["Speir Thoo The Wast Wind", 111, 3, "G"], ["The Port Polka", 116, 2, "D"]]],
+    ["Saltfishforty", [["Mad", 118, 3, "D"], ["The Battle of Passchendaele", 123, 2, "C"]]],
+    ["Jennifer & Hazel Wrigley", [["Eynhallow Soond", 74, 2, "C"], ["Ho

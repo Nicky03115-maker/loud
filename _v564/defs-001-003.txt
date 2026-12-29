@@ -1,0 +1,14 @@
+a, heard on Çoqrak Başında.",
+    ["Maqam Ensemble"]: "Crimean Tatar ensemble founded by Jemil Karikov in 2004 to perform traditional songs and dances.",
+    ["Haytarma Ensemble"]: "State song and dance ensemble of the Crimean Tatars, first formed in 1939 and restored in 1957.",
+    ["Arsen Bekirov"]: "Crimean Tatar singer and long-time soloist of the Qırım ensemble with his own Qirim EP.",
+    ["Seitabla Memetov"]: "Crimean Tatar singer with a catalog of folk and patriotic songs recorded in Ukraine.",
+    ["Kadriye Nurmambet"]: "Dobruja Tatar singer known as the Nightingale of Dobruja, recorded by Electrecord.",
+    ["Grigore Kiazim"]: "Dobruja mandolin and cobza player recorded in the Turkish-Tatar repertoire on Electrecord.",
+    ["Taraful Fraților Cocoș"]: "Dobruja taraf recorded on Electrecord and documented in the Dobruja Turkish-Tatar song repertoire."
+    },
+    acts: [
+    ["Luman Seidjalilov", [["Karshidan", 87, 2, "D"], ["Osman Pasha", 92, 3, "C"]]],
+    ["Enver Izmailov", [["Boina", 94, 3, "C"], ["Tatarlugum", 99, 2, "Em"]]],
+    ["Qırım Ensemble", [["Çoban Qaytarması", 101, 3, "Em"], ["Erecebim", 106, 2, "Am"]]],
+    ["Maqam Ensemble", [["Ağır ava", 108, 2

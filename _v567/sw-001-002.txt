@@ -1,0 +1,28 @@
+      event.respondWith(Response.redirect(new URL('#/hold-it-right', self.registration.scope).href, 302));
+      return;
+    }
+    if (/\/tools\/fretboard-notes$/.test(aliasPath)) {
+      event.respondWith(Response.redirect(new URL('#/tools/fretboard', self.registration.scope).href, 302));
+      return;
+    }
+    if (/\/tools\/fretboard$/.test(aliasPath)) {
+      event.respondWith(Response.redirect(new URL('#/tools/fretboard', self.registration.scope).href, 302));
+      return;
+    }
+    if (/\/fretboard-notes$/.test(aliasPath)) {
+      event.respondWith(Response.redirect(new URL('#/fretboard-notes', self.registration.scope).href, 302));
+      return;
+    }
+    if (/\/fretboard$/.test(aliasPath)) {
+      event.respondWith(Response.redirect(new URL('#/fretboard', self.registration.scope).href, 302));
+      return;
+    }
+    if (/\/tools\/fretboard-map$/.test(aliasPath)) {
+      event.respondWith(Response.redirect(new URL('#/tools/fretboard-map', self.registration.scope).href, 302));
+      return;
+    }
+    if (/\/fretboard-map$/.test(aliasPath)) {
+      event.respondWith(Response.redirect(new URL('#/fretboard-map', self.registration.scope).href, 302));
+      return;
+    }
+@@V567@@

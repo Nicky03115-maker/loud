@@ -1,0 +1,7 @@
+as-royalty`, `Royalty`, `Samuel Medas`, 83, 2, `G`],
+  [`saiku-andrews-pillow-could-speak`, `Pillow Could Speak`, `Saiku Andrews`, 79, 3, `D`],
+  [`saiku-andrews-mess-to-a-messenger`, `Mess to a Messenger`, `Saiku Andrews`, 88, 3, `C`],
+  [`eddie-neblett-we-can-make-it`, `We Can Make It`, `Eddie Neblett`, 84, 2, `Em`],
+  [`eddie-neblett-love-n-unity`, `Love N' Unity`, `Eddie Neblett`, 93, 2, `Am`],
+  [`shawn-english-blinded`, `Blinded`, `Shawn English`, 89, 2, `G`],
+  [`shawn-english-focus`, `Fo

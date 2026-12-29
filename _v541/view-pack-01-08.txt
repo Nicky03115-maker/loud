@@ -1,0 +1,4 @@
+  let hearChordsCleanup = null;
+  let barByBarCleanup = null;
+  let barByBarLoading = false;
+  let sectionLoopCapo = 0;@@V541@@

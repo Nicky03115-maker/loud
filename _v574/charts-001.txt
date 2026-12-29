@@ -1,0 +1,51 @@
+// Full chord charts for the 100 songs in song-expansion245-defs.js.
+// Chords only. No sung text or word cues.
+// Every chart has 11 sections in song order. Each section has 8 written bars and is played
+// once or twice, so every section runs 8 bars or 16 bars with four beats per bar.
+// All charts are in standard tuning with no capo.
+
+import { EXPANSION245_DEFS, EXPANSION245_PATTERNS } from './song-expansion245-defs.js';
+
+const NOTES = {
+  "MRD_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Erzya and Moksha Mordvin folk recordings often use voice, accordion, garmon, flutes, balalaika and hand percussion; these guitar charts outline the chord movement.",
+  "ALT_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Altai kai and topshur recordings often use voice, topshur, ikili, komus jaw harp and frame drums; these guitar charts outline the chord movement.",
+  "APL_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Apulian pizzica and tarantella recordings often use voice, tamburello, chitarra battente, violin, accordion and organetto; these guitar charts outline the chord movement.",
+  "GRW_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Garhwali jagar and lok geet recordings often use voice, harmonium, dhol, damau, hurka, turri and flute; these guitar charts outline the chord movement.",
+  "SGG_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Saharan gnawa, diwan and guedra recordings often use voice, guembri, qraqeb, tidinit, tbel drum and hand claps; these guitar charts outline the chord movement."
+};
+
+const barsOf = (text) => String(text).trim().split(/\s+/).filter((token) => token && token !== '|').map((token) => [token]);
+
+const sec = (name, bars, repeat = 1) => ({
+  name,
+  bars: barsOf(bars),
+  ...(repeat > 1 ? { repeat } : {})
+});
+
+const makeChart = ({ bpm, note, pattern }) => {
+  const p = pattern;
+  const sections = [
+    sec('Intro', p.i, 1),
+    sec('Verse 1', p.v, 2),
+    sec('Pre-Chorus 1', p.p, 1),
+    sec('Chorus 1', p.c, 2),
+    sec('Verse 2', p.v, 2),
+    sec('Pre-Chorus 2', p.p, 1),
+    sec('Chorus 2', p.c, 2),
+    sec('Bridge', p.b, 1),
+    sec('Solo', p.so, 1),
+    sec('Chorus 3', p.c, 2),
+    sec('Outro', p.o, 1)
+  ];
+  return { bpm, note, sections };
+};
+
+export const EXPANSION245_CHARTS = Object.fromEntries(EXPANSION245_DEFS.map((def) => {
+  const bpm = def[7];
+  const options = def[10];
+  return [def[0], makeChart({
+    bpm,
+    note: NOTES[options.note],
+    pattern: EXPANSION245_PATTERNS[options.pattern]
+  })];
+}));

@@ -1,0 +1,10 @@
+// Full chord charts for the 100 songs in song-expansion234-defs.js.
+// Chords only. No sung text or word cues.
+// Every chart has 11 sections in song order, like the other full charts.
+// All charts are in standard tuning with no capo.
+
+import { EXPANSION234_DEFS, EXPANSION234_PATTERNS } from './song-expansion234-defs.js';
+
+const NOTES = {
+  "LGR_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Afghan landay and logari records often use voice, harmonium, tabla, daireh, rubab and dhol; these guitar charts outline the chord movement.",
+  "BLC_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Balochi folk song and

@@ -1,0 +1,10 @@
+m`]]],
+    [`Unoosha`, [[`Naanaa`, 80, 2, `Am`], [`Thari`, 89, 2, `G`]]],
+    [`Naweez`, [[`Vidhuvaru`, 85, 3, `D`], [`Vaane Nuvaane`, 94, 3, `C`]]]
+    ] },
+  { code: `KIR`, name: `Kiribati anene and te buki`, blurb: `Kiribati anene and te buki songs, with group call-and-response singing, steady batere claps, swaying te buki dance beats and proud island harmonies.`,
+    actNotes: {
+    [`Tymo95`]: `I-Kiribati rapper and singer also known as Tooma Bansy, carrying island pride into dance songs.`,
+    [`Toka-N-Tarawa`]: `Tarawa pop group whose Change the Climate release features several Kiribati vocalists.`,
+    [`Garden Rootz`]: `Tarawa singing group founded by young men with a run of clear-credited island songs.`,
+    [`Teidy Boy`]: `I-Kiribati singer with a string of popular Kiribati pop 

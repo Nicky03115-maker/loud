@@ -1,0 +1,7 @@
+---
+permalink: /index.html
+---
+{% capture old %}{% include_relative index.html %}{% endcapture %}{% capture o %}  <link rel="stylesheet" href="./css/song-print.css">
+{% endcapture %}{% capture n %}  <link rel="stylesheet" href="./css/bar-by-bar.css">
+  <link rel="stylesheet" href="./css/song-print.css">
+{% endcapture %}{{ old | replace: o, n }}

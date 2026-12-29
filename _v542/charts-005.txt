@@ -1,0 +1,17 @@
+e: 2, chorus: 3, bridge: 2, solo: 2, final: 3, outro: 2 };
+
+const REPS = { REP80, REP88 };
+
+const barsOf = (text) => String(text).trim().split(/\s+/).filter((token) => token && token !== '|').map((token) => [token]);
+
+const sec = (name, bars, repeat = 1) => ({
+  name,
+  bars: barsOf(bars),
+  ...(repeat > 1 ? { repeat } : {})
+});
+
+const makeChart = ({ bpm, note, pattern, rep }) => {
+  const p = pattern;
+  const repeats = REPS[rep] || REP88;
+  const sections = [
+    sec('Intro', p.i, repeats.intro

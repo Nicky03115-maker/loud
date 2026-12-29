@@ -1,0 +1,4 @@
+_PATTERNS[options.pattern],
+    rep: options.repeat
+  })];
+}));

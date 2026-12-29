@@ -1,0 +1,45 @@
+ends-wa-wa`, `Wa Wa`, `Aum Lemo & Friends`, 91, 2, `D`],
+  [`jampel-yangzom-shorchok-gungthang-lamo`, `Shorchok gungthang lamo`, `Jampel Yangzom`, 87, 2, `C`],
+  [`jampel-yangzom-gangseng-karmo`, `Gangseng karmo`, `Jampel Yangzom`, 96, 2, `Em`],
+  [`aum-thinlem-gaylo-gaylo-zhenbee-dawa`, `Gaylo Gaylo Zhenbee Dawa`, `Aum Thinlem`, 92, 2, `Am`],
+  [`aum-thinlem-sam-yeeki-salamo`, `Sam Yeeki Salamo`, `Aum Thinlem`, 74, 3, `G`],
+  [`ani-lham-shar-gungsa-lhamoi`, `Shar Gungsa Lhamoi`, `Ani Lham`, 97, 2, `D`],
+  [`ani-lham-ganglay-joenbay-senchen-karmo`, `Ganglay Joenbay Senchen Karmo`, `Ani Lham`, 79, 2, `C`],
+  [`anima-choudhury-jiyori`, `Jiyori`, `Anima Choudhury`, 93, 2, `Am`],
+  [`anima-choudhury-patgabharu`, `Patgabharu`, `Anima Choudhury`, 102, 2, `G`],
+  [`rudra-baruah-luit-konwar-bijulir-akharere`, `Bijulir Akharere`, `Rudra Baruah (Luit Konwar)`, 98, 2, `D`],
+  [`rudra-baruah-luit-konwar-poka-dhanor-maje-maje`, `Poka Dhanor Maje Maje`, `Rudra Baruah (Luit Konwar)`, 107, 3, `C`],
+  [`lokeswar-deka-joa-beli-bohagat`, `Joa Beli Bohagat`, `Lokeswar Deka`, 103, 3, `Em`],
+  [`lokeswar-deka-hai-hai-e-bole`, `Hai Hai E Bole`, `Lokeswar Deka`, 112, 2, `Am`],
+  [`sharat-sharma-dneoe-di-sarile`, `Dneoe Di Sarile`, `Sharat Sharma`, 108, 2, `G`],
+  [`sharat-sharma-phulite-keteki`, `Phulite Keteki`, `Sharat Sharma`, 117, 2, `D`],
+  [`naren-das-nak-dangarer-beta-ta`, `Nak Dangarer Beta Ta`, `Naren Das`, 113, 3, `C`],
+  [`naren-das-kinno-maya-jal-patila`, `Kinno Maya Jal Patila`, `Naren Das`, 91, 3, `Em`],
+  [`snehalata-das-beb-kaati-jaba-naru`, `Beb Kaati Jaba Naru`, `Snehalata Das`, 118, 2, `Am`],
+  [`snehalata-das-mor-naam-radha`, `Mor Naam Radha`, `Snehalata Das`, 96, 2, `G`],
+  [`nilima-khatoon-o-moy-kino-karo`, `O Moy Kino Karo`, `Nilima Khatoon`, 92, 2, `D`],
+  [`nilima-khatoon-motliya-botaho-jake`, `Motliya Botaho Jake`, `Nilima Khatoon`, 101, 3, `C`],
+  [`papon-angaraag-mahanta-bihu-jujonaa-1`, `Bihu Jujonaa 1`, `Papon (Angaraag Mahanta)`, 97, 3, `Em`],
+  [`papon-angaraag-mahanta-pak-pak`, `Pak Pak`, `Papon (Angaraag Mahanta)`, 106, 2, `Am`],
+  [`zublee-baruah-bagurumba`, `Bagurumba`, `Zublee Baruah`, 102, 2, `G`],
+  [`zublee-baruah-oi-laang-laang`, `Oi Laang Laang`, `Zublee Baruah`, 111, 2, `D`],
+  [`deeplina-deka-dolisa`, `Dolisa`, `Deeplina Deka`, 107, 3, `C`],
+  [`deeplina-deka-uri-uri-jai`, `Uri Uri Jai`, `Deeplina Deka`, 116, 3, `Em`]
+];
+export const EXPANSION229_DEFS = ROWS.map(([id, title, artist, bpm, level, kind]) => {
+  const pattern = SCENE_SONGS.find((scene) => scene.acts.some(([a]) => a === artist)).code + '_' + kind;
+  const p = EXPANSION229_PATTERNS[pattern];
+  if (!p) throw new Error('Unknown pattern in ' + id + ': ' + pattern);
+  const info = { key: KEY_BY_KIND[kind], easy: KEY_INFO[kind] };
+  if (!info.key || !info.easy) throw new Error('Unknown key info in ' + id + ': ' + kind);
+  const repeat = bpm <= 100 ? 'REP80' : 'REP88';
+  const code = pattern.split('_')[0];
+  return [
+    id, title, artist, 'standard', level, p.v + ' | ' + p.p + ' | ' + p.c + ' | ' + p.v, info.easy, bpm,
+    HARD_OPEN[level], LEARN_OPEN[level],
+    { key: info.key, pattern, repeat, note: code + '_OPEN' }
+  ];
+});
+export const EXPANSION229_KEYS = Object.fromEntries(
+  ROWS.map((row, index) => [row[0], EXPANSION229_DEFS[index][10].key])
+);

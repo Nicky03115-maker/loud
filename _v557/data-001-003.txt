@@ -1,0 +1,22 @@
+the one the song page link opens.
+export function oneStringRiffForSong(songId) {
+  return ONE_STRING_RIFFS.find((riff) => riff.songId === songId) || null;
+}
+
+export function oneStringRiffSpeed(id) {
+  return OSR_SPEEDS.find((speed) => speed.id === id) || OSR_SPEEDS[1];
+}
+
+export function oneStringRiffMidi(stringNo, fret) {
+  const open = OPEN_MIDI[Number(stringNo)];
+  const value = Number(fret);
+  if (!Number.isFinite(open) || !Number.isFinite(value) || value < 0) return null;
+  return open + Math.round(value);
+}
+
+// Same frequency rule as the existing chord hear tone.
+export function oneStringRiffFrequency(stringNo, fret) {
+  const midi = oneStringRiffMidi(stringNo, fret);
+  if (midi === null) return null;
+  return 440 * 2 ** ((midi - 69) / 12);
+}

@@ -1,0 +1,23 @@
+ist-3', title: 'Build a setlist of 3 songs', target: 3, metric: 'setlist', mode: 'total', how: 'Open a song and tap Add to setlist.' }
+    ]
+  },
+  {
+    id: 'chords',
+    title: 'Chords',
+    icon: 'grid',
+    blurb: 'Learn shapes and change faster.',
+    goals: [
+      { id: 'chords-learned-10', title: 'Learn 10 chords in the chord library', target: 10, metric: 'chordsLearned', mode: 'total', how: 'Open Tools, pick Chords and mark a chord as learned.' },
+      { id: 'trainer-beat-best', title: 'Chord Change Trainer: beat your best', target: 1, metric: 'trainerBest', mode: 'add', how: 'Open Chord Change Trainer and score more changes than your best.' }
+    ]
+  },
+  {
+    id: 'drills',
+    title: 'Drills',
+    icon: 'metro',
+    blurb: 'Quick skill games.',
+    goals: [
+      { id: 'rhythm-run-1', title: 'Finish a run in Rhythm Tap', target: 1, metric: 'rhythmRounds', mode: 'add', how: 'Open Rhythm Tap. Tap one pattern to the end.' },
+      { id: 'rhythm-run-5', title: 'Finish 5 runs in Rhythm Tap', target: 5, metric: 'rhythmRounds', mode: 'add', how: 'Open Rhythm Tap and finish a run. Any pattern.' },
+      { id: 'ear-rounds-5', title: 'Ear training: finish 5 rounds', target: 5, metric: 'earRounds', mode: 'add', how: 'Open Ear Training and finish a round.' },
+      { id: 'drills

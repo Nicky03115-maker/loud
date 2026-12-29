@@ -1,0 +1,12 @@
+iribati`, `Te Ie ni Kiribati Dance Group`, 81, 2, `Em`],
+  [`te-ie-ni-kiribati-dance-group-te-buki`, `Te Buki`, `Te Ie ni Kiribati Dance Group`, 90, 2, `Am`],
+  [`taburimai-te-kaimatoa`, `Te Kaimatoa`, `Taburimai`, 86, 2, `G`],
+  [`taburimai-te-kabuti`, `Te Kabuti`, `Taburimai`, 95, 3, `D`],
+  [`kiribati-national-group-i-kiribati`, `I-Kiribati`, `Kiribati National Group`, 91, 3, `C`],
+  [`kiribati-national-group-te-ruoia`, `Te Ruoia`, `Kiribati National Group`, 100, 2, `Em`]
+];
+export const EXPANSION234_DEFS = ROWS.map(([id, title, artist, bpm, level, kind]) => {
+  const pattern = SCENE_SONGS.find((scene) => scene.acts.some(([a]) => a === artist)).code + '_' + kind;
+  const p = EXPANSION234_PATTERNS[pattern];
+  if (!p) throw new Error('Unknown pattern in ' + id + ': ' + pattern);
+  const i

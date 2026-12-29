@@ -1,0 +1,11 @@
+ing point in modern Asturian song.`,
+    [`Anabel Santiago`]: `Caso-raised tonada singer who blends asturianada with jazz, blues, tango and electronica.`,
+    [`Banda Gaites Camín de Fierro`]: `Bagpipe band from the Valles del Oso founded in 2002, mixing gaita bands with rock.`,
+    [`Felpeyu`]: `Llanes-area folk group and one of the flagship bands of modern Asturian folk.`
+    },
+    acts: [
+    [`Hevia`, [[`Busindre Reel`, 106, 3, `Em`], [`Naves`, 115, 2, `Am`]]],
+    [`Llan de Cubel`, [[`La Rexa la Mar`, 111, 2, `G`], [`Dormi, Fíu del Alma`, 120, 3, `D`]]],
+    [`Xuacu Amieva`, [[`Muñeira de Paula`, 116, 3, `C`], [`Saltón de Brañes`, 84, 2, `Em`]]],
+    [`Manolo Quirós`, [[`Lamento`, 80, 2, `Am`], [`Xiringüelu 2000`, 89, 3, `G`]]],
+    [`Tejedor`, [[`Chalaneru`, 85, 3, `D`], [`Ga

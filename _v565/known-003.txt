@@ -1,0 +1,36 @@
+raw && raw.name ? String(raw.name).trim() : '');
+    if (!value) return;
+    const name = exactLibraryChordName(value);
+    if (!name) {
+      if (/^(n\.?c\.?|no ?chord)$/i.test(value)) return;
+      const unknown = `?${value}`;
+      if (!seen.has(unknown)) {
+        seen.add(unknown);
+        out.push(unknown);
+      }
+      return;
+    }
+    if (seen.has(name)) return;
+    seen.add(name);
+    out.push(name);
+  };
+  if (song && Array.isArray(song.sections) && song.sections.length) {
+    song.sections.forEach((section) => {
+      (section.bars || []).forEach((bar) => {
+        (bar || []).forEach(add);
+      });
+    });
+  } else if (song && Array.isArray(song.progression) && song.progression.length) {
+    song.progression.forEach((bar) => (bar || []).forEach(add));
+  } else if (song && Array.isArray(song.chords)) {
+    song.chords.forEach((chord) => add(chord));
+  }
+  return out;
+}
+
+// Match songs where every chart chord is in the player's known chord set.
+// Build the chord index once, then cache the matching ids for the active set.
+export function createLibraryChordMatcher(songs) {
+  let index = null;
+  let cacheKey = '';
+  let cache = { list: [], allowed: new Set(), ids: new Se

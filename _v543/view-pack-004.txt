@@ -1,0 +1,8 @@
+ data-easy-changed="${easyChanged}" data-chart-text="${chartTextSize}" aria-labelledby="wc-title">
+@@V543@@      <div class="wc-controls">
+@@V543@@      <div class="wc-controls">
+        ${chartTextSizeMarkup(chartTextSize)}
+@@V543@@  const autoInput = section.querySelector('[data-wc-auto]');
+@@V543@@  const autoInput = section.querySelector('[data-wc-auto]');
+  const chartTextButtons = [...section.querySelectorAll('[data-wc-text-size-btn]')];
+  const songViewEl = view.querySelector('.song-view'

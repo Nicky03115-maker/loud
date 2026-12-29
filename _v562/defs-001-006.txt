@@ -1,0 +1,13 @@
+iteka Kura Le", 95, 3, "C"], ["Kati Kamjor Rahechha Bhagya", 100, 2, "Em"]]],
+    ["Anju Panta", [["Na Birse Timilai Na Paye Timilai", 102, 2, "Em"], ["Ma Timi Bina Marihaalchhu", 107, 3, "Am"]]],
+    ["Ananda Karki", [["Parda Pachadi", 109, 3, "Am"], ["Badal Barsa Bijuli", 114, 2, "G"]]],
+    ["Shiva Pariyar", [["Kaha Thiyau Timi", 116, 3, "G"], ["Alikati Nazar Timro", 76, 2, "D"]]],
+    ["Tilak Singh Pela", [["Ke Lat Basyo Malai", 78, 2, "D"], ["Hera Din Dhalyo", 83, 3, "C"]]]
+    ] },
+  { code: "BKF", name: "Buryat and Kalmyk folk song", blurb: "Buryat and Kalmyk folk songs, with steppe melodies, throat singing, dombra and horse-head fiddle colors, long-song ornaments and dance rhythms.",
+    actNotes: {
+    ["Ayanga Ensemble"]: "Buryat ensemble founded in 1998 in Irkutsk and led by Tsybigmit Damdinzhapova.",
+    ["Khudain Gol Ensemble"]: "Village ensemble from the Kuda Valley in Ust-Orda, recorded singing inherited Buryat songs.",
+    ["Badma Khanda Ensemble"]: "Buryat singer Badma-Khanda Ayusheeva with her ensemble, heard on Mongolian Music from Buryatia.",
+    ["SHONO"]: "Irkutsk ethno-rock band founded in 2014 that mixes Buryat folk song with throat singing and rock.",
+    [

@@ -1,0 +1,20 @@
+  event.respondWith(Response.redirect(new URL('#/strumming-patterns', self.registration.scope).href, 302));
+      return;
+    }
+@@V551@@  event.respondWith(Response.redirect(new URL('#/strumming-patterns', self.registration.scope).href, 302));
+      return;
+    }
+    if (/\/tools\/read-the-tab$/.test(aliasPath)) {
+      event.respondWith(Response.redirect(new URL('#/tools/read-the-tab', self.registration.scope).href, 302));
+      return;
+    }
+    if (/\/read-the-tab$/.test(aliasPath)) {
+      event.respondWith(Response.redirect(new URL('#/read-the-tab', self.registration.scope).href, 302));
+      return;
+    }
+@@V551@@s/views/strumming-patterns.js',
+@@V551@@s/views/strumming-patterns.js',
+  './js/views/read-the-tab.js',
+@@V551@@notes-map.css',
+@@V551@@notes-map.css',
+  './css/read-the-tab

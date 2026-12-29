@@ -1,0 +1,46 @@
+// Catalog definitions for the 100 songs added in song expansion 227 (song batch 225).
+// Five new scene lanes, 50 fresh acts, 100 songs. All lane names, aliases, acts, titles and pairs
+// were checked against the 22,686-song v535 catalog: 0 existing lane, act, title, pair or id hits.
+// Candidate acts and titles already in the catalog were dropped and replaced from the same scenes
+// (23 acts and 47 titles).
+// The requested Burundian lane shares the word inanga with the older Rwandan lane
+// Rwandan ikinimba and inanga song. No full lane name or code repeats.
+// Every song uses a real act name and a real released or traditional song title.
+// Every song is in standard tuning for standard guitar with open chord
+// shapes, a few seventh and barre shapes, and open-chord Easy versions.
+// Chords only. No sung text or word cues. Every chord is already in the
+// chord library. Every chart has 11 sections in song order.
+
+const SCENE_SONGS = [
+  { code: `BWI`, name: `Burundian whisper song and inanga song`, blurb: `Burundian whisper song and inanga song, with soft akazehe greetings and the quiet, rolling lines of the inanga trough zither.`,
+    actNotes: {
+    [`Joseph Torobeka`]: `Burundian inanga player from Bujumbura active since the 1960s, known for whispered song with the trough zither.`,
+    [`Francis Bitagoye`]: `Burundian inanga singer and zither player heard on the Fonti Musicali field recording Burundi Music.`,
+    [`Mathias Mujiriro`]: `Burundian musician from the Burundi Music sessions, heard on umuduri musical bow songs and inanga ensemble pieces.`,
+    [`Gaspard Mvukiye`]: `Burundian singer and instrumentalist on the Burundi Music collection, with a calm vocal line.`,
+    [`Augustin Ndabagumije`]: `Burundian ikembe lamellophone player and singer on the Burundi Music collection.`,
+    [`Jean Habyarimana & Jean Nzigiye`]: `Burundian duo heard on Burundi Music, with indingidi fiddle and quiet song.`,
+    [`Pierre Ntibarangerageza & Guidon Nzigiyimana`]: `Burundian duo heard on Burundi Music, with ikembe lamellophone and call-and-response song.`,
+    [`Anaclet Bazirinyakamwe`]: `Burundian singer and ensemble player heard on the Burundi Music collection.`,
+    [`Prudencienne Namukobwa & Emelyne Nzeyimana`]: `Burundian akazehe whisper-song pair from Ngozi, filmed in 2024 in the call-and-response greeting tradition.`,
+    [`Domine Mbomirema & Brigitte Nkwirikiye`]: `Burundian akazehe whisper-song pair from Rutana, recorded in 1993 by Serena Facci.`
+    },
+    acts: [
+    [`Joseph Torobeka`, [[`Raba Izo Ntama`, 91, 2, `G`], [`Zibiri Zibiri`, 100, 2, `D`]]],
+    [`Francis Bitagoye`, [[`Ngaho Ngaho`, 96, 3, `C`], [`Ari Hehe`, 80, 3, `Em`]]],
+    [`Mathias Mujiriro`, [[`Helena Wanje`, 101, 2, `Am`], [`Hore Mama Wararaye`, 85, 2, `G`]]],
+    [`Gaspard Mvukiye`, [[`Uraberewe Liberi`, 81, 2, `D`], [`Ndege Irahinda`, 90, 3, `C`]]],
+    [`Augustin Ndabagumije`, [[`N'amayugi Ha`, 86, 3, `Em`], [`Rugereka`, 95, 2, `Am`]]],
+    [`Jean Habyarimana & Jean Nzigiye`, [[`Ndabe Ga Ma`, 91, 2, `G`], [`Kugira Inama`, 100, 2, `D`]]],
+    [`Pierre Ntibarangerageza & Guidon Nzigiyimana`, [[`Horere Dawe`, 96, 3, `C`], [`Isederi`, 80, 2, `Em`]]],
+    [`Anaclet Bazirinyakamwe`, [[`Rufuku`, 101, 2, `Am`], [`Abantu Barakuza Amajambo`, 85, 2, `G`]]],
+    [`Prudencienne Namukobwa & Emelyne Nzeyimana`, [[`Yambu Yambu`, 81, 2, `D`], [`Ego Yego`, 90, 3, `C`]]],
+    [`Domine Mbomirema & Brigitte Nkwirikiye`, [[`Ego Yego Nyakubaho`, 86, 2, `Em`], [`Eh, Shasa`, 95, 2, `Am`]]]
+    ] },
+  { code: `MST`, name: `Mauritian sega and sega tambour`, blurb: `Mauritian sega and sega tambour, with ravanne drums, triyang, maravanne and call-and-response singing from Mauritius, Rodrigues and Chagos.`,
+    actNotes: {
+    [`Ti Frère`]: `Mauritian sega tipik singer born Alphonse Ravaton, known as the King of Sega.`,
+    [`Serge Lebrasse`]: `Mauritian sega singer and bandleader, the first ségatier to tour abroad.`,
+    [`Michel Legris`]: `Mauritian sega tipik singer known for Dalma Dalma and a long family line in traditional sega.`,
+    [`Josiane Cassambo`]: `Mauritian sega tipik singer from Petite-Rivière, matriarch of the Cassambo family sega tradition.`,
+    [`ABAIM`

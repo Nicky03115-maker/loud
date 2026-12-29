@@ -1,0 +1,10 @@
+de = pattern.split('_')[0];
+  return [
+    id, title, artist, 'standard', level, p.v + ' | ' + p.p + ' | ' + p.c + ' | ' + p.v, info.easy, bpm,
+    HARD_OPEN[level], LEARN_OPEN[level],
+    { key: info.key, pattern, repeat, note: code + '_OPEN' }
+  ];
+});
+export const EXPANSION232_KEYS = Object.fromEntries(
+  ROWS.map((row, index) => [row[0], EXPANSION232_DEFS[index][10].key])
+);

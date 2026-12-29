@@ -1,0 +1,7 @@
+`Am`]]],
+    [`Maxime Laope`, [[`La rosée tombée`, 110, 2, `G`], [`Madina`, 90, 2, `D`]]],
+    [`Kayambé`, [[`Kaskavèl`, 86, 3, `C`], [`Galang`, 95, 3, `Em`]]],
+    [`Davy Sicard`, [[`Granpèr té si mon zépol`, 91, 2, `Am`], [`Au nom de mes pères`, 100, 2, `G`]]],
+    [`Maya Kamaty`, [[`Sovaz`, 96, 2, `D`], [`Kartel`, 105, 2, `C`]]]
+    ] },
+  { code: `GYD`, name: `Guyanese gospel and bhajan song`, blurb: `Guyanese gospel and bhajan song, with bright voices, harmonium, guitar, keyboard an

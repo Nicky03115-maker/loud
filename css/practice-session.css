@@ -1,0 +1,542 @@
+/* Guided 10-minute practice session: one block at a time, big controls,
+   and theme variables only so all 32 looks keep their contrast. */
+
+.ps-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.ps-head {
+  margin-bottom: 2px;
+}
+
+.ps-title-hot {
+  color: var(--orange-hot);
+}
+
+.ps-intro,
+.ps-card,
+.ps-summary {
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+
+.ps-intro,
+.ps-card,
+.ps-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ps-intro-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.ps-intro-icon {
+  display: inline-flex;
+  flex: 0 0 36px;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--orange-hot);
+}
+
+.ps-intro-head > div {
+  min-width: 0;
+}
+
+.ps-intro-head .eyebrow {
+  margin-bottom: 4px;
+}
+
+.ps-intro h2,
+.ps-summary h2 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.ps-plan-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ps-plan-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card-2);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.ps-plan-list li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ps-plan-list li strong {
+  flex: 0 0 auto;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ps-start-btn,
+.ps-next-btn {
+  min-height: 58px;
+  padding: 12px 16px;
+  font-size: 22px;
+}
+
+.ps-status {
+  margin: 0;
+  min-height: 1.4em;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.ps-intro .fineprint {
+  margin: 0;
+}
+
+.ps-card[data-session-state="paused"] {
+  border-color: var(--accent-line);
+}
+
+.ps-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+
+.ps-card-top .eyebrow {
+  margin: 0;
+  color: var(--orange-hot);
+}
+
+.ps-block-name {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(36px, 11vw, 52px);
+  font-weight: 800;
+  line-height: 0.96;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.ps-sentence {
+  margin: 0;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.ps-extra {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ps-helper {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.ps-helper strong {
+  color: var(--ink);
+}
+
+.ps-extra-link {
+  min-height: 50px;
+  padding: 10px 12px;
+  font-size: 16px;
+}
+
+.ps-drill,
+.ps-song {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card-2);
+}
+
+.ps-song-copy {
+  min-width: 0;
+}
+
+.ps-song-kicker {
+  margin: 0 0 3px;
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.ps-song-title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.ps-song-artist {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.ps-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ps-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 4px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.ps-source-note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.ps-clock-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 12px 10px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card-2);
+  text-align: center;
+}
+
+.ps-clock-label {
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.ps-clock {
+  display: block;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(64px, 20vw, 92px);
+  font-weight: 800;
+  line-height: 0.88;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ps-session-left {
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.ps-progress {
+  width: 100%;
+  height: 10px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--card-3);
+  overflow: hidden;
+}
+
+.ps-progress > span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.15s linear;
+}
+
+.ps-card .progress.ps-progress {
+  background: var(--card-3);
+}
+
+.ps-card .progress.ps-progress > span {
+  background: var(--accent);
+}
+
+.ps-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.ps-sub-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 9px;
+}
+
+.ps-pause-btn,
+.ps-skip-btn {
+  min-width: 0;
+  min-height: 50px;
+  padding: 10px 8px;
+  font-size: 16px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.ps-summary {
+  border-color: var(--green);
+  align-items: stretch;
+}
+
+.ps-summary-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: var(--accent-soft);
+  color: var(--green);
+}
+
+.ps-summary .eyebrow {
+  margin: 0;
+}
+
+.ps-summary-time {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(30px, 9vw, 42px);
+  font-weight: 800;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.ps-summary-did,
+.ps-summary-song,
+.ps-summary-saved {
+  margin: 0;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.ps-summary-song {
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.ps-summary-saved {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.ps-summary-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.ps-summary-actions .btn {
+  min-height: 52px;
+  padding: 10px 14px;
+  font-size: 17px;
+}
+
+/* Learn and Beginner Path entry cards. */
+.ps-learn-card {
+  border-color: var(--accent-line);
+  background: var(--card-2);
+}
+
+.ps-learn-card h2 {
+  color: var(--ink);
+}
+
+.ps-learn-card p {
+  color: var(--ink-soft);
+}
+
+.bp-session-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin: 0 0 18px;
+  padding: 13px 14px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius);
+  background: var(--card-2);
+  color: var(--ink);
+  text-decoration: none;
+  min-height: 64px;
+}
+
+.bp-session-icon {
+  display: inline-flex;
+  flex: 0 0 36px;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--orange-hot);
+}
+
+.bp-session-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bp-session-copy strong {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.1;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.bp-session-copy small {
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.bp-session-arrow {
+  flex: 0 0 auto;
+  color: var(--ink);
+}
+
+@media (max-width: 360px) {
+  .ps-intro,
+  .ps-card,
+  .ps-summary {
+    padding: 13px;
+  }
+
+  .ps-block-name {
+    font-size: clamp(32px, 10vw, 42px);
+  }
+
+  .ps-sentence {
+    font-size: 16.5px;
+  }
+
+  .ps-clock {
+    font-size: clamp(58px, 22vw, 78px);
+  }
+
+  .ps-start-btn,
+  .ps-next-btn {
+    min-height: 54px;
+    font-size: 20px;
+  }
+
+  .ps-pause-btn,
+  .ps-skip-btn {
+    min-height: 48px;
+    font-size: 14.5px;
+    padding: 8px 6px;
+  }
+
+  .ps-song-title {
+    font-size: 25px;
+  }
+
+  .bp-session-link {
+    padding: 11px 12px;
+  }
+
+  .bp-session-copy strong {
+    font-size: 17px;
+  }
+}

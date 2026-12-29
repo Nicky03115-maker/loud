@@ -1,0 +1,17 @@
+      <line class="hir-svg-string" x1="180" y1="14" x2="180" y2="98" />
+      <ellipse class="hir-svg-thumb" cx="150" cy="56" rx="19" ry="27" />
+    </svg>`;
+}
+
+export function renderHoldItRight(root) {
+  const answers = [null, null, null];
+
+  function markup() {
+    const leftHanded = store.getLeftHanded();
+    const handed = leftHanded ? 'left' : 'right';
+    const chartTextSize = getChartTextSize();
+    return `
+    ${detailTopbar('#/learn', 'Learn', `<span class="tag tag-yellow">${icon('learn')} 6 cards · 3 checks</span>`)}
+    <div class="song-view hir-page" data-hold-it-right data-hir-page data-hir-handed="${handed}" data-hir-chart-text="${chartTextSize}" data-chart-text="${chartTextSize}">
+      <header class="page-head hir-head">
+        <p class="eyebrow">Learn · Hold it right</

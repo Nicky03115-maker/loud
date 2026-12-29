@@ -1,0 +1,14 @@
+xos anthology Folk Music of China Vol. 2.",
+    ["AINA"]: "Evenki ethno-pop group from Krasnoyarsk led by singer Kseniya Kruchinina, known for the album Ekonda.",
+    ["Osikta Ensemble"]: "Evenki folk song and dance ensemble from Buryatia founded in 1974 and known as Star.",
+    ["Aaryk Ensemble"]: "Dolgan and Evenki folklore ensemble from the Olenek region known for Olenek melodies and traditional songs.",
+    ["Sinilga"]: "Evenki and Yakut singer known for traditional Evenki songs recorded on the Arctic Megapedia anthology.",
+    ["Alakuo Ensemble"]: "Evenki folklore ensemble from Kirbey in the Olenek region founded in 2004 by Nadezhda Dokalova."
+    },
+    acts: [
+    ["Nei Shumei", [["In Retrospect", 74, 2, "G"], ["Beautiful Forest", 79, 3, "D"]]],
+    ["Man Zhujin", [["Beautiful Mountains and Clear Rivers", 81, 3, "D"], ["Shaman Song (Gankui Area)", 86, 2, "C"]]],
+    ["Meng Jinhong", [["Lullaby (Oroqen Tribe)", 88, 3, "C"], ["Leaves Falling on the Greater Khingan Range", 93, 2, "Em"]]],
+    ["Bao Yin", [["A Maroon Horse", 95, 2, "Em"], ["Missing My Parents", 100, 3, "Am"]]],
+    ["Te Mu Er Meng He", [["The Yalu River", 102, 2, "Am"], ["Green Oasis", 62, 3, "G"]]],
+    ["AINA"

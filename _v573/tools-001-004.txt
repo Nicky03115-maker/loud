@@ -1,0 +1,12 @@
+ap: 6px 8px;
+    padding: 9px;
+  }
+  .tool-panel .metro-card .metro-tap .tap-pad {
+    min-width: 80px;
+    padding: 8px 10px;
+  }
+  .tool-panel .metro-card .metro-tap .tap-reset {
+    padding: 8px 9px;
+    font-size: 12.5px;
+  }
+}

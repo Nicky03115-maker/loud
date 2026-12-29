@@ -1,0 +1,16 @@
+  <p class="eyebrow">Six patterns</p>
+            <h2 id="stp-list-title">Pick a pattern</h2>
+          </div>
+          <span class="tag tag-ghost">${SP_SLOTS} slots · 4 beats</span>
+        </div>
+        <p class="section-copy">Each bar has eight eighth-note slots. The beat number sits under every slot, and &amp; marks the off beat. Tap a pattern to practice it.</p>
+        <div class="stp-list" role="group" aria-label="Strumming patterns" data-stp-list>
+          ${SP_PATTERNS.map((pattern, index) => cardMarkup(pattern, index, selectedIndex)).join('')}
+        </div>
+      </section>
+    </div>`;
+
+  const pageEl = root.querySelector('[data-stp-page]');
+  const positionEl = root.querySelector('[data-stp-position]');
+  const nameEl = root.querySelector('[data-stp-name]');
+  const descEl

@@ -1,0 +1,9 @@
+[["Zezenetako Zortzikoa", 85, 2, "D"], ["Idiarena", 90, 3, "C"]]],
+    ["Ereintza Txistulari Taldea", [["Alferra", 92, 2, "C"], ["Humboldt Alborada", 97, 3, "Em"]]],
+    ["José Ignacio Ansorena", [["Birigarroa", 99, 3, "Em"], ["Maitatia", 104, 2, "Am"]]],
+    ["Isidro Ansorena", [["Agustin, Shantin ta Juan Jose", 106, 2, "Am"], ["Aitona (Rapsodia)", 111, 3, "G"]]],
+    ["Grupo Experimental de Txistu", [["Arin-Arin : Aloñamendi Lema", 113, 3, "G"], ["Fandango : Osabea Lema", 118, 2, "D"]]],
+    ["Iñaki Palacios", [["Izaro", 120, 3, "D"], ["Bi Izar", 82, 2, "C"]]],
+    ["Korrontzi", [["Zer Ote Da?", 84, 2, "C"], ["Sagar Dantza", 89, 3, "Em"]]]
+    ] },
+  { code: "AKS", name: "Albanian kaba and saze song", blurb: "Albanian kaba and saze songs, with crying clarinet lines, violin answers, lu
