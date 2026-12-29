@@ -1,0 +1,6 @@
+ acts and 100 final titles have 0 existing hits
+// and 0 inside-batch duplicates. Every song uses a real act name and a real released
+// or traditional title. Every chart is standard tuning, no capo, chords only, no lyrics
+// or word cues, with 11 sections and chords only from the existing 228-chord library.
+// Compact data module: lane, description, act notes, titles, BPM, difficulty and key.
+const S = [["CMR","Cape Verdean morna and coladeira song","Cape Verdean morna and coladeira songs from Mindelo, Praia and the islands, with sweet sodade melodies, guitar and cavaquinho lines, and gentle island dance rhythms.",[["Cesária Évora","Mindelo-born morna singer known as the Barefoot Diva, heard on Miss Perfumado (1992) and the single Sodade.",[["Sodade",117,2,"G"],["Miss Perfumado",122,3,"D"]]],["Os Tubarões","Praia band founded in 1970, heard on the albums Tabanca (1981) and Tchoro de Sol (1983).",[["Tabanca",124,3,"D"],["Tchoro de Sol",74,2,"C"]]],["Ildo Lobo","Born in Pedra Badejo, Santiago, heard on the title albums Nôs Combinadô (1999) and Intelectual (2004).",[["Nôs Combinadô",76,3,"C"],["Intelectual",81,2,"Em"]]],["Tito Paris","Mindelo-born guitarist and singer, heard on Dança Ma Mi (1988) and Guilhermina (1999).",[["Dança Ma Mi",83,2,"Em"],["Guilhermina",88,3,"Am"]

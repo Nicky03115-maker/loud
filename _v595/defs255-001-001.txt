@@ -1,0 +1,17 @@
+// Catalog definitions for the 100 songs added in song expansion 255 (song batch 253).
+// Five fresh real lanes, 50 acts and 100 songs:
+// Cape Verdean morna and coladeira song (CMR), Ukrainian kobza song and dumka (UKD),
+// Appalachian old-time and bluegrass song (ABG), Gospel quartet and jubilee song (GQJ),
+// and Barbershop quartet and close harmony song (BCQ).
+// Four suggested lanes collided with older catalog coverage, so each was swapped for a
+// fresh real lane: Cape Verdean funana and morna -> Cape Verdean morna and coladeira song
+// (existing Cape Verdean funaná lane and acts); Georgian chonguri/polyphonic ->
+// Appalachian old-time and bluegrass song (existing Georgian polyphonic and chonguri
+// coverage); Maltese ghana -> Gospel quartet and jubilee song (existing Maltese ghana
+// lanes, code MGH and acts); Hmong qeej/lug txuj -> Barbershop quartet and close harmony
+// song (existing Hmong qeej lane and acts). Ukrainian kobza/dumka was kept. See
+// tmp/v595_build_proof.json.
+// All five final lane names, aliases and codes were checked against the full catalog:
+// 25,486 songs, 11,083 bands, 405 lane-name strings and 841 lane codes, plus every
+// existing expansion file's text. Final scan has 0 name, code, alias, full-text, act,
+// title and act/title pair hits. All 50
