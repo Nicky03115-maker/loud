@@ -1,0 +1,19 @@
+// Catalog definitions for the 100 songs added in song expansion 256 (song batch 254).
+// Five fresh world-music lanes, 50 acts and 100 songs:
+// Italian folk revival and canzone popolare song (IFR),
+// Sri Lankan sinhala cinema and playback song (SLP),
+// Sudanese modern song and dance band (SMD),
+// Peruvian marinera and tondero song (PMT),
+// and Somali balwo and buraanbur song (SBB).
+// All five suggested lanes collided with existing lanes or titles and were swapped
+// for free lanes from the same country/tradition: Sardinian cantu a tenore and ballu
+// tundu (cantu a tenore lane STF and existing title Su Ballu Tundu), Sri Lankan baila
+// and nadagam (SLB and SLN), Sudanese haqiba and daluka (SHQ and the old Sudanese
+// scene), Peruvian huayno and marinera (HUY and PVC notes), and Somali dhaanto and
+// qaraami (SDH and its qaraami notes). The final scan has 0 lane-name, lane-code,
+// alias, full-text phrase, act, title and act/title pair hits, and 0 inside-batch
+// duplicates across 25,586 existing songs, 11,133 existing bands, 410 lane-name
+// strings and 846 lane codes, plus every existing expansion file's text.
+// Every song uses a real act name and a real released or traditional title.
+// Every chart is standard tuning, no capo, chords only, no lyrics or word cues,
+// wit
