@@ -18,6 +18,19 @@ import { getChordOfDay } from '../chord-of-day.js';
 import { bindChordOfDayCard, chordOfDayCardHTML } from '../chord-of-day-card.js';
 import { bindPracticeNext, getPracticeNext, practiceNextMarkup } from '../practice-next.js';
 import { bindDailyCheckIn, dailyCheckInHTML } from '../daily-check-in.js';
+import { getRecentSongs } from '../recent-songs.js';
+import { SONGS } from '../song-data.js';
+
+const SONG_IDS = new Set(SONGS.map((song) => String(song.id)));
+
+function lastOpenedSongCard() {
+  const [lastSong] = getRecentSongs();
+  if (!lastSong || !SONG_IDS.has(String(lastSong.id))) return '';
+  return `<section class="sheet home-practice-streak-card home-last-song-card" data-home-last-song data-home-last-song-id="${esc(lastSong.id)}">
+      <p class="home-practice-streak-line home-last-song-line" data-home-last-song-line>Last played: ${esc(lastSong.title)} by ${esc(lastSong.artist)}</p>
+      <a class="btn btn-primary btn-block home-last-song-open" href="#/songs/${encodeURIComponent(lastSong.id)}" data-home-last-song-open>Open song</a>
+    </section>`;
+}
 
 function pad(number) {
   return String(number).padStart(2, '0');
@@ -252,6 +265,7 @@ export function renderLearn(view) {
     <section class="sheet home-practice-streak-card" data-home-practice-streak>
       <p class="home-practice-streak-line" data-home-practice-streak-line>${esc(practiceStreakLine)}</p>
     </section>
+    ${lastOpenedSongCard()}
     ${dailyCheckInHTML()}
     ${chordOfDayCardHTML(cotd, { idPrefix: 'home-cotd', className: 'learn-cotd-card' })}
     <section class="learn-lane-card learn-today-card${todayPlanAllDone ? ' is-done' : ''}" aria-labelledby="learn-today-title" data-learn-today-card>

@@ -1,0 +1,2 @@
+const CACHE_VERSION = 'loud-shell-v602';@@V603@@// v603 adds feature 298: a Last played card on the Home screen. It reads only loud.recentSongs.v1, names the last opened song and artist in one plain line, and offers an Open song link that opens that song page like the song list. It hides when the list is empty or the song is missing from the library, hides in print, adds no storage key, and writes nothing.
+const CACHE_VERSION = 'loud-shell-v603';

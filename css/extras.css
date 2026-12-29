@@ -130,9 +130,16 @@
   overflow-wrap: anywhere;
 }
 
+.home-last-song-card .home-last-song-open {
+  margin: 10px 0 0;
+}
+
 @media print {
   .home-practice-streak-card,
-  .home-practice-streak-line {
+  .home-practice-streak-line,
+  .home-last-song-card,
+  .home-last-song-line,
+  .home-last-song-open {
     display: none !important;
   }
 }
