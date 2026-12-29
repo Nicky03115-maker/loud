@@ -1,0 +1,16 @@
+'Solo', p.so, 1),
+    sec('Chorus 3', p.c, 2),
+    sec('Outro', p.o, 1)
+  ];
+  return { bpm, note, sections };
+};
+
+export const EXPANSION256_CHARTS = Object.fromEntries(EXPANSION256_DEFS.map((def) => {
+  const bpm = def[7];
+  const options = def[10];
+  return [def[0], makeChart({
+    bpm,
+    note: NOTES[options.note],
+    pattern: EXPANSION256_PATTERNS[options.pattern]
+  })];
+}));
