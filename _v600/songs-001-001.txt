@@ -1,0 +1,11 @@
+import { bindSongToolkit, songToolkitMarkup } from '../song-toolkit.js';@@V600@@import { bindSongToolkit, hardestPartLineFor, songToolkitMarkup } from '../song-toolkit.js';@@V600@@function songToolkitWithStrum(song) {
+  const suggestion = strummingSuggestionFor(song);
+  const marker = '<div class="song-toolkit-tune">';
+  const line = `<p class="song-toolkit-strum" data-toolkit-strum data-strum-pattern="${esc(suggestion.id)}">${esc(suggestion.line)}</p>`;
+  return songToolkitMarkup(song).replace(marker, `${marker}${line}`);
+}@@V600@@function songToolkitWithStrum(song) {
+  const suggestion = strummingSuggestionFor(song);
+  const marker = '<div class="song-toolkit-tune">';
+  const line = `<p class="song-toolkit-strum" data-toolkit-strum data-strum-pattern="${esc(suggestion.id)}">${esc(suggestion.line)}</p><p class="song-toolkit-hardest" data-toolkit-hardest>${esc(hardestPartLineFor(song))}</p>`;
+  return songToolkitMarkup(song).replace(marker, `${marker}${line}`);
+}

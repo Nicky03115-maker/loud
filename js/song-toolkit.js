@@ -338,6 +338,46 @@ export function chartText(song) {
   return `${lines.join('\n').trimEnd()}\n`;
 }
 
+// Count chord changes between one bar and the next in a chart section.
+// A bar's last chord carries to the next bar's first chord. Empty bars are skipped.
+function sectionBarChangeCount(section) {
+  const bars = (Array.isArray(section && section.bars) ? section.bars : [])
+    .map((bar) => (Array.isArray(bar) ? bar : [bar]).map((name) => String(name || '').trim()).filter(Boolean))
+    .filter((bar) => bar.length);
+  let changes = 0;
+  let previousLast = '';
+  bars.forEach((bar, index) => {
+    if (index > 0 && previousLast !== bar[0]) changes += 1;
+    previousLast = bar[bar.length - 1];
+  });
+  return { changes, barCount: bars.length };
+}
+
+export function hardestPartFor(song) {
+  const sections = Array.isArray(song && song.sections) ? song.sections : [];
+  if (!sections.length) return { even: true, name: '', changes: 0, sections: [] };
+  const counts = sections.map((section, index) => {
+    const rawName = String((section && section.name) || '').trim();
+    const { changes } = sectionBarChangeCount(section);
+    return { index, name: rawName || `Section ${index + 1}`, changes };
+  });
+  if (counts.length === 1) return { even: true, name: '', changes: counts[0].changes, sections: counts };
+  const same = counts.every((item) => item.changes === counts[0].changes);
+  if (same) return { even: true, name: '', changes: counts[0].changes, sections: counts };
+  let best = counts[0];
+  counts.forEach((item) => {
+    if (item.changes > best.changes) best = item;
+  });
+  return { even: false, name: best.name, changes: best.changes, sections: counts };
+}
+
+export function hardestPartLineFor(song) {
+  const picked = hardestPartFor(song);
+  if (picked.even) return 'Hardest part: the whole song has an even chord count.';
+  const unit = picked.changes === 1 ? 'chord change' : 'chord changes';
+  return `Hardest part: ${picked.name}. It has ${picked.changes} ${unit}.`;
+}
+
 export function songToolkitMarkup(song, options = {}) {
   const info = songToolkitInfo(song);
   const headingId = options.headingId || 'song-toolkit-title';
