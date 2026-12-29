@@ -1,0 +1,34 @@
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+@@V592@@  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+const STRUM_COUNT_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six'];
+
+// Plain strum guide from the shape's existing frets only. Strings run from
+// low E (index 0) to high E (index 5); -1 is left out, 0 or higher sounds.
+function strumShapeFrets(shape) {
+  const source = shape && Array.isArray(shape.frets) ? shape.frets : null;
+  if (!source || source.length !== 6) return null;
+  const frets = [];
+  for (const fret of source) {
+    if (typeof fret !== 'number' || !Number.isInteger(fret) || fret < -1) return null;
+    frets.push(fret);
+  }
+  if (!frets.some((fret) => fret >= 0)) return null;
+  return frets;
+}
+
+export function chordStrumPhrase(shape) {
+  const frets = strumShapeFrets(shape);
+  if (!frets) return '';
+  const played = [];
+  const muted = [];
+  frets.forEach((fret, index) => {
+    if (fret >= 0) played.push(index);
+    else muted.push(index);
+  });
+  if (played.length === 6) return 'strum all six strings';
+  if (!played.length) return '';
+  const playedNames = played.map((index) => HOW_STRING_NAMES[index]);
+  const mutedNames = muted.map((index) => HOW_STRING_NAMES[index]);
+  const mutedText = 

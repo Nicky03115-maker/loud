@@ -1,0 +1,67 @@
+.chord-panel-diagram .chord-svg {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}
+
+@@V592@@.chord-panel-diagram .chord-svg {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}
+
+.chord-panel-strum {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+@@V592@@.song-chord-panel-item {
+  min-width: 0;
+}
+
+@@V592@@.song-chord-panel-item {
+  min-width: 0;
+}
+
+.song-chord-panel-strum {
+  margin: 4px 2px 0;
+  padding: 0 8px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+@@V592@@  .song-chord-panel-count {
+    font-size: 12.5px;
+  }
+@@V592@@  .song-chord-panel-count {
+    font-size: 12.5px;
+  }
+
+  .song-chord-panel-strum {
+    margin: 4px 0 0;
+    padding: 0 6px;
+    font-size: 12.5px;
+  }
+@@V592@@@media print {
+  .song-chord-panel {
+@@V592@@@media print {
+  .song-chord-panel,
+  .song-chord-panel-strum,
+  .chord-panel-strum {

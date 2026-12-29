@@ -1,0 +1,3 @@
+gram" data-chord-panel-diagram="${index}">${diagram ? chordDiagram(diagram) : ''}</div>
+@@V592@@        <div class="chord-panel-diagram" data-chord-panel-diagram="${index}">${diagram ? chordDiagram(diagram) : ''}</div>
+        ${strumLine ? `<p class="chord-panel-strum" data-chord-panel-strum data-chord-panel-strum-shape="${index}" data-chord-panel-strum-chord="${esc(name)}">${esc(strumLine)}</p>` : ''}

@@ -1,0 +1,26 @@
+howListText(mutedNames);
+  const count = STRUM_COUNT_WORDS[played.length] || String(played.length);
+  const stringWord = played.length === 1 ? 'string' : 'strings';
+  const firstPlayed = played[0];
+  const lastPlayed = played[played.length - 1];
+  const contiguous = lastPlayed - firstPlayed + 1 === played.length;
+  if (contiguous && firstPlayed > 0 && lastPlayed === 5) {
+    return `strum the bottom ${count} ${stringWord}, leave out the ${mutedText}`;
+  }
+  if (contiguous && firstPlayed === 0 && lastPlayed < 5) {
+    return `strum the top ${count} ${stringWord}, leave out the ${mutedText}`;
+  }
+  return `strum the ${howListText(playedNames)} ${stringWord}, leave out the ${mutedText}`;
+}
+
+// One plain line with the chord name first, used on song pages and under the
+// shape diagram. No shape or no valid frets gives no line.
+export function chordStrumLine(shape, name = '') {
+  const phrase = chordStrumPhrase(shape);
+  if (!phrase) return '';
+  const label = String(name || '').trim();
+  return label ? `${label}: ${phrase}` : phrase;
+@@V592@@      const cardLabel = `${label}${current ? ', current shape' : ''}`;
+@@V592@@      const cardLabel = `${label}${current ? ', current shape' : ''}`;
+      const strumLine = chordStrumLine(shape, name);
+@@V592@@        <div class="chord-panel-dia

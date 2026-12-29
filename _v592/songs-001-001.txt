@@ -1,0 +1,12 @@
+import { createChordPanelModal } from '../chord-panel.js';
+@@V592@@import { chordStrumLine, createChordPanelModal } from '../chord-panel.js';
+@@V592@@    const countText = `${entry.count} ${entry.count === 1 ? 'time' : 'times'}`;
+@@V592@@    const countText = `${entry.count} ${entry.count === 1 ? 'time' : 'times'}`;
+    const chord = libraryChordForChartName(entry.name);
+    const shape = chord && Array.isArray(chord.shapes) ? chord.shapes[0] : null;
+    const strumLine = chordStrumLine(shape, entry.name);
+@@V592@@        <span class="song-chord-panel-count">${esc(countText)}</span>
+      </a>
+@@V592@@        <span class="song-chord-panel-count">${esc(countText)}</span>
+      </a>
+      ${strumLine ? `<p class="song-chord-panel-strum" data-song-chord-panel-strum="${esc(entry.name)}">${esc(strumLine)}</p>` : ''}
