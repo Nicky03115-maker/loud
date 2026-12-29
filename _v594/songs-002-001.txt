@@ -1,0 +1,24 @@
+  ['artist', 'difficulty', 'tuning', 'key'].forEach((key) => { if (filter[key]) count += 1; });
+@@V594@@  ['artist', 'difficulty', 'grade', 'tuning', 'key'].forEach((key) => { if (filter[key]) count += 1; });
+@@V594@@    if (!chart || bucketFor(chart) !== filter.difficulty) return false;
+@@V594@@    if (!chart || bucketFor(chart) !== filter.difficulty) return false;
+  }
+  if (filter.grade) {
+    if (!chart) return false;
+    const level = chart.difficulty ? Number(chart.difficulty.level) : NaN;
+    if (!Number.isFinite(level) || String(level) !== String(filter.grade)) return false;
+@@V594@@function noMatchHTML(message = 'Try another song title or band, or tap Clear all filters.') {
+@@V594@@function gradeValues() {
+  const values = new Set();
+  songEntries().forEach((entry) => {
+    const level = entry.chart && entry.chart.difficulty ? Number(entry.chart.difficulty.level) : NaN;
+    if (Number.isFinite(level) && level > 0) values.add(level);
+  });
+  return [...values].sort((a, b) => a - b);
+}
+
+function gradeLabel(level) {
+  return `Grade ${level}`;
+}
+
+function noMatchHTML(message = 'Try another song title or band, or tap Clear all filters.') {

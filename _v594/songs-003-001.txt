@@ -1,0 +1,8 @@
+function noMatchHTML(message = 'Try another song title or band, or tap Clear all filters.') {
+@@V594@@function noMatchHTML(message = 'Try another song title or band, or tap Clear all filters.') {
+  if (BROWSER.filters.grade) {
+    return `<div class="song-empty grade-empty" data-grade-empty><strong>No songs match this grade.</strong><p>Try another grade or clear the grade filter to see more songs.</p><button type="button" class="btn btn-secondary grade-empty-clear" data-grade-empty-clear>Clear grade filter</button></div>`;
+  }
+@@V594@@    html = `<div class="song-empty"><strong>No favorites yet.</strong><p>Tap the heart on any song to save it here. It stays on this phone and works offline.</p></div>`;
+@@V594@@    const gradeClear = BROWSER.filters.grade ? '<button type="button" class="btn btn-secondary grade-empty-clear" data-grade-empty-clear>Clear grade filter</button>' : '';
+    html = `<div class="song-empty"${BROWSER.filters.grade ? ' data-grade-empty' : ''}><strong>No favorites yet.</strong><p>Tap the heart on any song to save it here. It stays on this phone and works offline.</p>${gradeClear}</div>`;

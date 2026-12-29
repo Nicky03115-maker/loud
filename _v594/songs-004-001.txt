@@ -1,0 +1,17 @@
+  const label = playOn ? 'Clear' : 'Clear search';
+@@V594@@  const label = playOn ? 'Clear' : 'Clear search';
+  const gradeClear = BROWSER.filters.grade
+    ? '<button type="button" class="btn btn-secondary band-empty-clear" data-grade-empty-clear>Clear grade filter</button>'
+    : '';
+@@V594@@    <div class="song-empty band-empty" data-band-empty>
+@@V594@@    <div class="song-empty band-empty${BROWSER.filters.grade ? ' grade-empty' : ''}" data-band-empty${BROWSER.filters.grade ? ' data-grade-empty' : ''}>
+@@V594@@      <p>${copy}</p>
+@@V594@@      <p>${copy}${BROWSER.filters.grade ? ' Or clear the grade filter to see more bands.' : ''}</p>
+      ${gradeClear}
+@@V594@@function bandKnownEmptyHTML() {
+@@V594@@function bandKnownEmptyHTML() {
+  const gradeClear = BROWSER.filters.grade
+    ? '<button type="button" class="btn btn-secondary band-empty-clear" data-grade-empty-clear>Clear grade filter</button>'
+    : '';
+@@V594@@    <div class="song-empty band-empty band-known-empty" data-band-known-empty>
+@@V594@@    <div class="song-empty band-empty band-known-empty${BROWSER.filters.grade ? ' grade-empty' : ''}" data-band-known-empty${BROWSER.filters.grade ? ' data-grade-empty' : ''}>

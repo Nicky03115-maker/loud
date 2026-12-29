@@ -1,0 +1,3 @@
+const CACHE_VERSION = 'loud-shell-v593';
+@@V594@@// v594 adds feature 291: a Grade picker on the Songs page next to the chord picker. It lists Any grade then each grade that exists in the song data, shows a match count, works with search, chord, Can play now, Favorites and Bands, has a plain no-match line with a clear button, and stays in memory with no new storage key.
+const CACHE_VERSION = 'loud-shell-v594';

@@ -1,0 +1,6 @@
+  filters: { artist: '', difficulty: '', tuning: '', key: '', chordLimit: '', status: '', learned: false, favourite: false, new: false, known: false, recent: false, chord: '' }
+@@V594@@  filters: { artist: '', difficulty: '', grade: '', tuning: '', key: '', chordLimit: '', status: '', learned: false, favourite: false, new: false, known: false, recent: false, chord: '' }
+@@V594@@  return { artist: '', difficulty: '', tuning: '', key: '', chordLimit: '', status: '', learned: false, favourite: false, new: false, known: false, recent: false, chord: '' };
+@@V594@@  return { artist: '', difficulty: '', grade: '', tuning: '', key: '', chordLimit: '', status: '', learned: false, favourite: false, new: false, known: false, recent: false, chord: '' };
+@@V594@@  return Boolean(filter.artist || filter.difficulty || filter.tuning || filter.key || filter.chordLimit || filter.status || filter.learned || filter.favourite || filter.new || filter.known || filter.recent || filter.chord);
+@@V594@@  return Boolean(filter.artist || filter.difficulty || filter.grade || filter.tuning || filter.key || filter.chordLimit || filter.status || filter.learned || filter.favourite || filter.new || filter.known || filter.recent || filter.chord);

@@ -1,0 +1,16 @@
+      <p>Open the <a class="known-play-link" href="#/tools/chords">Chords page</a> and mark the chords you know. Then come back to find bands you can play.</p>
+@@V594@@      <p>Open the <a class="known-play-link" href="#/tools/chords">Chords page</a> and mark the chords you know. Then come back to find bands you can play.</p>
+      ${gradeClear}
+@@V594@@  const keys = keyValues();
+@@V594@@  const keys = keyValues();
+  const grades = gradeValues();
+@@V594@@          <label class="song-filter-field" for="song-filter-chord-limit">
+            <span class="song-filter-label">Chords in song</span>
+            <select id="song-filter-chord-limit" data-song-filter="chordLimit">
+              <option value=""${filter.chordLimit === '' ? ' selected' : ''}>Any chords</option>
+              <option value="4"${filter.chordLimit === '4' ? ' selected' : ''}>4 chords or fewer</option>
+              <option value="3"${filter.chordLimit === '3' ? ' selected' : ''}>3 chords or fewer</option>
+              <option value="2"${filter.chordLimit === '2' ? ' selected' : ''}>2 chords or fewer</option>
+            </select>
+          </label>
+@@V594@@
