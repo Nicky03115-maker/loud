@@ -1,0 +1,12 @@
+// Catalog definitions for the 100 songs added in song expansion 247 (song batch 245).
+// Five fresh scene lanes, 50 acts and 100 songs. Every requested candidate lane collided
+// with older catalog lanes/codes, so each was swapped for a fresh lane in the same region
+// or the nearest verifiable neighboring region:
+// Tajik falak and maqom song -> Tajik falak and Pamiri song (TFP), because maqom collides
+// with Uzbek Shashmaqom and Uzbek song (UZS, expansion 224) and Iraqi maqam and Iraqi song
+// (IRQ, expansion 223), and candidate code TFM is already used by Tamil filmi and kuthu
+// (expansion 219).
+// Yemeni Sanaani and Lahji song -> Saudi sawt and samri song (SSS), because Yemeni
+// collides with Yemeni homayni and bara song (YMN, expansion 236), Sanaani is covered in
+// YMN, and Lahiji is covered by the older Yemeni Khaliji, Lahiji, Aden and singer-songwriter
+// scene (expansion 163); no fresh same-region Ye

@@ -1,0 +1,13 @@
+// Full chord charts for the 100 songs in song-expansion247-defs.js.
+// Chords only. No sung text or word cues.
+// Every chart has 11 sections in song order. Each section has 8 written bars and is played
+// once or twice, so every section runs 8 bars or 16 bars with four beats per bar.
+// All charts are in standard tuning with no capo.
+
+import { EXPANSION247_DEFS, EXPANSION247_PATTERNS } from './song-expansion247-defs.js';
+
+const NOTES = {
+  "TFP_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Tajik falak and Pamiri recordings often use voice, setar, rubab, ghijak, daf and hand percussion; these guitar charts outline the chord movement.",
+  "SSS_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Saudi sawt and samri recordings often use voice, oud, violin, qanun, hand drums and clapping; these guitar charts outline the chord movement.",
+  "KKH_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Karakalpak and Khorezm recordings often use voice, dutar, qobyz, shanqobyz, tar, doira and surnai; these guitar charts outline the chord movement.",
+  "ZTC_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Zanzibari taarab and chakac
