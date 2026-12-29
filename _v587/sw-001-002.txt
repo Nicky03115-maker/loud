@@ -1,0 +1,4 @@
+,@@V587@@  './js/song-expansion251-defs.js',
+  './js/song-expansion251-charts.js',
+  './js/song-expansion250-defs.js',
+  './js/song-expansion250-charts.js',

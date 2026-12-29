@@ -1,0 +1,16 @@
+// Catalog definitions for the 100 songs added in song expansion 251 (song batch 249).
+// Five fresh world-music lanes, 50 acts and 100 songs:
+// Andalusian flamenco and sevillanas song (SFL), Romani brass band and čoček song (RMB),
+// Kosovar tallava and çifteli song (KST), Moldovan doina and hora song (MLD),
+// and Pashto attan and rabab song (PSR).
+// All five lane names, codes and final aliases were checked against the full catalog:
+// 25,086 songs, 10,883 bands, 385 lane-name strings and 821 lane codes, plus every
+// existing expansion file's text. Final scan has 0 name, code, alias, full-text, act,
+// title and act/title pair hits. Draft lane code FLM and draft colliding acts/titles
+// were replaced with verified fresh ones (see tmp/v587_build_proof.json).
+// All 50 acts and 100 final titles have 0 existing hits and 0 inside-batch duplicates.
+// Every song uses a real act name and a real released or traditional title.
+// Every chart is standard tuning, no capo, chords only, no lyrics or word cues,
+// with 11 sections and chords only from the existing 228-chord library.
+// Compact data module: lane, description, act notes, titles, BPM, difficulty and key.
+const S = [["SFL","Andalusian flamenco and sevillanas song","Andalusian flamenco and sevillanas songs from Seville, Je

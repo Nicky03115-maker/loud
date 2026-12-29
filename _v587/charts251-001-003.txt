@@ -1,0 +1,15 @@
+, 2),
+    sec('Outro', p.o, 1)
+  ];
+  return { bpm, note, sections };
+};
+
+export const EXPANSION251_CHARTS = Object.fromEntries(EXPANSION251_DEFS.map((def) => {
+  const bpm = def[7];
+  const options = def[10];
+  return [def[0], makeChart({
+    bpm,
+    note: NOTES[options.note],
+    pattern: EXPANSION251_PATTERNS[options.pattern]
+  })];
+}));
