@@ -26,7 +26,7 @@ jobs:
               data = tar.extractfile(m).read()
               if m.name not in expect:
                   raise SystemExit('unexpected payload member ' + m.name)
-              got = hashlib.sha1(f'blob {len(data)}\\0'.encode() + data).hexdigest()
+              got = hashlib.sha1(f'blob {len(data)}\0'.encode() + data).hexdigest()
               if got != expect[m.name]:
                   raise SystemExit(f'hash mismatch {m.name}: {got} != {expect[m.name]}')
               p.parent.mkdir(parents=True, exist_ok=True)
