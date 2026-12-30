@@ -1,0 +1,14 @@
+import { EXPANSION267_DEFS } from '../song-expansion267-defs.js';
+import { EXPANSION266_DEFS } from '../song-expansion266-defs.js';
+@@V619@@import { EXPANSION268_DEFS } from '../song-expansion268-defs.js';
+import { EXPANSION267_DEFS } from '../song-expansion267-defs.js';
+import { EXPANSION266_DEFS } from '../song-expansion266-defs.js';
+@@V619@@// Add each new expansion at the front. Inside a file, later rows were added later.
+const RECENT_ADDED_FILES = [
+  EXPANSION267_DEFS,
+  EXPANSION266_DEFS,
+@@V619@@// Add each new expansion at the front. Inside a file, later rows were added later.
+const RECENT_ADDED_FILES = [
+  EXPANSION268_DEFS,
+  EXPANSION267_DEFS,
+  EXPANSION266_DEFS,

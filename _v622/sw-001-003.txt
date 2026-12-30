@@ -1,0 +1,12 @@
+w.
+const APP_SHELL = [
+@@V619@@  './js/song-expansion257-defs.js',
+  './js/song-expansion257-charts.js',
+  './js/song-expansion267-defs.js',
+  './js/song-expansion267-charts.js',
+@@V619@@  './js/song-expansion257-defs.js',
+  './js/song-expansion257-charts.js',
+  './js/song-expansion268-defs.js',
+  './js/song-expansion268-charts.js',
+  './js/song-expansion267-defs.js',
+  './js/song-expansion267-charts.js',

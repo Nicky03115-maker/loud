@@ -1,0 +1,6 @@
+// v620 adds 100 new songs in song batch 265 (song expansion 267): Kyrgyz Manas epic song, Karakalpak jyraw song, Nogai song, Kalmyk khuuchir song, and Oirat long song. Nogai song was free and kept. Kyrgyz komuz song collided on code KYR and aliases in the old Kyrgyz lane and full text; Karakalpak song collided on the Karakalpak alias in the old Karakalpak lane and full text; Kalmyk dombra song collided on Kalmyk aliases and full text; Buryat song collided on the Buryat alias and full text. They were swapped for free lanes in the same regions and traditions. Final totals are 26,786 songs, 11,733 artists, and 415 exported lanes, with 0 collision scan hits.
+// v621 adds feature 307: Beat pulse strip on song pages. Four small lights count 1 to 4 at the page tempo with Play and Stop buttons, visual only, no sound, no new storage key, hidden in print, calm brightness-only motion, and reduced-motion support.
+const CACHE_VERSION = 'loud-shell-v621';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [
+@@V619@@// v620 adds 100 new songs in song batch 265 (song expansion 267): Kyrgyz Manas epic song, Karakalpak jyraw song, Nogai song, Kalmyk khuuchir song, and Oirat long song. Nogai song was free and kept. Kyrgyz komuz song collided on code KYR and aliases in the old Kyrg

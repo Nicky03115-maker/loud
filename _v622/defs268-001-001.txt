@@ -1,0 +1,17 @@
+// Catalog definitions for the 100 songs added in song expansion 268 (song batch 266).
+// Five fresh world-music lanes, 50 acts and 100 songs:
+// Ewe agbekor song (EWE), Dagomba song (DAG), Hausa song (HAU),
+// Manding kora song (MND), and Fulani song (FUL).
+// Suggested lanes: Ewe agbekor song, Dagomba song, Hausa song, Mandinka song,
+// and Fulani song. Ewe agbekor song, Dagomba song, Hausa song and Fulani song are
+// free and kept. Mandinka song collided on code MAN, which is used by Romanian manele
+// in song-expansion197-defs.js and by Mandopop and Taiwan pop in song-expansion200-defs.js,
+// and on alias Mandinka, which hits the full text of song-expansion164-defs.js in the
+// title Mandinka Passar. The collision was swapped for the free Manding kora song lane
+// (MND) in the same Manding griot and kora tradition. All final lane names, codes and
+// aliases were checked against the full catalog: 26,786 songs, 11,733 artists,
+// 470 lane-name strings and 906 lane codes, plus every existing expansion file's text.
+// Final scan has 0 name, code, alias, full-text, act, title and act/title pair hits
+// (see tmp/v622_build_proof.json). All 50 acts and 100 final titles have 0 existing hits
+// and 0 inside-batch duplicates. Every song uses a new act name and a new title. Every
+// cha
