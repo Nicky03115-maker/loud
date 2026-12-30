@@ -1,0 +1,6 @@
+// v618 adds 100 new songs in song batch 264 (song expansion 266): Kalasha song, Burushaski song, Wakhi song, Kohistani song, and Torwali song. Balti song collided on code BAL with the old Baltimore rock lane and Shina song collided on code SHI with Shibuya-kei, so they were swapped for free Kohistani and Torwali lanes in the same Dardic mountain-song region and tradition; final scan has 0 hits.
+// v619 adds feature 306: Chord size control near the top of each song chart. A small button steps through Normal, Large and Extra large, shows the current size, and enlarges only chord names, bar rows and section headings. Chord names wrap and bars stay in order with no horizontal scrolling, overlap or clipped text at 390 and 320 widths, in left-handed mode and in all 32 themes. The choice stays in memory across song pages while the tab is open and adds no storage key. It is hidden in print, and the printed sheet keeps the normal size.
+const CACHE_VERSION = 'loud-shell-v619';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [
+@@V619@@// v618 adds 100 new songs in song batch 264 (song expansion 266): Kalasha song, Burushaski song, Wakhi song, Kohistani song, and Torwali song. Balti song collided on code BAL with the old Baltimore rock lane and Shina song collided on cod

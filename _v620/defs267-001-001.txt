@@ -1,0 +1,16 @@
+// Catalog definitions for the 100 songs added in song expansion 267 (song batch 265).
+// Five fresh world-music lanes, 50 acts and 100 songs:
+// Kyrgyz Manas epic song (MNS), Karakalpak jyraw song (KRJ), Nogai song (NOG),
+// Kalmyk khuuchir song (KLH), and Oirat long song (ORT).
+// Suggested lanes: Kyrgyz komuz song, Karakalpak song, Nogai song, Kalmyk dombra song,
+// and Buryat song. Nogai song (NOG) is free and kept. Kyrgyz komuz song collided on code
+// KYR, alias Kyrgyz komuz and alias Kyrgyz, which hit the existing Kyrgyz komuz and akyn
+// song lane in song-expansion236-defs.js and full text in expansions 104, 236 and 238.
+// Karakalpak song collided on alias Karakalpak, which hit Karakalpak and Khorezm song in
+// song-expansion247-defs.js and its full text. Kalmyk dombra song collided on alias Kalmyk
+// and alias Kalmyk dombra, which hit Buryat and Kalmyk folk song in expansion239, Kalmyk
+// tuul and bishgüür song in expansion261 and full text in expansions 239, 247 and 261.
+// Buryat song collided on alias Buryat, which hit Buryat and Kalmyk folk song in expansion239,
+// Buryat ekhor and uulyn duun song in expansion263 and full text in expansions 206, 239, 247
+// and 263. The four collisions were swapped for free lanes in the same region and tradition:
+// Kyrgyz Manas e

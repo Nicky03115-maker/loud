@@ -1,0 +1,22 @@
+
+
+
+import { EXPANSION266_CHARTS } from './song-expansion266-charts.js';
+import { EXPANSION265_CHARTS } from './song-expansion265-charts.js';
+@@V619@@import { EXPANSION267_CHARTS } from './song-expansion267-charts.js';
+import { EXPANSION266_CHARTS } from './song-expansion266-charts.js';
+import { EXPANSION265_CHARTS } from './song-expansion265-charts.js';
+@@V619@@Object.assign(FULL_CHARTS, EXPANSION191_CHARTS);
+Object.assign(FULL_CHARTS, EXPANSION200_CHARTS);
+Object.assign(FULL_CHARTS, EXPANSION266_CHARTS);
+Object.assign(FULL_CHARTS, EXPANSION265_CHARTS);
+@@V619@@Object.assign(FULL_CHARTS, EXPANSION191_CHARTS);
+Object.assign(FULL_CHARTS, EXPANSION200_CHARTS);
+Object.assign(FULL_CHARTS, EXPANSION267_CHARTS);
+Object.assign(FULL_CHARTS, EXPANSION266_CHARTS);
+Object.assign(FULL_CHARTS, EXPANSION265_CHARTS);
+@@V619@@Object.assign(FULL_CHARTS, SING_EXTRA_CHARTS);
+
+
+@@V619@@Object.assign(FULL_CHARTS, SING_EXTRA_CHARTS);
+

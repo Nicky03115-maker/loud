@@ -1,0 +1,13 @@
+// Full chord charts for the 100 songs in song-expansion267-defs.js.
+// Chords only. No sung text or word cues.
+// Every chart has 11 sections in song order. Each section has 8 written bars and is played
+// once or twice, so every section runs 8 bars or 16 bars with four beats per bar.
+// All charts are in standard tuning with no capo.
+
+import { EXPANSION267_DEFS, EXPANSION267_PATTERNS } from './song-expansion267-defs.js';
+
+const NOTES = {
+  "MNS_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Kyrgyz Manas epic song music often uses voice, komuz, kyak, ooz komuz and hand drum; these guitar charts outline the chord movement.",
+  "KRJ_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Karakalpak jyraw song music often uses voice, dutar, qobyz, girdak and hand drum; these guitar charts outline the chord movement.",
+  "NOG_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Nogai song music often uses voice, dombra, kobyz, davul and clapping; these guitar charts outline the chord movement.",
+  "KLH_OPEN": "Standard tuni

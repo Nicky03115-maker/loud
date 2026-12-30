@@ -1,0 +1,14 @@
+1,733 artists, and 415 exported lanes, with 0 collision scan hits.
+const CACHE_VERSION = 'loud-shell-v620';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [
+@@V619@@  './js/song-expansion257-defs.js',
+  './js/song-expansion257-charts.js',
+  './js/song-expansion266-defs.js',
+  './js/song-expansion266-charts.js',
+@@V619@@  './js/song-expansion257-defs.js',
+  './js/song-expansion257-charts.js',
+  './js/song-expansion267-defs.js',
+  './js/song-expansion267-charts.js',
+  './js/song-expansion266-defs.js',
+  './js/song-expansion266-charts.js',
