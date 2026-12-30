@@ -1,0 +1,7 @@
+---
+permalink: /css/chord-text.css
+---
+{% capture base %}{% include_relative v619-chord-text.css %}{% endcapture %}{% assign strip = '---
+permalink: /css/chord-text.css
+---
+' %}{% assign old = base | remove_first: strip %}{% capture p629 %}{% include_relative _v629/chord-001-001.txt %}{% include_relative _v629/chord-001-002.txt %}{% include_relative _v629/chord-001-003.txt %}{% include_relative _v629/chord-001-004.txt %}{% include_relative _v629/chord-001-005.txt %}{% include_relative _v629/chord-001-006.txt %}{% include_relative _v629/chord-001-007.txt %}{% endcapture %}{% assign q629 = p629 | split: '@@V629@@' %}{% assign chord0o = q629[0] %}{% assign chord0n = q629[1] %}{% assign chord1o = q629[2] %}{% assign chord1n = q629[3] %}{% assign chord2o = q629[4] %}{% assign chord2n = q629[5] %}{% assign chord3o = q629[6] %}{% assign chord3n = q629[7] %}{% assign chord4o = q629[8] %}{% assign chord4n = q629[9] %}{% assign chord5o = q629[10] %}{% assign chord5n = q629[11] %}{{ old | replace: chord0o, chord0n | replace: chord1o, chord1n | replace: chord2o, chord2n | replace: chord3o, chord3n | replace: chord4o, chord4n | replace: chord5o, chord5n }}

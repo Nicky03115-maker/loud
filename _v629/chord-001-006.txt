@@ -1,0 +1,36 @@
+ine,
+.song-wc-section[data-chord-size='xlarge'] .wc-timeline .wc-line {
+  padding-top: 14px;
+  padding-bottom: 13px;
+}
+
+.song-view[data-chord-size='large'] .song-wc-section .wc-timeline .wc-section-head,
+.song-wc-section[data-chord-size='large'] .wc-timeline .wc-section-head,
+.song-view[data-chord-size='xlarge'] .song-wc-section .wc-timeline .wc-section-head,
+.song-wc-section[data-chord-size='xlarge'] .wc-timeline .wc-section-head {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.song-view[data-chord-size='large'] .song-wc-section .wc-timeline .wc-section-name,
+.song-wc-section[data-chord-size='large'] .wc-timeline .wc-section-name,
+.song-view[data-chord-size='xlarge'] .song-wc-section .wc-timeline .wc-section-name,
+.song-wc-section[data-chord-size='xlarge'] .wc-timeline .wc-section-name {
+  min-width: 0;
+  max-width: 100%;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.song-view[data-chord-size='large'] .song-wc-section .wc-timeline .wc-section-name,
+.song-wc-section[data-chord-size='large'] .wc-timeline .wc-section-name {
+  font-size: calc(13px * 1.25);
+}
+
+.song-view[data-chord-size='xlarge'] .song-wc-section .wc-timeline .wc-section-name,
+.song-wc-section[data-chord-size='xlarge'] .wc-timeline .wc-section-name {
+  font-size: calc(13px * 1.5);
+}
+
+@media print 

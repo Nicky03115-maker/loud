@@ -1,0 +1,16 @@
+ordSizeState = next;
+    }
+  }
+
+  function onChordSizeClick(event) {
+    const target = event.target && typeof event.target.closest === 'function'
+      ? event.target.closest('[data-song-chord-size-decrease], [data-song-chord-size-increase]')
+      : null;
+    if (!target || !section.contains(target)) return;
+    event.preventDefault();
+    const current = CHORD_SIZE_STEPS.indexOf(sessionChordSize);
+    const step = target.hasAttribute('data-song-chord-size-increase') ? 1 : -1;
+    const nextIndex = Math.max(0, Math.min(CHORD_SIZE_STEPS.length - 1, current + step));
+    if (nextIndex !== current) paintSongChordSize(CHORD_SIZE_STEPS[nextIndex]);
+  }
+  section.addEventListener('click', onChordSizeClick);

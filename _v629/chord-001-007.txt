@@ -1,0 +1,43 @@
+{
+  .song-chord-size-row,
+  .song-chord-size-btn {
+    display: none !important;
+  }
+@@V629@@}
+
+/* Section jump bar labels follow the chord size without changing the bar. */
+.song-view[data-chord-size='large'] .song-jumpbar .song-jumpbar-label {
+  font-size: 15px;
+}
+
+.song-view[data-chord-size='xlarge'] .song-jumpbar .song-jumpbar-label {
+  font-size: 17px;
+}
+
+@media (max-width: 360px) {
+  .song-view[data-chord-size='large'] .song-jumpbar .song-jumpbar-label {
+    font-size: 15px;
+  }
+
+  .song-view[data-chord-size='xlarge'] .song-jumpbar .song-jumpbar-label {
+    font-size: 17px;
+  }
+}
+
+@media print {
+  .song-chord-size-row,
+  .song-chord-size-title,
+  .song-chord-size-controls,
+  .song-chord-size-btn,
+  .song-chord-size-value {
+    display: none !important;
+  }
+@@V629@@  .song-wc-section[data-chord-size] .wc-timeline .wc-line {
+    padding: 10px;
+  }
+}
+
+@@V629@@  .song-wc-section[data-chord-size] .wc-timeline .wc-line {
+    padding: 10px;
+  }
+}

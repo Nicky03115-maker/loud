@@ -1,0 +1,15 @@
+ZE_STEPS.length - 1;
+  return `<div class="song-chord-size-row" data-song-chord-size-row data-song-chord-size-current="${size}" role="group" aria-label="Chord size. Current size: ${esc(label)}">
+        <span class="song-chord-size-title">Chord size</span>
+        <div class="song-chord-size-controls">
+          <button type="button" class="song-chord-size-btn song-chord-size-btn-step" data-song-chord-size-decrease data-at-limit="${atMin ? 'true' : 'false'}" aria-label="Decrease chord size. Current size: ${esc(label)}">A-</button>
+          <span class="song-chord-size-value" data-song-chord-size-value data-song-chord-size-state="${size}" aria-live="polite" aria-atomic="true">${esc(label)}</span>
+          <button type="button" class="song-chord-size-btn song-chord-size-btn-step" data-song-chord-size-increase data-at-limit="${atMax ? 'true' : 'false'}" aria-label="Increase chord size. Current size: ${esc(label)}">A+</button>
+        </div>
+      </div>`;
+}
+@@V629@@  const followLineEl = section.querySelector('[data-wc-follow-line]');
+  const chordElsByLine = lineEls.map((el) => [...el.querySelectorAll('.wc-chord')]);
+  const chordSizeBtn = section.querySelector('[data-song-chord-size]');
+  const chordSizeValue = section.querySelector('[data-song-chord-size-value]');
+  const picke

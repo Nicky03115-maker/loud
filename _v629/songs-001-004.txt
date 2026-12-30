@@ -1,0 +1,29 @@
+ion.contains(target)) return;
+    event.preventDefault();
+    const current = CHORD_SIZE_STEPS.indexOf(sessionChordSize);
+    const next = CHORD_SIZE_STEPS[(current + 1) % CHORD_SIZE_STEPS.length];
+    paintSongChordSize(next);
+  }
+  section.addEventListener('click', onChordSizeClick);
+@@V629@@  function paintSongChordSize(size) {
+    const next = cleanChordSize(size);
+    const index = CHORD_SIZE_STEPS.indexOf(next);
+    const label = chordSizeLabel(next);
+    sessionChordSize = next;
+    section.dataset.chordSize = next;
+    if (songViewEl) songViewEl.dataset.chordSize = next;
+    if (chordSizeRow) {
+      chordSizeRow.dataset.songChordSizeCurrent = next;
+      chordSizeRow.setAttribute('aria-label', `Chord size. Current size: ${label}`);
+    }
+    if (chordSizeDecrease) {
+      chordSizeDecrease.setAttribute('aria-label', `Decrease chord size. Current size: ${label}`);
+      chordSizeDecrease.dataset.atLimit = index <= 0 ? 'true' : 'false';
+    }
+    if (chordSizeIncrease) {
+      chordSizeIncrease.setAttribute('aria-label', `Increase chord size. Current size: ${label}`);
+      chordSizeIncrease.dataset.atLimit = index >= CHORD_SIZE_STEPS.length - 1 ? 'true' : 'false';
+    }
+    if (chordSizeValue) {
+      chordSizeValue.textContent = label;
+      chordSizeValue.dataset.songCh

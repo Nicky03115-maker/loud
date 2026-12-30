@@ -1,0 +1,28 @@
+};
+
+// v619 Feature 306: session-only Chord size control on song pages.
+// Kept in memory so it applies across song pages while the tab stays open,
+// and writes no storage key.
+const CHORD_SIZE_STEPS = ['normal', 'large', 'xlarge'];
+let sessionChordSize = 'normal';
+@@V629@@};
+
+// v629 Feature 311: session-only A- / A+ Chord size control on song pages.
+// Kept in memory so it survives route changes while the tab stays open,
+// resets on reload, and writes no storage key.
+const CHORD_SIZE_STEPS = ['normal', 'large', 'xlarge'];
+let sessionChordSize = 'normal';
+@@V629@@  const size = cleanChordSize(current);
+  const label = chordSizeLabel(size);
+  return `<div class="song-chord-size-row" data-song-chord-size-row>
+        <button type="button" class="song-chord-size-btn" data-song-chord-size="${size}" data-song-chord-size-btn aria-label="Chord size: ${esc(label)}. Change chord size">
+          <span class="song-chord-size-title">Chord size</span>
+          <span class="song-chord-size-value" data-song-chord-size-value aria-live="polite">${esc(label)}</span>
+        </button>
+      </div>`;
+}
+@@V629@@  const size = cleanChordSize(current);
+  const label = chordSizeLabel(size);
+  const index = CHORD_SIZE_STEPS.indexOf(size);
+  const atMin = index <= 0;
+  const atMax = index >= CHORD_SI
