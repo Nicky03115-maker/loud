@@ -1,0 +1,17 @@
+// Catalog definitions for the 100 songs added in song expansion 260 (song batch 258).
+// Five fresh world-music lanes, 50 acts and 100 songs:
+// Sakhalin Ainu tonkori and rekkukara song (SKT), Sudanese Nubian nubati and arghul song (NUA),
+// Kazakh kobyz and sybyzgy song (KOB), Papua New Guinea garamut and mambu song (GMU),
+// and Rwandan intore and umuduri song (RIU).
+// All five suggested lanes collided (Ainu upopo and yukar lane AIN and its aliases, Nubian song
+// lane NUB and alias, Kazakh dombra kuy code and alias, Papuan string band lane PSB and alias,
+// and Rwandan ikinimba lane IKI and alias), so each was swapped for a free lane in the same
+// tradition. All final lane names, codes and aliases were checked against the full catalog:
+// 25,986 songs, 11,333 bands, 430 lane-name strings and 866 lane codes, plus every existing
+// expansion file's text. Final scan has 0 name, code, alias, full-text, act, title and
+// act/title pair hits (see tmp/v606_build_proof.json).
+// All 50 acts and 100 final titles have 0 existing hits and 0 inside-batch duplicates.
+// Every song uses a new act name and a new title.
+// Every chart is standard tuning, no capo, chords only, no lyrics or word cues,
+// with 11 sections and chords only from the existing 228-chord library.
+// Difficulty: 50 

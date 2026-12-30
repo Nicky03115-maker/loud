@@ -1,0 +1,6 @@
+const CACHE_VERSION = 'loud-shell-v605';@@V606@@// v606 adds 100 new songs in song batch 258 (song expansion 260): Sakhalin Ainu tonkori and rekkukara song, Sudanese Nubian nubati and arghul song, Kazakh kobyz and sybyzgy song, Papua New Guinea garamut and mambu song, and Rwandan intore and umuduri song (all five suggested colliding lanes swapped for fresh free lanes; final scan has 0 hits).
+const CACHE_VERSION = 'loud-shell-v606';@@V606@@  './js/song-expansion259-defs.js',
+  './js/song-expansion259-charts.js',@@V606@@  './js/song-expansion260-defs.js',
+  './js/song-expansion260-charts.js',
+  './js/song-expansion259-defs.js',
+  './js/song-expansion259-charts.js',
