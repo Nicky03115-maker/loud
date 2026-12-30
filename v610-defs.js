@@ -1,0 +1,4 @@
+---
+permalink: /js/song-expansion262-defs.js
+---
+{% include_relative _v610/defs262-001-001.txt %}{% include_relative _v610/defs262-001-002.txt %}{% include_relative _v610/defs262-001-003.txt %}{% include_relative _v610/defs262-001-004.txt %}{% include_relative _v610/defs262-001-005.txt %}{% include_relative _v610/defs262-001-006.txt %}{% include_relative _v610/defs262-001-007.txt %}{% include_relative _v610/defs262-001-008.txt %}{% include_relative _v610/defs262-001-009.txt %}{% include_relative _v610/defs262-001-010.txt %}{% include_relative _v610/defs262-001-011.txt %}{% include_relative _v610/defs262-001-012.txt %}

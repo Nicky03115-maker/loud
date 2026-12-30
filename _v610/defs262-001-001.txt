@@ -1,0 +1,16 @@
+// Catalog definitions for the 100 songs added in song expansion 262 (song batch 260).
+// Five fresh world-music lanes, 50 acts and 100 songs:
+// Hmong nplooj and tshuab song (HNT), Okinawan yotsutake and ryūka song (OKY),
+// Yemeni mawashah and shabwani song (YMW), Malagasy lokanga and jejy song (MLJ),
+// and Bolivian tarqueada song (BTS).
+// Four suggested lanes collided (Hmong qeej alias and qeej song hit lane HKQ Hmong kwv txhiaj
+// and qeej song plus expansion 239, 255 and 259 text; Okinawan sanshin sanshin song hits
+// expansion 232 text and existing lanes OKI and RYS cover Okinawan island song and Ryukyu
+// sanshin; Yemeni humayni and homayni hit lane YMN Yemeni homayni and bara song plus
+// expansion 236 and 247 text; Malagasy valiha hits lane MGV Malagasy hira gasy and valiha
+// song plus expansion 231 and 259 text), so each was swapped for a free lane in the same
+// tradition. Bolivian tarqueada is free and kept. All final lane names, codes and aliases
+// were checked against the full catalog: 26,186 songs, 11,433 bands, 440 lane-name strings
+// and 876 lane codes, plus every existing expansion file's text. Final scan has 0 name,
+// code, alias, full-text, act, title and act/title pair hits (see tmp/v610_build_proof.json).
+// One draft title, Ibb Green Terrace, collide

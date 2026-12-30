@@ -1,0 +1,6 @@
+const CACHE_VERSION = 'loud-shell-v609';@@V609@@// v610 adds 100 new songs in song batch 260 (song expansion 262): Hmong nplooj and tshuab song, Okinawan yotsutake and ryūka song, Yemeni mawashah and shabwani song, Malagasy lokanga and jejy song, and Bolivian tarqueada song (four suggested colliding lanes swapped for fresh free lanes; tarqueada kept free; one draft title swapped; final scan has 0 hits).
+const CACHE_VERSION = 'loud-shell-v610';@@V609@@  './js/song-expansion261-defs.js',
+  './js/song-expansion261-charts.js',@@V609@@  './js/song-expansion262-defs.js',
+  './js/song-expansion262-charts.js',
+  './js/song-expansion261-defs.js',
+  './js/song-expansion261-charts.js',

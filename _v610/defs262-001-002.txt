@@ -1,0 +1,9 @@
+d with Ibb Riff - Ibb Green Terrace and was
+// swapped for Ibb High Valley.
+// All 50 acts and 100 final titles have 0 existing hits and 0 inside-batch duplicates.
+// Every song uses a new act name and a new title.
+// Every chart is standard tuning, no capo, chords only, no lyrics or word cues,
+// with 11 sections and chords only from the existing 228-chord library.
+// Difficulty: 50 Easy and 50 Advanced.
+// Compact data module: lane, description, act notes, titles, BPM, difficulty and key.
+const S = [["HNT","Hmong nplooj and tshuab song","Hmong nplooj and tshuab songs from Xieng Khouang, Luang Prabang and the diaspora, with leaf melodies, bamboo-pipe calls and courtship and festival refrains.",[["Nplooj Vang","Hmong leaf-song player from Xieng Khouang known for courtship melodies and village gathering calls.",[["Leaf Call across the Ridge",127,2,"G"],["Xieng Khouang Morning Dew",81,3,"D"]]],["Tshuab Lauj","Hmong bamboo-flute maker and player from Luang Prabang who leads evening songs by the river.",[["Bamboo Whistle at Dusk",83,3,"D"],["Luang Prabang River Breeze",88,2,"C"]]],["Mai Xiong Nplooj","Hmong singer and leaf player from Fresno who keeps family songs from Laos in performance.",[["Fresno Garden Leaf Song",90,3,"C"],["Grandmother Courtyard Tune",95,2,"Em"]]],["Chue Thao T
