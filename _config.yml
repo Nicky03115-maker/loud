@@ -88,3 +88,5 @@ exclude:
   - js/song-expansion267-charts.js
   - js/song-expansion268-defs.js
   - js/song-expansion268-charts.js
+  - js/song-expansion269-defs.js
+  - js/song-expansion269-charts.js
