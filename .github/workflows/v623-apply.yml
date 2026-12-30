@@ -1,0 +1,46 @@
+name: v623 apply payload
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v623-apply.yml']
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: |
+          python3 - <<'PY'
+          import base64, hashlib, io, pathlib, subprocess, tarfile
+          parts = sorted(pathlib.Path('_v623pub').glob('p-*.b64'))
+          payload = ''.join(''.join(p.read_text(encoding='utf-8').split()) for p in parts)
+          tar = tarfile.open(fileobj=io.BytesIO(base64.b64decode(payload)), mode='r:gz')
+          expect = {"_v623/css-001-001.txt": "a437525a92833b154c9270e7bf424337f711f182", "_v623/css-001-002.txt": "670f1bdbb83ed5cee808b94a3bfe2aed1f525b5a", "_v623/css-001-003.txt": "056a3c962e4e257d72a10f7450f9d584757465c3", "_v623/css-001-004.txt": "bde41bde71e4c54ba5715dc58b2ce92ac1f5c129", "_v623/songs-001-001.txt": "ca3e1edffb073222c85b71874a744d5e91b62b64", "_v623/songs-001-002.txt": "4ff5688d41c959182de976470c0398fcac4c8c6c", "_v623/songs-001-003.txt": "eccffc790bc4de429bbc681d2167c532e93f9433", "_v623/songs-001-004.txt": "e4f13154acced616d402fc258c494c0c85506938", "_v623/songs-001-005.txt": "d7a42991b22dd6943f5799a7aac30de443229348", "_v623/songs-001-006.txt": "ebbe41856f73b21467389396835f13f50a0cca73", "_v623/songs-001-007.txt": "77fcef55d85047264f694f2915443a3d4f8c0368", "_v623/songs-001-008.txt": "3ce1108046d8e6a7014ad55044e77f87c4e7036f", "_v623/songs-001-009.txt": "20443242f0a1dec5667052a8d29f67b645b58147", "_v623/songs-001-010.txt": "f3b98e3f76185d573f9105b18a95d6c88f471806", "_v623/songs-001-011.txt": "ee56f656dd574c18b4edebf271c0bfeddf295094", "_v623/songs-001-012.txt": "65fa9531e1aabe5b6e804c9fcfe8212aa792f3de", "_v623/songs-001-013.txt": "c36544c0c956a2e83adaba84bd61acb48afc09ed", "_v623/songs-001-014.txt": "fef215aa2d10c77188e0b79ae484187009f3ec3f", "_v623/songs-001-015.txt": "8d014bba199f9cd7550eaf06afbffa9601ddba5a", "_v623/sw-001-001.txt": "8f31e95e8fb8d5dc66cf8d754ac75e7e70ccf1f2", "_v623/sw-001-002.txt": "21e5f02f10ba1bb1a26d91ef38a38a9ee65643cb", "v623-songs-view.js": "11fcaa466d08e3261e35b473702c5c93e7a47bea", "v623-sw.js": "478e1925e056ed588d964b3fe88ec2b87ed8f8b6", "v623-tools-songs.css": "89aa8f626edf72713054ea79cbc98d56cfff91a5"}
+          for m in tar.getmembers():
+              p = pathlib.Path(m.name)
+              if not m.isfile() or p.is_absolute() or '..' in p.parts:
+                  raise SystemExit('bad payload member ' + m.name)
+              data = tar.extractfile(m).read()
+              if m.name not in expect:
+                  raise SystemExit('unexpected payload member ' + m.name)
+              got = hashlib.sha1(('blob %d' % len(data)).encode() + bytes([0]) + data).hexdigest()
+              if got != expect[m.name]:
+                  raise SystemExit('hash mismatch ' + m.name + ': ' + got + ' != ' + expect[m.name])
+              p.parent.mkdir(parents=True, exist_ok=True)
+              p.write_bytes(data)
+          for name in expect:
+              if not pathlib.Path(name).exists():
+                  raise SystemExit('missing payload file ' + name)
+          subprocess.run(['git', 'rm', '-r', '_v623pub'], check=True)
+          subprocess.run(['git', 'rm', '.github/workflows/v623-apply.yml'], check=True)
+          subprocess.run(['git', 'config', 'user.name', 'github-actions[bot]'], check=True)
+          subprocess.run(['git', 'config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com'], check=True)
+          subprocess.run(['git', 'add', '-A'], check=True)
+          footer = '🤖 Generated with Freebuff' + chr(10) + 'Co-Authored-By: Freebuff <noreply@freebuff.com>'
+          subprocess.run(['git', 'commit', '-m', 'v623 publish: add feature 308 sticky section jump bar', '-m', footer], check=True)
+          subprocess.run(['git', 'push', 'origin', 'HEAD:main'], check=True)
+          subprocess.run(['git', 'log', '-1', '--stat', '--oneline'], check=True)
+          PY
