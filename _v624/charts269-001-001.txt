@@ -1,0 +1,12 @@
+// Full chord charts for the 100 songs in song-expansion269-defs.js.
+// Chords only. No sung text or word cues.
+// Every chart has 11 sections in song order. Each section has 8 written bars and is played
+// once or twice, so every section runs 8 bars or 16 bars with four beats per bar.
+// All charts are in standard tuning with no capo.
+
+import { EXPANSION269_DEFS, EXPANSION269_PATTERNS } from './song-expansion269-defs.js';
+
+const NOTES = {
+  "GBN_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Gabonese mvet and ngombi song music often uses voice, mvet stick zither, ngombi harp, drums and clapping; these guitar charts outline the chord movement.",
+  "FJM_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Fijian meke and vakamalolo song music often uses voice, lali slit drum, derua bamboo tubes and clapping; these guitar charts outline the chord movement.",
+  "SMP_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Samoan pese and siva song music often uses voice, pate slit drum, fa'ataupati slap dance and clapping; t

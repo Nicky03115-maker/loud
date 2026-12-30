@@ -1,0 +1,12 @@
+D","C":"C F G C","Em":"Em C D Em","Am":"Am Dm G Am"};
+const HARD = { 2: 'A steady strum with clean chord changes and room to breathe.', 3: 'A driving strum with steady changes and tight timing.' };
+const LEARN = { 2: 'Loop the verse chords slowly. Keep the beat steady.', 3: 'Start at half speed. Loop the verse chords before the chorus.' };
+const slug = (v) => String(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+export const EXPANSION269_LANES = S.map(([code, name, blurb]) => ({ code, name, blurb }));
+export const EXPANSION269_ACTS = S.flatMap(([code, name, blurb, acts]) => acts.map(([artist, note]) => ({ name: artist, lane: name, description: note })));
+export const EXPANSION269_PATTERNS = Object.fromEntries(S.flatMap(([code]) => Object.keys(BASE_PATTERNS).map((kind) => [code + '_' + kind, BASE_PATTERNS[kind]])));
+const ROWS = [];
+for (const [code, , , acts] of S) for (const [artist, , songs] of acts) for (const [title, bpm, level, kind] of songs) ROWS.push([slug(artist + ' ' + title), title, artist, code, bpm, level, kind]);
+export const EXPANSION269_DEFS = ROWS.map(([id, title, artist, code, bpm, level, kind]) => {
+  const pattern = code + '_' + kind;
+  const p = EXPANSION269_PATTERN

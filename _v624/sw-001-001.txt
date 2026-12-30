@@ -1,0 +1,7 @@
+// v621 adds feature 307: Beat pulse strip on song pages. Four small lights count 1 to 4 at the page tempo with Play and Stop buttons, visual only, no sound, no new storage key, hidden in print, calm brightness-only motion, and reduced-motion support.
+// v622 adds 100 new songs in song batch 266 (song expansion 268): Ewe agbekor song, Dagomba song, Hausa song, Manding kora song, and Fulani song. Ewe agbekor song, Dagomba song, Hausa song and Fulani song were free and kept. Mandinka song collided on code MAN with Romanian manele and Mandopop and Taiwan pop, and on alias Mandinka with full text in song expansion 164, so it was swapped for free Manding kora song in the same Manding griot and kora tradition. Final totals are 26,886 songs, 11,783 artists, and 420 exported lanes, with 0 collision scan hits.
+// v623 adds feature 308: Sticky section jump bar on song pages. One short button per chart section in chart order sticks under the app header, scrolls sideways on its own, keeps the current button in view with a shape and underline cue, jumps each section just below the bar, and hides on single-section songs and in print. It keeps no storage key and writes nothing.
+const CACHE_VERSION = 'loud-shell-v623';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [
+@@V619@
