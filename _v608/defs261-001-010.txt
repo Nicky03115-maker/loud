@@ -1,0 +1,9 @@
+D Am C D D","c":"C G D Em C G D Em","b":"Am Em B7 B7 Am Em B7 B7","so":"Em C G D Em C G D","o":"Em D Em Em Em D Em Em"},"Am":{"i":"Am Am F Am Am Am F Am","v":"Am Dm G Am Am Dm G Am","p":"F C G G F C G G","c":"C G Am F C G Am F","b":"Dm Am E E Dm Am E E","so":"Am F G Am Am F G Am","o":"Am G Am Am Am G Am Am"}};
+const KEY_BY_KIND = {"G":"G major","D":"D major","C":"C major","Em":"E minor","Am":"A minor"};
+const KEY_INFO = {"G":"G C D G","D":"D G A D","C":"C F G C","Em":"Em C D Em","Am":"Am Dm G Am"};
+const HARD = { 2: 'A steady strum with clean chord changes and room to breathe.', 3: 'A driving strum with steady changes and tight timing.' };
+const LEARN = { 2: 'Loop the verse chords slowly. Keep the beat steady.', 3: 'Start at half speed. Loop the verse chords before the chorus.' };
+const slug = (v) => String(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+export const EXPANSION261_LANES = S.map(([code, name, blurb]) => ({ code, name, blurb }));
+export const EXPANSION261_ACTS = S.flatMap(([code, name, blurb, acts]) => acts.map(([artist, note]) => ({ name: artist, lane: name, description: note })));
+export const EXPANSION261_PATTERNS = Object.fromEntries(S.flatMap(([code]) => Object.keys(BA

@@ -1,0 +1,6 @@
+const CACHE_VERSION = 'loud-shell-v607';@@V587@@// v608 adds 100 new songs in song batch 259 (song expansion 261): Uyghur dastan and sunay song, Basque irrintzi and kirikoketa song, Faroese táttur and gígja song, Rajasthani Maand and kamaycha song, and Kalmyk tuul and bishgüür song (all five suggested colliding lanes swapped for fresh free lanes; two draft Faroese acts swapped; final scan has 0 hits).
+const CACHE_VERSION = 'loud-shell-v608';@@V587@@  './js/song-expansion260-defs.js',
+  './js/song-expansion260-charts.js',@@V587@@  './js/song-expansion261-defs.js',
+  './js/song-expansion261-charts.js',
+  './js/song-expansion260-defs.js',
+  './js/song-expansion260-charts.js',

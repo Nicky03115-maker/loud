@@ -1,0 +1,3 @@
+import { EXPANSION260_CHARTS } from './song-expansion260-charts.js';@@V587@@import { EXPANSION261_CHARTS } from './song-expansion261-charts.js';
+import { EXPANSION260_CHARTS } from './song-expansion260-charts.js';@@V587@@Object.assign(FULL_CHARTS, EXPANSION260_CHARTS);@@V587@@Object.assign(FULL_CHARTS, EXPANSION261_CHARTS);
+Object.assign(FULL_CHARTS, EXPANSION260_CHARTS);

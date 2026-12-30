@@ -1,0 +1,17 @@
+// Catalog definitions for the 100 songs added in song expansion 261 (song batch 259).
+// Five fresh world-music lanes, 50 acts and 100 songs:
+// Uyghur dastan and sunay song (UDS), Basque irrintzi and kirikoketa song (BIK),
+// Faroese táttur and gígja song (FTG), Rajasthani Maand and kamaycha song (RJM),
+// and Kalmyk tuul and bishgüür song (KLT).
+// All five suggested lanes collided (Uyghur muqam alias hits lane UYG and expansion 236 text,
+// Basque txistu alias hits lane BTD and 206 and 235 text, Faroese kvæði alias hits lane FKV
+// and 237, 241 and 257 text, Rajasthani Manganiyar alias hits lane RAJ and 223 and 235 text,
+// and Kalmyk dombra alias hits expansion 247 text), so each was swapped for a free lane in
+// the same tradition. All final lane names, codes and aliases were checked against the full
+// catalog: 26,086 songs, 11,383 bands, 435 lane-name strings and 871 lane codes, plus every
+// existing expansion file's text. Final scan has 0 name, code, alias, full-text, act, title
+// and act/title pair hits (see tmp/v608_build_proof.json).
+// Two draft Faroese acts collided with the catalog and were swapped for fresh acts.
+// All 50 acts and 100 final titles have 0 existing hits and 0 inside-batch duplicates.
+// Every song uses a new act name and a new title.
+// Eve
