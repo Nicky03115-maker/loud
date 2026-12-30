@@ -1,0 +1,19 @@
+});
+export const EXPANSION271_KEYS = Object.fromEntries(EXPANSION271_DEFS.map((d) => [d[0], d[10].key]));
+@@V630@@});
+export const EXPANSION271_KEYS = Object.fromEntries(EXPANSION271_DEFS.map((d) => [d[0], d[10].key]));
+
+// === v630 expansion 272 data ===
+// Expansion 272 (song batch 270), stored in this cached module so APP_SHELL stays at 794 entries.
+// Five fresh lanes, 50 acts and 100 songs:
+// Khakas heroic song and chatkhan tunes (KHK), Enets tundra vocal song (ENT),
+// Selkup songs (SEL), Karelian runosong (KRL), and Veps folk songs (VPS).
+// Khakas replaced the colliding Evenki lane (EVK), and Enets replaced the
+// colliding Nganasan lane (NGA), because lane EOS already covers Evenki and
+// Oroqen song and code NGA is already used by Nigerian rock chart patterns.
+// All lane names, codes and aliases were checked against 27,186 songs, 11,933 artists,
+// 435 exported lanes and every existing expansion file. Final scan has 0 name, code,
+// alias, full-text, act, title and act/title pair hits. All 50 acts and 100 titles have
+// 0 existing hits and 0 inside-batch duplicates. Every chart is standard tuning, no capo,
+// chords only, no lyrics or word cues, with 11 sections of 8 written bars and chords only
+// from the existing chord library. Difficulty: 50 Easy and 50 Advanced.

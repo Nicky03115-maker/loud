@@ -1,0 +1,9 @@
+homys, topshur and frame drum; these guitar charts outline the chord movement.",
+  "ENT_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Enets tundra vocal song often uses voice, frame drum, shamanic rattles and hunting horns; these guitar charts outline the chord movement.",
+  "SEL_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Selkup songs often use voice, shamanic drum, birch bark horn and reindeer bells; these guitar charts outline the chord movement.",
+  "KRL_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Karelian runosong often uses voice, kantele, jouhikko, fiddle and accordion; these guitar charts outline the chord movement.",
+  "VPS_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Veps folk songs often use voice, kantele, accordion, fiddle and shepherd horns; these guitar charts outline the chord movement."
+};
+
+export const EXPANSION272_CHARTS = Object.fromEntries(EXPANSION272_DEFS.map((def) => {
+  const bpm =

@@ -1,0 +1,27 @@
+// All charts are in standard tuning with no capo.
+
+import { EXPANSION270_DEFS, EXPANSION270_PATTERNS, EXPANSION271_DEFS, EXPANSION271_PATTERNS } from './song-expansion270-defs.js';
+
+const NOTES = {
+@@V630@@// All charts are in standard tuning with no capo.
+
+import { EXPANSION270_DEFS, EXPANSION270_PATTERNS, EXPANSION271_DEFS, EXPANSION271_PATTERNS, EXPANSION272_DEFS, EXPANSION272_PATTERNS } from './song-expansion270-defs.js';
+
+const NOTES = {
+@@V630@@    note: NOTES271[options.note],
+    pattern: EXPANSION271_PATTERNS[options.pattern]
+  })];
+}));
+@@V630@@    note: NOTES271[options.note],
+    pattern: EXPANSION271_PATTERNS[options.pattern]
+  })];
+}));
+
+// === v630 expansion 272 charts ===
+// Full chord charts for the 100 songs in the expansion 272 export set in song-expansion270-defs.js.
+// Chords only. No sung text or word cues.
+// Every chart has 11 sections in song order. Each section has 8 written bars and is played
+// once or twice, so every section runs 8 bars or 16 bars with four beats per bar.
+// All charts are in standard tuning with no capo.
+const NOTES272 = {
+  "KHK_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Khakas heroic song and chatkhan tunes often use voice, chatkhan, k

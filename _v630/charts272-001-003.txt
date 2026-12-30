@@ -1,0 +1,8 @@
+ def[7];
+  const options = def[10];
+  return [def[0], makeChart({
+    bpm,
+    note: NOTES272[options.note],
+    pattern: EXPANSION272_PATTERNS[options.pattern]
+  })];
+}));
