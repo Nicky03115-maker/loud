@@ -1,0 +1,43 @@
+dispatchEvent(new CustomEvent('loud:song-section-jump', { detail: { index: value } }));
+  }
+
+  function sync() {
+    raf = 0;
+    if (!view.isConnected) return;
+    setCurrent(readingSectionIndex(), { reveal: true });
+  }
+
+  function schedule() {
+    if (raf) return;
+    raf = window.requestAnimationFrame(sync);
+  }
+
+  function onResize() {
+    updateStickyTop();
+    schedule();
+  }
+
+  function onHanded(event) {
+    const next = event && event.detail && typeof event.detail.leftHanded === 'boolean'
+      ? event.detail.leftHanded
+      : store.getLeftHanded();
+    leftHanded = Boolean(next);
+    bar.dataset.handed = leftHanded ? 'left' : 'right';
+  }
+
+  function onHandedStorage(event) {
+    if (event.key !== 'loud.leftHanded.v1' && event.key !== null) return;
+    let next = store.getLeftHanded();
+    try {
+      const raw = window.localStorage.getItem('loud.leftHanded.v1');
+      const saved = raw ? JSON.parse(raw) : null;
+      if (saved && typeof saved.leftHanded === 'boolean') next = saved.leftHanded;
+    } catch { /* keep the app setting */ }
+    onHanded({ detail: { leftHanded: next } });
+  }
+
+  function onClick(event) {
+    const target = event.target;
+    if (!target || typeof target.closest !== 'function') return;
+    const btn = target.closest('[data-song-jump-btn]');
+   

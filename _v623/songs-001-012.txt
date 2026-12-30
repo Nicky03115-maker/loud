@@ -1,0 +1,27 @@
+oundingClientRect().top - tRect.top + timeline.scrollTop;
+      const maxTimeline = Math.max(0, timeline.scrollHeight - timeline.clientHeight);
+      const nextTimeline = Math.max(0, Math.min(maxTimeline, headTopInContent - 10));
+      const previousBehavior = timeline.style.scrollBehavior;
+      timeline.style.scrollBehavior = 'auto';
+      timeline.scrollTop = nextTimeline;
+      timeline.style.scrollBehavior = previousBehavior;
+      const afterTop = timeline.getBoundingClientRect().top + (headTopInContent - nextTimeline);
+      targetTop = window.scrollY + afterTop - offset - 10;
+    } else if (head) {
+      targetTop = window.scrollY + head.getBoundingClientRect().top - offset - 10;
+    } else if (chartSection) {
+      targetTop = window.scrollY + chartSection.getBoundingClientRect().top - offset - 10;
+    } else {
+      return;
+    }
+    const maxWindow = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const top = Math.max(0, Math.min(maxWindow, Math.round(targetTop)));
+    window.scrollTo({ top, behavior: 'auto' });
+  }
+
+  function jumpToSection(index) {
+    const value = Number(index);
+    if (!Number.isFinite(value) || !validIndexes.has(value)) return;
+    setCurrent(value, { force: true, reveal: true });
+    scrollToSection(value);
+    view.

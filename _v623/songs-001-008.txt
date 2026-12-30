@@ -1,0 +1,38 @@
+erySelector('.topline');
+  const chartSection = view.querySelector('#chords-in-order');
+  const timeline = chartSection ? chartSection.querySelector('[data-wc-timeline]') : null;
+  const strip = view.querySelector('[data-song-chord-strip]');
+  const lineEls = chartSection ? [...chartSection.querySelectorAll('[data-wc-line]')] : [];
+  const chartLines = chordLinesFor(song);
+  const lineSections = chartLines.map((line) => {
+    const value = Number(line && line.sectionIndex);
+    return Number.isFinite(value) ? value : 0;
+  });
+  let current = firstIndex;
+  let leftHanded = store.getLeftHanded();
+  let raf = 0;
+  let observer = null;
+
+  function getButtons() {
+    return [...bar.querySelectorAll('[data-song-jump-btn]')];
+  }
+
+  function topbarHeight() {
+    if (!topbar) return 0;
+    const rect = topbar.getBoundingClientRect();
+    return Math.max(0, rect.height);
+  }
+
+  function updateStickyTop() {
+    bar.style.setProperty('--song-jumpbar-top', `${Math.round(topbarHeight() * 100) / 100}px`);
+  }
+
+  function stickyBottom() {
+    const barRect = bar.getBoundingClientRect();
+    return topbarHeight() + Math.max(0, barRect.height);
+  }
+
+  function revealButton(btn) {
+    if (!btn || row.scrollWidth <= row.clientWidth + 1) return;
+    const rowRect = row.getBoundingClientRect();
+    c

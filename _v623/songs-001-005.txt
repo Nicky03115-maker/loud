@@ -1,0 +1,29 @@
+ector('.topline');
+  const chartSection = view.querySelector('#chords-in-order');
+  const timeline = chartSection ? chartSection.querySelector('[data-wc-timeline]') : null;
+@@V619@@  let leftHanded = store.getLeftHanded();
+  const topbar = view.querySelector('.topline');
+  const jumpBar = view.querySelector('[data-song-jumpbar]');
+  const chartSection = view.querySelector('#chords-in-order');
+  const timeline = chartSection ? chartSection.querySelector('[data-wc-timeline]') : null;
+@@V619@@  }
+
+  function revealButton(btn) {
+    if (!btn || row.scrollWidth <= row.clientWidth + 1) return;
+@@V619@@  }
+
+  function jumpBarHeight() {
+    if (!jumpBar) return 0;
+    const rect = jumpBar.getBoundingClientRect();
+    return rect.height > 0 ? rect.height : 0;
+  }
+
+  function revealButton(btn) {
+    if (!btn || row.scrollWidth <= row.clientWidth + 1) return;
+@@V619@@    if (tRect.top >= window.innerHeight || tRect.bottom <= 0) return firstSection;
+    const hb = headerBottom();
+    if (tRect.bottom <= hb + 1) return lastSection;
+    const stripHeight = strip && !strip.hidden ? strip.getBoundingClientRect().height : 0;
+    const visibleTop = Math.max(tRect.top, hb + stripHeight + 4);
+    const visibleBottom = Math.min(tRect.bottom, window.innerHeight - 1);
+    if (visibleBottom <= visibleTo

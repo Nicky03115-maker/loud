@@ -1,0 +1,34 @@
+ if (!btn || !bar.contains(btn)) return;
+    event.preventDefault();
+    jumpToSection(Number(btn.dataset.songJumpBtn));
+  }
+
+  function onFocusIn(event) {
+    const target = event.target;
+    if (!target || typeof target.closest !== 'function') return;
+    const btn = target.closest('[data-song-jump-btn]');
+    if (btn && bar.contains(btn)) revealButton(btn);
+  }
+
+  updateStickyTop();
+  paintCurrent({ reveal: false });
+  bar.addEventListener('click', onClick);
+  row.addEventListener('focusin', onFocusIn);
+  window.addEventListener('loud:left-handed', onHanded);
+  window.addEventListener('storage', onHandedStorage);
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', onResize);
+  if (timeline) timeline.addEventListener('scroll', schedule, { passive: true });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
+  if (typeof ResizeObserver === 'function' && topbar) {
+    observer = new ResizeObserver(updateStickyTop);
+    observer.observe(topbar);
+  }
+  sync();
+
+  const cleanup = () => {
+    if (raf) window.cancelAnimationFrame(raf);
+    if (observer) observer.disconnect();
+    bar.removeEventListener('click', onClick);
+    row.removeEventListener('focusin', onFocusIn);
+    window.removeEventListe

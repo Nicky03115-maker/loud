@@ -1,0 +1,34 @@
+}
+
+const CHORD_STRIP_VISIBLE_LIMIT = CHORD_SUMMARY_VISIBLE_LIMIT;
+
+@@V619@@}
+
+// v623 Feature 308: sticky chart section jump bar. Short labels keep the row
+// compact; the full chart name stays in the screen reader label and title.
+function songJumpSectionLabel(name) {
+  const clean = String(name || '').replace(/\s+/g, ' ').trim();
+  const max = 16;
+  if (clean.length <= max) return clean;
+  let short = clean
+    .replace(/\bPre-Chorus\b/gi, 'Pre-Ch')
+    .replace(/\bPost-Chorus\b/gi, 'Post-Ch')
+    .replace(/\bInstrumental\b/gi, 'Instr')
+    .replace(/\s*\([^)]*\)\s*/g, ' ')
+    .replace(/\s*\/\s*/g, '/')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (short.length <= max) return short;
+  return `${short.slice(0, max - 1).trimEnd()}…`;
+}
+
+function songJumpBarMarkup(song) {
+  const sections = songSectionsFor(song);
+  if (sections.length <= 1) return '';
+  const leftHanded = store.getLeftHanded();
+  const total = sections.length;
+  const buttons = sections.map((section, order) => {
+    const short = songJumpSectionLabel(section.name);
+    const label = `Jump to ${section.name}, section ${order + 1} of ${total}`;
+    const on = order === 0;
+    return `<button type="button" class="song-jumpbar-btn${on ? ' is-current' : ''}" data-song-jump-btn="${section.index}" data-song-jump-index=

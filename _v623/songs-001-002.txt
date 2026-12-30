@@ -1,0 +1,17 @@
+"${section.index}" data-song-jump-order="${order + 1}" data-song-jump-name="${esc(section.name)}" aria-label="${esc(label)}"${on ? ' aria-current="true"' : ''} title="${esc(section.name)}"><span class="song-jumpbar-label">${esc(short)}</span></button>`;
+  }).join('');
+  return `<nav class="song-jumpbar" data-song-jumpbar data-song-jump-count="${total}" data-song-jump-current="${sections[0].index}" data-handed="${leftHanded ? 'left' : 'right'}" aria-label="Jump to a chart section">
+      <div class="song-jumpbar-row" data-song-jumpbar-row role="group" aria-label="Chart sections">${buttons}</div>
+    </nav>`;
+}
+
+const CHORD_STRIP_VISIBLE_LIMIT = CHORD_SUMMARY_VISIBLE_LIMIT;
+
+@@V619@@      ${chordStripMarkup(song)}
+      ${songSectionPickerMarkup(song)}
+      <div class="wc-timeline" data-wc-timeline data-chords="${settings.chords ? 'on' : 'off'}" data-follow="off" data-easy-version="${easyOn ? 'on' : 'off'}" data-easy-changed="${easyChanged}" tabindex="0" aria-label="Chord changes timeline">
+        <div class="wc-lines" data-wc-lines>${linesMarkup}</div>
+@@V619@@      ${chordStripMarkup(song)}
+      ${songSectionPickerMarkup(song)}
+      ${songJumpBarMarkup(song)}
+      <div class="wc-timeline" data-wc-timeline data-chords="${settings.chords ? 'on' : 'off'}" data-follow="off" data

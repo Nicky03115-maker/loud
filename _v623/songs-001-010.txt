@@ -1,0 +1,27 @@
+ons.reveal) revealButton(target);
+  }
+
+  function setCurrent(index, options = {}) {
+    const wanted = Number(index);
+    const next = validIndexes.has(wanted) ? wanted : firstIndex;
+    if (next === current && !options.force) return;
+    current = next;
+    paintCurrent({ reveal: options.reveal !== false });
+  }
+
+  function readingSectionIndex() {
+    if (!lineEls.length || !timeline) return firstIndex;
+    const tRect = timeline.getBoundingClientRect();
+    if (tRect.height <= 0) return firstIndex;
+    const hb = topbarHeight();
+    const barH = bar.getBoundingClientRect().height || 0;
+    if (tRect.top >= window.innerHeight || tRect.bottom <= 0) return firstIndex;
+    const stripH = strip && !strip.hidden ? strip.getBoundingClientRect().height : 0;
+    if (tRect.bottom <= hb + barH + stripH + 1) return lastIndex;
+    const visibleTop = Math.max(tRect.top, hb + barH + stripH + 4);
+    const visibleBottom = Math.min(tRect.bottom, window.innerHeight - 1);
+    if (visibleBottom <= visibleTop) return tRect.top < hb + barH + stripH ? lastIndex : firstSection;
+    const span = visibleBottom - visibleTop;
+    let probe = visibleTop + Math.min(16, Math.max(0, span * 0.25));
+    if (probe >= visibleBottom) probe = Math.max(tRect.top + 1, visibleBottom - 1);
+    if (probe >= tRect.bottom

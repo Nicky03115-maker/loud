@@ -1,0 +1,27 @@
+onst btnRect = btn.getBoundingClientRect();
+    if (btnRect.left >= rowRect.left - 1 && btnRect.right <= rowRect.right + 1) return;
+    const center = row.scrollLeft + (btnRect.left - rowRect.left) - (row.clientWidth - btnRect.width) / 2;
+    const max = Math.max(0, row.scrollWidth - row.clientWidth);
+    const left = Math.max(0, Math.min(max, center));
+    if (Math.abs(row.scrollLeft - left) <= 1) return;
+    if (typeof row.scrollTo === 'function') row.scrollTo({ left, behavior: 'auto' });
+    else row.scrollLeft = left;
+  }
+
+  function paintCurrent(options = {}) {
+    const links = getButtons();
+    if (!links.length) return;
+    let target = links.find((btn) => Number(btn.dataset.songJumpBtn) === current);
+    if (!target) {
+      target = links.find((btn) => Number(btn.dataset.songJumpBtn) === firstIndex) || links[0];
+      current = Number(target.dataset.songJumpBtn);
+    }
+    links.forEach((btn) => {
+      const on = Number(btn.dataset.songJumpBtn) === current;
+      btn.classList.toggle('is-current', on);
+      if (on) btn.setAttribute('aria-current', 'true');
+      else btn.removeAttribute('aria-current');
+    });
+    bar.dataset.songJumpCurrent = String(current);
+    bar.dataset.songJumpCurrentName = target.dataset.songJumpName || target.textContent.trim();
+    if (opti

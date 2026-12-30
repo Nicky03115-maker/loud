@@ -1,0 +1,31 @@
+  const stackTop = top + jumpH;
+    if (top !== lastTop || jumpH !== lastJump) {
+      lastTop = top;
+      lastJump = jumpH;
+      anchor.style.setProperty('--song-strip-top', `${Math.round(stackTop * 100) / 100}px`);
+    }
+    const chordsOn = chordsInput ? Boolean(chordsInput.checked) : true;
+@@V619@@    const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+    const shouldShow = chordsOn && scrollY > 4
+      && timelineRect.top < top - 0.5
+      && timelineRect.bottom > top + 1;
+    if (!shouldShow) {
+      if (!strip.hidden) strip.hidden = true;
+@@V619@@    const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+    const shouldShow = chordsOn && scrollY > 4
+      && timelineRect.top < stackTop - 0.5
+      && timelineRect.bottom > stackTop + 1;
+    if (!shouldShow) {
+      if (!strip.hidden) strip.hidden = true;
+@@V619@@    strip.dataset.stripVisible = 'true';
+    const stripHeight = strip.getBoundingClientRect().height;
+    paintStrip(sectionAtReadingPoint(top, stripHeight));
+  }
+
+@@V619@@    strip.dataset.stripVisible = 'true';
+    const stripHeight = strip.getBoundingClientRect().height;
+    paintStrip(sectionAtReadingPoint(stackTop, stripHeight));
+  }
+
+@@V619@@  let leftHanded = store.getLeftHanded();
+  const topbar = view.querySel

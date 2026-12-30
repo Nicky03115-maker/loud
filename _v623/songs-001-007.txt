@@ -1,0 +1,26 @@
+Rects().length) {
+@@V619@@    if (chartSection) chartSection.removeEventListener('change', schedule);
+    if (window.visualViewport) window.visualViewport.removeEventListener('resize', schedule);
+  };
+  cleanup.jumpToSection = jumpToSection;
+@@V619@@    if (chartSection) chartSection.removeEventListener('change', schedule);
+    if (window.visualViewport) window.visualViewport.removeEventListener('resize', schedule);
+  };
+  cleanup.jumpToSection = jumpToSection;
+  return cleanup;
+}
+
+// v623 Feature 308: sticky chart section jump bar. The bar stays under the app
+// header, scrolls sideways on its own, keeps the current button in view, and
+// jumps by section index so repeated names still go to their own place.
+function bindSongJumpBar(view, song) {
+  const bar = view.querySelector('[data-song-jumpbar]');
+  if (!bar) return () => {};
+  const row = bar.querySelector('[data-song-jumpbar-row]');
+  const sections = songSectionsFor(song);
+  const buttons = [...bar.querySelectorAll('[data-song-jump-btn]')];
+  if (!row || sections.length <= 1 || buttons.length !== sections.length) return () => {};
+  const validIndexes = new Set(sections.map((section) => section.index));
+  const firstIndex = sections[0].index;
+  const lastIndex = sections[sections.length - 1].index;
+  const topbar = view.qu

@@ -1,0 +1,23 @@
+p) return tRect.top < hb ? lastSection : firstSection;
+    const span = visibleBottom - visibleTop;
+    let probe = visibleTop + Math.min(16, Math.max(0, span * 0.25));
+@@V619@@    if (tRect.top >= window.innerHeight || tRect.bottom <= 0) return firstSection;
+    const hb = headerBottom();
+    const jumpH = jumpBarHeight();
+    if (tRect.bottom <= hb + jumpH + 1) return lastSection;
+    const stripHeight = strip && !strip.hidden ? strip.getBoundingClientRect().height : 0;
+    const visibleTop = Math.max(tRect.top, hb + jumpH + stripHeight + 4);
+    const visibleBottom = Math.min(tRect.bottom, window.innerHeight - 1);
+    if (visibleBottom <= visibleTop) return tRect.top < hb + jumpH ? lastSection : firstSection;
+    const span = visibleBottom - visibleTop;
+    let probe = visibleTop + Math.min(16, Math.max(0, span * 0.25));
+@@V619@@  function scrollToSection(index) {
+    const head = view.querySelector(`[data-song-section-anchor="${index}"]`);
+    const hb = headerBottom();
+    let targetTop;
+    if (head && timeline && head.getClientRects().length) {
+@@V619@@  function scrollToSection(index) {
+    const head = view.querySelector(`[data-song-section-anchor="${index}"]`);
+    const hb = headerBottom() + jumpBarHeight();
+    let targetTop;
+    if (head && timeline && head.getClient

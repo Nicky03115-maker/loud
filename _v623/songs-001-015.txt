@@ -1,0 +1,26 @@
+ner('loud:left-handed', onHanded);
+    window.removeEventListener('storage', onHandedStorage);
+    window.removeEventListener('scroll', schedule);
+    window.removeEventListener('resize', onResize);
+    if (timeline) timeline.removeEventListener('scroll', schedule);
+    if (window.visualViewport) window.visualViewport.removeEventListener('resize', onResize);
+  };
+  cleanup.jumpToSection = jumpToSection;
+@@V619@@  const cleanupSongSections = bindSongSections(view, song);
+  const cleanupChordsInOrder = bindChordsInOrder(view, song);
+  const cleanupChordStrip = bindSongChordStrip(view, song);
+  const cleanupChordPanel = bindChordPanel(view, song);
+@@V619@@  const cleanupSongSections = bindSongSections(view, song);
+  const cleanupChordsInOrder = bindChordsInOrder(view, song);
+  const cleanupSongJumpBar = bindSongJumpBar(view, song);
+  const cleanupChordStrip = bindSongChordStrip(view, song);
+  const cleanupChordPanel = bindChordPanel(view, song);
+@@V619@@    }
+    cleanupVideo();
+    cleanupSongSections();
+    cleanupSongChordCheck();
+@@V619@@    }
+    cleanupVideo();
+    cleanupSongJumpBar();
+    cleanupSongSections();
+    cleanupSongChordCheck();

@@ -1,0 +1,29 @@
+) probe = tRect.bottom - 1;
+    if (probe <= tRect.top) probe = tRect.top + 1;
+    const rects = lineEls.map((el) => el.getBoundingClientRect());
+    let targetIndex = -1;
+    let firstBelow = -1;
+    let lastAbove = -1;
+    for (let i = 0; i < rects.length; i += 1) {
+      const rect = rects[i];
+      if (rect.bottom <= tRect.top || rect.top >= tRect.bottom) continue;
+      if (rect.top <= probe && rect.bottom > probe) {
+        targetIndex = i;
+        break;
+      }
+      if (rect.top > probe && (firstBelow < 0 || rect.top < rects[firstBelow].top)) firstBelow = i;
+      if (rect.bottom <= probe && (lastAbove < 0 || rect.bottom > rects[lastAbove].bottom)) lastAbove = i;
+    }
+    if (targetIndex < 0) targetIndex = firstBelow >= 0 ? firstBelow : (lastAbove >= 0 ? lastAbove : 0);
+    const sectionIndex = lineSections[targetIndex];
+    if (!Number.isFinite(sectionIndex)) return firstIndex;
+    return validIndexes.has(sectionIndex) ? sectionIndex : firstIndex;
+  }
+
+  function scrollToSection(index) {
+    const head = view.querySelector(`[data-song-section-anchor="${index}"]`);
+    const offset = stickyBottom();
+    let targetTop;
+    if (head && timeline && head.getClientRects().length) {
+      const tRect = timeline.getBoundingClientRect();
+      const headTopInContent = head.getB

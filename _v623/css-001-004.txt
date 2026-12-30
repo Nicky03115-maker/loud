@@ -1,0 +1,25 @@
+und: #b8320a;
+  border-color: #0a0a0a;
+}
+
+@media (max-width: 360px) {
+  .song-jumpbar {
+    padding: 4px 5px;
+  }
+
+  .song-jumpbar-row {
+    gap: 5px;
+  }
+
+  .song-jumpbar-btn {
+    padding: 0 10px;
+    font-size: 12.5px;
+  }
+}
+
+@media print {
+  .song-jumpbar,
+  .song-jumpbar * {
+    display: none !important;
+  }
+}
