@@ -1,0 +1,71 @@
+  const line = `<p class="song-toolkit-strum" data-toolkit-strum data-strum-pattern="${esc(suggestion.id)}">${esc(suggestion.line)}</p><div class="song-toolkit-hardest-row" data-toolkit-hardest-row><p class="song-toolkit-hardest" data-toolkit-hardest>${esc(hardestPartLineFor(song))}</p>${practiceBtn}</div>`;@@V608@@  const line = `<p class="song-toolkit-strum" data-toolkit-strum data-strum-pattern="${esc(suggestion.id)}">${esc(suggestion.line)}</p><div class="song-toolkit-hardest-row" data-toolkit-hardest-row><p class="song-toolkit-hardest" data-toolkit-hardest>${esc(hardestPartLineFor(song))}</p>${practiceBtn}</div><p class="song-toolkit-practice-history" data-toolkit-practice-history>${esc(songPracticeSummaryLine(song))}</p>`;@@V608@@function songToolkitWithStrum(song) {@@V608@@const SUMMARY_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const SUMMARY_LISTS = ['sessions', 'history', 'entries', 'practiceSessions'];
+const SUMMARY_CONTAINERS = [...SUMMARY_LISTS, 'sessionsBySong', 'songSessions', 'practiceSessionsBySong', 'historyBySong', 'practiceHistory', 'practice'];
+const SUMMARY_DATE_FIELDS = ['date', 'day', 'practicedOn', 'at', 'timestamp', 'practicedAt', 'when', 'createdAt'];
+
+function readSummaryJson(key) {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function summaryDate(value) {
+  if (typeof value === 'number') {
+    let stamp = value;
+    if (Number.isFinite(stamp) && stamp > 0 && stamp < 10000000000) stamp *= 1000;
+    const d = new Date(stamp);
+    if (!Number.isFinite(stamp) || stamp < Date.UTC(2000, 0, 1) || stamp > Date.UTC(2100, 0, 1) || Number.isNaN(d.getTime())) return null;
+    const pad = (n) => String(n).padStart(2, '0');
+    return { key: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, label: `${SUMMARY_MONTHS[d.getMonth()]} ${d.getDate()}`, stamp };
+  }
+  if (typeof value !== 'string') return null;
+  const text = value.trim();
+  const match = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[T\s].*)?$/.exec(text);
+  if (match) {
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+    if (year < 2000 || year > 2100 || month < 1 || month > 12 || day < 1 || day > 31) return null;
+    const d = new Date(year, month - 1, day, 12, 0, 0, 0);
+    if (d.getFullYear() !== year || d.getMonth() !== month - 1 || d.getDate() !== day) return null;
+    const pad = (n) => String(n).padStart(2, '0');
+    return { key: `${match[1]}-${pad(month)}-${pad(day)}`, label: `${SUMMARY_MONTHS[month - 1]} ${day}`, stamp: d.getTime() };
+  }
+  if (/^\d{10,}$/.test(text)) return summaryDate(Number(text));
+  return null;
+}
+
+function summaryMinutes(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.min(999, Math.max(1, Math.round(n)));
+}
+
+function songPracticeSessionsFor(id) {
+  const out = [];
+  const raw = readSummaryJson('loud.songPractice.v1');
+  if (!raw || typeof raw !== 'object') return out;
+  const ownerOf = (entry) => {
+    const value = entry.songId ?? entry.song_id ?? entry.songKey ?? entry.song;
+    return typeof value === 'string' ? value.trim() : '';
+  };
+  const clean = (entry, scoped) => {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return;
+    const owner = ownerOf(entry);
+    if (scoped ? (owner && owner !== id) : (owner !== id)) return;
+    let date = null;
+    for (const field of SUMMARY_DATE_FIELDS) {
+      date = summaryDate(entry[field]);
+      if (date) break;
+    }
+    if (!date) return;
+    const direct = entry.minutes ?? entry.mins ?? entry.min ?? entry.durationMinutes ?? entry.practiceMinutes ?? entry.lengthMinutes;
+    let minutes = summaryMinutes(direct);
+    if (!minutes && Number(entry.seconds) > 0) minutes = summaryMinutes(Number(entry.seconds) / 60);
+    out.push({ ...date, minutes });
+  };
+  const walk = (value, scoped) => {
+    if (Arra

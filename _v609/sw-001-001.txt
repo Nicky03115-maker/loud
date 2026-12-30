@@ -1,0 +1,2 @@
+const CACHE_VERSION = 'loud-shell-v608';@@V608@@// v609 adds feature 301: a read-only practice history line in the Song toolkit area on song pages. It reads only loud.songPractice.v1 and loud.practiceLog.v1, shows the session count, last practice date and total minutes when saved, hides in print, writes nothing, and adds no storage key.
+const CACHE_VERSION = 'loud-shell-v609';

@@ -1,0 +1,21 @@
+.song-toolkit-strum,
+.song-toolkit-hardest {
+@@V608@@.song-toolkit-strum,
+.song-toolkit-hardest,
+.song-toolkit-practice-history {
+@@V608@@@media print {
+  .song-toolkit-strum,
+  .song-toolkit-hardest-row,
+  .song-toolkit-hardest,
+  .song-toolkit-practice-hardest {
+    display: none !important;
+  }
+}@@V608@@@media print {
+  .song-toolkit-strum,
+  .song-toolkit-hardest-row,
+  .song-toolkit-hardest,
+  .song-toolkit-practice-hardest,
+  .song-toolkit-practice-history {
+    display: none !important;
+  }
+}

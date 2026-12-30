@@ -1,0 +1,17 @@
+/ One read-only practice line for the Song toolkit. Reads both existing practice keys.
+function songPracticeSummaryLine(song) {
+  const id = String(song && song.id || '').trim();
+  if (!id) return 'Not practiced yet';
+  const sessions = [...songPracticeSessionsFor(id), ...practiceLogSessionsFor(song, id)];
+  if (!sessions.length) return 'Not practiced yet';
+  let minutes = 0;
+  let latest = sessions[0];
+  for (const session of sessions) {
+    if (session.minutes > 0) minutes += session.minutes;
+    if (session.stamp > latest.stamp) latest = session;
+  }
+  const countText = `${sessions.length} ${sessions.length === 1 ? 'time' : 'times'}`;
+  return `You practiced this song ${countText}, last on ${latest.label}${minutes > 0 ? ` \u00b7 ${minutes} ${minutes === 1 ? 'minute' : 'minutes'} total` : ''}`;
+}
+
+function songToolkitWithStrum(song) {
