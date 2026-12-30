@@ -1,0 +1,45 @@
+name: v608 apply payload
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v608-apply.yml']
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: |
+          python3 - <<'PY'
+          import base64, hashlib, io, pathlib, subprocess, tarfile
+          parts = sorted(pathlib.Path('_v608pub').glob('p-*.b64'))
+          payload = ''.join(''.join(p.read_text(encoding='utf-8').split()) for p in parts)
+          tar = tarfile.open(fileobj=io.BytesIO(base64.b64decode(payload)), mode='r:gz')
+          expect = {"_v608/cat-001-001.txt": "b0c070ece27ff77a8babf4bfc556c32fe4535df9", "_v608/charts261-001-001.txt": "50f36b7d21fdb6d703edf95268dad23734070e6d", "_v608/charts261-001-002.txt": "f2c02a9dfd7c8b3f3b11124b94edd3eeef9413d8", "_v608/charts261-001-003.txt": "078f90d601421d3ebd708eaff496ecee20add2be", "_v608/defs261-001-001.txt": "9af7bd197f4f11f15fc239f57e288ce836815b47", "_v608/defs261-001-002.txt": "22b5128aded60c0e7f5cd9403d3bbfc24d778f89", "_v608/defs261-001-003.txt": "891c93fddbaed4350951923a4b1501558dd94033", "_v608/defs261-001-004.txt": "2683e273b7a4ed981232d75dabcab7c214444fdf", "_v608/defs261-001-005.txt": "4083dc1e412e9c208ce7cfdb948e4b47a6a40a33", "_v608/defs261-001-006.txt": "82f987b7eabfa8cba63f56b2d734a9f3c9f256d8", "_v608/defs261-001-007.txt": "83a68309bcbde966fd8968096387cff810ae1bc4", "_v608/defs261-001-008.txt": "15ba0bd5cb2f50969d4c14535faef1784235d128", "_v608/defs261-001-009.txt": "bc940cd8f84795e17ac008981310bd4785b0d1ce", "_v608/defs261-001-010.txt": "04d8fef2e52a750588d862604ecd755a6bef4767", "_v608/defs261-001-011.txt": "64689c64797bff1e7f88be7c75f6730852e573a9", "_v608/full-001-001.txt": "d37e2493b79a18beed711329a122497db1477f8e", "_v608/songs-001-001.txt": "3d7ec186eebe13ca9181221c9eb089d1bf0daf34", "_v608/sw-001-001.txt": "f5c82b55a7379e577483e1fa850025235358756d", "v608-charts.js": "fbe42ab183238df8a6c7c79c966955450a9723fb", "v608-defs.js": "f2530b0d63c2f54f93a15092448a163932380df0", "v608-song-catalog.js": "1d8d88497b471463b2e21fb9ff6c178181739ede", "v608-song-full-charts.js": "9bde0b99a0784f45c65b76735f2cbafbe281bb8c", "v608-songs-view.js": "4f3ffd95bea99bc29fd40f1b7c95e3e5fc087239", "v608-sw.js": "09e82188de2a40e2da8ef68a2ce965965824b80f"}
+          for m in tar.getmembers():
+              p = pathlib.Path(m.name)
+              if not m.isfile() or p.is_absolute() or '..' in p.parts:
+                  raise SystemExit('bad payload member ' + m.name)
+              data = tar.extractfile(m).read()
+              if m.name not in expect:
+                  raise SystemExit('unexpected payload member ' + m.name)
+              got = hashlib.sha1(f'blob {len(data)}\0'.encode() + data).hexdigest()
+              if got != expect[m.name]:
+                  raise SystemExit(f'hash mismatch {m.name}: {got} != {expect[m.name]}')
+              p.parent.mkdir(parents=True, exist_ok=True)
+              p.write_bytes(data)
+          for name in expect:
+              if not pathlib.Path(name).exists():
+                  raise SystemExit('missing payload file ' + name)
+          subprocess.run(['git', 'rm', '-r', '_v608pub'], check=True)
+          subprocess.run(['git', 'rm', '.github/workflows/v608-apply.yml'], check=True)
+          subprocess.run(['git', 'config', 'user.name', 'github-actions[bot]'], check=True)
+          subprocess.run(['git', 'config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com'], check=True)
+          subprocess.run(['git', 'add', '-A'], check=True)
+          subprocess.run(['git', 'commit', '-m', 'v608 publish: add 50 acts and 100 songs (expansion 261)', '-m', '🤖 Generated with Freebuff\nCo-Authored-By: Freebuff <noreply@freebuff.com>'], check=True)
+          subprocess.run(['git', 'push', 'origin', 'HEAD:main'], check=True)
+          subprocess.run(['git', 'log', '-1', '--stat', '--oneline'], check=True)
+          PY
