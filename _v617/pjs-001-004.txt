@@ -1,0 +1,28 @@
+lice(index, index + 4);
+    while (cells.length < 4) cells.push(null);
+    rows.push(printBarRowMarkup(cells, { chartMode: false }));
+  }
+  return `
+      <section class="song-print-section song-sheet-section" data-print-section="${esc(section.name)}">
+        <div class="song-print-section-start">
+          <div class="song-print-section-head">
+            <h2>${esc(section.name)}</h2>
+            ${section.repeat > 1 ? `<span class="song-print-repeat">x${section.repeat}</span>` : ''}
+          </div>
+          ${rows[0] || ''}
+        </div>
+        ${rows.slice(1).join('')}
+      </section>`;
+}
+
+function sheetPrintMarkup(data) {
+  const idAttr = data.id ? ` data-print-song="${esc(data.id)}"` : '';
+  return `
+    <article class="song-print-song song-sheet-sheet"${idAttr} data-print-capo="${data.capoFret}">
+      <header class="song-print-head">
+        <h1 class="song-print-title" data-print-title>${esc(data.title)}</h1>
+        <p class="song-print-artist" data-print-artist>${esc(data.artist)}</p>
+        <dl class="song-print-facts">
+          <div data-print-fact="grade"><dt>Grade</dt><dd>${esc(data.grade)}</dd></div>
+          <div data-print-fact="tuning"><dt>Tuning</dt><dd>${esc(data.tuning)}</dd></div>
+          <div data-print-fact="capo"><dt>Capo</dt><dd>${esc(data.cap

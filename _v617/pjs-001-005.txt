@@ -1,0 +1,31 @@
+o)}</dd></div>
+          <div data-print-fact="key"><dt>Key</dt><dd>${esc(data.key)}</dd></div>
+        </dl>
+      </header>
+      <div class="song-print-sections">
+        ${data.sections.map((section) => sheetSectionMarkup(section)).join('')}
+      </div>
+      <footer class="song-print-source song-sheet-footer" data-print-source>
+        <span>From LOUD</span>
+        <span class="song-print-url" data-print-url>${esc(data.pageAddress)}</span>
+      </footer>
+    </article>`;
+}
+
+// Print this song opens the browser print dialog in one tap on a clean,
+// hidden chord sheet. Closing the dialog removes the sheet and leaves the
+// song page scroll, tab, state, and storage untouched.
+export function showSongSheetPrint(song, offset = 0, options = {}) {
+  const data = sheetPrintDataForSong(song, offset, options.capo);
+  const existing = document.getElementById('song-print-view');
+  if (existing && existing.classList.contains('is-open')) hideSongPrint(false);
+  cancelChartAfterPrint();
+  cancelSheetAfterPrint();
+  const el = printRoot();
+  el.className = 'song-print-view';
+  el.removeAttribute('role');
+  el.removeAttribute('aria-modal');
+  el.removeAttribute('aria-label');
+  el.removeAttribute('tabindex');
+  el.setAttribute('aria-hidden', 'true');
+  el.dataset.printKind = 'song-sheet'

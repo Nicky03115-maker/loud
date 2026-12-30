@@ -1,0 +1,28 @@
+% !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+  }
+
+  html body #song-print-view[data-print-kind='song-sheet'] .song-print-paper,
+  html body #song-print-view[data-print-kind='song-sheet'] .song-print-song {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+  }
+
+  html body #song-print-view[data-print-kind='song-sheet'] .song-print-section {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  html body #song-print-view[data-print-kind='song-sheet'] .song-print-bar-row {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  html body #song-print-view[data-print-kind='song-sheet'] .song-print-bar {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* v577 Feature 274: say plainly when a chord has no library match. */

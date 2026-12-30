@@ -1,0 +1,39 @@
+;
+  el.dataset.printCapo = String(data.capoFret);
+  el.innerHTML = `<div class="song-print-paper song-sheet-paper">${sheetPrintMarkup(data)}</div>`;
+  sheetAfterPrintHandler = () => {
+    sheetAfterPrintHandler = null;
+    clearSheetPrintSheet();
+  };
+  window.addEventListener('afterprint', sheetAfterPrintHandler);
+  window.print();
+  return el;
+}
+
+export function showSongPrint(song, offset = 0, options = {}) {
+@@V617@@  }
+  cancelChartAfterPrint();
+  const el = printRoot();
+  el.className = 'song-print-view is-open';
+@@V617@@  }
+  cancelChartAfterPrint();
+  cancelSheetAfterPrint();
+  const el = printRoot();
+  el.className = 'song-print-view is-open';
+@@V617@@  }
+  cancelChartAfterPrint();
+  const el = printRoot();
+  const setTitle = String(title || 'My setlist').trim() || 'My setlist';
+@@V617@@  }
+  cancelChartAfterPrint();
+  cancelSheetAfterPrint();
+  const el = printRoot();
+  const setTitle = String(title || 'My setlist').trim() || 'My setlist';
+@@V617@@  const onPrint = () => {
+    showSongPrint(song, currentOffset(view), { capo: currentCapo(view), sectionIndex: currentPickedSection(view) });
+  };
+@@V617@@  const onPrint = () => {
+    showSongSheetPrint(song, currentOffset(view), { capo: currentCapo(view) });
+  };
+@@V617@@    cancelChartAfterPrint();
+    const el = document.g

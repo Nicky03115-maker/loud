@@ -1,0 +1,47 @@
+
+/* v577 Feature 274: say plainly when a chord has no library match. */
+@@V617@@
+/* v617 Feature 305: clean one-page chord sheet printed in one tap. */
+.song-print-view[data-print-kind='song-sheet'] .song-print-song {
+  width: 100%;
+  max-width: 100%;
+}
+
+.song-print-view[data-print-kind='song-sheet'] .song-print-title,
+.song-print-view[data-print-kind='song-sheet'] .song-print-artist,
+.song-print-view[data-print-kind='song-sheet'] .song-print-section-head h2,
+.song-print-view[data-print-kind='song-sheet'] .song-print-chord-name {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.song-print-view[data-print-kind='song-sheet'] .song-print-section {
+  margin: 0 0 3mm;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.song-print-view[data-print-kind='song-sheet'] .song-print-bar-row {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.song-print-view[data-print-kind='song-sheet'] .song-print-bar {
+  align-content: flex-start;
+  flex-wrap: wrap;
+}
+
+.song-print-view[data-print-kind='song-sheet'] .song-print-chord {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.song-print-view[data-print-kind='song-sheet'] .song-sheet-footer {
+  margin-top: 3mm;
+  padding-top: 1.5mm;
+  font-size: 7.5pt;
+}
+
+@media print {
+  html body #song-print-view[data-print-kind='song-sheet'] {
+    width: 100

@@ -1,0 +1,38 @@
+
+function pageAddressForSong(song) {
+  const id = song && song.id ? String(song.id) : '';
+  let base = '';
+@@V617@@
+function siteAddress() {
+  let base = '';
+@@V617@@  if (!base.endsWith('/')) base += '/';
+  return `${base}#/songs/${encodeURIComponent(id)}`;
+}
+@@V617@@  if (!base.endsWith('/')) base += '/';
+  return base;
+}
+
+function pageAddressForSong(song) {
+  const id = song && song.id ? String(song.id) : '';
+  return `${siteAddress()}#/songs/${encodeURIComponent(id)}`;
+}
+@@V617@@
+export function songTextFilename(song) {
+@@V617@@
+function sheetGradeLabel(song) {
+  const level = Math.max(1, Math.round(Number(song && song.difficulty && song.difficulty.level) || 1));
+  return `Grade ${level}`;
+}
+
+// Clean one-page chord sheet data: every section stays in song order with its
+// own bars, and the facts follow what the song page currently shows.
+export function sheetPrintDataForSong(song, offset = 0, capo) {
+  const steps = Math.round(Number(offset) || 0);
+  const capoState = printCapoState(song, capo);
+  const shapeSteps = steps + capoState.baseCapo - capoState.selected;
+  const sections = cleanSections(song).map((section) => ({
+    name: section.name,
+    repeat: section.repeat,
+    bars: transposeBars(section.bars, shapeSteps)
+  }));
+  const title = String((song && song.title) ||

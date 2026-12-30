@@ -1,0 +1,35 @@
+rt function hideSongPrint(restoreFocus = true) {
+@@V617@@
+function clearSheetPrintSheet() {
+  const el = document.getElementById('song-print-view');
+  if (!el || el.dataset.printKind !== 'song-sheet') return;
+  el.remove();
+}
+
+export function hideSongPrint(restoreFocus = true) {
+@@V617@@  cancelChartAfterPrint();
+  if (el) {
+@@V617@@  cancelChartAfterPrint();
+  cancelSheetAfterPrint();
+  if (el) {
+@@V617@@  if (el && el.dataset.printKind === 'chart') clearChartPrintSheet();
+  if (printKeyHandler) {
+@@V617@@  if (el && el.dataset.printKind === 'chart') clearChartPrintSheet();
+  if (el && el.dataset.printKind === 'song-sheet') clearSheetPrintSheet();
+  if (printKeyHandler) {
+@@V617@@  if (existing && existing.classList.contains('is-open')) hideSongPrint(false);
+  cancelChartAfterPrint();
+  const el = printRoot();
+  el.className = 'song-print-view';
+@@V617@@  if (existing && existing.classList.contains('is-open')) hideSongPrint(false);
+  cancelChartAfterPrint();
+  cancelSheetAfterPrint();
+  const el = printRoot();
+  el.className = 'song-print-view';
+@@V617@@
+export function showSongPrint(song, offset = 0, options = {}) {
+@@V617@@
+function sheetSectionMarkup(section) {
+  const rows = [];
+  for (let index = 0; index < section.bars.length; index += 4) {
+    const cells = section.bars.s

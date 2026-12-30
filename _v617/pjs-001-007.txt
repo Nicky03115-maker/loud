@@ -1,0 +1,13 @@
+etElementById('song-print-view');
+@@V617@@    cancelChartAfterPrint();
+    cancelSheetAfterPrint();
+    const el = document.getElementById('song-print-view');
+@@V617@@    if (el && el.classList.contains('is-open')) hideSongPrint(false);
+    clearChartPrintSheet();
+  };
+}
+@@V617@@    if (el && el.classList.contains('is-open')) hideSongPrint(false);
+    clearChartPrintSheet();
+    clearSheetPrintSheet();
+  };
+}
