@@ -1,0 +1,45 @@
+name: v613 apply payload
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v613-apply.yml']
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: |
+          python3 - <<'PY'
+          import base64, hashlib, io, pathlib, subprocess, tarfile
+          parts = sorted(pathlib.Path('_v613pub').glob('p-*.b64'))
+          payload = ''.join(''.join(p.read_text(encoding='utf-8').split()) for p in parts)
+          tar = tarfile.open(fileobj=io.BytesIO(base64.b64decode(payload)), mode='r:gz')
+          expect = {"_v613/css-001-001.txt": "0afb35b24626ca8d7616b5a1465168569bcd4009", "_v613/css-001-002.txt": "4e79eadf34ad750563a7546df25b59d455ae2858", "_v613/songs-001-001.txt": "6c1240cd5dd8831d4716a11a20be80f60eefa215", "_v613/songs-001-002.txt": "49d62a486de74f05b6578774f59e1f560f09e14d", "_v613/songs-001-003.txt": "dd8262d5f8fa4071a3b8da062d67dbcb83d6be11", "_v613/songs-001-004.txt": "2b350030640d715f20849fd89c3f7036a0d3ca39", "_v613/songs-001-005.txt": "e5df35835fe41643f76d0d3dd00cf62debb7db03", "_v613/sw-001-001.txt": "9f9e5ae3b0506a8ed3936352c70394611b184657", "v613-songs-view.js": "27fd0c918e439962e7bb190ef19ee677710e1dab", "v613-sw.js": "0f3b6bdb29299cb5919abecbedc16000b82cb674", "v613-tools-songs.css": "0895d7277aa7a25d144b85a5969fbcc0f2469f12"}
+          for m in tar.getmembers():
+              p = pathlib.Path(m.name)
+              if not m.isfile() or p.is_absolute() or '..' in p.parts:
+                  raise SystemExit('bad payload member ' + m.name)
+              data = tar.extractfile(m).read()
+              if m.name not in expect:
+                  raise SystemExit('unexpected payload member ' + m.name)
+              got = hashlib.sha1(f'blob {len(data)}\0'.encode() + data).hexdigest()
+              if got != expect[m.name]:
+                  raise SystemExit(f'hash mismatch {m.name}: {got} != {expect[m.name]}')
+              p.parent.mkdir(parents=True, exist_ok=True)
+              p.write_bytes(data)
+          for name in expect:
+              if not pathlib.Path(name).exists():
+                  raise SystemExit('missing payload file ' + name)
+          subprocess.run(['git', 'rm', '-r', '_v613pub'], check=True)
+          subprocess.run(['git', 'rm', '.github/workflows/v613-apply.yml'], check=True)
+          subprocess.run(['git', 'config', 'user.name', 'github-actions[bot]'], check=True)
+          subprocess.run(['git', 'config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com'], check=True)
+          subprocess.run(['git', 'add', '-A'], check=True)
+          subprocess.run(['git', 'commit', '-m', 'v613 publish: add Pick one for me button to Songs page (feature 303)', '-m', '🤖 Generated with Freebuff\nCo-Authored-By: Freebuff <noreply@freebuff.com>'], check=True)
+          subprocess.run(['git', 'push', 'origin', 'HEAD:main'], check=True)
+          subprocess.run(['git', 'log', '-1', '--stat', '--oneline'], check=True)
+          PY
