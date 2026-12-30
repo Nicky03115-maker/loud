@@ -1,12 +1,15 @@
-etElementById('song-print-view');
-@@V617@@    cancelChartAfterPrint();
+apo(view) });
+  };
+@@V617FIX@@    cancelChartAfterPrint();
+    const el = document.getElementById('song-print-view');
+@@V617FIX@@    cancelChartAfterPrint();
     cancelSheetAfterPrint();
     const el = document.getElementById('song-print-view');
-@@V617@@    if (el && el.classList.contains('is-open')) hideSongPrint(false);
+@@V617FIX@@    if (el && el.classList.contains('is-open')) hideSongPrint(false);
     clearChartPrintSheet();
   };
 }
-@@V617@@    if (el && el.classList.contains('is-open')) hideSongPrint(false);
+@@V617FIX@@    if (el && el.classList.contains('is-open')) hideSongPrint(false);
     clearChartPrintSheet();
     clearSheetPrintSheet();
   };

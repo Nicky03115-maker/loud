@@ -1,5 +1,8 @@
-rt function hideSongPrint(restoreFocus = true) {
-@@V617@@
+Handler = null;
+  }
+@@V617FIX@@
+export function hideSongPrint(restoreFocus = true) {
+@@V617FIX@@
 function clearSheetPrintSheet() {
   const el = document.getElementById('song-print-view');
   if (!el || el.dataset.printKind !== 'song-sheet') return;
@@ -7,29 +10,28 @@ function clearSheetPrintSheet() {
 }
 
 export function hideSongPrint(restoreFocus = true) {
-@@V617@@  cancelChartAfterPrint();
+@@V617FIX@@  cancelChartAfterPrint();
   if (el) {
-@@V617@@  cancelChartAfterPrint();
+@@V617FIX@@  cancelChartAfterPrint();
   cancelSheetAfterPrint();
   if (el) {
-@@V617@@  if (el && el.dataset.printKind === 'chart') clearChartPrintSheet();
+@@V617FIX@@  if (el && el.dataset.printKind === 'chart') clearChartPrintSheet();
   if (printKeyHandler) {
-@@V617@@  if (el && el.dataset.printKind === 'chart') clearChartPrintSheet();
+@@V617FIX@@  if (el && el.dataset.printKind === 'chart') clearChartPrintSheet();
   if (el && el.dataset.printKind === 'song-sheet') clearSheetPrintSheet();
   if (printKeyHandler) {
-@@V617@@  if (existing && existing.classList.contains('is-open')) hideSongPrint(false);
+@@V617FIX@@  if (existing && existing.classList.contains('is-open')) hideSongPrint(false);
   cancelChartAfterPrint();
   const el = printRoot();
   el.className = 'song-print-view';
-@@V617@@  if (existing && existing.classList.contains('is-open')) hideSongPrint(false);
+@@V617FIX@@  if (existing && existing.classList.contains('is-open')) hideSongPrint(false);
   cancelChartAfterPrint();
   cancelSheetAfterPrint();
   const el = printRoot();
   el.className = 'song-print-view';
-@@V617@@
+@@V617FIX@@
 export function showSongPrint(song, offset = 0, options = {}) {
-@@V617@@
+@@V617FIX@@
 function sheetSectionMarkup(section) {
   const rows = [];
-  for (let index = 0; index < section.bars.length; index += 4) {
-    const cells = section.bars.s
+  for (let index = 0; index < sect

@@ -1,4 +1,5 @@
-lice(index, index + 4);
+ion.bars.length; index += 4) {
+    const cells = section.bars.slice(index, index + 4);
     while (cells.length < 4) cells.push(null);
     rows.push(printBarRowMarkup(cells, { chartMode: false }));
   }
@@ -25,4 +26,4 @@ function sheetPrintMarkup(data) {
         <dl class="song-print-facts">
           <div data-print-fact="grade"><dt>Grade</dt><dd>${esc(data.grade)}</dd></div>
           <div data-print-fact="tuning"><dt>Tuning</dt><dd>${esc(data.tuning)}</dd></div>
-          <div data-print-fact="capo"><dt>Capo</dt><dd>${esc(data.cap
+      

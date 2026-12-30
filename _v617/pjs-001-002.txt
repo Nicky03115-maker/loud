@@ -1,4 +1,4 @@
- '').trim() || 'Song';
+ song.title) || '').trim() || 'Song';
   const artist = String((song && song.artist) || '').trim() || 'Unknown artist';
   return {
     id: song && song.id ? String(song.id) : '',
@@ -15,27 +15,24 @@
 }
 
 export function songTextFilename(song) {
-@@V617@@    const chords = bar.map((name) => {
+@@V617FIX@@    const chords = bar.map((name) => {
       if (!chartMode) return `<span class="song-print-chord">${esc(name)}</span>`;
       const frets = fretTextForPrint(song, name);
-@@V617@@    const chords = bar.map((name) => {
+@@V617FIX@@    const chords = bar.map((name) => {
       if (!chartMode) return `<span class="song-print-chord" data-print-chord-name="${esc(name)}"><span class="song-print-chord-name">${esc(name)}</span></span>`;
       const frets = fretTextForPrint(song, name);
-@@V617@@let chartAfterPrintHandler = null;
+@@V617FIX@@let chartAfterPrintHandler = null;
 
-@@V617@@let chartAfterPrintHandler = null;
+@@V617FIX@@let chartAfterPrintHandler = null;
 let sheetAfterPrintHandler = null;
 
-@@V617@@    chartAfterPrintHandler = null;
+@@V617FIX@@    chartAfterPrintHandler = null;
   }
-@@V617@@    chartAfterPrintHandler = null;
+@@V617FIX@@    chartAfterPrintHandler = null;
   }
 }
 
 function cancelSheetAfterPrint() {
   if (sheetAfterPrintHandler) {
     window.removeEventListener('afterprint', sheetAfterPrintHandler);
-    sheetAfterPrintHandler = null;
-  }
-@@V617@@
-expo
+    sheetAfterPrint

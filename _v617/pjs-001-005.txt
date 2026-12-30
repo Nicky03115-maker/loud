@@ -1,4 +1,4 @@
-o)}</dd></div>
+    <div data-print-fact="capo"><dt>Capo</dt><dd>${esc(data.capo)}</dd></div>
           <div data-print-fact="key"><dt>Key</dt><dd>${esc(data.key)}</dd></div>
         </dl>
       </header>
@@ -27,5 +27,4 @@ export function showSongSheetPrint(song, offset = 0, options = {}) {
   el.removeAttribute('aria-modal');
   el.removeAttribute('aria-label');
   el.removeAttribute('tabindex');
-  el.setAttribute('aria-hidden', 'true');
-  el.dataset.printKind = 'song-sheet'
+  el.setAttribut

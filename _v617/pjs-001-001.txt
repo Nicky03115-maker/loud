@@ -2,13 +2,13 @@
 function pageAddressForSong(song) {
   const id = song && song.id ? String(song.id) : '';
   let base = '';
-@@V617@@
+@@V617FIX@@
 function siteAddress() {
   let base = '';
-@@V617@@  if (!base.endsWith('/')) base += '/';
+@@V617FIX@@  if (!base.endsWith('/')) base += '/';
   return `${base}#/songs/${encodeURIComponent(id)}`;
 }
-@@V617@@  if (!base.endsWith('/')) base += '/';
+@@V617FIX@@  if (!base.endsWith('/')) base += '/';
   return base;
 }
 
@@ -16,9 +16,9 @@ function pageAddressForSong(song) {
   const id = song && song.id ? String(song.id) : '';
   return `${siteAddress()}#/songs/${encodeURIComponent(id)}`;
 }
-@@V617@@
+@@V617FIX@@
 export function songTextFilename(song) {
-@@V617@@
+@@V617FIX@@
 function sheetGradeLabel(song) {
   const level = Math.max(1, Math.round(Number(song && song.difficulty && song.difficulty.level) || 1));
   return `Grade ${level}`;
@@ -35,4 +35,4 @@ export function sheetPrintDataForSong(song, offset = 0, capo) {
     repeat: section.repeat,
     bars: transposeBars(section.bars, shapeSteps)
   }));
-  const title = String((song && song.title) ||
+  const title = String((song &&
