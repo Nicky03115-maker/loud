@@ -1,0 +1,5 @@
+import { EXPANSION263_DEFS } from '../song-expansion263-defs.js';@@V610@@import { EXPANSION264_DEFS } from '../song-expansion264-defs.js';
+import { EXPANSION263_DEFS } from '../song-expansion263-defs.js';@@V610@@const RECENT_ADDED_FILES = [
+  EXPANSION263_DEFS,@@V610@@const RECENT_ADDED_FILES = [
+  EXPANSION264_DEFS,
+  EXPANSION263_DEFS,

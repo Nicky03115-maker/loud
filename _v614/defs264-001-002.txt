@@ -1,0 +1,9 @@
+file's text. Final scan has 0 name, code, alias, full-text, act,
+// title and act/title pair hits (see tmp/v614_build_proof.json). All 50 acts and 100 final
+// titles have 0 existing hits and 0 inside-batch duplicates. Every song uses a new act name and
+// a new title.
+// Every chart is standard tuning, no capo, chords only, no lyrics or word cues,
+// with 11 sections and chords only from the existing 228-chord library.
+// Difficulty: 50 Easy and 50 Advanced.
+// Compact data module: lane, description, act notes, titles, BPM, difficulty and key.
+const S = [["VTP","Võro torupill and parmupill song","Võro torupill bagpipe and parmupill jaw harp songs from southeastern Estonia, with drone pipes, dance rounds and village porch tunes.",[["Võru Torupill Ring","Võru bagpipe circle known for morning tunes and lake-side dance rounds.",[["Võru Morning Bagpipe",106,2,"G"],["Rõuge Lake Dance",111,3,"D"]]],["Antsla Parmupill Duo","Antsla jaw harp duo that plays porch tunes and pine hall dances.",[["Antsla Pine Hall Tune",113,3,"D"],["Jaw Harp on the Porch",118,2,"C"]]],["Rõuge Torupill Trio","Rõuge trio known for hilltop marches and three-pipe evening sets.",[["Rõuge Hilltop March",120,3,"C"],["Three Bags at Sunset",125,2,"Em"]]],["Põlva Village Pipers","Põlva village pipers who lea

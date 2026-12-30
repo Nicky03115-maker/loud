@@ -1,0 +1,16 @@
+// Catalog definitions for the 100 songs added in song expansion 264 (song batch 262).
+// Five fresh world-music lanes, 50 acts and 100 songs:
+// Võro torupill and parmupill song (VTP), Komi gusli and volynka song (KGV),
+// Taimyr syudbabts song (TYS), Krymchak kaytarma song (KKT),
+// and Gagauz Budjak tsambal and fluier song (GBT).
+// All five suggested lanes collided. Seto leelo song: Seto, leelo and Seto leelo hit full text
+// in expansion 205. Mari gusli and volynka song: alias Mari hits lane CMF Chuvash and Mari
+// folk song plus expansions 203, 232, 233 and 245 text, and code MGV already exists. Nenets
+// syudbabts song: alias Nenets hits lane NKH Nenets and Khanty song plus expansion 240 text.
+// Crimean Tatar kaytarma song: aliases Crimean Tatar, Crimean and Tatar hit lanes TBF Tatar
+// and Bashkir folk song and QDT Qirim and Dobruja Tatar folk song plus expansions 111, 218,
+// 231 and 240 text. Gagauz hora song: aliases hora song and hora hit lane MLD Moldovan doina
+// and hora song plus expansions 92, 140, 171, 251 and 255 text. Each was swapped for a free
+// lane in the same tradition. All final lane names, codes and aliases were checked against the
+// full catalog: 26,386 songs, 11,533 bands, 450 lane-name strings and 886 lane codes, plus
+// every existing expansion 

@@ -1,0 +1,13 @@
+// Full chord charts for the 100 songs in song-expansion264-defs.js.
+// Chords only. No sung text or word cues.
+// Every chart has 11 sections in song order. Each section has 8 written bars and is played
+// once or twice, so every section runs 8 bars or 16 bars with four beats per bar.
+// All charts are in standard tuning with no capo.
+
+import { EXPANSION264_DEFS, EXPANSION264_PATTERNS } from './song-expansion264-defs.js';
+
+const NOTES = {
+  "VTP_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Võro torupill and parmupill music often uses bagpipe, jaw harp, fiddle and voice; these guitar charts outline the chord movement.",
+  "KGV_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Komi gusli and volynka music often uses plucked zither, bagpipe, fiddle and voice; these guitar charts outline the chord movement.",
+  "TYS_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Taimyr syudbabts music often uses voice, frame drum, reindeer bells and bowed strings; these guitar charts outline the chord movement.",
+  "KKT_OPEN"

@@ -1,0 +1,6 @@
+const CACHE_VERSION = 'loud-shell-v613';@@V610@@// v614 adds 100 new songs in song batch 262 (song expansion 264): Võro torupill and parmupill song, Komi gusli and volynka song, Taimyr syudbabts song, Krymchak kaytarma song, and Gagauz Budjak tsambal and fluier song (all five suggested lanes collided and were swapped for free lanes in the same traditions; final scan has 0 hits).
+const CACHE_VERSION = 'loud-shell-v614';@@V610@@  './js/song-expansion263-defs.js',
+  './js/song-expansion263-charts.js',@@V610@@  './js/song-expansion264-defs.js',
+  './js/song-expansion264-charts.js',
+  './js/song-expansion263-defs.js',
+  './js/song-expansion263-charts.js',
