@@ -1,0 +1,38 @@
+    ${checkBlock}
+    </section>`;
+}
+
+@@V607@@      const panelName = (chordNameEl ? chordNameEl.textContent : chordBtn.textContent).trim();
+      modal.openPanel(panelName, chordBtn);
+      return;
+    }
+    const summaryBtn = target.closest('[data-chord-summary-open]');
+    if (!summaryBtn || !view.contains(summaryBtn)) return;
+    event.preventDefault();
+    event.stopPropagation();
+@@V607@@      const panelName = (chordNameEl ? chordNameEl.textContent : chordBtn.textContent).trim();
+      modal.openPanel(panelName, chordBtn);
+      return;
+    }
+    const drillBtn = target.closest('[data-chord-summary-drill]');
+    if (drillBtn && view.contains(drillBtn)) {
+      event.preventDefault();
+      event.stopPropagation();
+      const pairId = String(drillBtn.dataset.drillPair || '').trim();
+      if (pairId) window.location.hash = `#/chordchanges/${encodeURIComponent(pairId)}?start=1`;
+      return;
+    }
+    const summaryBtn = target.closest('[data-chord-summary-open]');
+    if (!summaryBtn || !view.contains(summaryBtn)) return;
+    event.preventDefault();
+    event.stopPropagation();
+@@V607@@    undo.destroy();
+  };
+}
+
+
+
+@@V607@@    undo.destroy();
+  };
+}
+

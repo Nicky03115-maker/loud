@@ -1,0 +1,18 @@
+
+
+
+
+
+
+
+
+
+// Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
+
+// v535 adds feature 234: Find your range at #/tools/find-your-range and #/find-your-range. It plays a 3-second tuner reference tone, steps up and down natural notes, uses the shared pitch detection, in-tune range and calibration, gives plain result lines, and keeps everything in memory. No new storage key.
+// v536 adds 100 new songs in song batch 225 (song expansion 227): Burundian whisper song and inanga song, Mauritian sega and sega tambour, Seychelles moutya and kontredans, Sierra Leone palm wine music and maringa, and Nubian song.
+@@V607@@// Offline cache for LOUD. Change CACHE_VERSION when you add or change app files.
+
+// v535 adds feature 234: Find your range at #/tools/find-your-range and #/find-your-range. It plays a 3-second tuner reference tone, steps up and down natural notes, uses the shared pitch detection, in-tune range and calibration, gives plain result lines, and keeps everything in memory. No new storage key.
+// v536 adds 100 new songs in song batch 225 (song expansion 227): Burundian whisper song and inanga song, Mauritian sega and sega tambour, Seychelles moutya and kontredans, Sierra Leone palm wine music and maringa, and Nubian song.
+@@V607@@// v603 adds feature 298:

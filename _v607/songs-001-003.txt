@@ -1,0 +1,32 @@
+{ entry, index, chord: libraryChordForChartName(entry.name) }))
+    .filter((item) => item.chord && item.chord.name !== first.name)
+    .sort((a, b) => b.entry.count - a.entry.count || a.index - b.index);
+  if (!others.length) return null;
+  return chordChangesPairFromNames(first.name, others[0].chord.name);
+}
+
+function songChangeDrillMarkup(song) {
+  const pair = songChangeDrillPair(song);
+  if (!pair) return '';
+  const label = `Drill ${pair.a} to ${pair.b}`;
+  return `<button type="button" class="btn btn-secondary chord-summary-drill" data-chord-summary-drill data-change-drill data-drill-a="${esc(pair.a)}" data-drill-b="${esc(pair.b)}" data-drill-pair="${esc(pair.id)}" title="Change drill" aria-label="${esc(label)}">${esc(label)}</button>`;
+}
+
+function chordSummaryMarkup(song, chordCheckData = null) {
+  const entries = chartChordSummaryEntries(song);
+  if (!entries.length) return '';
+  const otherTuning = !songUsesStandardTuning(song);
+@@V607@@      </div>
+      ${tuningNote}
+      <ol class="chord-summary-list" data-chord-summary-list>${visible}</ol>
+      ${toggle}
+      ${checkBlock}
+    </section>`;
+}
+
+@@V607@@      </div>
+      ${tuningNote}
+      <ol class="chord-summary-list" data-chord-summary-list>${visible}</ol>
+      ${toggle}
+      ${songChangeDrillMarkup(song)}
+  

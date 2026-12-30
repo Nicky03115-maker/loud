@@ -1,0 +1,9 @@
+g (all five suggested colliding lanes swapped for fresh free lanes; final scan has 0 hits).
+const CACHE_VERSION = 'loud-shell-v606';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [
+  './',
+  './index.html',
+@@V607@@// v603 adds feature 298: a Last played card on the Home screen. It reads only loud.recentSongs.v1, names the last opened song and artist in one plain line, and offers an Open song link that opens that song page like the song list. It hides when the list is empty or the song is missing from the library, hides in print, adds no storage key, and writes nothing.
+// v604 adds 100 new songs in song batch 257 (song expansion 259): Maltese festa band march and klarinett song, Malagasy vakodrazana and famadihana song, Hmong ua neeb and hu plig song, Tibetan gar and shonnu song, and Basque alboka and pandero song (all five suggested colliding lanes swapped for fresh free lanes; final scan has 0 hits).
+// v605 adds feature 299: a Slow start button on song pages. It sets the existing song click to 60 percent of the song BPM, rounded to the nearest 1 BPM and never under 40 BPM, shows the tempo in plain words, toggles back to full speed, keeps the saved metronome tempo unchanged, stays in memory only, hides in print, adds no new storage key and no new tempo co

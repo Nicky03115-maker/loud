@@ -1,0 +1,22 @@
+line: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 360px) {
+  .chord-summary-drill {
+    padding: 9px 8px;
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chord-summary-drill:active {
+    transform: none;
+  }
+}
+
+@media print {
+  .chord-summary-drill {
+    display: none !important;
+  }
+}

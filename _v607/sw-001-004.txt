@@ -1,0 +1,18 @@
+ntrol.
+// v606 adds 100 new songs in song batch 258 (song expansion 260): Sakhalin Ainu tonkori and rekkukara song, Sudanese Nubian nubati and arghul song, Kazakh kobyz and sybyzgy song, Papua New Guinea garamut and mambu song, and Rwandan intore and umuduri song (all five suggested colliding lanes swapped for fresh free lanes; final scan has 0 hits).
+// v607 adds feature 300: a Change drill button on the Chords in this song panel on song pages. It picks the song's first chord and its most frequent other chord, names the pair in the button text, hides when the song has only one chord and in print, and opens the existing chord-change timer with ?start=1 so one tap starts the countdown. It reuses loud.chordChanges.v1 with no new storage key and no change to the timer math.
+const CACHE_VERSION = 'loud-shell-v607';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [
+  './',
+  './index.html',
+@@V607@@  })());
+});
+
+
+
+
+@@V607@@  })());
+});
+
+

@@ -1,0 +1,29 @@
+t, bindSongPrint, songExportMarkup } from '../song-print.js';
+import { bindSongNotes, getAllSongNotes, getSongHardSpots, getSongStatusCounts, songNotesMarkup, toggleSongHardSpot } from '../song-notes.js';
+import { chordChangeTipsMarkup } from '../song-chord-tips.js';
+import { chordChangesPairFromNames } from '../chord-changes.js';
+import { chordHearControlsMarkup, bindChordHearControls, stopHearChord } from '../chord-preview.js';
+import { mountSongHearChords } from '../song-hear-chords.js';
+import { buildPracticeSections, slowStartBpm } from '../song-practice.js';
+import { showToast } from '../toast.js';
+@@V607@@    </button>
+  </li>`;
+}
+
+function chordSummaryMarkup(song, chordCheckData = null) {
+  const entries = chartChordSummaryEntries(song);
+  if (!entries.length) return '';
+  const otherTuning = !songUsesStandardTuning(song);
+@@V607@@    </button>
+  </li>`;
+}
+
+// Change drill pair for the Chords in this song panel. Use the first chart
+// chord and the most frequent other library chord (earliest on a tie).
+function songChangeDrillPair(song) {
+  const entries = chartChordSummaryEntries(song);
+  if (entries.length < 2) return null;
+  const first = libraryChordForChartName(entries[0].name);
+  if (!first) return null;
+  const others = entries.slice(1)
+    .map((entry, index) => (

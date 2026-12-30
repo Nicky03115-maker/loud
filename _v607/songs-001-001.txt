@@ -1,0 +1,35 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+import { EXPANSION260_DEFS } from '../song-expansion260-defs.js';
+import { EXPANSION259_DEFS } from '../song-expansion259-defs.js';
+import { EXPANSION258_DEFS } from '../song-expansion258-defs.js';
+import { EXPANSION257_DEFS } from '../song-expansion257-defs.js';
+@@V607@@import { EXPANSION260_DEFS } from '../song-expansion260-defs.js';
+import { EXPANSION259_DEFS } from '../song-expansion259-defs.js';
+import { EXPANSION258_DEFS } from '../song-expansion258-defs.js';
+import { EXPANSION257_DEFS } from '../song-expansion257-defs.js';
+@@V607@@import { oneStringRiffForSong } from '../one-string-riffs-data.js';
+import { bindSetlistPrint, bindSongPrint, songExportMarkup } from '../song-print.js';
+import { bindSongNotes, getAllSongNotes, getSongHardSpots, getSongStatusCounts, songNotesMarkup, toggleSongHardSpot } from '../song-notes.js';
+import { chordChangeTipsMarkup } from '../song-chord-tips.js';
+import { chordHearControlsMarkup, bindChordHearControls, stopHearChord } from '../chord-preview.js';
+import { mountSongHearChords } from '../song-hear-chords.js';
+import { buildPracticeSections, slowStartBpm } from '../song-practice.js';
+import { showToast } from '../toast.js';
+@@V607@@import { oneStringRiffForSong } from '../one-string-riffs-data.js';
+import { bindSetlistPrin

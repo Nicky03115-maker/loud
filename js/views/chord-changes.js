@@ -52,6 +52,16 @@ function pairLabel(pair) {
   return chordChangesPairLabel(pair.a, pair.b);
 }
 
+// A song-page Change drill link adds ?start=1 so one tap starts the countdown.
+function shouldAutoStartChangeDrill() {
+  try {
+    const hash = String(window.location.hash || '');
+    const queryAt = hash.indexOf('?');
+    if (queryAt === -1) return false;
+    return new URLSearchParams(hash.slice(queryAt + 1)).get('start') === '1';
+  } catch { return false; }
+}
+
 function libraryOptionsHTML(selectedName) {
   return LIBRARY_TYPES.map((type) => {
     const group = CHORD_LIBRARY.filter((chord) => chord.type === type.id);
@@ -926,6 +936,7 @@ export function renderChordChanges(view, options = {}) {
   confirmEl.addEventListener('keydown', onConfirmKeydown);
 
   paintIdle();
+  if (wantedPair && shouldAutoStartChangeDrill()) startRound();
 
   return () => {
     stopTimers();
