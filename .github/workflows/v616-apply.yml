@@ -1,0 +1,46 @@
+name: v616 apply payload
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v616-apply.yml']
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: |
+          python3 - <<'PY'
+          import base64, hashlib, io, pathlib, subprocess, tarfile
+          parts = sorted(pathlib.Path('_v616pub').glob('p-*.b64'))
+          payload = ''.join(''.join(p.read_text(encoding='utf-8').split()) for p in parts)
+          tar = tarfile.open(fileobj=io.BytesIO(base64.b64decode(payload)), mode='r:gz')
+          expect = {"_v616/cat-001-001.txt": "bc63e7444c878d0a398f5dd563b8402e5dafcf0d", "_v616/charts265-001-001.txt": "104384269a37e9bd2c500ea54a47b130909daf2b", "_v616/charts265-001-002.txt": "d8e85d5ad1f49516a3a2550bf663b4ccd7e480ca", "_v616/charts265-001-003.txt": "2944b4f415871ca46acd8b4802f4f384e3865d86", "_v616/defs265-001-001.txt": "1895654f1d1c5e32c8213d8e556d9f4068e24263", "_v616/defs265-001-002.txt": "48e3d06c92525b80500df401b206457e3c24e2a0", "_v616/defs265-001-003.txt": "fc1b7b7946cd618206882c907978d69f9397c7c0", "_v616/defs265-001-004.txt": "29520b86d682530a09d4b1c83ea75e8b6e627e56", "_v616/defs265-001-005.txt": "1f2f9c244f515dc025a8a5f8f4353646eb886226", "_v616/defs265-001-006.txt": "034e33b744a9607fa413bf484ff69a0e1d470fdb", "_v616/defs265-001-007.txt": "d833ba25235b61853e2615f97149a03d75648e88", "_v616/defs265-001-008.txt": "409b4244fbe1aca4dece61e466c1e10c8386f684", "_v616/defs265-001-009.txt": "09e7f992fcf0a61b4be3233f84c4502453ad5234", "_v616/defs265-001-010.txt": "c03a27a2e68a88cab75a90a26682ab79b485f104", "_v616/defs265-001-011.txt": "7befdd69cdfa499357aa61b9a7d85c85abc4bd62", "_v616/defs265-001-012.txt": "c605fb8540610ac0b301800074af1891830a10e0", "_v616/full-001-001.txt": "f6aea4042b06c4534f65d8dfe07420b22e046f89", "_v616/songs-001-001.txt": "481c6fbeb2914a3c09a788d67aa3da7e4003f6b6", "_v616/sw-001-001.txt": "fcf77a2c9144560e9ac09cb7db6b8c798120f7bb", "v616-charts.js": "6be83b626e84a39a98f3767362d516427e8ad049", "v616-defs.js": "e819b9161ad17504ef687490d6e84b1f660c21d5", "v616-song-catalog.js": "dd84dc799c0b7d5c482a1dd5bd82180f6bd7c8fd", "v616-song-full-charts.js": "57a750e45366f9bb078f881fb634d24b5c733b38", "v616-songs-view.js": "5596dd37c17e8d52e4b64d1c0bf400b81c45da0b", "v616-sw.js": "7e3f8f5b86e95ac74c62ed63209d5ad0d41bc31d"}
+          for m in tar.getmembers():
+              p = pathlib.Path(m.name)
+              if not m.isfile() or p.is_absolute() or '..' in p.parts:
+                  raise SystemExit('bad payload member ' + m.name)
+              data = tar.extractfile(m).read()
+              if m.name not in expect:
+                  raise SystemExit('unexpected payload member ' + m.name)
+              got = hashlib.sha1(('blob %d' % len(data)).encode() + bytes([0]) + data).hexdigest()
+              if got != expect[m.name]:
+                  raise SystemExit('hash mismatch ' + m.name + ': ' + got + ' != ' + expect[m.name])
+              p.parent.mkdir(parents=True, exist_ok=True)
+              p.write_bytes(data)
+          for name in expect:
+              if not pathlib.Path(name).exists():
+                  raise SystemExit('missing payload file ' + name)
+          subprocess.run(['git', 'rm', '-r', '_v616pub'], check=True)
+          subprocess.run(['git', 'rm', '.github/workflows/v616-apply.yml'], check=True)
+          subprocess.run(['git', 'config', 'user.name', 'github-actions[bot]'], check=True)
+          subprocess.run(['git', 'config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com'], check=True)
+          subprocess.run(['git', 'add', '-A'], check=True)
+          footer = '🤖 Generated with Freebuff' + chr(10) + 'Co-Authored-By: Freebuff <noreply@freebuff.com>'
+          subprocess.run(['git', 'commit', '-m', 'v616 publish: add 50 acts and 100 songs (expansion 265)', '-m', footer], check=True)
+          subprocess.run(['git', 'push', 'origin', 'HEAD:main'], check=True)
+          subprocess.run(['git', 'log', '-1', '--stat', '--oneline'], check=True)
+          PY
