@@ -93,3 +93,5 @@ exclude:
   - js/chord-drill-listen.js
   - js/song-expansion270-defs.js
   - js/song-expansion270-charts.js
+  - js/views/today.js
+  - js/practice-timer.js
