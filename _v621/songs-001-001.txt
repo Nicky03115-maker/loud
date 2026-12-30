@@ -1,0 +1,27 @@
+}
+
+function bindSongTapTempo(view, metroBtn) {
+  const root = view.querySelector('[data-song-tap-tempo]');
+  if (!root) return () => {};
+@@V620@@}
+
+// Feature 307: visual beat pulse strip on song pages. The strip follows the page
+// tempo with an accumulating performance.now timestamp and timeout deadlines, so
+// it stays in step without drift and makes no sound or storage writes.
+const SONG_PULSE_MIN_BPM = 40;
+const SONG_PULSE_MAX_BPM = 220;
+
+function cleanPulseBpm(value) {
+  const num = Number(value);
+  if (!Number.isFinite(num) || num <= 0) return 100;
+  return Math.min(SONG_PULSE_MAX_BPM, Math.max(SONG_PULSE_MIN_BPM, Math.round(num)));
+}
+
+function songBeatPulseMarkup(initialBpm) {
+  const bpm = cleanPulseBpm(initialBpm);
+  return `<div class="song-pulse" data-song-pulse data-no-sound data-song-pulse-state="stopped" data-song-pulse-bpm="${bpm}" data-song-pulse-beat="0" role="group" aria-label="Beat pulse at ${bpm} BPM. Four beats. Beat 1 is the downbeat.">
+    <div class="song-pulse-head">
+      <span class="song-pulse-title">Beat pulse</span>
+      <div class="song-pulse-controls">
+        <button type="button" class="song-pulse-btn song-pulse-play" data-song-pulse-play aria-label="Play beat pulse at ${bpm} beats per minute">Play</button>
+        <button type="button" class="

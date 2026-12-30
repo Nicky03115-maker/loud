@@ -1,0 +1,46 @@
+|| value === undefined ? null : cleanPulseBpm(value);
+    else {
+      pageBpm = cleanPulseBpm(value);
+      tapBpm = null;
+    }
+    const after = currentBpm();
+    paintBpm();
+    const nextDuration = 60000 / after;
+    if (after === before && nextDuration === beatDurationMs) return;
+    beatDurationMs = nextDuration;
+    if (running) {
+      nextBeatAt = performance.now() + beatDurationMs;
+      if (statusEl) statusEl.textContent = `Beat pulse on at ${after} BPM. No sound.`;
+      scheduleNext();
+    }
+  }
+
+  playBtn.addEventListener('click', play);
+  stopBtn.addEventListener('click', stop);
+  paintBpm();
+  paintBeat(-1);
+  setRunningState(false);
+
+  const api = () => {
+    stop();
+    playBtn.removeEventListener('click', play);
+    stopBtn.removeEventListener('click', stop);
+  };
+  api.setPageBpm = (value) => applyBpm(value, false);
+  api.setTapBpm = (value) => applyBpm(value, true);
+  api.getBpm = currentBpm;
+  return api;
+}
+
+function bindSongTapTempo(view, metroBtn, hooks = {}) {
+  const root = view.querySelector('[data-song-tap-tempo]');
+  if (!root) return () => {};
+@@V620@@  let finishedBpm = null;
+  let lastKeyboardTap = 0;
+
+  function clampTapBpm(value) {
+@@V620@@  let finishedBpm = null;
+  let lastKeyboardTap = 0;
+
+  function notifyTapBpm(value) {
+    if (!hooks || ty

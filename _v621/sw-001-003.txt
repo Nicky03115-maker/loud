@@ -1,0 +1,4 @@
+l lights count 1 to 4 at the page tempo with Play and Stop buttons, visual only, no sound, no new storage key, hidden in print, calm brightness-only motion, and reduced-motion support.
+const CACHE_VERSION = 'loud-shell-v621';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [

@@ -1,0 +1,48 @@
+function setRunningState(nextRunning) {
+    running = nextRunning;
+    root.dataset.songPulseState = running ? 'running' : 'stopped';
+    playBtn.setAttribute('aria-pressed', running ? 'true' : 'false');
+  }
+
+  function scheduleNext() {
+    clearTimer();
+    if (!running) return;
+    const delay = Math.max(0, nextBeatAt - performance.now());
+    timerId = window.setTimeout(tick, delay);
+  }
+
+  function tick() {
+    timerId = 0;
+    if (!running) return;
+    const now = performance.now();
+    while (running && now >= nextBeatAt) {
+      const nextIndex = (beatIndex + 1) % 4;
+      paintBeat(nextIndex);
+      nextBeatAt += beatDurationMs;
+    }
+    if (running) scheduleNext();
+  }
+
+  function play() {
+    clearTimer();
+    const bpm = currentBpm();
+    beatDurationMs = 60000 / bpm;
+    paintBpm();
+    setRunningState(true);
+    paintBeat(0);
+    const now = performance.now();
+    nextBeatAt = now + beatDurationMs;
+    if (statusEl) statusEl.textContent = `Beat pulse on at ${bpm} BPM. No sound.`;
+    scheduleNext();
+  }
+
+  function stop() {
+    clearTimer();
+    setRunningState(false);
+    paintBeat(-1);
+    if (statusEl) statusEl.textContent = 'Beat pulse stopped.';
+  }
+
+  function applyBpm(value, fromTap) {
+    const before = currentBpm();
+    if (fromTap) tapBpm = value === null 

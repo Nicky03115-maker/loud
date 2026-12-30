@@ -1,0 +1,26 @@
+song-pulse-btn song-pulse-stop" data-song-pulse-stop aria-label="Stop beat pulse">Stop</button>
+      </div>
+    </div>
+    <ol class="song-pulse-dots" data-song-pulse-dots aria-label="Beats 1 to 4">
+      ${[1, 2, 3, 4].map((beat) => `<li class="song-pulse-step${beat === 1 ? ' is-downbeat' : ''}" data-song-pulse-step="${beat}">
+        <span class="song-pulse-dot${beat === 1 ? ' is-downbeat' : ''}" data-song-pulse-dot="${beat}" aria-hidden="true"></span>
+        <span class="song-pulse-num" data-song-pulse-num="${beat}">${beat}</span>
+      </li>`).join('')}
+    </ol>
+    <p class="song-pulse-status" data-song-pulse-status role="status" aria-live="polite">Ready. Play lights beats 1 to 4 with no sound.</p>
+  </div>`;
+}
+
+function bindSongPulse(view, initialBpm) {
+  const root = view.querySelector('[data-song-pulse]');
+  const noop = () => {};
+  noop.setPageBpm = () => {};
+  noop.setTapBpm = () => {};
+  noop.getBpm = () => cleanPulseBpm(initialBpm);
+  if (!root) return noop;
+  const playBtn = root.querySelector('[data-song-pulse-play]');
+  const stopBtn = root.querySelector('[data-song-pulse-stop]');
+  const dotsEl = root.querySelector('[data-song-pulse-dots]');
+  const statusEl = root.querySelector('[data-song-pulse-status]');
+  if (!playBtn || !stopBtn) return noop;
+  const dots 

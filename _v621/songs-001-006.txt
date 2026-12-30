@@ -1,0 +1,44 @@
+peof hooks.onBpm !== 'function') return;
+    try { hooks.onBpm(value); } catch { /* keep tap tempo usable */ }
+  }
+
+  function clampTapBpm(value) {
+@@V620@@    paintCount(0);
+    hideSet();
+    statusEl.textContent = statusText || 'Tap in time with the song.';
+  }
+@@V620@@    paintCount(0);
+    hideSet();
+    notifyTapBpm(null);
+    statusEl.textContent = statusText || 'Tap in time with the song.';
+  }
+@@V620@@      root.dataset.songTapState = 'counting';
+      paintBpm(null);
+      paintCount(0);
+      hideSet();
+@@V620@@      root.dataset.songTapState = 'counting';
+      paintBpm(null);
+      notifyTapBpm(null);
+      paintCount(0);
+      hideSet();
+@@V620@@    const bpm = estimateBpm();
+    paintBpm(bpm);
+    if (count >= SONG_TAP_STOP_AT) {
+      finishedBpm = bpm;
+@@V620@@    const bpm = estimateBpm();
+    paintBpm(bpm);
+    notifyTapBpm(bpm);
+    if (count >= SONG_TAP_STOP_AT) {
+      finishedBpm = bpm;
+@@V620@@    if (finishedBpm === null) return;
+    const bpm = finishedBpm;
+    store.setMetronomeBpm(bpm);
+    if (metroBtn) {
+@@V620@@    if (finishedBpm === null) return;
+    const bpm = finishedBpm;
+    notifyTapBpm(bpm);
+    store.setMetronomeBpm(bpm);
+    if (metroBtn) {
+@@V620@@            </div>
+            ${songTapTempoMarkup()}
+            <p class="song-tempo-line

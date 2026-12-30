@@ -1,0 +1,24 @@
+empo(view, metroBtn);
+  const onSongSectionPick = (event) => {
+    const sectionIndex = event && event.detail ? event.detail.sectionIndex : null;
+@@V620@@      barByBarCleanup.setSlowBpm(slowStartOn ? slowBpm : null);
+    }
+    if (cleanupSongPulse && typeof cleanupSongPulse.setPageBpm === 'function') {
+      cleanupSongPulse.setPageBpm(slowStartOn ? slowBpm : songBpm);
+    }
+  };
+  if (slowStartBtn) slowStartBtn.addEventListener('click', onSlowStartClick);
+  const cleanupSongTapTempo = bindSongTapTempo(view, metroBtn, {
+    onBpm: (value) => cleanupSongPulse.setTapBpm(value)
+  });
+  const onSongSectionPick = (event) => {
+    const sectionIndex = event && event.detail ? event.detail.sectionIndex : null;
+@@V620@@    if (strumBtn) strumBtn.removeEventListener('click', onStrumClick);
+    if (slowStartBtn) slowStartBtn.removeEventListener('click', onSlowStartClick);
+    cleanupSongTapTempo();
+    if (playAlongBtn) playAlongBtn.removeEventListener('click', onPlayAlongClick);
+@@V620@@    if (strumBtn) strumBtn.removeEventListener('click', onStrumClick);
+    if (slowStartBtn) slowStartBtn.removeEventListener('click', onSlowStartClick);
+    cleanupSongPulse();
+    cleanupSongTapTempo();
+    if (playAlongBtn) playAlongBtn.removeEventListener('click', onPlayAlongClick);

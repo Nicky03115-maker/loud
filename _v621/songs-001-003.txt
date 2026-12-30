@@ -1,0 +1,42 @@
+= [...root.querySelectorAll('[data-song-pulse-dot]')];
+  const steps = [...root.querySelectorAll('[data-song-pulse-step]')];
+
+  let pageBpm = cleanPulseBpm(initialBpm);
+  let tapBpm = null;
+  let running = false;
+  let beatIndex = -1;
+  let timerId = 0;
+  let beatDurationMs = 60000 / pageBpm;
+  let nextBeatAt = 0;
+
+  function currentBpm() {
+    return cleanPulseBpm(tapBpm !== null ? tapBpm : pageBpm);
+  }
+
+  function clearTimer() {
+    if (!timerId) return;
+    window.clearTimeout(timerId);
+    timerId = 0;
+  }
+
+  function paintBpm() {
+    const bpm = currentBpm();
+    root.dataset.songPulseBpm = String(bpm);
+    root.setAttribute('aria-label', `Beat pulse at ${bpm} BPM. Four beats. Beat 1 is the downbeat.`);
+    playBtn.setAttribute('aria-label', `Play beat pulse at ${bpm} beats per minute`);
+  }
+
+  function paintBeat(index) {
+    beatIndex = index;
+    const beat = index >= 0 ? index + 1 : 0;
+    root.dataset.songPulseBeat = String(beat);
+    dots.forEach((dot, i) => {
+      const active = i === index;
+      dot.classList.toggle('is-active', active);
+      dot.classList.toggle('is-lit', active);
+      if (steps[i]) steps[i].classList.toggle('is-active', active);
+    });
+    if (dotsEl) dotsEl.setAttribute('aria-label', index >= 0 ? `Beat ${beat} of 4` : 'Beats 1 to 4');
+  }
+
+  

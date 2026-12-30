@@ -1,0 +1,21 @@
+" data-song-tempo-line data-song-slow-start-line role="status" aria-live="polite">Tempo: ${songBpm} BPM</p>
+            <span class="fact-sub">${bpmClamped ? `Metronome uses ${metroBpm} BPM` : 'Beats per minute'}</span>
+@@V620@@            </div>
+            ${songTapTempoMarkup()}
+            ${songBeatPulseMarkup(metroBpm)}
+            <p class="song-tempo-line" data-song-tempo-line data-song-slow-start-line role="status" aria-live="polite">Tempo: ${songBpm} BPM</p>
+            <span class="fact-sub">${bpmClamped ? `Metronome uses ${metroBpm} BPM` : 'Beats per minute'}</span>
+@@V620@@  const slowStartLine = view.querySelector('[data-song-slow-start-line]');
+  const bpmFactEl = view.querySelector('.song-fact-bpm');
+  const onSlowStartClick = () => {
+    if (!slowStartBtn || slowBpm === null) return;
+@@V620@@  const slowStartLine = view.querySelector('[data-song-slow-start-line]');
+  const bpmFactEl = view.querySelector('.song-fact-bpm');
+  const cleanupSongPulse = bindSongPulse(view, metroBpm);
+  const onSlowStartClick = () => {
+    if (!slowStartBtn || slowBpm === null) return;
+@@V620@@      barByBarCleanup.setSlowBpm(slowStartOn ? slowBpm : null);
+    }
+  };
+  if (slowStartBtn) slowStartBtn.addEventListener('click', onSlowStartClick);
+  const cleanupSongTapTempo = bindSongTapT
