@@ -1,0 +1,5 @@
+ in memory only, and add no new storage key. Cache version v627 kept 794 shell entries and one app bundle.
+// v628 adds 100 new songs in song batch 269 (song expansion 271): Ladin and Friulian alpine song, Tuscan stornelli and rispetti, Breton kan ha diskan and gwerz song, Calabrian tarantella and viddaneddha song, and Auvergnat bourrée and cabrette song. The two new export sets live inside the existing cached expansion270 modules, so APP_SHELL stays at 794 entries and one app-v535.js bundle. Final totals are 27,186 songs, 11,933 artists, and 435 exported lanes, with 0 collision scan hits.
+const CACHE_VERSION = 'loud-shell-v628';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [

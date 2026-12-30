@@ -1,0 +1,18 @@
+});
+export const EXPANSION270_KEYS = Object.fromEntries(EXPANSION270_DEFS.map((d) => [d[0], d[10].key]));
+@@V619@@});
+export const EXPANSION270_KEYS = Object.fromEntries(EXPANSION270_DEFS.map((d) => [d[0], d[10].key]));
+
+// === v628 expansion 271 data ===
+// Expansion 271 (song batch 269), stored in this cached module so APP_SHELL stays at 794 entries.
+// Five fresh lanes, 50 acts and 100 songs:
+// Ladin and Friulian alpine song (LFA), Tuscan stornelli and rispetti (TSR),
+// Breton kan ha diskan and gwerz song (KHD), Calabrian tarantella and viddaneddha song (VDD),
+// and Auvergnat bourrée and cabrette song (AUB).
+// All lane names, codes and aliases were checked against 26,986 songs, 11,833 artists,
+// 430 exported lanes and every existing expansion file. Final scan has 0 name, code,
+// alias, full-text, act, title and act/title pair hits. All 50 acts and 100 titles have
+// 0 existing hits and 0 inside-batch duplicates. Every chart is standard tuning, no capo,
+// chords only, no lyrics or word cues, with 11 sections of 8 written bars and chords only
+// from the existing chord library. Difficulty: 50 Easy and 50 Advanced.
+const S271 = [["LFA","Ladin and Friulian alpine song","Ladin and Friulian alpine songs from the Dolomites, Carnia, Friuli and the Resia valley, with accordion,
