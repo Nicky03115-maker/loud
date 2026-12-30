@@ -1,0 +1,31 @@
+unavailable' : songPracticeTimerState(song);
+    practiceTimerBtn.dataset.songPracticeTimerState = state;
+    practiceTimerBtn.textContent = songPracticeTimerLabel(state);
+    practiceTimerBtn.setAttribute('aria-label', songPracticeTimerAriaLabel(song, state));
+    practiceTimerBtn.classList.toggle('is-running', state === 'running');
+    practiceTimerBtn.classList.toggle('is-paused', state === 'paused');
+    const disabled = state === 'unavailable';
+    if (disabled) practiceTimerBlocked = true;
+    practiceTimerBtn.disabled = disabled;
+    practiceTimerBtn.setAttribute('aria-disabled', disabled ? 'true' : 'false');
+  };
+  const onPracticeTimerClick = () => {
+    if (!practiceTimerBtn || songDisposed || practiceTimerBtn.disabled) return;
+    const state = practiceTimerBlocked ? 'unavailable' : songPracticeTimerState(song);
+    if (state === 'unavailable') {
+      paintPracticeTimerButton();
+      return;
+    }
+    if (state === 'running' || state === 'paused') {
+      window.location.hash = '#/today';
+      return;
+    }
+    const result = startSongPracticeTimer(song);
+    if (result.unavailable) {
+      practiceTimerBlocked = true;
+      paintPracticeTimerButton();
+      return;
+    }
+    if (result.alreadyActive) {
+      paintPracticeTimerButton();
+      window.location.hash = 

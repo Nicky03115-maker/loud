@@ -1,0 +1,20 @@
+import { bindSongToolkit, hardestPartFor, hardestPartLineFor, songToolkitMarkup } from '../song-toolkit.js';
+import { bindSongPracticeHistory, songPracticeHistoryMarkup } from '../practice-history.js';
+import { oneStringRiffForSong } from '../one-string-riffs-data.js';
+import { bindSetlistPrint, bindSongPrint, songExportMarkup } from '../song-print.js';
+@@V631@@import { bindSongToolkit, hardestPartFor, hardestPartLineFor, songToolkitMarkup } from '../song-toolkit.js';
+import { bindSongPracticeHistory, songPracticeHistoryMarkup } from '../practice-history.js';
+import { readSongPracticeTimerState, startSongPracticeTimer } from '../practice-timer.js';
+import { oneStringRiffForSong } from '../one-string-riffs-data.js';
+import { bindSetlistPrint, bindSongPrint, songExportMarkup } from '../song-print.js';
+@@V631@@}
+
+// Feature 304: Tap tempo on the song page. The tap count and result live in memory
+// only. Set fills the metronome BPM and opens the metronome page from the song page.
+@@V631@@}
+
+// v631 Feature 312: Start practice timer button on song pages. One tap starts the
+// existing Today practice timer (loud.practiceTimer.v1) with this song tagged.
+function songPracticeTimerState(song) {
+  const id = String(song && song.id || '').trim();
+  const title = String(song && song.title |

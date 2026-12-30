@@ -1,0 +1,29 @@
+| '').trim();
+  if (!id || !title) return 'unavailable';
+  const read = readSongPracticeTimerState();
+  if (!read.available) return 'unavailable';
+  if (!read.state) return 'idle';
+  return read.state.status === 'running' ? 'running' : 'paused';
+}
+
+function songPracticeTimerLabel(state) {
+  if (state === 'running') return 'Practice timer running';
+  if (state === 'paused') return 'Practice timer paused';
+  if (state === 'unavailable') return 'Practice timer unavailable';
+  return 'Start practice timer';
+}
+
+function songPracticeTimerAriaLabel(song, state) {
+  const title = String(song && song.title || '').trim();
+  const forSong = title ? ` for ${title}` : '';
+  if (state === 'running') return `Practice timer running${forSong}. Open the practice timer.`;
+  if (state === 'paused') return `Practice timer paused${forSong}. Open the practice timer.`;
+  if (state === 'unavailable') return 'Practice timer unavailable on this device';
+  return `Start practice timer${forSong}`;
+}
+
+function songPracticeTimerButtonMarkup(song) {
+  const state = songPracticeTimerState(song);
+  const disabled = state === 'unavailable';
+  const cls = state === 'running' ? ' is-running' : state === 'paused' ? ' is-paused' : '';
+  return `<button type="button" class="btn btn-secondary song-toolkit-practice-timer

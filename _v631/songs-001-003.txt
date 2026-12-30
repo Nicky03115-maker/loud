@@ -1,0 +1,11 @@
+${cls}" data-toolkit-practice-timer data-song-practice-timer data-song-practice-timer-state="${state}" data-song-practice-timer-id="${esc(String(song && song.id || ''))}" aria-label="${esc(songPracticeTimerAriaLabel(song, state))}" aria-disabled="${disabled ? 'true' : 'false'}"${disabled ? ' disabled' : ''}>${esc(songPracticeTimerLabel(state))}</button>`;
+}
+
+// Feature 304: Tap tempo on the song page. The tap count and result live in memory
+// only. Set fills the metronome BPM and opens the metronome page from the song page.
+@@V631@@    ? `<button type="button" class="btn btn-primary song-toolkit-practice-hardest" data-toolkit-practice-hardest data-hardest-section="${hardestIndex}">Practice it</button>`
+    : '';
+  const line = `<p class="song-toolkit-strum" data-toolkit-strum data-strum-pattern="${esc(suggestion.id)}">${esc(suggestion.line)}</p><div class="song-toolkit-hardest-row" data-toolkit-hardest-row><p class="song-toolkit-hardest" data-toolkit-hardest>${esc(hardestPartLineFor(song))}</p>${practiceBtn}</div><p class="song-toolkit-practice-history" data-toolkit-practice-history>${esc(songPracticeSummaryLine(song))}</p>`;
+  return songToolkitMarkup(song).replace(marker, `${marker}${line}`);
+}
+@@V631@@    ? `<button type="button" class="btn btn-primary song-toolkit-practice-h

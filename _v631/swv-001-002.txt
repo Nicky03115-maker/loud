@@ -1,0 +1,6 @@
+ expansion270 modules, so APP_SHELL stays at 794 entries and one app-v535.js bundle. Final totals are 27,286 songs, 11,983 artists, and 440 exported lanes, with 0 collision scan hits. Cache loud-shell-v630 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v630';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [
+@@V631@@// v628 adds 100 new songs in song batch 269 (song expansion 271): Ladin and Friulian alpine song, Tuscan stornelli and rispetti, Breton kan ha diskan and gwerz song, Calabrian tarantella and viddaneddha song, and Auvergnat bourrée and cabrette song. The two new export sets live inside the existing cached expansion270 modules, so APP_SHELL stays at 794 entries and one app-v535.js bundle. Final totals are 27,186 songs, 11,933 artists, and 435 exported lanes, with 0 collision scan hits.
+// v629 adds feature 311: A- / A+ Chord size control on song pages. Normal, Large and Extra large change only chord symbols in the chart lane sections and labels in the section jump bar. Bar widths, lane spacing, fret-number lanes, the left-handed mirror and print layout stay the same. The choice lives in module memory for the session, survives route changes, resets on reload, and adds no storage key. Cache version v629 kept 794

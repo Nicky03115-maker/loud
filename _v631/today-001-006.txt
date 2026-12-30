@@ -1,0 +1,6 @@
+@      timerElapsedMs = savedTimer.elapsedMs;
+      timerRunStartedAt = savedTimer.startedAt;
+      timerSong = savedTimer.song || null;
+      if (timerCardEl) timerCardEl.dataset.todayTimerSong = timerSong ? String(timerSong.id || timerSong.title || '') : '';
+      setTimerStatus(timerRunning ? 'Timer running.' : 'Paused. Tap Resume to keep going.');
+      paintTodayTimer(timerTotalMs());

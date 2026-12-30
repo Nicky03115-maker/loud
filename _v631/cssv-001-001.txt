@@ -1,0 +1,53 @@
+}
+
+@media print {
+  .song-toolkit-strum,
+@@V631@@}
+
+/* v631 Feature 312: Start practice timer row on song pages. */
+.song-toolkit-practice-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.song-toolkit-practice-row .song-toolkit-practice-history {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.song-toolkit-practice-timer {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 10px 14px;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}
+
+.song-toolkit-practice-timer.is-running {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.song-toolkit-practice-timer:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+@media print {
+  .song-toolkit-strum,
+@@V631@@  .song-toolkit-hardest,
+  .song-toolkit-practice-hardest,
+  .song-toolkit-practice-history {
+    display: none !important;
+  }
+@@V631@@  .song-toolkit-hardest,
+  .song-toolkit-practice-hardest,
+  .song-toolkit-practice-row,
+  .song-toolkit-practice-history,
+  .song-toolkit-practice-timer {
+    display: none !important;
+  }

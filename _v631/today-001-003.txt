@@ -1,0 +1,38 @@
+@V631@@      startedAt: Math.max(0, Math.round(Number(state.startedAt) || 0)),
+      updatedAt: Date.now()
+    };
+    const song = cleanTimerSong(state.song);
+    if (song) stored.song = song;
+    window.localStorage.setItem(PRACTICE_TIMER_KEY, JSON.stringify(stored));
+    return true;
+  } catch {
+@@V631@@  let timerRunStartedAt = 0;
+  let timerIntervalId = 0;
+
+  function timerTotalMs(nowMs = Date.now()) {
+@@V631@@  let timerRunStartedAt = 0;
+  let timerIntervalId = 0;
+  let timerSong = null;
+
+  function timerTotalMs(nowMs = Date.now()) {
+@@V631@@    const total = timerTotalMs(nowMs);
+    const minutes = Math.floor(total / 60000);
+    stopTimerTicker();
+    if (minutes < 1) {
+@@V631@@    const total = timerTotalMs(nowMs);
+    const minutes = Math.floor(total / 60000);
+    const song = timerSong;
+    stopTimerTicker();
+    if (minutes < 1) {
+@@V631@@      timerElapsedMs = 0;
+      timerRunStartedAt = 0;
+      clearSavedTimerState();
+      setTimerStatus('Under 1 minute. Nothing saved.');
+@@V631@@      timerElapsedMs = 0;
+      timerRunStartedAt = 0;
+      timerSong = null;
+      clearSavedTimerState();
+      setTimerStatus('Under 1 minute. Nothing saved.');
+@@V631@@      timerElapsedMs = total;
+      timerActive = true;
+      writeSavedTimerState({ status: 'paused', elapsedMs: tot

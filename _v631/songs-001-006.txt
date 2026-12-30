@@ -1,0 +1,28 @@
+'#/today';
+      return;
+    }
+    paintPracticeTimerButton();
+    if (result.started) showToast(`Practice timer started for ${song.title}.`, 'ok');
+  };
+  const onPracticeTimerStorage = (event) => {
+    if (event.key === 'loud.practiceTimer.v1' || event.key === null) paintPracticeTimerButton();
+  };
+  const onPracticeTimerVisible = () => paintPracticeTimerButton();
+  if (practiceTimerBtn) practiceTimerBtn.addEventListener('click', onPracticeTimerClick);
+  window.addEventListener('storage', onPracticeTimerStorage);
+  window.addEventListener('pageshow', onPracticeTimerVisible);
+  window.addEventListener('focus', onPracticeTimerVisible);
+  const stopHearChords = () => {
+    if (hearChordsCleanup && typeof hearChordsCleanup.stop === 'function') {
+@@V631@@    cleanupSongToolkit();
+    cleanupPracticeHistory();
+    cleanupSongChordPanel();
+    cleanupSongMarks();
+@@V631@@    cleanupSongToolkit();
+    cleanupPracticeHistory();
+    if (practiceTimerBtn) practiceTimerBtn.removeEventListener('click', onPracticeTimerClick);
+    window.removeEventListener('storage', onPracticeTimerStorage);
+    window.removeEventListener('pageshow', onPracticeTimerVisible);
+    window.removeEventListener('focus', onPracticeTimerVisible);
+    cleanupSongChordPanel();
+    cleanupSongMarks();

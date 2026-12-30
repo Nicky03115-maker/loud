@@ -1,0 +1,26 @@
+started: false, alreadyActive: true, unavailable: false, state: current.state };
+  if (!tag || !tag.id || !tag.title) return { started: false, alreadyActive: false, unavailable: true, state: null };
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) {
+      return { started: false, alreadyActive: false, unavailable: true, state: null };
+    }
+    const startedAt = Math.max(0, Math.round(Number(nowMs) || Date.now()));
+    window.localStorage.setItem(PRACTICE_TIMER_KEY, JSON.stringify({
+      version: 1,
+      status: 'running',
+      elapsedMs: 0,
+      startedAt,
+      updatedAt: Date.now(),
+      song: tag
+    }));
+    return {
+      started: true,
+      alreadyActive: false,
+      unavailable: false,
+      state: { status: 'running', elapsedMs: 0, startedAt, song: tag }
+    };
+  } catch {
+    return { started: false, alreadyActive: false, unavailable: true, state: null };
+  }
+}
+

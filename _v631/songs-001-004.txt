@@ -1,0 +1,16 @@
+ardest" data-toolkit-practice-hardest data-hardest-section="${hardestIndex}">Practice it</button>`
+    : '';
+  const line = `<p class="song-toolkit-strum" data-toolkit-strum data-strum-pattern="${esc(suggestion.id)}">${esc(suggestion.line)}</p><div class="song-toolkit-hardest-row" data-toolkit-hardest-row><p class="song-toolkit-hardest" data-toolkit-hardest>${esc(hardestPartLineFor(song))}</p>${practiceBtn}</div><div class="song-toolkit-practice-row" data-toolkit-practice-row><p class="song-toolkit-practice-history" data-toolkit-practice-history>${esc(songPracticeSummaryLine(song))}</p>${songPracticeTimerButtonMarkup(song)}</div>`;
+  return songToolkitMarkup(song).replace(marker, `${marker}${line}`);
+}
+@@V631@@  const playAlongPanel = view.querySelector('[data-song-play-along-panel]');
+  let songDisposed = false;
+  const stopHearChords = () => {
+    if (hearChordsCleanup && typeof hearChordsCleanup.stop === 'function') {
+@@V631@@  const playAlongPanel = view.querySelector('[data-song-play-along-panel]');
+  let songDisposed = false;
+  let practiceTimerBlocked = false;
+  const practiceTimerBtn = view.querySelector('[data-toolkit-practice-timer]');
+  const paintPracticeTimerButton = () => {
+    if (!practiceTimerBtn || songDisposed) return;
+    const state = practiceTimerBlocked ? '

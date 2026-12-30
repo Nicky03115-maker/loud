@@ -1,0 +1,30 @@
+TIMER_KEY);
+    if (!raw) return { available: true, state: null };
+    let parsed;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      return { available: true, state: null };
+    }
+    if (!parsed || typeof parsed !== 'object') return { available: true, state: null };
+    const status = parsed.status === 'running' || parsed.status === 'paused' ? parsed.status : '';
+    if (!status) return { available: true, state: null };
+    const elapsedMs = Math.max(0, Number(parsed.elapsedMs) || 0);
+    const startedAt = Math.max(0, Number(parsed.startedAt) || 0);
+    const song = cleanTimerSongTag(parsed.song)
+      || cleanTimerSongTag({ id: parsed.songId, title: parsed.songTitle, artist: parsed.songArtist });
+    const state = status === 'running' && startedAt > 0
+      ? { status, elapsedMs, startedAt }
+      : { status: 'paused', elapsedMs, startedAt: 0 };
+    if (song) state.song = song;
+    return { available: true, state };
+  } catch {
+    return { available: false, state: null };
+  }
+}
+
+export function startSongPracticeTimer(song, nowMs = Date.now()) {
+  const tag = cleanTimerSongTag(song);
+  const current = readSongPracticeTimerState();
+  if (!current.available) return { started: false, alreadyActive: false, unavailable: true, state: null };
+  if (current.state) return { 

@@ -1,0 +1,31 @@
+import { getThisWeek, recordManualPracticeDay } from '../extras.js';
+import { addPracticeSession, formatClock, getPracticeStreak, practiceDateKey, readPracticeLog } from '../practice-timer.js';
+import { prepareSongsSearch } from './songs.js';
+import { getGoalsSummary } from '../goals.js';
+@@V631@@import { getThisWeek, recordManualPracticeDay } from '../extras.js';
+import { addPracticeSession, formatClock, getPracticeStreak, practiceDateKey, readPracticeLog } from '../practice-timer.js';
+import { addSongPracticeSession } from '../practice-history.js';
+import { prepareSongsSearch } from './songs.js';
+import { getGoalsSummary } from '../goals.js';
+@@V631@@}
+
+function readSavedTimerState() {
+  try {
+@@V631@@}
+
+function cleanTimerSong(value) {
+  if (!value || typeof value !== 'object') return null;
+  const id = String(value.id ?? value.songId ?? '').trim().slice(0, 120);
+  const title = String(value.title ?? value.songTitle ?? '').trim().slice(0, 120);
+  const artist = String(value.artist ?? value.songArtist ?? '').trim().slice(0, 120);
+  if (!id && !title) return null;
+  const song = {};
+  if (title) song.title = title;
+  if (artist) song.artist = artist;
+  if (id) song.id = id;
+  return song;
+}
+
+function readSavedTimerState() {
+  try {
+@@V631@@    const elapsedMs = Math.max(0, Numbe

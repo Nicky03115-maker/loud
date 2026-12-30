@@ -1,0 +1,41 @@
+al, startedAt: 0 });
+      setTimerStatus('Could not save this session. Try Stop again.');
+      paintTodayTimer(total);
+      return;
+    }
+    timerActive = false;
+    timerRunning = false;
+    timerElapsedMs = 0;
+    timerRunStartedAt = 0;
+    clearSavedTimerState();
+    paintTodayWeek();
+@@V631@@      timerElapsedMs = total;
+      timerActive = true;
+      writeSavedTimerState({ status: 'paused', elapsedMs: total, startedAt: 0, song });
+      setTimerStatus('Could not save this session. Try Stop again.');
+      paintTodayTimer(total);
+      return;
+    }
+    if (song && song.id) addSongPracticeSession(song.id, minutes);
+    timerActive = false;
+    timerRunning = false;
+    timerElapsedMs = 0;
+    timerRunStartedAt = 0;
+    timerSong = null;
+    clearSavedTimerState();
+    paintTodayWeek();
+@@V631@@    timerActive = true;
+    timerRunning = true;
+    timerElapsedMs = 0;
+    timerRunStartedAt = Date.now();
+@@V631@@    timerActive = true;
+    timerRunning = true;
+    timerSong = null;
+    timerElapsedMs = 0;
+    timerRunStartedAt = Date.now();
+@@V631@@    timerRunStartedAt = 0;
+    timerRunning = false;
+    writeSavedTimerState({ status: 'paused', elapsedMs: total, startedAt: 0 });
+    setTimerStatus('Paused. Tap Resume to keep going.');
+    paintTodayTimer(total);
+@@V631@@    
