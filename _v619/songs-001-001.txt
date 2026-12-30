@@ -1,0 +1,33 @@
+};
+
+function chartTextSizeMarkup(current) {
+  return `<div class="wc-text-size" data-wc-text-size role="group" aria-labelledby="wc-text-size-label">
+@@V619@@};
+
+// v619 Feature 306: session-only Chord size control on song pages.
+// Kept in memory so it applies across song pages while the tab stays open,
+// and writes no storage key.
+const CHORD_SIZE_STEPS = ['normal', 'large', 'xlarge'];
+let sessionChordSize = 'normal';
+
+function cleanChordSize(value) {
+  return CHORD_SIZE_STEPS.includes(value) ? value : 'normal';
+}
+
+function chordSizeLabel(size) {
+  return CHART_TEXT_LABELS[cleanChordSize(size)] || 'Normal';
+}
+
+function chordSizeMarkup(current) {
+  const size = cleanChordSize(current);
+  const label = chordSizeLabel(size);
+  return `<div class="song-chord-size-row" data-song-chord-size-row>
+        <button type="button" class="song-chord-size-btn" data-song-chord-size="${size}" data-song-chord-size-btn aria-label="Chord size: ${esc(label)}. Change chord size">
+          <span class="song-chord-size-title">Chord size</span>
+          <span class="song-chord-size-value" data-song-chord-size-value aria-live="polite">${esc(label)}</span>
+        </button>
+      </div>`;
+}
+
+function chartTextSizeMarkup(current) {
+  return `<div class="wc-text-size" data-wc-text-size role="group" aria

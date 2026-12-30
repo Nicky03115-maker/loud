@@ -1,0 +1,9 @@
+ar(--chord-chart-size-mobile);
+  }
+
+  .song-view[data-chord-size] .song-wc-section .wc-timeline .wc-line,
+  .song-wc-section[data-chord-size] .wc-timeline .wc-line {
+    padding: 10px;
+  }
+}
+

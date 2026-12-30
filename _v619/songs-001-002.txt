@@ -1,0 +1,21 @@
+-labelledby="wc-text-size-label">
+@@V619@@  const sections = full ? song.sections : [];
+  const chartTextSize = getChartTextSize();
+  const settings = store.getChordsSettings(song.id);
+  const easyOn = store.getSongEasyVersion(song.id);
+@@V619@@  const sections = full ? song.sections : [];
+  const chartTextSize = getChartTextSize();
+  const chordSize = cleanChordSize(sessionChordSize);
+  const settings = store.getChordsSettings(song.id);
+  const easyOn = store.getSongEasyVersion(song.id);
+@@V619@@    : 'Auto-scroll is a guide at the song tempo, not synced to a recording.';
+  return `
+    <section class="sheet song-section song-wc-section" id="chords-in-order" data-easy-version="${easyOn ? 'on' : 'off'}" data-easy-changed="${easyChanged}" data-chart-text="${chartTextSize}" aria-labelledby="wc-title">
+      <div class="section-head">
+        <div>
+@@V619@@    : 'Auto-scroll is a guide at the song tempo, not synced to a recording.';
+  return `
+    <section class="sheet song-section song-wc-section" id="chords-in-order" data-easy-version="${easyOn ? 'on' : 'off'}" data-easy-changed="${easyChanged}" data-chart-text="${chartTextSize}" data-chord-size="${chordSize}" aria-labelledby="wc-title">
+      <div class="section-head">
+        <div>
+@@V619@@              <p class="section-copy">$

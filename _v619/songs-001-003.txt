@@ -1,0 +1,18 @@
+{esc(copy)}</p>
+      <p class="chart-key-note" data-chart-key-note hidden></p>
+      <p class="wc-easy-count" data-easy-count-line role="status" aria-live="polite"${easyOn ? '' : ' hidden'}>${easyOn ? esc(easyCountLine(easyChanged)) : ''}</p>
+      ${songCapoPanelMarkup(song)}
+@@V619@@              <p class="section-copy">${esc(copy)}</p>
+      <p class="chart-key-note" data-chart-key-note hidden></p>
+      ${chordSizeMarkup(chordSize)}
+      <p class="wc-easy-count" data-easy-count-line role="status" aria-live="polite"${easyOn ? '' : ' hidden'}>${easyOn ? esc(easyCountLine(easyChanged)) : ''}</p>
+      ${songCapoPanelMarkup(song)}
+@@V619@@  const followLineEl = section.querySelector('[data-wc-follow-line]');
+  const chordElsByLine = lineEls.map((el) => [...el.querySelectorAll('.wc-chord')]);
+  const picker = section.querySelector('[data-song-section-picker]');
+  const pickerButtons = picker ? [...picker.querySelectorAll('[data-song-section-picker-btn]')] : [];
+@@V619@@  const followLineEl = section.querySelector('[data-wc-follow-line]');
+  const chordElsByLine = lineEls.map((el) => [...el.querySelectorAll('.wc-chord')]);
+  const chordSizeBtn = section.querySelector('[data-song-chord-size]');
+  const chordSizeValue = section.querySelector('[data-song-chord-size-value]');
+  const

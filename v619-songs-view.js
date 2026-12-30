@@ -1,0 +1,7 @@
+---
+permalink: /js/views/songs.js
+---
+{% capture base %}{% include_relative v618-songs-view.js %}{% endcapture %}{% assign strip = '---
+permalink: /js/views/songs.js
+---
+' %}{% assign old = base | remove_first: strip %}{% capture p619 %}{% include_relative _v619/songs-001-001.txt %}{% include_relative _v619/songs-001-002.txt %}{% include_relative _v619/songs-001-003.txt %}{% include_relative _v619/songs-001-004.txt %}{% include_relative _v619/songs-001-005.txt %}{% include_relative _v619/songs-001-006.txt %}{% endcapture %}{% assign q619 = p619 | split: '@@V619@@' %}{% assign songs0o = q619[0] %}{% assign songs0n = q619[1] %}{% assign songs1o = q619[2] %}{% assign songs1n = q619[3] %}{% assign songs2o = q619[4] %}{% assign songs2n = q619[5] %}{% assign songs3o = q619[6] %}{% assign songs3n = q619[7] %}{% assign songs4o = q619[8] %}{% assign songs4n = q619[9] %}{% assign songs5o = q619[10] %}{% assign songs5n = q619[11] %}{% assign songs6o = q619[12] %}{% assign songs6n = q619[13] %}{% assign songs7o = q619[14] %}{% assign songs7n = q619[15] %}{% assign songs8o = q619[16] %}{% assign songs8n = q619[17] %}{{ old | replace: songs0o, songs0n | replace: songs1o, songs1n | replace: songs2o, songs2n | replace: songs3o, songs3n | replace: songs4o, songs4n | replace: songs5o, songs5n | replace: songs6o, songs6n | replace: songs7o, songs7n | replace: songs8o, songs8n }}

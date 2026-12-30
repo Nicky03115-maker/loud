@@ -1,0 +1,4 @@
+ with no horizontal scrolling, overlap or clipped text at 390 and 320 widths, in left-handed mode and in all 32 themes. The choice stays in memory across song pages while the tab is open and adds no storage key. It is hidden in print, and the printed sheet keeps the normal size.
+const CACHE_VERSION = 'loud-shell-v619';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [

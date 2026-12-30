@@ -1,0 +1,57 @@
+    font-size: 11px;
+  }
+}
+
+@@V619@@    font-size: 11px;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* v619 Feature 306: session-only Chord size control on song pages.    */
+/* Scales only chord names, bar rows and section headings.             */
+/* ------------------------------------------------------------------ */
+
+.song-chord-size-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 10px 0 0;
+}
+
+.song-chord-size-btn {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong, var(--line));
+  border-radius: 999px;
+  background: var(--card-2, var(--card));
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.song-chord-size-btn:focus-visible {
+  outline: 2px solid var(--accent, var(--orange));
+  outline-offset: 2px;
+}
+
+.song-chord-size-btn:active {
+  transform: translateY(1px);
+}

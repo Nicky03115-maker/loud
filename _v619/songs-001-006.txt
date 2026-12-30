@@ -1,0 +1,10 @@
+-firstweek' : ''}">${esc(topTag)}</span>`)}
+    ${setMode ? `<div data-setlist-strip-slot>${setStrip}</div>` : ''}
+    <article class="song-view theme-${song.theme}" data-big-chords="${bigChords ? 'on' : 'off'}" data-easy-version="${easyOn ? 'on' : 'off'}" data-chart-text="${chartTextSize}">
+      ${songSectionsNavMarkup(song)}
+      <header class="song-hero">
+@@V619@@    ${detailTopbar(inSetAtTop ? '#/setlist' : '#/songs', inSetAtTop ? 'My setlist' : 'Songs', `<span class="tag tag-hero${song.firstWeek ? ' tag-firstweek' : ''}">${esc(topTag)}</span>`)}
+    ${setMode ? `<div data-setlist-strip-slot>${setStrip}</div>` : ''}
+    <article class="song-view theme-${song.theme}" data-big-chords="${bigChords ? 'on' : 'off'}" data-easy-version="${easyOn ? 'on' : 'off'}" data-chart-text="${chartTextSize}" data-chord-size="${chordSize}">
+      ${songSectionsNavMarkup(song)}
+      <header class="song-hero">

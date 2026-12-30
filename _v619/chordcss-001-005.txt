@@ -1,0 +1,41 @@
+-section .wc-timeline .wc-section-name,
+.song-wc-section[data-chord-size='large'] .wc-timeline .wc-section-name {
+  font-size: calc(13px * 1.25);
+}
+
+.song-view[data-chord-size='xlarge'] .song-wc-section .wc-timeline .wc-section-name,
+.song-wc-section[data-chord-size='xlarge'] .wc-timeline .wc-section-name {
+  font-size: calc(13px * 1.5);
+}
+
+@media print {
+  .song-chord-size-row,
+  .song-chord-size-btn {
+    display: none !important;
+  }
+
+  .song-view[data-chord-size] .song-wc-section .wc-timeline .wc-chord,
+  .song-wc-section[data-chord-size] .wc-timeline .wc-chord {
+    font-size: var(--chord-chart-size);
+  }
+
+  .song-view[data-chord-size] .song-wc-section .wc-timeline .wc-chords,
+  .song-wc-section[data-chord-size] .wc-timeline .wc-chords {
+    row-gap: 4px;
+  }
+
+  .song-view[data-chord-size] .song-wc-section .wc-timeline .wc-line,
+  .song-wc-section[data-chord-size] .wc-timeline .wc-line {
+    padding: 12px 12px 11px;
+  }
+
+  .song-view[data-chord-size] .song-wc-section .wc-timeline .wc-section-name,
+  .song-wc-section[data-chord-size] .wc-timeline .wc-section-name {
+    font-size: 13px;
+  }
+}
+
+@media print and (max-width: 360px) {
+  .song-view[data-chord-size] .song-wc-section .wc-timeline .wc-chord,
+  .song-wc-section[data-chord-size] .wc-timeline .wc-chord {
+    font-size: v

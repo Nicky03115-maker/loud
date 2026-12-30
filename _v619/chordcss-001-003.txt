@@ -1,0 +1,40 @@
+
+  .song-wc-section[data-chord-size='xlarge'] .wc-timeline .wc-chord {
+    font-size: calc(var(--chord-chart-size-mobile) * var(--song-chord-scale));
+  }
+}
+
+.song-view[data-chord-size='large'] .song-wc-section .wc-timeline .wc-chord-name,
+.song-wc-section[data-chord-size='large'] .wc-timeline .wc-chord-name,
+.song-view[data-chord-size='xlarge'] .song-wc-section .wc-timeline .wc-chord-name,
+.song-wc-section[data-chord-size='xlarge'] .wc-timeline .wc-chord-name {
+  max-width: 100%;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.song-wc-section .wc-timeline .wc-chord {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.song-wc-section .wc-timeline .wc-chords {
+  align-items: flex-start;
+}
+
+.song-view[data-chord-size='large'] .song-wc-section .wc-timeline .wc-chords,
+.song-wc-section[data-chord-size='large'] .wc-timeline .wc-chords,
+.song-view[data-chord-size='xlarge'] .song-wc-section .wc-timeline .wc-chords,
+.song-wc-section[data-chord-size='xlarge'] .wc-timeline .wc-chords {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.song-view[data-chord-size='large'] .song-wc-section .wc-timeline .wc-chords,
+.song-wc-section[data-chord-size='large'] .wc-timeline .wc-chords {
+  row-gap: 6px;
+}
+
+.song-view[data-chord-size='xlarge'] .song-wc-section .wc-timeline .wc-ch
