@@ -1,0 +1,15 @@
+// Catalog definitions for the 100 songs added in song expansion 263 (song batch 261).
+// Five fresh world-music lanes, 50 acts and 100 songs:
+// Buryat ekhor and uulyn duun song (BKY), Chilean sirilla and pericona song (CSP),
+// Peruvian huaylarsh and tunantada song (PHT), Assamese Bhaona and Ojapali song (ABO),
+// and East Timor likurai and tebedai song (ETL).
+// All five suggested lanes collided (Buryat yokhor song: the yokhor term hits full text in
+// expansion 206 and the Buryat term hits lane BKF Buryat and Kalmyk folk song plus expansions
+// 110, 206, 239, 241 and 247; Chilean cueca song: cueca and Chilean cueca hit lane CUE Chilean
+// cueca and tonada plus expansions 203 and 246 text; Peruvian huayno song: huayno and Peruvian
+// huayno hit lane HUY Peruvian huayno plus expansions 198, 223, 253 and 256 text; Assamese Bihu
+// song: Bihu and Assamese Bihu hit lane ABF Assamese Bihu and Assamese folk song plus expansion
+// 229 text; Timorese likurai song: the Timorese term hits full text in expansion 102, Bruneian
+// and Timorese rock), so each was swapped for a free lane in the same tradition. All final lane
+// names, codes and aliases were checked against the full catalog: 26,286 songs, 11,483 bands,
+// 445 lane-name strings and 881 lane codes, plus every existing expansion

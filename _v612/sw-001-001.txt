@@ -1,0 +1,6 @@
+const CACHE_VERSION = 'loud-shell-v611';@@V610@@// v612 adds 100 new songs in song batch 261 (song expansion 263): Buryat ekhor and uulyn duun song, Chilean sirilla and pericona song, Peruvian huaylarsh and tunantada song, Assamese Bhaona and Ojapali song, and East Timor likurai and tebedai song (all five suggested lanes collided and were swapped for free lanes; final scan has 0 hits).
+const CACHE_VERSION = 'loud-shell-v612';@@V610@@  './js/song-expansion262-defs.js',
+  './js/song-expansion262-charts.js',@@V610@@  './js/song-expansion263-defs.js',
+  './js/song-expansion263-charts.js',
+  './js/song-expansion262-defs.js',
+  './js/song-expansion262-charts.js',

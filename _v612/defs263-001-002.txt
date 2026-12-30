@@ -1,0 +1,9 @@
+ file's text. Final
+// scan has 0 name, code, alias, full-text, act, title and act/title pair hits (see
+// tmp/v612_build_proof.json). All 50 acts and 100 final titles have 0 existing hits and 0
+// inside-batch duplicates. Every song uses a new act name and a new title.
+// Every chart is standard tuning, no capo, chords only, no lyrics or word cues,
+// with 11 sections and chords only from the existing 228-chord library.
+// Difficulty: 50 Easy and 50 Advanced.
+// Compact data module: lane, description, act notes, titles, BPM, difficulty and key.
+const S = [["BKY","Buryat ekhor and uulyn duun song","Buryat ekhor circle dances and uulyn duun long songs from Ulan-Ude, Irkutsk and the steppe villages, with round-dance steps, high long-song lines and frame drum patterns.",[["Ulan-Ude Ekhor Circle","Ulan-Ude circle dance group known for ekhor rounds at city festivals and family gatherings.",[["Selenga Steppe Round",78,2,"G"],["Evening by the Lenin Square",83,3,"D"]]],["Barguzin Long Song Ensemble","Barguzin Valley singers known for uulyn duun long songs and calm lake-side melodies.",[["Barguzin Wind over Water",85,3,"D"],["Pine Shore Long Call",90,2,"C"]]],["Tunka Valley Ekhor Group","Tunka Valley group that dances ekhor rounds at spring festivals and mountain village feasts.",[["Tunka
