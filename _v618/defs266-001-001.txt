@@ -1,0 +1,16 @@
+// Catalog definitions for the 100 songs added in song expansion 266 (song batch 264).
+// Five fresh world-music lanes, 50 acts and 100 songs:
+// Kalasha song (KAL), Burushaski song (BUR), Wakhi song (WAK),
+// Kohistani song (KOH), and Torwali song (TOR).
+// Suggested lanes: Kalasha song, Burushaski song, Wakhi song, Balti song, and Shina song.
+// Kalasha, Burushaski and Wakhi are free and kept. Balti song collided on code BAL, which
+// the old Baltimore rock lane already uses in song-expansion119-defs.js. Shina song collided
+// on code SHI, which Shibuya-kei already uses in song-expansion199-defs.js. Balti was swapped
+// for a free Kohistani lane and Shina for a free Torwali lane, both in the same Dardic
+// mountain-song region and tradition of northern Pakistan. All final lane names, codes and
+// aliases were checked against the full catalog: 26,586 songs, 11,633 artists, 460 lane-name
+// strings and 896 lane codes, plus every existing expansion file's text. Final scan has 0
+// name, code, alias, full-text, act, title and act/title pair hits (see tmp/v618_build_proof.json).
+// All 50 acts and 100 final titles have 0 existing hits and 0 inside-batch duplicates.
+// Every song uses a new act name and a new title. Every chart is standard tuning, no capo,
+// chords only, no lyrics o

@@ -1,0 +1,6 @@
+const CACHE_VERSION = 'loud-shell-v617';@@V618@@// v618 adds 100 new songs in song batch 264 (song expansion 266): Kalasha song, Burushaski song, Wakhi song, Kohistani song, and Torwali song. Balti song collided on code BAL with the old Baltimore rock lane and Shina song collided on code SHI with Shibuya-kei, so they were swapped for free Kohistani and Torwali lanes in the same Dardic mountain-song region and tradition; final scan has 0 hits.
+const CACHE_VERSION = 'loud-shell-v618';@@V618@@  './js/song-expansion265-defs.js',
+  './js/song-expansion265-charts.js',@@V618@@  './js/song-expansion266-defs.js',
+  './js/song-expansion266-charts.js',
+  './js/song-expansion265-defs.js',
+  './js/song-expansion265-charts.js',

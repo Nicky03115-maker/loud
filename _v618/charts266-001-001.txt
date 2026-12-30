@@ -1,0 +1,13 @@
+// Full chord charts for the 100 songs in song-expansion266-defs.js.
+// Chords only. No sung text or word cues.
+// Every chart has 11 sections in song order. Each section has 8 written bars and is played
+// once or twice, so every section runs 8 bars or 16 bars with four beats per bar.
+// All charts are in standard tuning with no capo.
+
+import { EXPANSION266_DEFS, EXPANSION266_PATTERNS } from './song-expansion266-defs.js';
+
+const NOTES = {
+  "KAL_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Kalasha song music often uses voice, three-string saranji, harp, flute and hand drum; these guitar charts outline the chord movement.",
+  "BUR_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Burushaski song music often uses voice, rubab, flute, frame drum and hand claps; these guitar charts outline the chord movement.",
+  "WAK_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Wakhi song music often uses voice, rubab, flute, hand drum and caravan bells; these guitar charts outline the chord movement.",
+  "KOH_OPEN": "Stand
