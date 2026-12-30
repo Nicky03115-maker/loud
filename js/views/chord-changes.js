@@ -14,6 +14,7 @@ import {
   chordChangesPair,
   chordChangesPairForId,
   chordChangesPairFromNames,
+  chordChangesKeepFingerHint,
   chordChangesPairLabel,
   chordChangesTargetLine,
   chordChangesTip,
@@ -237,6 +238,7 @@ export function renderChordChanges(view, options = {}) {
           <p class="cc-pair-best-line" data-cc-pair-best>${esc(chordChangesBestLine(activePair, 0))}</p>
           <p class="cc-target-next" data-cc-pair-target>${esc(chordChangesTargetLine(0))}</p>
         </div>
+        <p class="cc-keep-finger" data-cc-keep-finger>${esc(chordChangesKeepFingerHint(activePair.a, activePair.b))}</p>
 
         <div class="cc-stats">
           <div class="cc-stat cc-stat-time">
@@ -351,6 +353,7 @@ export function renderChordChanges(view, options = {}) {
   const nextEmptyEl = view.querySelector('[data-cc-next-empty]');
   const nextListEl = view.querySelector('[data-cc-next-list]');
   const tipEl = view.querySelector('[data-cc-tip]');
+  const keepFingerEl = view.querySelector('[data-cc-keep-finger]');
   const timeEl = view.querySelector('[data-cc-time]');
   const countEl = view.querySelector('[data-cc-count]');
   const progressBarEl = view.querySelector('[data-cc-progress-bar]');
@@ -431,6 +434,7 @@ export function renderChordChanges(view, options = {}) {
     if (selectEls.a) selectEls.a.value = activePair.a;
     if (selectEls.b) selectEls.b.value = activePair.b;
     tipEl.textContent = changeTip(chords.a, chords.b);
+    if (keepFingerEl) keepFingerEl.textContent = chordChangesKeepFingerHint(activePair.a, activePair.b);
     pickedTagEl.textContent = randomMode
       ? `Random: ${pairLabel(activePair)}`
       : pairLabel(activePair);

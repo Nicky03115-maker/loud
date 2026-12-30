@@ -1,0 +1,2 @@
+const CACHE_VERSION = 'loud-shell-v610';@@V610@@// v611 adds feature 302: a plain keep-this-finger-down hint above the Change drill timer. It reads the displayed chord shape finger labels, names the lowest numbered finger shared at the same string and fret, falls back to lift all fingers when none is shared or labels are missing, hides in print, writes nothing, and adds no storage key.
+const CACHE_VERSION = 'loud-shell-v611';

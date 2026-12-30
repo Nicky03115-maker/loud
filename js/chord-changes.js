@@ -227,3 +227,51 @@ export function formatChordChangesDate(at) {
   if (!Number.isFinite(Number(at)) || Number.isNaN(date.getTime())) return '—';
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
+
+const KEEP_FINGER_ORDER = ['1', '2', '3', '4', 'T'];
+const KEEP_FINGER_WORDS = { 1: '1st finger', 2: '2nd finger', 3: '3rd finger', 4: '4th finger', T: 'thumb' };
+const KEEP_FINGER_LABELS = new Set(['T', '1', '2', '3', '4']);
+
+function keepFingerLabel(value) {
+  if (typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 4) return String(value);
+  const text = String(value ?? '').trim().toUpperCase();
+  return KEEP_FINGER_LABELS.has(text) ? text : '';
+}
+
+function keepFingerShape(name) {
+  const chord = CHORD_LIBRARY.find((item) => item.name === String(name || ''));
+  if (!chord || !Array.isArray(chord.shapes) || !chord.shapes.length) return null;
+  return chord.shapes.find((shape) => shape && shape.isEasy) || chord.shapes[0] || null;
+}
+
+function shapeHasFingerLabels(shape) {
+  if (!shape || !Array.isArray(shape.frets) || !Array.isArray(shape.fingers)) return false;
+  if (shape.frets.length !== 6 || shape.fingers.length !== 6) return false;
+  return shape.frets.every((fret, index) => Number(fret) <= 0 || Boolean(keepFingerLabel(shape.fingers[index])));
+}
+
+// Plain hint for the Change drill. Use the displayed shape for each chord and
+// name the lowest numbered finger that frets the same string at the same fret
+// in both shapes. A shared thumb is used only when no numbered finger works.
+// Missing finger labels fall back to the lift-all line.
+export function chordChangesKeepFingerHint(a, b, shapeA, shapeB) {
+  const nameA = String(a || 'chord 1');
+  const nameB = String(b || 'chord 2');
+  const first = shapeA === undefined ? keepFingerShape(nameA) : shapeA;
+  const second = shapeB === undefined ? keepFingerShape(nameB) : shapeB;
+  if (!shapeHasFingerLabels(first) || !shapeHasFingerLabels(second)) {
+    return 'Lift all fingers between chords';
+  }
+  const shared = new Set();
+  for (let stringIndex = 0; stringIndex < 6; stringIndex += 1) {
+    const fretA = Number(first.frets[stringIndex]);
+    const fretB = Number(second.frets[stringIndex]);
+    if (!(fretA > 0) || fretA !== fretB) continue;
+    const fingerA = keepFingerLabel(first.fingers[stringIndex]);
+    const fingerB = keepFingerLabel(second.fingers[stringIndex]);
+    if (fingerA && fingerA === fingerB) shared.add(fingerA);
+  }
+  const picked = KEEP_FINGER_ORDER.find((finger) => shared.has(finger));
+  if (!picked) return 'Lift all fingers between chords';
+  return `Keep your ${KEEP_FINGER_WORDS[picked]} down between ${nameA} and ${nameB}`;
+}
