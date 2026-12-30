@@ -1,0 +1,11 @@
+ion songs and in print. It keeps no storage key and writes nothing.
+// v625 adds feature 309: Listen mode on the chord drill at #/chordchanges and #/learn/chordchanges. A Listen switch, off by default, lets the mic hear the guitar, shows the target and the notes or chord heard now, holds the target for about half a second, shows a short heard-it confirmation, then advances to the next chord. Wrong chords and silence stay put. The manual Next button always works. Leaving the page or hiding it stops the mic and restores the tab title. No new storage key and no audio upload.
+// v626 adds 100 new songs in song batch 268 (song expansion 270): Hindustani khayal and thumri song, Cuban bolero and filin song, Brazilian MPB and tropicália song, Japanese city pop and kayōkyoku song, and Ghanaian highlife and burger highlife song. All five lane codes, names and aliases were free and kept. Final totals are 27,086 songs, 11,883 artists, and 430 exported lanes, with 0 collision scan hits.
+const CACHE_VERSION = 'loud-shell-v626';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [
+@@V619@@  './js/song-expansion257-defs.js',
+  './js/song-expansion257-charts.js',
+  './js/song-expansion269-defs.js',
+  './js/song-expansion269-charts.js',
+@@V619@@  './js/song-expansion257-defs.js'

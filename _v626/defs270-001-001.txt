@@ -1,0 +1,15 @@
+// Catalog definitions for the 100 songs added in song expansion 270 (song batch 268).
+// Five fresh world-music lanes, 50 acts and 100 songs:
+// Hindustani khayal and thumri song (HKT), Cuban bolero and filin song (CBL),
+// Brazilian MPB and tropicália song (BMP), Japanese city pop and kayōkyoku song (JCP),
+// and Ghanaian highlife and burger highlife song (GHG).
+// All final lane names, codes and aliases were checked against the full catalog:
+// 26,986 songs, 11,833 artists, 480 lane-name strings and 916 lane codes, plus every
+// existing expansion file's text. Final scan has 0 name, code, alias, full-text, act,
+// title and act/title pair hits (see tmp/v626_build_proof.json). All 50 acts and 100
+// final titles have 0 existing hits and 0 inside-batch duplicates. Every song uses a
+// real act and a new title. Every chart is standard tuning, no capo, chords only, no
+// lyrics or word cues, with 11 sections and chords only from the existing chord library.
+// Difficulty: 50 Easy and 50 Advanced.
+// Compact data module: lane, description, act notes, titles, BPM, difficulty and key.
+const S = [["HKT","Hindustani khayal and thumri song","Hindustani khayal and thumri songs from Mumbai, Pune, Varanasi, Gwalior, Indore, Jaipur, Kirana, Agra, Patiala and Kolkata, with tabla, harmonium,
