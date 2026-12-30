@@ -1,0 +1,6 @@
+ick);
+@@V615@@  if (slowStartBtn) slowStartBtn.addEventListener('click', onSlowStartClick);
+  const cleanupSongTapTempo = bindSongTapTempo(view, metroBtn);
+@@V615@@    if (slowStartBtn) slowStartBtn.removeEventListener('click', onSlowStartClick);
+@@V615@@    if (slowStartBtn) slowStartBtn.removeEventListener('click', onSlowStartClick);
+    cleanupSongTapTempo();

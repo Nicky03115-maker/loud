@@ -1,0 +1,23 @@
+function songToolkitWithStrum(song) {@@V615@@// Feature 304: Tap tempo on the song page. The tap count and result live in memory
+// only. Set fills the metronome BPM and opens the metronome page from the song page.
+const SONG_TAP_MIN_BPM = 40;
+const SONG_TAP_MAX_BPM = 200;
+const SONG_TAP_GAP_MS = 2000;
+const SONG_TAP_STOP_AT = 5;
+
+function songTapTempoMarkup() {
+  return `<div class="song-tap" data-song-tap-tempo data-song-tap-state="idle">
+    <div class="song-tap-head">
+      <button type="button" class="song-tap-btn" data-song-tap aria-label="Tap tempo: tap in time to set the metronome tempo">Tap tempo</button>
+      <button type="button" class="song-tap-reset" data-song-tap-reset aria-label="Reset taps">Reset taps</button>
+    </div>
+    <p class="song-tap-readout" aria-live="polite"><strong data-song-tap-bpm>--</strong><span>BPM</span><span class="song-tap-count" data-song-tap-count>0 taps counted</span></p>
+    <p class="song-tap-status" data-song-tap-status role="status" aria-live="polite">Tap in time with the song.</p>
+    <button type="button" class="song-tap-set" data-song-tap-set hidden>Set BPM</button>
+  </div>`;
+}
+
+function bindSongTapTempo(view, metroBtn) {
+  const root = view.querySelector('[data-song-tap-tempo]');
+  if (!root) return () => {};
+  const pad = root.q

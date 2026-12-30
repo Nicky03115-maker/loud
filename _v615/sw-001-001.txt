@@ -1,0 +1,3 @@
+const CACHE_VERSION = 'loud-shell-v614';
+@@V615@@// v615 adds feature 304: a Tap tempo button on each song page. It counts taps in time with the song, shows the live BPM, resets after a gap over 2 seconds, clamps the result to 40 to 200 BPM, stops on the fifth tap with a Set button that fills the metronome BPM and opens the metronome from the song page, clears with Reset, supports Space and Enter, does not zoom or select text on a second finger tap, hides in print, writes nothing during tap sessions, and adds no storage key.
+const CACHE_VERSION = 'loud-shell-v615';

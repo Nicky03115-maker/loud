@@ -1,0 +1,10 @@
+sform: none;
+  }
+}
+
+@media print {
+  .song-tap,
+  .song-tap * {
+    display: none !important;
+  }
+}

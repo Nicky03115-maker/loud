@@ -1,0 +1,29 @@
+per minute`);
+      metroBtn.click();
+    }
+  }
+
+  pad.addEventListener('click', onPadClick);
+  pad.addEventListener('keydown', onPadKeyDown);
+  pad.addEventListener('keyup', onPadKeyUp);
+  if (resetBtn) resetBtn.addEventListener('click', onResetClick);
+  if (setBtn) setBtn.addEventListener('click', onSetClick);
+  resetTaps('Tap in time with the song.');
+
+  return () => {
+    pad.removeEventListener('click', onPadClick);
+    pad.removeEventListener('keydown', onPadKeyDown);
+    pad.removeEventListener('keyup', onPadKeyUp);
+    if (resetBtn) resetBtn.removeEventListener('click', onResetClick);
+    if (setBtn) setBtn.removeEventListener('click', onSetClick);
+  };
+}
+
+function songToolkitWithStrum(song) {@@V615@@            <div class="song-slow-start-row">
+              <button type="button" class="song-slow-start-btn" data-song-slow-start aria-pressed="false">Slow start</button>
+            </div>
+            <p class="song-tempo-line"@@V615@@            <div class="song-slow-start-row">
+              <button type="button" class="song-slow-start-btn" data-song-slow-start aria-pressed="false">Slow start</button>
+            </div>
+            ${songTapTempoMarkup()}
+            <p class="song-tempo-line"@@V615@@  if (slowStartBtn) slowStartBtn.addEventListener('click', onSlowStartCl

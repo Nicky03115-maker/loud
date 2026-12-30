@@ -1,0 +1,45 @@
+etBtn.setAttribute('aria-label', `Set metronome BPM to ${bpm}`);
+        setBtn.hidden = false;
+      }
+      return;
+    }
+    const left = SONG_TAP_STOP_AT - count;
+    statusEl.textContent = left === 1
+      ? `Tempo ${bpm} BPM. Tap 1 more time to lock it.`
+      : `Tempo ${bpm} BPM. Keep tapping (${left} more).`;
+  }
+
+  function onPadClick(event) {
+    if (event && event.detail === 0 && lastKeyboardTap && performance.now() - lastKeyboardTap < 150) return;
+    tap();
+  }
+
+  function isTapKey(event) {
+    return event.key === ' ' || event.key === 'Spacebar' || event.key === 'Enter';
+  }
+
+  function onPadKeyDown(event) {
+    if (!isTapKey(event)) return;
+    event.preventDefault();
+    if (event.repeat) return;
+    lastKeyboardTap = performance.now();
+    tap();
+  }
+
+  function onPadKeyUp(event) {
+    if (!isTapKey(event)) return;
+    event.preventDefault();
+  }
+
+  function onResetClick() {
+    resetTaps('Taps cleared. Tap in time with the song.');
+    if (pad && !pad.disabled) pad.focus({ preventScroll: true });
+  }
+
+  function onSetClick() {
+    if (finishedBpm === null) return;
+    const bpm = finishedBpm;
+    store.setMetronomeBpm(bpm);
+    if (metroBtn) {
+      metroBtn.dataset.bpm = String(bpm);
+      metroBtn.setAttribute('aria-label', `Open the metronome at ${bpm} beats 
