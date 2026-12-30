@@ -1,0 +1,15 @@
+// Catalog definitions for the 100 songs added in song expansion 265 (song batch 263).
+// Five fresh world-music lanes, 50 acts and 100 songs:
+// Negidal throat song (NGT), Nanai festival song (NAN), Udege hunting song (UDG),
+// Koryak drum song (KRY), and Chukchi circle dance song (CCD).
+// All five suggested lanes collided. Nivkh throat song: alias Nivkh hits lane NIV Nivkh song
+// plus expansion 242 text. Ulchi festival song: alias festival song hits full text in expansions
+// 51 and 261. Oroch hunting song: alias hunting song hits full text in expansions 242 and 264.
+// Itelmen drum song: code ITD already exists and alias drum song hits lane GDR Greenlandic drum
+// song and kalattuut plus expansions 232, 254 and 260 text. Yukaghir round dance song: aliases
+// round dance song and round dance hit lane PWW Native American powwow and round dance song plus
+// expansions 205, 206, 232, 250, 260, 263 and 264 text. Each was swapped for a free lane in the
+// same region and tradition. All final lane names, codes and aliases were checked against the
+// full catalog: 26,486 songs, 11,583 bands, 455 lane-name strings and 891 lane codes, plus every
+// existing expansion file's text. Final scan has 0 name, code, alias, full-text, act, title and
+// act/title pair hits (see tmp/v616_build_p

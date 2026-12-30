@@ -1,0 +1,7 @@
+roof.json). All 50 acts and 100 final titles have 0
+// existing hits and 0 inside-batch duplicates. Every song uses a new act name and a new title.
+// Every chart is standard tuning, no capo, chords only, no lyrics or word cues,
+// with 11 sections and chords only from the existing 228-chord library.
+// Difficulty: 50 Easy and 50 Advanced.
+// Compact data module: lane, description, act notes, titles, BPM, difficulty and key.
+const S = [["NGT","Negidal throat song","Negidal throat songs from the lower Amur and the Bureya foothills, with throat pulses, river drum lines and hunting-camp refrains.",[["Tyr Throat Circle","Tyr village throat circle known for morning pulses and river calls.",[["Tyr Morning Pulse",102,2,"G"],["Tyr River Throat Call",107,3,"D"]]],["Im River Throat Ensemble","Im River ensemble that sings throat lines from cedar banks and foggy mornings.",[["Cedar Bank Throat Line",109,3,"D"],["Im Fog Refrain",114,2,"C"]]],["Duki Forest Throat Duo","Duki duo that pairs two throat voices under tall cedar trees.",[["Duki Pine Pulse",116,3,"C"],["Two Voices under Cedars",121,2,"Em"]]],["Tugur Bay Throat Group","Tugur Bay group known for fog chants and cold bay steps.",[["Tugur Fog Chant",74,2,"Em"],["Cold Bay Throat Step",79,3,"Am"]]],["Amgun Cedar Throat Choir","Amgun choir t

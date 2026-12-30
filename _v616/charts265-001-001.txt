@@ -1,0 +1,13 @@
+// Full chord charts for the 100 songs in song-expansion265-defs.js.
+// Chords only. No sung text or word cues.
+// Every chart has 11 sections in song order. Each section has 8 written bars and is played
+// once or twice, so every section runs 8 bars or 16 bars with four beats per bar.
+// All charts are in standard tuning with no capo.
+
+import { EXPANSION265_DEFS, EXPANSION265_PATTERNS } from './song-expansion265-defs.js';
+
+const NOTES = {
+  "NGT_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Negidal throat music often uses voice, throat pulses, frame drum and jaw harp; these guitar charts outline the chord movement.",
+  "NAN_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Nanai festival music often uses voice, frame drum, fishskin drum and jaw harp; these guitar charts outline the chord movement.",
+  "UDG_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Udege hunting music often uses voice, frame drum, bowstring and wooden clappers; these guitar charts outline the chord movement.",
+  "KRY_OPEN": "Standard tu

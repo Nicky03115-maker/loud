@@ -1,0 +1,6 @@
+const CACHE_VERSION = 'loud-shell-v615';@@V616@@// v616 adds 100 new songs in song batch 263 (song expansion 265): Negidal throat song, Nanai festival song, Udege hunting song, Koryak drum song, and Chukchi circle dance song (all five suggested lanes collided and were swapped for free lanes in the same regions and traditions; final scan has 0 hits).
+const CACHE_VERSION = 'loud-shell-v616';@@V616@@  './js/song-expansion264-defs.js',
+  './js/song-expansion264-charts.js',@@V616@@  './js/song-expansion265-defs.js',
+  './js/song-expansion265-charts.js',
+  './js/song-expansion264-defs.js',
+  './js/song-expansion264-charts.js',
