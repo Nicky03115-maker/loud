@@ -1,0 +1,45 @@
+name: v612 apply payload
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v612-apply.yml']
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: |
+          python3 - <<'PY'
+          import base64, hashlib, io, pathlib, subprocess, tarfile
+          parts = sorted(pathlib.Path('_v612pub').glob('p-*.b64'))
+          payload = ''.join(''.join(p.read_text(encoding='utf-8').split()) for p in parts)
+          tar = tarfile.open(fileobj=io.BytesIO(base64.b64decode(payload)), mode='r:gz')
+          expect = {"_v612/cat-001-001.txt": "bd201ba11968a2057e33f2b11567d86584c40ac5", "_v612/charts263-001-001.txt": "aa445d267038a0c3f83c4c9849fa3fad0990f75a", "_v612/charts263-001-002.txt": "8296fd8f6a22919de35b401eb40b4eac441f3a59", "_v612/charts263-001-003.txt": "8d286b4d30449429eb298df8944f3581056bb2b3", "_v612/defs263-001-001.txt": "82cc7e26931a9f405191de11a82850f1893982ff", "_v612/defs263-001-002.txt": "7cc2225a6f178fe97c7f366a9f383f1c9520a99e", "_v612/defs263-001-003.txt": "c72217f2730d9c4524b148a9519b36a1e7180ca3", "_v612/defs263-001-004.txt": "40e733e8e3f23b9e4c9dd82d439211f0c554c722", "_v612/defs263-001-005.txt": "4bf5727de5609e640c331afd48f9d91e0ddac8ea", "_v612/defs263-001-006.txt": "7c571a63c3257a57ec8db9a555669cbe16b535cc", "_v612/defs263-001-007.txt": "0a6e031e31a282ca59973a7ed170bf6028e8bedf", "_v612/defs263-001-008.txt": "9bb82e10688da003ed2e2b732442e3edab1bd13f", "_v612/defs263-001-009.txt": "7dc48184732b4041556550da8a004dfa466f9af6", "_v612/defs263-001-010.txt": "2e28196f81fe9cc390ccdd081a8e7980038a2bb6", "_v612/defs263-001-011.txt": "3efc2179435afd57497a313ada5486a1c54825fc", "_v612/defs263-001-012.txt": "4734562c9ac8f489a7fbcb882ba93d6ba17bbc98", "_v612/full-001-001.txt": "27de9d4df5d5c9bad19dd847872ef23cabcaff01", "_v612/songs-001-001.txt": "89d9ce518b9a213fb9677e3ba6b608f386a25ffe", "_v612/sw-001-001.txt": "be35a99bc1d6e4897b10d7c921bbac6d49f18fc4", "v612-charts.js": "0ddd07f2d644dd323e12d2962babb2a17adb6f3c", "v612-defs.js": "ac03db30ed026bdaab6b2aec44fef151578bb331", "v612-song-catalog.js": "62db5b4216189f0047b24f31bcfa0710f213fbbb", "v612-song-full-charts.js": "8188ad811226a905ce84eb9d2b69e48a4e95636d", "v612-songs-view.js": "2560aa3751610ccdc91b26c02e05bd527628b900", "v612-sw.js": "72f3b82360fc10398d149662abe26514d9163474"}
+          for m in tar.getmembers():
+              p = pathlib.Path(m.name)
+              if not m.isfile() or p.is_absolute() or '..' in p.parts:
+                  raise SystemExit('bad payload member ' + m.name)
+              data = tar.extractfile(m).read()
+              if m.name not in expect:
+                  raise SystemExit('unexpected payload member ' + m.name)
+              got = hashlib.sha1(f'blob {len(data)}\0'.encode() + data).hexdigest()
+              if got != expect[m.name]:
+                  raise SystemExit(f'hash mismatch {m.name}: {got} != {expect[m.name]}')
+              p.parent.mkdir(parents=True, exist_ok=True)
+              p.write_bytes(data)
+          for name in expect:
+              if not pathlib.Path(name).exists():
+                  raise SystemExit('missing payload file ' + name)
+          subprocess.run(['git', 'rm', '-r', '_v612pub'], check=True)
+          subprocess.run(['git', 'rm', '.github/workflows/v612-apply.yml'], check=True)
+          subprocess.run(['git', 'config', 'user.name', 'github-actions[bot]'], check=True)
+          subprocess.run(['git', 'config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com'], check=True)
+          subprocess.run(['git', 'add', '-A'], check=True)
+          subprocess.run(['git', 'commit', '-m', 'v612 publish: add 50 acts and 100 songs (expansion 263)', '-m', '🤖 Generated with Freebuff\nCo-Authored-By: Freebuff <noreply@freebuff.com>'], check=True)
+          subprocess.run(['git', 'push', 'origin', 'HEAD:main'], check=True)
+          subprocess.run(['git', 'log', '-1', '--stat', '--oneline'], check=True)
+          PY
