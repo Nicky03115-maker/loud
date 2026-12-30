@@ -1,0 +1,2 @@
+kButton();
+  syncKnownNote(initial.matchCount);

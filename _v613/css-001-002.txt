@@ -1,0 +1,6 @@
+clear-btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+html[data-theme="light"] .song-sort-btn,

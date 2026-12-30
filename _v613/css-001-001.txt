@@ -1,0 +1,60 @@
+  .song-filter-chip[data-song-filter-toggle='known'],
+  .song-filter-chip[data-song-filter-toggle='recent'],
+  .song-sort-field {@@V613@@  .song-filter-chip[data-song-filter-toggle='known'],
+  .song-filter-chip[data-song-filter-toggle='recent'],
+  .song-pick-row,
+  .song-pick-btn,
+  .song-sort-field {@@V613@@.song-clear-btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+html[data-theme="light"] .song-sort-btn,@@V613@@.song-pick-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.song-pick-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 9px 12px;
+  border: 1px solid rgba(255, 128, 64, 0.55);
+  border-radius: 12px;
+  background: rgba(255, 90, 31, 0.1);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.015em;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.song-pick-btn .icon {
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+}
+
+.song-pick-btn:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.song-pick-btn:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+
+.song-

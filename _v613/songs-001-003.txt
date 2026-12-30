@@ -1,0 +1,13 @@
+div>@@V613@@        <div class="song-filter-foot">
+          <span class="song-filter-active" data-filter-active>${activeCount ? `${activeCount} filter${activeCount === 1 ? '' : 's'} on` : 'No filters on'}</span>
+          <button type="button" class="song-clear-btn" data-song-clear-filters${activeCount ? '' : ' disabled'}>Clear all filters</button>
+        </div>
+        <div class="song-pick-row" data-song-pick-row>
+          <button type="button" class="song-pick-btn" data-song-pick data-song-pick-count="${esc(String(pickableSongs().length))}" aria-label="${esc(initialPickLabel)}"${pickableSongs().length ? '' : ' disabled'}>${icon('pick')}<span data-song-pick-label>${esc(initialPickLabel)}</span></button>
+        </div>
+      </div>@@V613@@  const clearBtn = view.querySelector('[data-song-clear-filters]');
+  const activeEl = view.querySelector('[data-filter-active]');@@V613@@  const clearBtn = view.querySelector('[data-song-clear-filters]');
+  const pickBtn = view.querySelector('[data-song-pick]');
+  const pickLabelEl = view.querySelector('[data-song-pick-label]');
+  const activeEl = view.querySelector('[data-filter-active]');@@V613@@  if (randomBtn) randomBtn.addEventListener('click', pickRandomSong);
+  bandRandomBtns.forEach@@V613@@  if (randomBtn) randomBtn.addEventListener

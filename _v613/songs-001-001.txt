@@ -1,0 +1,34 @@
+let LAST_RANDOM_ID = '';
+let LAST_RANDOM_BAND_KEY = '';
+
+function pickRandomBand() {@@V613@@let LAST_RANDOM_ID = '';
+let LAST_RANDOM_BAND_KEY = '';
+
+// Feature 303: songs the Pick one for me button can open. It uses the same
+// rows as the current tab and filters. Memory only; writes no storage.
+function pickableSongs() {
+  const matching = songEntries().filter((entry) => matchesEntry(entry));
+  if (BROWSER.view === 'favourites') {
+    return matching.filter((entry) => entry.chart && isFavouriteEntry(entry));
+  }
+  if (BROWSER.view === 'bands') {
+    let groups = bandGroups(matching);
+    if (BROWSER.bandPlay) {
+      const saved = readSavedKnownChordList();
+      if (!saved.length) return [];
+      const playableIds = KNOWN_MATCHER.prepare(saved, { easy: false }).ids;
+      groups = groups.filter((group) => group.entries.some((entry) => entry.chart && playableIds.has(entry.chart.id)));
+    }
+    const raw = String(BROWSER.bandQuery || '').trim();
+    if (raw) groups = groups.filter((group) => bandMatchesQuery(group.name, raw));
+    const pool = [];
+    groups.forEach((group) => {
+      group.entries.forEach((entry) => { if (entry.chart) pool.push(entry); });
+    });
+    return pool;
+  }
+  return matching.filter((entry) => entry.chart);
+}
+
+function pickButtonLabel(count) {
+  if (

@@ -1,0 +1,30 @@
+!count) return 'No songs match';
+  return `Pick one for me (${count} ${count === 1 ? 'song' : 'songs'})`;
+}
+
+function pickSongFromCurrentList() {
+  let pool = pickableSongs();
+  if (!pool.length) return;
+  if (pool.length > 1 && LAST_RANDOM_ID) {
+    const withoutLast = pool.filter((entry) => entry.chart.id !== LAST_RANDOM_ID);
+    if (withoutLast.length) pool = withoutLast;
+  }
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  if (!pick || !pick.chart) return;
+  const id = pick.chart.id;
+  LAST_RANDOM_ID = id;
+  const target = `#/songs/${encodeURIComponent(id)}`;
+  if (window.location.hash === target) return;
+  window.location.hash = target;
+}
+
+function pickRandomBand() {@@V613@@  const initialKnownCount = currentKnownMatchCount();
+
+  view.innerHTML = `@@V613@@  const initialKnownCount = currentKnownMatchCount();
+  const initialPickLabel = pickButtonLabel(pickableSongs().length);
+
+  view.innerHTML = `@@V613@@        <div class="song-filter-foot">
+          <span class="song-filter-active" data-filter-active>${activeCount ? `${activeCount} filter${activeCount === 1 ? '' : 's'} on` : 'No filters on'}</span>
+          <button type="button" class="song-clear-btn" data-song-clear-filters${activeCount ? '' : ' disabled'}>Clear all filters</button>
+        </div>
+      </

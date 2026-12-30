@@ -1,0 +1,28 @@
+('click', pickRandomSong);
+  if (pickBtn) pickBtn.addEventListener('click', pickSongFromCurrentList);
+  bandRandomBtns.forEach@@V613@@    if (recentCountEl) recentCountEl.textContent = String(recentlyAddedMatchCount());
+    if (knownFilterCountEl) knownFilterCountEl.textContent = String(currentKnownMatchCount());
+  };
+
+  const refresh = () => {@@V613@@    if (recentCountEl) recentCountEl.textContent = String(recentlyAddedMatchCount());
+    if (knownFilterCountEl) knownFilterCountEl.textContent = String(currentKnownMatchCount());
+  };
+
+  const syncPickButton = () => {
+    if (!pickBtn) return;
+    const count = pickableSongs().length;
+    const label = pickButtonLabel(count);
+    pickBtn.disabled = count === 0;
+    pickBtn.dataset.songPickCount = String(count);
+    pickBtn.setAttribute('aria-label', label);
+    if (pickLabelEl) pickLabelEl.textContent = label;
+  };
+
+  const refresh = () => {@@V613@@    if (bandRandomHeaderBtn) bandRandomHeaderBtn.hidden = BROWSER.view === 'bands';
+    syncControls();
+    renderRecentSearches();@@V613@@    if (bandRandomHeaderBtn) bandRandomHeaderBtn.hidden = BROWSER.view === 'bands';
+    syncControls();
+    syncPickButton();
+    renderRecentSearches();@@V613@@  syncControls();
+  syncKnownNote(initial.matchCount);@@V613@@  syncControls();
+  syncPic

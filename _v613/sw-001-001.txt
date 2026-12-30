@@ -1,0 +1,2 @@
+const CACHE_VERSION = 'loud-shell-v612';@@V613@@// v613 adds feature 303: a Pick one for me button near the Songs page filters. It picks one song from the current tab and filters (search, grade, chord and Can play now), shows the pick count, disables with No songs match when empty, hides in print, writes nothing, and adds no storage key.
+const CACHE_VERSION = 'loud-shell-v613';
