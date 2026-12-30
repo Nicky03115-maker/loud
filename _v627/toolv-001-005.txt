@@ -1,0 +1,22 @@
+by="v627-fingering-label" data-chord-fingering-filters>${fingeringChips}</div>
+          </div>
+          ${chordProgressPanelMarkup()}
+          <div class="lib-search-row v487-search-row">
+@@V619@@  const rootButtons = Array.from(panel.querySelectorAll('[data-chord-root-filter]'));
+  const knownButtons = Array.from(panel.querySelectorAll('[data-chord-known-filter]'));
+  const progressLine = panel.querySelector('[data-chord-progress-line]');
+  const progressTrack = panel.querySelector('[data-chord-progress-track]');
+@@V619@@  const rootButtons = Array.from(panel.querySelectorAll('[data-chord-root-filter]'));
+  const knownButtons = Array.from(panel.querySelectorAll('[data-chord-known-filter]'));
+  const fingeringButtons = Array.from(panel.querySelectorAll('[data-chord-fingering-filter]'));
+  const progressLine = panel.querySelector('[data-chord-progress-line]');
+  const progressTrack = panel.querySelector('[data-chord-progress-track]');
+@@V619@@
+  const cleanupChordPrint = bindChordPrint(panel);
+  const modal = createChordPanelModal(view, { looseFallback: true });
+  let openGoesWithChord = initialGoesWithChord();
+  const state = { query: '', type: 'all', root: 'all', known: 'all' };
+  let chordLibraryDisposed = false;
+  let deferredStarted = false;
+@@V619@@
+  const cleanupChordPr

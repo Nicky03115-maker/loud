@@ -1,0 +1,34 @@
+ shapeMatchesFingeringFilter(shape, filter) {
+  if (!shape) return false;
+  if (filter === 'open') return shapeIsOpenPositionNoBarre(shape);
+  if (filter === 'barre') return shapeUsesBarre(shape);
+  if (filter === 'three') return shapeFingerCount(shape) >= 3;
+  return true;
+}
+
+function chordFingeringShapes(chord, filter = 'all') {
+  const shapes = chordShapes(chord);
+  if (filter === 'all') return shapes;
+  const matching = shapes.filter((shape) => shapeMatchesFingeringFilter(shape, filter));
+  if (filter !== 'three') return matching;
+  // 3+ fingers applies to the shown way (the Easy way first), and inside the
+  // chord only the ways that need three or more fingers stay.
+  const shown = shapes[0];
+  return shown && shapeMatchesFingeringFilter(shown, filter) ? matching : [];
+}
+
+function chordMatchesFingeringFilter(chord, filter) {
+  return chordFingeringShapes(chord, filter).length > 0;
+}
+
+function fingeringFilterCounts(chords) {
+  const counts = { all: chords.length, open: 0, barre: 0, three: 0 };
+  for (const chord of chords) {
+    if (chordMatchesFingeringFilter(chord, 'open')) counts.open += 1;
+    if (chordMatchesFingeringFilter(chord, 'barre')) counts.barre += 1;
+    if (chordMatchesFingeringFilter(chord, 'three')) counts.three += 1;
+  }
+  return counts;
+}
+
+function chordF

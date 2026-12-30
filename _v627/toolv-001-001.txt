@@ -1,0 +1,49 @@
+];
+
+const ROOT_TOKEN_ALIASES = {
+  'c#': 'C#', db: 'C#', 'd#': 'Eb', eb: 'Eb', 'f#': 'F#', gb: 'F#',
+@@V619@@];
+
+const FINGERING_FILTERS = [
+  { id: 'all', label: 'All' },
+  { id: 'open', label: 'Open' },
+  { id: 'barre', label: 'Barre' },
+  { id: 'three', label: '3+ fingers' }
+];
+
+// In-memory only for this app session. No storage key.
+let chordLibraryFingeringFilter = 'all';
+
+const ROOT_TOKEN_ALIASES = {
+  'c#': 'C#', db: 'C#', 'd#': 'Eb', eb: 'Eb', 'f#': 'F#', gb: 'F#',
+@@V619@@}
+
+function chordShapeCount(chords) {
+  return chords.reduce((total, chord) => total + chordShapes(chord).length, 0);
+}
+
+@@V619@@}
+
+function chordShapeCount(chords, fingeringFilter = 'all') {
+  return chords.reduce((total, chord) => total + chordFingeringShapes(chord, fingeringFilter).length, 0);
+}
+
+@@V619@@}
+
+function nextChordHref(chord) {
+  return `#/tools/chords/${encodeURIComponent(chord.id)}`;
+@@V619@@}
+
+function shapeUsesBarre(shape) {
+  if (!shape) return false;
+  if (shape.barre) return true;
+  const counts = new Map();
+  for (const finger of shape.fingers || []) {
+    const label = String(finger == null ? '' : finger).trim();
+    if (!label || label === '0') continue;
+    counts.set(label, (counts.get(label) || 0) + 1);
+  }
+  return [...counts.values()].some((count) => count >= 2);
+}
+
+function

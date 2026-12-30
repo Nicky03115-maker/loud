@@ -1,0 +1,4 @@
+wnButtons.forEach((button) => button.removeEventListener('click', onKnownFilterClick));
+    fingeringButtons.forEach((button) => button.removeEventListener('click', onFingeringClick));
+    if (nextFiveSlot) nextFiveSlot.removeEventListener('click', onNextFiveClick);
+    leftyInput.removeEventListener('change', onLefty);

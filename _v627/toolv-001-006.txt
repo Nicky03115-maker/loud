@@ -1,0 +1,36 @@
+int = bindChordPrint(panel);
+  let openGoesWithChord = initialGoesWithChord();
+  const state = {
+    query: '',
+    type: 'all',
+    root: 'all',
+    known: 'all',
+    fingering: FINGERING_FILTERS.some((filter) => filter.id === chordLibraryFingeringFilter) ? chordLibraryFingeringFilter : 'all'
+  };
+  const modal = createChordPanelModal(view, {
+    looseFallback: true,
+    getShapeFilter: () => (state.fingering === 'all'
+      ? null
+      : (shape) => shapeMatchesFingeringFilter(shape, state.fingering))
+  });
+  let chordLibraryDisposed = false;
+  let deferredStarted = false;
+@@V619@@      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+
+  function currentMatches(knownSet = new Set(readSavedKnownChordIds())) {
+    const tokens = searchTokens(state.query);
+    const matches = CHORD_LIBRARY.filter((chord) => {
+@@V619@@      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    fingeringButtons.forEach((button) => {
+      const active = button.dataset.chordFingeringFilter === state.fingering;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+
+  function syncFingeringCounts(chords) {
+    const counts = fingeringFilterCounts(chords);
+    fingeringButtons

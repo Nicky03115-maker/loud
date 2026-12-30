@@ -1,0 +1,25 @@
+}
+
+function chordPanelContent(name, chord, capo = 0, easyPreferred = false, chartTextSize = 'normal') {
+  const shapes = chord && Array.isArray(chord.shapes) ? chord.shapes : [];
+  const currentIndex = chordPanelCurrentIndex(chord, easyPreferred);
+  const diagrams = shapes.map((shape) => chordPanelDiagramFor(shape, name, capo));
+  const notesHtml = chordPanelNotesMarkup(chord, name);
+  const shapesHtml = shapes.length
+    ? shapes.map((shape, index) => {
+      const diagram = diagrams[index];
+      const label = chordPanelVersionLabel(shape, index);
+@@V619@@}
+
+function chordPanelContent(name, chord, capo = 0, easyPreferred = false, chartTextSize = 'normal', shapeFilter = null) {
+  const shapes = chord && Array.isArray(chord.shapes) ? chord.shapes : [];
+  const currentIndex = chordPanelCurrentIndex(chord, easyPreferred);
+  const diagrams = shapes.map((shape) => chordPanelDiagramFor(shape, name, capo));
+  const notesHtml = chordPanelNotesMarkup(chord, name);
+  const indexedShapes = shapes.map((shape, index) => ({ shape, index }));
+  const shownShapes = typeof shapeFilter === 'function'
+    ? indexedShapes.filter(({ shape }) => shapeFilter(shape))
+    : indexedShapes;
+  const shapesHtml = shownShapes.length
+    ? shownShapes.map(({ shape, index }) => {
+      const diagram = diagrams

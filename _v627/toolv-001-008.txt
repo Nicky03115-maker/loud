@@ -1,0 +1,30 @@
+derChordProgress(progress);
+    const pool = baseMatches(progress.knownSet);
+    syncFingeringCounts(pool);
+    const chords = pool.filter((chord) => chordMatchesFingeringFilter(chord, state.fingering));
+    const shapes = chordShapeCount(chords, state.fingering);
+    const hasFilter = Boolean(state.query.trim()) || state.type !== 'all' || state.root !== 'all' || state.known !== 'all' || state.fingering !== 'all';
+    if (countEl) countEl.textContent = chordCountPhrase(chords, state);
+    if (summary) {
+@@V619@@      return;
+    }
+    holder.innerHTML = chords.map(chordRowMarkup).join('');
+    holder.dataset.chordCount = String(chords.length);
+    holder.dataset.chordRenderState = 'ready';
+@@V619@@      return;
+    }
+    holder.innerHTML = chords.map((chord) => chordRowMarkup(chord, state.fingering)).join('');
+    holder.dataset.chordCount = String(chords.length);
+    holder.dataset.chordRenderState = 'ready';
+@@V619@@    if (!ROOT_FILTERS.some((filter) => filter.id === id)) return;
+    state.root = id;
+    render();
+  }
+@@V619@@    if (!ROOT_FILTERS.some((filter) => filter.id === id)) return;
+    state.root = id;
+    render();
+  }
+
+  function onFingeringClick(event) {
+    const button = event.currentTarget;
+    const id = button && button.dataset ? button.dataset.chordFingeringF

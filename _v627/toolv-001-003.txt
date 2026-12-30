@@ -1,0 +1,25 @@
+ingeringChipMarkup(filter, activeId, counts) {
+  const active = filter.id === activeId;
+  return `<button type="button" class="filter-btn v487-filter-btn v627-fingering-chip${active ? ' is-active' : ''}" data-chord-fingering-filter="${esc(filter.id)}" aria-pressed="${active ? 'true' : 'false'}">${esc(filter.label)} <span class="v627-fingering-count" data-chord-fingering-count="${esc(filter.id)}">${counts[filter.id] ?? 0}</span></button>`;
+}
+
+function nextChordHref(chord) {
+  return `#/tools/chords/${encodeURIComponent(chord.id)}`;
+@@V619@@}
+
+function chordRowMarkup(chord) {
+  const shapes = chordShapes(chord);
+  const easy = shapes[0] || null;
+  const shapeCount = chord.shapes.length;
+  const shapeLabel = `${shapeCount} ${shapeCount === 1 ? 'shape' : 'shapes'}`;
+  const alias = chord.alias || '';
+@@V619@@}
+
+function chordRowMarkup(chord, fingeringFilter = 'all') {
+  const shapes = chordFingeringShapes(chord, fingeringFilter);
+  const easy = shapes[0] || null;
+  const shapeCount = shapes.length;
+  const shapeLabel = `${shapeCount} ${shapeCount === 1 ? 'shape' : 'shapes'}`;
+  const alias = chord.alias || '';
+@@V619@@  const typeButtons = TYPE_FILTERS.map((filter) => chordFilterButtonMarkup('data-chord-type-filter', filter, 'all')).join('');
+  const rootButtons = ROOT_FILTERS.map((f

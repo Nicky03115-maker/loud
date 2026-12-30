@@ -1,0 +1,33 @@
+  .song-jumpbar * {
+    display: none !important;
+  }
+}
+@@V619@@  .song-jumpbar * {
+    display: none !important;
+  }
+}
+
+
+/* v627: chord library fingering filter chips. Memory only, no storage key. */
+.v627-fingering-chip {
+  font-variant-numeric: tabular-nums;
+}
+
+.v627-fingering-count {
+  display: inline-block;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.82;
+}
+
+.v627-fingering-chip[aria-pressed="true"] .v627-fingering-count {
+  opacity: 1;
+}
+
+@media print {
+  .v627-fingering-block,
+  .v627-fingering-row,
+  [data-chord-fingering-filters] {
+    display: none !important;
+  }
+}

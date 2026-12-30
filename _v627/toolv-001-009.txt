@@ -1,0 +1,21 @@
+ilter : '';
+    if (!FINGERING_FILTERS.some((filter) => filter.id === id)) return;
+    state.fingering = id;
+    chordLibraryFingeringFilter = id;
+    render();
+  }
+@@V619@@  rootButtons.forEach((button) => button.addEventListener('click', onRootClick));
+  knownButtons.forEach((button) => button.addEventListener('click', onKnownFilterClick));
+  if (nextFiveSlot) nextFiveSlot.addEventListener('click', onNextFiveClick);
+  leftyInput.addEventListener('change', onLefty);
+@@V619@@  rootButtons.forEach((button) => button.addEventListener('click', onRootClick));
+  knownButtons.forEach((button) => button.addEventListener('click', onKnownFilterClick));
+  fingeringButtons.forEach((button) => button.addEventListener('click', onFingeringClick));
+  if (nextFiveSlot) nextFiveSlot.addEventListener('click', onNextFiveClick);
+  leftyInput.addEventListener('change', onLefty);
+@@V619@@    rootButtons.forEach((button) => button.removeEventListener('click', onRootClick));
+    knownButtons.forEach((button) => button.removeEventListener('click', onKnownFilterClick));
+    if (nextFiveSlot) nextFiveSlot.removeEventListener('click', onNextFiveClick);
+    leftyInput.removeEventListener('change', onLefty);
+@@V619@@    rootButtons.forEach((button) => button.removeEventListener('click', onRootClick));
+    kno

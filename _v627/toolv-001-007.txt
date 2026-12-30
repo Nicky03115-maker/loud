@@ -1,0 +1,31 @@
+.forEach((button) => {
+      const id = button.dataset.chordFingeringFilter;
+      const countEl = button.querySelector('[data-chord-fingering-count]');
+      if (countEl) countEl.textContent = String(counts[id] ?? 0);
+    });
+  }
+
+  function baseMatches(knownSet = new Set(readSavedKnownChordIds())) {
+    const tokens = searchTokens(state.query);
+    const matches = CHORD_LIBRARY.filter((chord) => {
+@@V619@@      .sort((a, b) => (a.score - b.score) || (a.index - b.index))
+      .map((entry) => entry.chord);
+  }
+
+@@V619@@      .sort((a, b) => (a.score - b.score) || (a.index - b.index))
+      .map((entry) => entry.chord);
+  }
+
+  function currentMatches(knownSet = new Set(readSavedKnownChordIds())) {
+    return baseMatches(knownSet).filter((chord) => chordMatchesFingeringFilter(chord, state.fingering));
+  }
+
+@@V619@@    const progress = chordProgressState(savedKnownIds);
+    renderChordProgress(progress);
+    const chords = currentMatches(progress.knownSet);
+    const shapes = chordShapeCount(chords);
+    const hasFilter = Boolean(state.query.trim()) || state.type !== 'all' || state.root !== 'all' || state.known !== 'all';
+    if (countEl) countEl.textContent = chordCountPhrase(chords, state);
+    if (summary) {
+@@V619@@    const progress = chordProgressState(savedKnownIds);
+    ren

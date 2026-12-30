@@ -1,0 +1,29 @@
+[index];
+      const label = chordPanelVersionLabel(shape, index);
+@@V619@@      </article>`;
+    }).join('')
+    : '<p class="chord-panel-empty" data-chord-panel-empty>No other shapes saved for this chord yet.</p>';
+  return { shapes, currentIndex, diagrams, html: `${notesHtml}${shapesHtml}` };
+}
+
+@@V619@@      </article>`;
+    }).join('')
+    : `<p class="chord-panel-empty" data-chord-panel-empty>${typeof shapeFilter === 'function' ? 'No shapes match this filter.' : 'No other shapes saved for this chord yet.'}</p>`;
+  return {
+    shapes: typeof shapeFilter === 'function' ? shownShapes.map(({ shape }) => shape) : shapes,
+    currentIndex,
+    diagrams,
+    html: `${notesHtml}${shapesHtml}`
+  };
+}
+
+@@V619@@  const getCapo = typeof options.getCapo === 'function' ? options.getCapo : null;
+  const getEasyInfo = typeof options.getEasyInfo === 'function' ? options.getEasyInfo : null;
+  let backdrop = null;
+  let state = null;
+@@V619@@  const getCapo = typeof options.getCapo === 'function' ? options.getCapo : null;
+  const getEasyInfo = typeof options.getEasyInfo === 'function' ? options.getEasyInfo : null;
+  const getShapeFilter = typeof options.getShapeFilter === 'function' ? options.getShapeFilter : null;
+  let backdrop = null;
+  let state = null;
+@@V619@@    const easyInfo = song 

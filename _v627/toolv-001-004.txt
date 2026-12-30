@@ -1,0 +1,18 @@
+ilter) => chordFilterButtonMarkup('data-chord-root-filter', filter, 'all')).join('');
+  return `
+    <section class="tool-panel" aria-label="Chords" data-chord-library>
+@@V619@@  const typeButtons = TYPE_FILTERS.map((filter) => chordFilterButtonMarkup('data-chord-type-filter', filter, 'all')).join('');
+  const rootButtons = ROOT_FILTERS.map((filter) => chordFilterButtonMarkup('data-chord-root-filter', filter, 'all')).join('');
+  const fingeringCounts = fingeringFilterCounts(CHORD_LIBRARY);
+  const fingeringChips = FINGERING_FILTERS.map((filter) => chordFingeringChipMarkup(filter, chordLibraryFingeringFilter, fingeringCounts)).join('');
+  return `
+    <section class="tool-panel" aria-label="Chords" data-chord-library>
+@@V619@@        ${chordPrintButtonMarkup()}
+        <div class="v487-library-controls" data-chord-controls>
+          ${chordProgressPanelMarkup()}
+          <div class="lib-search-row v487-search-row">
+@@V619@@        ${chordPrintButtonMarkup()}
+        <div class="v487-library-controls" data-chord-controls>
+          <div class="v487-filter-block v627-fingering-block" data-chord-fingering-block>
+            <span class="song-field-label" id="v627-fingering-label">Fingering</span>
+            <div class="v487-filter-row v627-fingering-row" role="group" aria-labelled

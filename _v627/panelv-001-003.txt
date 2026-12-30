@@ -1,0 +1,11 @@
+&& getEasyInfo ? getEasyInfo(song, origName) : null;
+    const chartTextSize = getChartTextSize();
+    const content = chordPanelContent(name, chord, capo, Boolean(easyInfo && easyInfo.status === 'changed'), chartTextSize);
+    const shownName = name.trim();
+    const shownIsAlias = Boolean(chord && chord.alias && shownName.toLowerCase() === chord.alias.toLowerCase());
+@@V619@@    const easyInfo = song && getEasyInfo ? getEasyInfo(song, origName) : null;
+    const chartTextSize = getChartTextSize();
+    const shapeFilter = getShapeFilter ? getShapeFilter(chord) : null;
+    const content = chordPanelContent(name, chord, capo, Boolean(easyInfo && easyInfo.status === 'changed'), chartTextSize, shapeFilter);
+    const shownName = name.trim();
+    const shownIsAlias = Boolean(chord && chord.alias && shownName.toLowerCase() === chord.alias.toLowerCase());
