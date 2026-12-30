@@ -1,0 +1,35 @@
+the chord library recipe, so every library chord
+// (not just plain major and minor) gets its real notes.
+export function drillTargetNotes(chordName) {
+  const chord = CHORD_BY_NAME.get(String(chordName || '').trim());
+  if (chord) {
+    const info = chordNoteInfo(chord);
+    if (info.ok && info.entries.length) {
+      return info.entries.map((entry) => ({
+        pc: entry.pc,
+        name: entry.name,
+        role: entry.role
+      }));
+    }
+  }
+  return chordTonePcs(chordName).map((pc) => ({ pc, name: pitchClassName(pc), role: '' }));
+}
+
+// Plain chord name guess from the pitch classes heard. Used only to show what
+// the mic heard, not to decide whether the target is right.
+export function identifyHeardChord(notes) {
+  const seen = new Set();
+  const pcs = [];
+  for (const note of notes || []) {
+    const pc = Number(note && note.pc);
+    if (!Number.isInteger(pc) || pc < 0 || pc > 11 || seen.has(pc)) continue;
+    seen.add(pc);
+    pcs.push(pc);
+  }
+  if (pcs.length < 2) return '';
+  let best = null;
+  for (const template of TEMPLATES) {
+    const present = template.tones.filter((pc) => seen.has(pc)).length;
+    const requiredPresent = template.required.filter((pc) => seen.has(pc)).length;
+    const coverage = template.tones.length ? present / template.tones.length : 0;
+   

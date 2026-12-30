@@ -1,0 +1,26 @@
+ const requiredCoverage = template.required.length ? requiredPresent / template.required.length : 0;
+    const extras = pcs.filter((pc) => !template.tones.includes(pc)).length;
+    const precision = (pcs.length - extras) / pcs.length;
+    let score = requiredCoverage * 0.52 + coverage * 0.26 + precision * 0.22;
+    if (!seen.has(template.chord.rootPc)) score -= 0.22;
+    if (template.tones.length > 3) score -= (template.tones.length - 3) * 0.015;
+    if (template.chord.type === 'power' && pcs.length > 2) score -= 0.02;
+    const item = { name: template.chord.name, score, typeOrder: template.chord.typeOrder || 0 };
+    if (
+      !best
+      || item.score > best.score + 1e-9
+      || (Math.abs(item.score - best.score) <= 1e-9
+        && (item.typeOrder < best.typeOrder
+          || (item.typeOrder === best.typeOrder && item.name.localeCompare(best.name) < 0)))
+    ) best = item;
+  }
+  return best && best.score >= 0.74 ? best.name : '';
+}
+
+function targetEvaluation(targetChord, notes, toleranceCents) {
+  const target = drillTargetNotes(targetChord);
+  const byPc = new Map();
+  for (const note of notes || []) {
+    const pc = note && (Number.isInteger(note.pc) ? note.pc : Number(note.pc));
+    if (!Number.isInteger(pc) || pc < 0 || pc > 11) continue;
+    const current = byPc.get(pc)

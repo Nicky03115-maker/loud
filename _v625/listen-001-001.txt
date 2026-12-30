@@ -1,0 +1,33 @@
+// Feature 309: microphone listening for the chord drill.
+// Pure logic only: no DOM, no audio context, no storage writes. The drill view
+// feeds it time-domain buffers from the shared microphone reader. The same
+// module can be checked in tests with synthetic buffers, no real mic needed.
+
+import { CHORD_LIBRARY, LIBRARY_TYPES } from './chord-library.js';
+import { chordNoteInfo } from './chord-notes.js';
+import {
+  chordTonePcs,
+  detectPolyphonic,
+  bufferRms,
+  pitchClassName
+} from './listen-engine.js';
+
+export const CHORD_DRILL_HOLD_MS = 500;
+export const CHORD_DRILL_CONFIRM_MS = 450;
+export const CHORD_DRILL_TOLERANCE_CENTS = 30;
+export const CHORD_DRILL_GATE_RMS = 0.005;
+
+const TYPE_BY_ID = Object.fromEntries(LIBRARY_TYPES.map((type) => [type.id, type]));
+const CHORD_BY_NAME = new Map(CHORD_LIBRARY.map((chord) => [chord.name, chord]));
+const TEMPLATES = CHORD_LIBRARY.map((chord) => {
+  const type = TYPE_BY_ID[chord.type];
+  const intervals = type && Array.isArray(type.intervals) ? type.intervals : [];
+  const required = type && Array.isArray(type.required) ? type.required : intervals;
+  return {
+    chord,
+    tones: intervals.map((step) => (chord.rootPc + step) % 12),
+    required: required.map((step) => (chord.rootPc + step) % 12)
+  };
+});
+
+// The notes of a chord from 

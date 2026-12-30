@@ -1,0 +1,13 @@
+ that hit older songs. Final totals are 26,986 songs, 11,833 artists, and 425 exported lanes, with 0 collision scan hits.
+// v623 adds feature 308: Sticky section jump bar on song pages. One short button per chart section in chart order sticks under the app header, scrolls sideways on its own, keeps the current button in view with a shape and underline cue, jumps each section just below the bar, and hides on single-section songs and in print. It keeps no storage key and writes nothing.
+// v625 adds feature 309: Listen mode on the chord drill at #/chordchanges and #/learn/chordchanges. A Listen switch, off by default, lets the mic hear the guitar, shows the target and the notes or chord heard now, holds the target for about half a second, shows a short heard-it confirmation, then advances to the next chord. Wrong chords and silence stay put. The manual Next button always works. Leaving the page or hiding it stops the mic and restores the tab title. No new storage key and no audio upload.
+const CACHE_VERSION = 'loud-shell-v625';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [
+@@V619@@  './js/chord-trainer.js',
+  './js/chord-changes.js',
+  './js/capo-helper.js',
+  './js/progression-builder.js',
+@@V619@@  './js/chord-trainer.js',
+  './js/chord-changes.js',
+  './

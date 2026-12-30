@@ -1,0 +1,43 @@
+sFinite(Number(options.gateRms))
+    ? Number(options.gateRms)
+    : CHORD_DRILL_GATE_RMS;
+  const rms = bufferRms(buffer);
+  const empty = {
+    target: tone,
+    rms,
+    sounding: false,
+    accepted: false,
+    notes: [],
+    heard: [],
+    heardNotes: [],
+    heardChord: '',
+    heardText: 'nothing yet',
+    missing: drillTargetNotes(tone).map((entry) => entry.name),
+    outOfTune: [],
+    tuneText: ''
+  };
+  if (rms < gateRms) return empty;
+
+  const notes = detectPolyphonic(buffer, sampleRate, {
+    gateRms,
+    minAmplitude: options.minAmplitude ?? 0.0025,
+    relativeAmplitude: options.relativeAmplitude
+  });
+  if (!notes.length) {
+    return {
+      ...empty,
+      sounding: true,
+      heardText: 'sound, no clear notes'
+    };
+  }
+  const evaluation = targetEvaluation(tone, notes, toleranceCents);
+  const heardChord = identifyHeardChord(notes);
+  const heardNotes = notes.map((note) => `${note.name}${note.octave}`);
+  const noteOrderNames = [];
+  for (const note of notes) {
+    if (!noteOrderNames.includes(note.name)) noteOrderNames.push(note.name);
+  }
+  const shownNames = evaluation.accepted ? evaluation.heard : noteOrderNames;
+  const heardText = evaluation.heard.length
+    ? `${heardChord ? `${heardChord} (${shownNames.join(', ')})` : evaluation.heard.join(', ')}`
+  

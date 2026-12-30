@@ -1,0 +1,3 @@
+js/chord-drill-listen.js',
+  './js/capo-helper.js',
+  './js/progression-builder.js',

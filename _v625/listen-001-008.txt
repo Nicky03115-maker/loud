@@ -1,0 +1,48 @@
+       ...previous,
+        target,
+        state: 'heard',
+        accepted: true,
+        justHeard: false,
+        advanced: false,
+        holdProgress: 1
+      };
+    }
+
+    const frame = evaluateDrillBuffer(buffer, sampleRate, target, { toleranceCents, gateRms });
+    last = frame;
+    if (!frame.sounding) {
+      holdStart = 0;
+      state = 'silence';
+      return { ...frame, state, justHeard: false, advanced: false, holdProgress: 0 };
+    }
+    if (!frame.notes.length) {
+      holdStart = 0;
+      state = 'noise';
+      return { ...frame, state, justHeard: false, advanced: false, holdProgress: 0 };
+    }
+    if (frame.accepted) {
+      if (!holdStart) holdStart = time;
+      const held = Math.max(0, time - holdStart);
+      if (held >= holdMs) {
+        state = 'heard';
+        confirmUntil = time + confirmMs;
+        return {
+          ...frame,
+          state: 'heard',
+          justHeard: true,
+          advanced: false,
+          holdProgress: 1
+        };
+      }
+      state = 'holding';
+      return {
+        ...frame,
+        state,
+        justHeard: false,
+        advanced: false,
+        holdProgress: Math.min(1, holdMs > 0 ? held / holdMs : 1)
+      };
+    }
+    holdStart = 0;
+    state = 'wrong';
+    return { ...frame, state, justHeard: false, advanced: fals

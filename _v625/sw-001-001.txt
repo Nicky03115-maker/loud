@@ -1,0 +1,6 @@
+// v624 adds 100 new songs in song batch 267 (song expansion 269): Gabonese mvet and ngombi song, Fijian meke and vakamalolo song, Samoan pese and siva song, Vanuatu slit gong and water music song, and Mauritanian iggawen and ardin song. Initial scan swapped codes WSM and MRT, which older lanes use, for free SMP and MRA, and swapped two titles that hit older songs. Final totals are 26,986 songs, 11,833 artists, and 425 exported lanes, with 0 collision scan hits.
+// v623 adds feature 308: Sticky section jump bar on song pages. One short button per chart section in chart order sticks under the app header, scrolls sideways on its own, keeps the current button in view with a shape and underline cue, jumps each section just below the bar, and hides on single-section songs and in print. It keeps no storage key and writes nothing.
+const CACHE_VERSION = 'loud-shell-v624';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [
+@@V619@@// v624 adds 100 new songs in song batch 267 (song expansion 269): Gabonese mvet and ngombi song, Fijian meke and vakamalolo song, Samoan pese and siva song, Vanuatu slit gong and water music song, and Mauritanian iggawen and ardin song. Initial scan swapped codes WSM and MRT, which older lanes use, for free SMP and MRA, and swapped two titles

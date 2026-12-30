@@ -1,0 +1,59 @@
+ing';
+  let last = null;
+
+  function baseResult() {
+    return {
+      target,
+      state,
+      accepted: false,
+      justHeard: false,
+      advanced: false,
+      holdProgress: 0,
+      heard: [],
+      heardNotes: [],
+      heardChord: '',
+      heardText: 'nothing yet',
+      missing: drillTargetNotes(target).map((entry) => entry.name),
+      outOfTune: [],
+      tuneText: ''
+    };
+  }
+
+  function setTarget(chordName) {
+    target = String(chordName || '').trim();
+    holdStart = 0;
+    confirmUntil = 0;
+    state = 'listening';
+    last = null;
+  }
+
+  function reset() {
+    holdStart = 0;
+    confirmUntil = 0;
+    state = 'listening';
+    last = null;
+  }
+
+  function process(buffer, sampleRate, now) {
+    const time = Number.isFinite(now) ? now : Date.now();
+    if (!target) return { ...baseResult(), state: 'idle' };
+
+    if (state === 'heard') {
+      if (time >= confirmUntil) {
+        const previous = last || baseResult();
+        state = 'listening';
+        holdStart = 0;
+        confirmUntil = 0;
+        return {
+          ...previous,
+          target,
+          state: 'advanced',
+          accepted: true,
+          justHeard: false,
+          advanced: true,
+          holdProgress: 0
+        };
+      }
+      const previous = last || baseResult();
+      return {
+ 

@@ -1,0 +1,11 @@
+e, holdProgress: 0 };
+  }
+
+  return {
+    process,
+    setTarget,
+    reset,
+    get target() { return target; },
+    get state() { return state; }
+  };
+}

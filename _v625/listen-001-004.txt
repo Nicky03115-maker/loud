@@ -1,0 +1,31 @@
+;
+    if (!current || Math.abs(note.cents) < Math.abs(current.cents)) byPc.set(pc, note);
+  }
+  const missing = target.filter((entry) => !byPc.has(entry.pc));
+  const outOfTune = target
+    .filter((entry) => byPc.has(entry.pc) && Math.abs(byPc.get(entry.pc).cents) > toleranceCents)
+    .map((entry) => ({ ...entry, cents: byPc.get(entry.pc).cents }));
+  const heardNames = target
+    .filter((entry) => byPc.has(entry.pc))
+    .map((entry) => entry.name);
+  const extraPcs = [...byPc.keys()].filter((pc) => !target.some((entry) => entry.pc === pc));
+  extraPcs.sort((a, b) => a - b);
+  for (const pc of extraPcs) heardNames.push(pitchClassName(pc));
+  const accepted = target.length > 0 && missing.length === 0 && outOfTune.length === 0;
+  return {
+    target: targetChord,
+    essential: target.map((entry) => entry.name),
+    heard: heardNames,
+    missing: missing.map((entry) => entry.name),
+    outOfTune,
+    accepted
+  };
+}
+
+// One frame of microphone samples against the target chord.
+export function evaluateDrillBuffer(buffer, sampleRate, targetChord, options = {}) {
+  const tone = String(targetChord || '').trim();
+  const toleranceCents = Number.isFinite(Number(options.toleranceCents))
+    ? Number(options.toleranceCents)
+    : CHORD_DRILL_TOLERANCE_CENTS;
+  const gateRms = Number.i

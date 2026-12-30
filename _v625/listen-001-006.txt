@@ -1,0 +1,33 @@
+  : 'sound, no clear notes';
+  const tuneText = evaluation.outOfTune.length
+    ? `tune ${evaluation.outOfTune.map((item) => (
+      `${item.name} (${Math.abs(Math.round(item.cents))} cents ${item.cents > 0 ? 'sharp' : 'flat'})`
+    )).join(', ')}`
+    : '';
+  return {
+    ...evaluation,
+    rms,
+    sounding: true,
+    notes,
+    heardNotes,
+    heardChord,
+    heardText,
+    tuneText
+  };
+}
+
+// Steady-state tracker for the drill. It accepts the target only after its
+// notes hold steady for holdMs, shows a short heard-it confirmation, then
+// advances after confirmMs. Wrong chords and silence reset the hold and stay
+// on the same target.
+export function createChordDrillListener(options = {}) {
+  const holdMs = Number.isFinite(Number(options.holdMs)) ? Number(options.holdMs) : CHORD_DRILL_HOLD_MS;
+  const confirmMs = Number.isFinite(Number(options.confirmMs)) ? Number(options.confirmMs) : CHORD_DRILL_CONFIRM_MS;
+  const toleranceCents = Number.isFinite(Number(options.toleranceCents))
+    ? Number(options.toleranceCents)
+    : CHORD_DRILL_TOLERANCE_CENTS;
+  const gateRms = Number.isFinite(Number(options.gateRms)) ? Number(options.gateRms) : CHORD_DRILL_GATE_RMS;
+  let target = String(options.target || '').trim();
+  let holdStart = 0;
+  let confirmUntil = 0;
+  let state = 'listen

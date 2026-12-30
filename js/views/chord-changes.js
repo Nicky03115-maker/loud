@@ -1,6 +1,7 @@
 // One-Minute Chord Change Challenge: pick a pair, get a 3-2-1 count in,
 // tap for each clean change in 60 seconds, then save your best score on this phone.
-// Tap only; microphone listening is not used. Just a quiet practice tool.
+// Optional Listen switch lets the mic hear the guitar and advance the target
+// chord by itself. Tap always works, and listening stays in memory only.
 
 import {
   CHORD_CHANGES_COUNTDOWN_MS,
@@ -33,6 +34,8 @@ import { store } from '../store.js';
 import { detailTopbar, esc } from '../ui.js';
 import { icon } from '../icons.js';
 import { playBeep } from '../sound.js';
+import { startMic } from '../mic.js';
+import { createChordDrillListener } from '../chord-drill-listen.js';
 
 const DEFAULT_HINT = 'Ready. Tap Start for a 3-2-1 count in.';
 const CHORD_BY_NAME = new Map(CHORD_LIBRARY.map((chord) => [chord.name, chord]));
@@ -103,6 +106,20 @@ function quickPairMarkup(pair) {
     </span>`;
 }
 
+function drillMicMessage(error) {
+  const name = error && error.name ? error.name : '';
+  if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
+    return 'Mic is blocked. Allow the microphone, or keep tapping Next yourself.';
+  }
+  if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+    return 'No microphone found. Keep tapping Next yourself.';
+  }
+  if (name === 'NotReadableError' || name === 'TrackStartError') {
+    return 'The mic is busy. Keep tapping Next yourself.';
+  }
+  return 'The mic did not start. Keep tapping Next yourself.';
+}
+
 function chordSlotMarkup(slot) {
   return `
     <article class="cc-chord-card" data-cc-slot="${slot}">
@@ -136,6 +153,14 @@ export function renderChordChanges(view, options = {}) {
   let endAt = 0;
   let confirmOpen = false;
   let hardestPair = null;
+  let listenOn = false;
+  let listenStarting = false;
+  let listenReader = null;
+  let listenTimer = 0;
+  let listenToken = 0;
+  let listenSlot = 'a';
+  let listenBaseTitle = '';
+  const drillListener = createChordDrillListener({ target: activePair.a });
 
   view.innerHTML = `
     ${detailTopbar('#/learn', 'Learn', `<span class="tag tag-yellow">${icon('clock')} 60 seconds</span>`)}
@@ -143,7 +168,7 @@ export function renderChordChanges(view, options = {}) {
       <header class="page-head cc-head">
         <p class="eyebrow">Chord Change Challenge</p>
         <h1 class="page-title">One minute. <span class="hero-hot">How many changes?</span></h1>
-        <p class="page-lede">Pick a pair. Tap the big button on each clean change. Keep the beat and see your best score.</p>
+        <p class="page-lede">Pick a pair. Tap the big button on each clean change, or turn Listen on and let the mic hear your guitar. Keep the beat and see your best score.</p>
         <p class="cc-target-line" data-cc-target>${esc(CHORD_CHANGES_TARGET_LINE)}</p>
       </header>
 
@@ -219,7 +244,23 @@ export function renderChordChanges(view, options = {}) {
           <span class="tag tag-ghost" data-cc-state-tag>Ready</span>
         </div>
 
-        <p class="cc-mode-note" data-cc-mode-note><strong>Tap each change.</strong> This drill counts taps only. Microphone listening is not used because it is not reliable for fast chord changes.</p>
+        <p class="cc-mode-note" data-cc-mode-note><strong>Tap or listen.</strong> Tap Next for each clean change, or switch Listen on and let the mic hear your guitar and advance for you. Tap always works.</p>
+
+        <div class="cc-listen" data-cc-listen data-listen-state="off">
+          <button type="button" class="cc-listen-toggle" role="switch" aria-checked="false" aria-label="Listen to my guitar with the microphone" data-cc-listen-toggle>
+            <span class="cc-listen-track" aria-hidden="true"><span class="cc-listen-thumb"></span></span>
+            <span class="cc-listen-copy">
+              <strong>Listen</strong>
+              <span data-cc-listen-desc>Off · let the mic hear your guitar</span>
+            </span>
+            <span class="cc-listen-badge" data-cc-listen-badge>Mic off</span>
+          </button>
+          <p class="cc-listen-guide" data-cc-listen-guide>Quiet room, phone near the sound hole, one strum, wait for the tick.</p>
+          <p class="cc-listen-target" data-cc-listen-target-line hidden>Target: <strong data-cc-listen-target>Em</strong></p>
+          <p class="cc-listen-heard" data-cc-listen-heard-line hidden>Heard: <strong data-cc-listen-heard>nothing yet</strong></p>
+          <p class="cc-listen-status" data-cc-listen-status role="status" aria-live="polite">Mic off. Tap Next yourself, or switch Listen on.</p>
+          <p class="cc-listen-confirm" data-cc-listen-confirm hidden>Heard it! ✓</p>
+        </div>
 
         <div class="cc-chord-pair">
           ${chordSlotMarkup('a')}
@@ -259,8 +300,8 @@ export function renderChordChanges(view, options = {}) {
           <button type="button" class="btn btn-primary btn-block cc-start-btn" data-cc-start aria-pressed="false">${icon('play')} Start challenge</button>
         </div>
 
-        <button type="button" class="cc-tap-btn" data-cc-tap disabled aria-disabled="true">
-          <span class="cc-tap-top">TAP ON EACH CLEAN CHANGE</span>
+        <button type="button" class="cc-tap-btn" data-cc-tap disabled aria-disabled="true" aria-label="Next chord: tap on each clean change">
+          <span class="cc-tap-top">NEXT CHORD · TAP ON EACH CLEAN CHANGE</span>
           <strong class="cc-tap-count" data-cc-tap-count>0</strong>
           <span class="cc-tap-sub">Count it only when both chords sound clean</span>
         </button>
@@ -382,6 +423,17 @@ export function renderChordChanges(view, options = {}) {
   const hardestEl = view.querySelector('[data-cc-hardest]');
   const hardestLineEl = view.querySelector('[data-cc-hardest-line]');
   const hardestBtn = view.querySelector('[data-cc-hardest-start]');
+  const listenEl = view.querySelector('[data-cc-listen]');
+  const listenToggle = view.querySelector('[data-cc-listen-toggle]');
+  const listenDesc = view.querySelector('[data-cc-listen-desc]');
+  const listenBadge = view.querySelector('[data-cc-listen-badge]');
+  const listenGuideEl = view.querySelector('[data-cc-listen-guide]');
+  const listenTargetLine = view.querySelector('[data-cc-listen-target-line]');
+  const listenTargetEl = view.querySelector('[data-cc-listen-target]');
+  const listenHeardLine = view.querySelector('[data-cc-listen-heard-line]');
+  const listenHeardEl = view.querySelector('[data-cc-listen-heard]');
+  const listenStatusEl = view.querySelector('[data-cc-listen-status]');
+  const listenConfirmEl = view.querySelector('[data-cc-listen-confirm]');
   const clearBtn = view.querySelector('[data-cc-clear]');
   const confirmEl = view.querySelector('[data-cc-confirm]');
   const clearYesBtn = view.querySelector('[data-cc-clear-yes]');
@@ -438,6 +490,243 @@ export function renderChordChanges(view, options = {}) {
     pickedTagEl.textContent = randomMode
       ? `Random: ${pairLabel(activePair)}`
       : pairLabel(activePair);
+    paintListenTarget();
+  }
+
+  const OTHER_SLOT = { a: 'b', b: 'a' };
+
+  function targetChord() {
+    return activePair[listenSlot] || activePair.a;
+  }
+
+  function paintListenTarget() {
+    const chord = targetChord();
+    if (listenTargetEl) listenTargetEl.textContent = chord;
+    ['a', 'b'].forEach((slot) => {
+      if (slotEls[slot] && slotEls[slot].card) {
+        slotEls[slot].card.classList.toggle('is-listen-target', listenOn && slot === listenSlot);
+      }
+    });
+  }
+
+  function setListenState(state, message) {
+    listenEl.dataset.listenState = state;
+    const badge = state === 'starting'
+      ? 'Starting'
+      : state === 'holding'
+        ? 'Holding'
+        : state === 'heard'
+          ? 'Heard it'
+          : state === 'wrong'
+            ? 'Not yet'
+            : listenOn
+              ? 'Listening'
+              : 'Mic off';
+    listenBadge.textContent = badge;
+    if (typeof message === 'string') listenStatusEl.textContent = message;
+  }
+
+  function restoreListenTitle() {
+    if (!document.title.startsWith('Listening · ')) return;
+    document.title = listenBaseTitle || 'Chord Change Challenge · LOUD';
+  }
+
+  function stopListenTimer() {
+    if (listenTimer) {
+      window.clearInterval(listenTimer);
+      listenTimer = 0;
+    }
+  }
+
+  function releaseMic() {
+    listenToken += 1;
+    listenStarting = false;
+    listenOn = false;
+    stopListenTimer();
+    if (listenReader) {
+      const reader = listenReader;
+      listenReader = null;
+      try { reader.close(); } catch { /* already closed */ }
+    }
+  }
+
+  function paintListenOff(message) {
+    listenToggle.setAttribute('aria-checked', 'false');
+    listenToggle.removeAttribute('aria-busy');
+    listenToggle.disabled = false;
+    listenDesc.textContent = 'Off · let the mic hear your guitar';
+    listenTargetLine.hidden = true;
+    listenHeardLine.hidden = true;
+    listenConfirmEl.hidden = true;
+    listenEl.dataset.listenState = 'off';
+    listenBadge.textContent = 'Mic off';
+    if (message) listenStatusEl.textContent = message;
+    drillListener.reset();
+    listenSlot = 'a';
+    drillListener.setTarget(activePair.a);
+    paintListenTarget();
+    restoreListenTitle();
+  }
+
+  function stopListening(message = 'Mic off. Keep tapping Next yourself.') {
+    releaseMic();
+    paintListenOff(message);
+  }
+
+  function resetListenTargetForDrill() {
+    drillListener.reset();
+    listenSlot = 'a';
+    drillListener.setTarget(activePair.a);
+    listenConfirmEl.hidden = true;
+    paintListenTarget();
+  }
+
+  function advanceListenSlot() {
+    listenSlot = OTHER_SLOT[listenSlot];
+    drillListener.setTarget(targetChord());
+    listenConfirmEl.hidden = true;
+    paintListenTarget();
+    return targetChord();
+  }
+
+  function paintListenHeard(res) {
+    if (!res || !res.sounding || !res.notes || !res.notes.length) {
+      listenHeardEl.textContent = 'nothing yet';
+      return;
+    }
+    listenHeardEl.textContent = res.heardText || (res.heardNotes && res.heardNotes.length ? res.heardNotes.join(', ') : 'sound');
+  }
+
+  function applyListenResult(res) {
+    if (!listenOn || !res) return;
+    if (res.justHeard) {
+      paintListenHeard(res);
+      listenConfirmEl.hidden = false;
+      listenConfirmEl.textContent = `Heard it! ✓ ${res.target}`;
+      setListenState('heard', `Heard it! ${res.target} ✓ Next up: ${activePair[OTHER_SLOT[listenSlot]]}.`);
+      playBeep();
+      return;
+    }
+    if (res.state === 'heard') {
+      listenConfirmEl.hidden = false;
+      return;
+    }
+    if (res.advanced) {
+      const from = activePair[listenSlot];
+      const next = advanceListenSlot();
+      if (phase === 'running') {
+        changes = Math.min(999, changes + 1);
+        paintControls();
+      }
+      listenHeardEl.textContent = 'nothing yet';
+      setListenState('listening', `Heard it! ${from} ✓ Now listen for ${next}.`);
+      return;
+    }
+    listenConfirmEl.hidden = true;
+    paintListenHeard(res);
+    if (res.state === 'silence' || !res.sounding) {
+      setListenState('listening', `Heard nothing yet. Strum ${targetChord()} and hold it.`);
+      return;
+    }
+    if (res.state === 'noise' || !res.notes || !res.notes.length) {
+      setListenState('listening', `Sound, no clear chord yet. Strum ${targetChord()} closer to the phone.`);
+      return;
+    }
+    if (res.state === 'holding') {
+      setListenState('holding', `Heard ${res.heardText}. Hold ${targetChord()} steady...`);
+      return;
+    }
+    if (res.state === 'wrong') {
+      const missing = res.missing && res.missing.length ? ` Missing ${res.missing.join(', ')}.` : '';
+      const tune = res.tuneText ? ` ${res.tuneText}.` : '';
+      setListenState('wrong', `Heard ${res.heardText}. Stay on ${targetChord()}.${missing}${tune}`);
+      return;
+    }
+    setListenState('listening', `Listening for ${targetChord()}. Strum it and hold.`);
+  }
+
+  function listenTick() {
+    if (!listenOn || !listenReader) return;
+    if (document.hidden) {
+      stopListening('Mic off while the page is hidden. Tap Listen when you are back.');
+      return;
+    }
+    if (phase === 'countdown') return;
+    let buffer;
+    try { buffer = listenReader.read(); } catch { return; }
+    const res = drillListener.process(buffer, listenReader.sampleRate, performance.now());
+    applyListenResult(res);
+  }
+
+  async function enableListening() {
+    if (listenOn || listenStarting) return;
+    listenStarting = true;
+    listenToken += 1;
+    const token = listenToken;
+    listenBaseTitle = document.title || 'Chord Change Challenge · LOUD';
+    listenToggle.setAttribute('aria-busy', 'true');
+    listenEl.dataset.listenState = 'starting';
+    listenBadge.textContent = 'Starting';
+    listenDesc.textContent = 'Starting · allow mic access';
+    listenStatusEl.textContent = 'Starting the microphone. Allow mic access if your phone asks.';
+    try {
+      const reader = await startMic({ fftSize: 8192 });
+      if (token !== listenToken) {
+        try { reader.close(); } catch { /* already closed */ }
+        return;
+      }
+      if (document.hidden) {
+        try { reader.close(); } catch { /* already closed */ }
+        listenStarting = false;
+        paintListenOff('Mic off while the page is hidden. Tap Listen when you are back.');
+        return;
+      }
+      listenReader = reader;
+      listenOn = true;
+      listenStarting = false;
+      listenToggle.removeAttribute('aria-busy');
+      listenToggle.setAttribute('aria-checked', 'true');
+      listenDesc.textContent = 'On · mic hears your guitar';
+      listenBadge.textContent = 'Listening';
+      listenEl.dataset.listenState = 'listening';
+      resetListenTargetForDrill();
+      listenTargetLine.hidden = false;
+      listenHeardLine.hidden = false;
+      listenHeardEl.textContent = 'nothing yet';
+      listenConfirmEl.hidden = true;
+      listenStatusEl.textContent = `Listening for ${targetChord()}. Strum it and hold.`;
+      document.title = `Listening · ${listenBaseTitle}`;
+      listenTimer = window.setInterval(listenTick, 80);
+      listenTick();
+    } catch (error) {
+      if (token !== listenToken) return;
+      listenStarting = false;
+      listenReader = null;
+      listenOn = false;
+      stopListenTimer();
+      paintListenOff(drillMicMessage(error));
+      listenEl.dataset.listenState = 'error';
+    }
+  }
+
+  function onListenToggle() {
+    if (listenOn || listenStarting) {
+      stopListening('Mic off. Tap Next yourself whenever you like.');
+      return;
+    }
+    void enableListening();
+  }
+
+  function onVisibilityChange() {
+    if (document.hidden && (listenOn || listenStarting || listenReader)) {
+      stopListening('Mic off while the page is hidden. Tap Listen when you are back.');
+    }
+  }
+
+  function onPageHide() {
+    if (listenOn || listenStarting || listenReader) {
+      stopListening('Mic off. Tap Listen when you come back.');
+    }
   }
 
   function refreshHistory(history) {
@@ -663,6 +952,11 @@ export function renderChordChanges(view, options = {}) {
     resultEl.hidden = true;
     leadEl.hidden = true;
     paintPair();
+    resetListenTargetForDrill();
+    if (listenOn) {
+      listenHeardEl.textContent = 'nothing yet';
+      setListenState('listening', `Listening for ${activePair.a}. Strum it and hold.`);
+    }
     paintControls();
     refreshScores();
   }
@@ -677,6 +971,11 @@ export function renderChordChanges(view, options = {}) {
     progressBarEl.setAttribute('aria-valuenow', '0');
     statusEl.textContent = `Get ready... ${count}`;
     resultEl.hidden = true;
+    if (listenOn) {
+      listenHeardEl.textContent = 'nothing yet';
+      listenConfirmEl.hidden = true;
+      setListenState('listening', `Get ready. Listening for ${activePair.a} starts after the count in.`);
+    }
     paintControls();
     refreshScores();
   }
@@ -687,6 +986,11 @@ export function renderChordChanges(view, options = {}) {
     leadEl.hidden = true;
     statusEl.textContent = 'Tap on each clean change. Keep going.';
     resultEl.hidden = true;
+    if (listenOn) {
+      listenHeardEl.textContent = 'nothing yet';
+      listenConfirmEl.hidden = true;
+      setListenState('listening', `Listening for ${targetChord()}. Strum it and hold.`);
+    }
     paintControls();
     refreshScores();
   }
@@ -744,6 +1048,7 @@ export function renderChordChanges(view, options = {}) {
     phase = 'running';
     changes = 0;
     endAt = performance.now() + CHORD_CHANGES_ROUND_MS;
+    if (listenOn) resetListenTargetForDrill();
     paintRunning();
     playBeep();
     updateClock();
@@ -771,6 +1076,7 @@ export function renderChordChanges(view, options = {}) {
     countdownLeft = 3;
     changes = 0;
     endAt = 0;
+    resetListenTargetForDrill();
     paintCountdown(3);
     countdownTimer = window.setTimeout(() => nextCountdown(token), CHORD_CHANGES_COUNTDOWN_MS);
   }
@@ -791,6 +1097,11 @@ export function renderChordChanges(view, options = {}) {
       ? chordChangesPair('random')
       : (CHORD_CHANGE_PRACTICE_PAIRS.find((item) => item.id === normalized.id) || normalized);
     if (save) store.setChordChangesLastPair(normalized.a, normalized.b);
+    resetListenTargetForDrill();
+    if (listenOn) {
+      listenHeardEl.textContent = 'nothing yet';
+      setListenState('listening', `Listening for ${activePair.a}. Strum it and hold.`);
+    }
   }
 
   function drillPair(pair) {
@@ -808,12 +1119,22 @@ export function renderChordChanges(view, options = {}) {
   function onTap() {
     if (phase !== 'running') return;
     changes = Math.min(999, changes + 1);
+    if (listenOn) {
+      const next = advanceListenSlot();
+      listenHeardEl.textContent = 'nothing yet';
+      setListenState('listening', `Manual Next. Now listen for ${next}.`);
+    }
     paintControls();
   }
 
   function onUndo() {
     if (phase !== 'running' || changes <= 0) return;
     changes -= 1;
+    if (listenOn) {
+      const next = advanceListenSlot();
+      listenHeardEl.textContent = 'nothing yet';
+      setListenState('listening', `Undo. Listen for ${next}.`);
+    }
     paintControls();
   }
 
@@ -938,13 +1259,22 @@ export function renderChordChanges(view, options = {}) {
   clearYesBtn.addEventListener('click', onClearYes);
   clearNoBtn.addEventListener('click', onClearNo);
   confirmEl.addEventListener('keydown', onConfirmKeydown);
+  listenToggle.addEventListener('click', onListenToggle);
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  window.addEventListener('pagehide', onPageHide);
 
   paintIdle();
+  setListenState('off', 'Mic off. Tap Next yourself, or switch Listen on.');
   if (wantedPair && shouldAutoStartChangeDrill()) startRound();
 
   return () => {
     stopTimers();
     runToken += 1;
+    releaseMic();
+    restoreListenTitle();
+    drillListener.reset();
+    listenOn = false;
+    listenStarting = false;
     pairButtons.forEach((button) => button.removeEventListener('click', onPairClick));
     quickButtons.forEach((button) => button.removeEventListener('click', onQuickClick));
     selectEls.a.removeEventListener('change', onSelectChange);
@@ -961,5 +1291,8 @@ export function renderChordChanges(view, options = {}) {
     clearYesBtn.removeEventListener('click', onClearYes);
     clearNoBtn.removeEventListener('click', onClearNo);
     confirmEl.removeEventListener('keydown', onConfirmKeydown);
+    listenToggle.removeEventListener('click', onListenToggle);
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+    window.removeEventListener('pagehide', onPageHide);
   };
 }
