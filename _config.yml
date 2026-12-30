@@ -90,3 +90,4 @@ exclude:
   - js/song-expansion268-charts.js
   - js/song-expansion269-defs.js
   - js/song-expansion269-charts.js
+  - js/chord-drill-listen.js
