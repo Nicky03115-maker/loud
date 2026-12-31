@@ -1,0 +1,22 @@
+setTimerStatus('Could not save this session. Try Stop again.');
+      paintTodayTimer(result.totalMs);
+      return;
+    }
+    const now = new Date(nowMs);
+    timerActive = false;
+    timerRunning = false;
+@@V635@@    timerRunStartedAt = 0;
+    timerSong = null;
+    clearSavedTimerState();
+    paintTodayWeek();
+    paintPracticeWeek(now);
+    const minuteLabel = `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
+    setTimerStatus(`Saved ${minuteLabel}.`);
+    showToast(`Saved ${minuteLabel} of practice.`, 'ok');
+@@V635@@    timerRunStartedAt = 0;
+    timerSong = null;
+    paintTodayWeek();
+    paintPracticeWeek(now);
+    const minuteLabel = `${result.minutes} ${result.minutes === 1 ? 'minute' : 'minutes'}`;
+    setTimerStatus(`Saved ${minuteLabel}.`);
+    showToast(`Saved ${minuteLabel} of practice.`, 'ok');

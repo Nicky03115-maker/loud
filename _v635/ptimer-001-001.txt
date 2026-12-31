@@ -1,0 +1,26 @@
+// The log is a small list of { date, minutes } entries in loud.practiceLog.v1.
+// Guided sessions may add an optional kind and a short summary to an entry.
+
+export const PRACTICE_LOG_KEY = 'loud.practiceLog.v1';
+@@V635@@// The log is a small list of { date, minutes } entries in loud.practiceLog.v1.
+// Guided sessions may add an optional kind and a short summary to an entry.
+
+import { addSongPracticeSession } from './practice-history.js';
+
+export const PRACTICE_LOG_KEY = 'loud.practiceLog.v1';
+@@V635@@    return { started: false, alreadyActive: false, unavailable: true, state: null };
+  }
+}
+
+@@V635@@    return { started: false, alreadyActive: false, unavailable: true, state: null };
+  }
+}
+
+// Stop the saved timer through the same path Today uses: under one minute
+// clears the timer, a failed save keeps it paused, and saved minutes go to
+// loud.practiceLog.v1 plus loud.songPractice.v1 for a tagged song.
+export function finishPracticeTimer(state, nowMs = Date.now()) {
+  const now = Number.isFinite(Number(nowMs)) ? Number(nowMs) : Date.now();
+  const status = state && state.status === 'running' ? 'running' : 'paused';
+  const elapsedMs = Math.max(0, Number(state && state.elapsedMs) || 0);
+  const startedAt = status === 'running' ? Math.max(0, Number(state && state.startedAt) || 0)

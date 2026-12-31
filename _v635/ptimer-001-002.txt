@@ -1,0 +1,36 @@
+ : 0;
+  const running = status === 'running' && startedAt > 0;
+  const totalMs = elapsedMs + (running ? Math.max(0, now - startedAt) : 0);
+  const minutes = Math.floor(totalMs / 60000);
+  const song = cleanTimerSongTag(state && state.song);
+  const clearTimer = () => {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) window.localStorage.removeItem(PRACTICE_TIMER_KEY);
+    } catch {
+      // Keep the timer usable when storage is blocked.
+    }
+  };
+  if (minutes < 1) {
+    clearTimer();
+    return { saved: false, reason: 'under-minute', minutes: 0, totalMs, song: song || null };
+  }
+  const result = addPracticeSession(minutes, new Date(now));
+  if (!result.saved) {
+    const stored = {
+      version: 1,
+      status: 'paused',
+      elapsedMs: Math.max(0, Math.round(totalMs)),
+      startedAt: 0,
+      updatedAt: Date.now()
+    };
+    if (song) stored.song = song;
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem(PRACTICE_TIMER_KEY, JSON.stringify(stored));
+      }
+    } catch {
+      // Keep the timer usable when storage is blocked.
+    }
+    return { saved: false, reason: 'save-failed', minutes, totalMs, song: song || null };
+  }
+  if (song && song.id) addSongPracticeSession(song.id, minutes);

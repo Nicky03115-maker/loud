@@ -1,0 +1,32 @@
+     practiceTimerBarInterval = 0;
+    }
+  };
+  const updatePracticeTimerBarTop = () => {
+    if (!practiceTimerBar) return;
+    const rect = practiceTimerTopline ? practiceTimerTopline.getBoundingClientRect() : null;
+    const top = rect ? Math.max(0, rect.height) : 0;
+    practiceTimerBar.style.setProperty('--song-timer-top', `${Math.round(top * 100) / 100}px`);
+  };
+  const paintPracticeTimerClock = (state) => {
+    if (!practiceTimerBarClock) return;
+    const total = songPracticeTimerTotalMs(state);
+    const text = formatClock(total);
+    if (practiceTimerBarClock.textContent !== text) practiceTimerBarClock.textContent = text;
+    const aria = songPracticeTimerClockAria(total);
+    if (practiceTimerBarClock.getAttribute('aria-label') !== aria) practiceTimerBarClock.setAttribute('aria-label', aria);
+  };
+  const paintPracticeTimerBar = () => {
+    if (!practiceTimerBar) return;
+    if (songDisposed) {
+      stopPracticeTimerBarTicker();
+      return;
+    }
+    const read = readSongPracticeTimerState();
+    const state = read.state;
+    const wasHidden = practiceTimerBar.hidden;
+    const prevStatus = practiceTimerBarStatus;
+    if (!state) {
+      stopPracticeTimerBarTicker();
+      practiceTimerBarStatus = 'idle';
+      practiceTimerBar.hidden = true;
+      practiceTimerBar

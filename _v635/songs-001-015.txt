@@ -1,0 +1,18 @@
+practiceTimerBtn) practiceTimerBtn.removeEventListener('click', onPracticeTimerClick);
+    window.removeEventListener('storage', onPracticeTimerStorage);
+    window.removeEventListener('pageshow', onPracticeTimerVisible);
+    window.removeEventListener('focus', onPracticeTimerVisible);
+    cleanupSongChordPanel();
+    cleanupSongMarks();
+@@V635@@    cleanupPracticeHistory();
+    if (practiceTimerBtn) practiceTimerBtn.removeEventListener('click', onPracticeTimerClick);
+    if (practiceTimerBarStop) practiceTimerBarStop.removeEventListener('click', onPracticeTimerBarStop);
+    stopPracticeTimerBarTicker();
+    window.removeEventListener('storage', onPracticeTimerStorage);
+    window.removeEventListener('pageshow', onPracticeTimerVisible);
+    window.removeEventListener('focus', onPracticeTimerVisible);
+    window.removeEventListener('loud:left-handed', onPracticeTimerHanded);
+    window.removeEventListener('resize', onPracticeTimerResize);
+    document.removeEventListener('visibilitychange', onPracticeTimerVisibility);
+    cleanupSongChordPanel();
+    cleanupSongMarks();

@@ -1,0 +1,28 @@
+ent(new Event('resize'));
+    }
+  };
+  const onPracticeTimerVisible = () => paintPracticeTimerUi();
+  const onPracticeTimerVisibility = () => {
+    if (!document.hidden) paintPracticeTimerUi();
+  };
+  const onPracticeTimerHanded = () => {
+    if (!practiceTimerBar) return;
+    practiceTimerBar.dataset.handed = store.getLeftHanded() ? 'left' : 'right';
+    updatePracticeTimerBarTop();
+    window.dispatchEvent(new Event('resize'));
+  };
+  const onPracticeTimerResize = () => updatePracticeTimerBarTop();
+  if (practiceTimerBtn) practiceTimerBtn.addEventListener('click', onPracticeTimerClick);
+  if (practiceTimerBarStop) practiceTimerBarStop.addEventListener('click', onPracticeTimerBarStop);
+  window.addEventListener('storage', onPracticeTimerStorage);
+  window.addEventListener('pageshow', onPracticeTimerVisible);
+  window.addEventListener('focus', onPracticeTimerVisible);
+  window.addEventListener('loud:left-handed', onPracticeTimerHanded);
+  window.addEventListener('resize', onPracticeTimerResize);
+  document.addEventListener('visibilitychange', onPracticeTimerVisibility);
+  updatePracticeTimerBarTop();
+  paintPracticeTimerUi();
+  const stopHearChords = () => {
+    if (hearChordsCleanup && typeof hearChordsCleanup.stop === 'function') {
+@@V635@@    cleanupPracticeHistory();
+    if (

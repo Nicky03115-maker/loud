@@ -1,0 +1,42 @@
+ ? timerRunStartedAt : 0,
+      song
+    };
+    stopTimerTicker();
+    const result = finishPracticeTimer(snapshot, nowMs);
+    if (result.reason === 'under-minute') {
+      timerActive = false;
+      timerRunning = false;
+@@V635@@      timerRunStartedAt = 0;
+      timerSong = null;
+      clearSavedTimerState();
+      setTimerStatus('Under 1 minute. Nothing saved.');
+      paintTodayTimer(0);
+      return;
+    }
+    const now = new Date(nowMs);
+    const result = addPracticeSession(minutes, now);
+    if (!result.saved) {
+      timerRunning = false;
+      timerRunStartedAt = 0;
+      timerElapsedMs = total;
+      timerActive = true;
+      writeSavedTimerState({ status: 'paused', elapsedMs: total, startedAt: 0, song });
+      setTimerStatus('Could not save this session. Try Stop again.');
+      paintTodayTimer(total);
+      return;
+    }
+    if (song && song.id) addSongPracticeSession(song.id, minutes);
+    timerActive = false;
+    timerRunning = false;
+@@V635@@      timerRunStartedAt = 0;
+      timerSong = null;
+      setTimerStatus('Under 1 minute. Nothing saved.');
+      paintTodayTimer(0);
+      return;
+    }
+    if (result.reason === 'save-failed') {
+      timerRunning = false;
+      timerRunStartedAt = 0;
+      timerElapsedMs = result.totalMs;
+      timerActive = true;
+      

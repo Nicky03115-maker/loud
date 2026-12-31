@@ -1,0 +1,34 @@
+lt.alreadyActive) {
+      paintPracticeTimerUi();
+      window.location.hash = '#/today';
+      return;
+    }
+    paintPracticeTimerUi();
+    if (result.started) showToast(`Practice timer started for ${song.title}.`, 'ok');
+  };
+  const onPracticeTimerBarStop = () => {
+    if (!practiceTimerBar || songDisposed) return;
+    const read = readSongPracticeTimerState();
+    if (!read.state) {
+      paintPracticeTimerUi();
+      return;
+    }
+    const result = finishPracticeTimer(read.state, Date.now());
+    paintPracticeTimerUi();
+    if (result.reason === 'save-failed') {
+      showToast('Could not save this session. Try Stop again.', 'error');
+      return;
+    }
+    if (result.saved) {
+      const minuteLabel = `${result.minutes} ${result.minutes === 1 ? 'minute' : 'minutes'}`;
+      showToast(`Saved ${minuteLabel} of practice.`, 'ok');
+    } else {
+      showToast('Under 1 minute. Nothing saved.', 'info');
+    }
+  };
+  const onPracticeTimerStorage = (event) => {
+    if (event.key === 'loud.practiceTimer.v1' || event.key === null) paintPracticeTimerUi();
+    if (event.key === 'loud.leftHanded.v1' || event.key === null) {
+      if (practiceTimerBar) practiceTimerBar.dataset.handed = store.getLeftHanded() ? 'left' : 'right';
+      updatePracticeTimerBarTop();
+      window.dispatchEv

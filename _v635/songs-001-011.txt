@@ -1,0 +1,35 @@
+  } else {
+      stopPracticeTimerBarTicker();
+    }
+    const layoutChanged = wasHidden || prevStatus !== status;
+    updatePracticeTimerBarTop();
+    if (layoutChanged) window.dispatchEvent(new Event('resize'));
+  };
+  const paintPracticeTimerBarTick = () => {
+    if (!practiceTimerBar || songDisposed) return;
+    const read = readSongPracticeTimerState();
+    if (!read.state || read.state.status !== 'running') {
+      paintPracticeTimerBar();
+      return;
+    }
+    paintPracticeTimerClock(read.state);
+  };
+  const paintPracticeTimerButton = () => {
+    if (!practiceTimerBtn || songDisposed) return;
+@@V635@@    practiceTimerBtn.setAttribute('aria-disabled', disabled ? 'true' : 'false');
+  };
+  const onPracticeTimerClick = () => {
+    if (!practiceTimerBtn || songDisposed || practiceTimerBtn.disabled) return;
+    const state = practiceTimerBlocked ? 'unavailable' : songPracticeTimerState(song);
+    if (state === 'unavailable') {
+      paintPracticeTimerButton();
+      return;
+    }
+@@V635@@    practiceTimerBtn.setAttribute('aria-disabled', disabled ? 'true' : 'false');
+  };
+  const paintPracticeTimerUi = () => {
+    paintPracticeTimerButton();
+    paintPracticeTimerBar();
+  };
+  const onPracticeTimerClick = () => {
+    if (!practiceTimerBtn || songDisposed || practiceTimerBtn.d

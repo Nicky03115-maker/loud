@@ -1,0 +1,35 @@
+ts().length) {
+@@V635@@
+  function updateStickyTop() {
+    bar.style.setProperty('--song-jumpbar-top', `${Math.round(topbarHeight() * 100) / 100}px`);
+  }
+
+  function stickyBottom() {
+    const barRect = bar.getBoundingClientRect();
+    return topbarHeight() + Math.max(0, barRect.height);
+  }
+
+@@V635@@
+  function updateStickyTop() {
+    const top = topbarHeight() + songPracticeTimerBarHeight(view);
+    bar.style.setProperty('--song-jumpbar-top', `${Math.round(top * 100) / 100}px`);
+  }
+
+  function stickyBottom() {
+    const barRect = bar.getBoundingClientRect();
+    return topbarHeight() + songPracticeTimerBarHeight(view) + Math.max(0, barRect.height);
+  }
+
+@@V635@@    const tRect = timeline.getBoundingClientRect();
+    if (tRect.height <= 0) return firstIndex;
+    const hb = topbarHeight();
+    const barH = bar.getBoundingClientRect().height || 0;
+    if (tRect.top >= window.innerHeight || tRect.bottom <= 0) return firstIndex;
+@@V635@@    const tRect = timeline.getBoundingClientRect();
+    if (tRect.height <= 0) return firstIndex;
+    const hb = topbarHeight() + songPracticeTimerBarHeight(view);
+    const barH = bar.getBoundingClientRect().height || 0;
+    if (tRect.top >= window.innerHeight || tRect.bottom <= 0) return firstIndex;
+@@V635@@}
+
+// Feature 304: Tap tempo on the son

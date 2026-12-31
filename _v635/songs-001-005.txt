@@ -1,0 +1,31 @@
+g page. The tap count and result live in memory
+// only. Set fills the metronome BPM and opens the metronome page from the song page.
+@@V635@@}
+
+// v635 Feature 314: thin sticky timer bar on song pages. Reads the existing
+// practice timer state and stops it through the same path Today uses.
+function songPracticeTimerTotalMs(state, nowMs = Date.now()) {
+  if (!state) return 0;
+  const elapsedMs = Math.max(0, Number(state.elapsedMs) || 0);
+  const startedAt = Math.max(0, Number(state.startedAt) || 0);
+  if (state.status === 'running' && startedAt > 0) {
+    return elapsedMs + Math.max(0, nowMs - startedAt);
+  }
+  return elapsedMs;
+}
+
+function songPracticeTimerClockAria(ms) {
+  const totalSeconds = Math.floor(Math.max(0, Number(ms) || 0) / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'} and ${seconds} ${seconds === 1 ? 'second' : 'seconds'}`;
+}
+
+function songPracticeTimerBarTitle(song, state) {
+  const tagged = state && state.song && typeof state.song.title === 'string' ? state.song.title.trim() : '';
+  if (tagged) return tagged;
+  return String(song && song.title || '').trim() || 'Song';
+}
+
+function songPracticeTimerBarMarkup(song) {
+  const read = readSongPracticeTimerState()

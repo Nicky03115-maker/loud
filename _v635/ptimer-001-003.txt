@@ -1,0 +1,5 @@
+
+  clearTimer();
+  return { saved: true, reason: 'saved', minutes, totalMs, song: song || null };
+}
+

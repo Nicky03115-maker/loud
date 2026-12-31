@@ -1,0 +1,21 @@
+BarMarkup(song)}
+      ${songSectionsNavMarkup(song)}
+      <header class="song-hero">
+@@V635@@  let practiceTimerBlocked = false;
+  const practiceTimerBtn = view.querySelector('[data-toolkit-practice-timer]');
+  const paintPracticeTimerButton = () => {
+    if (!practiceTimerBtn || songDisposed) return;
+@@V635@@  let practiceTimerBlocked = false;
+  const practiceTimerBtn = view.querySelector('[data-toolkit-practice-timer]');
+  const practiceTimerBar = view.querySelector('[data-song-practice-timer-bar]');
+  const practiceTimerBarClock = practiceTimerBar ? practiceTimerBar.querySelector('[data-song-practice-timer-bar-clock]') : null;
+  const practiceTimerBarLabel = practiceTimerBar ? practiceTimerBar.querySelector('[data-song-practice-timer-bar-label]') : null;
+  const practiceTimerBarTitleEl = practiceTimerBar ? practiceTimerBar.querySelector('[data-song-practice-timer-bar-title]') : null;
+  const practiceTimerBarStop = practiceTimerBar ? practiceTimerBar.querySelector('[data-song-practice-timer-bar-stop]') : null;
+  const practiceTimerTopline = view.querySelector('.topline');
+  let practiceTimerBarInterval = 0;
+  let practiceTimerBarStatus = '';
+  const stopPracticeTimerBarTicker = () => {
+    if (practiceTimerBarInterval) {
+      window.clearInterval(practiceTimerBarInterval);
+ 

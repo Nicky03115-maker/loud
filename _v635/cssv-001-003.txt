@@ -1,0 +1,49 @@
+ 800;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: none;
+  animation: none;
+}
+
+.song-practice-timer-bar-stop:focus-visible {
+  outline: 2px solid var(--orange-hot, #ff8040);
+  outline-offset: 2px;
+}
+
+.song-practice-timer-bar-stop:active {
+  background: var(--card-3, #272732);
+}
+
+@media (hover: hover) {
+  .song-practice-timer-bar-stop:hover {
+    border-color: var(--ink-soft, #d8d2c8);
+  }
+}
+
+html[data-theme="light"] .song-practice-timer-bar,
+html[data-theme="contrast"] .song-practice-timer-bar {
+  border-color: rgba(0, 0, 0, 0.55);
+  background: #ffffff;
+  color: #0a0a0a;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.08), 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+html[data-theme="light"] .song-practice-timer-bar-clock,
+html[data-theme="light"] .song-practice-timer-bar-title,
+html[data-theme="contrast"] .song-practice-timer-bar-clock,
+html[data-theme="contrast"] .song-practice-timer-bar-title {
+  color: #0a0a0a;
+}
+
+html[data-theme="light"] .song-practice-timer-bar-label,
+html[data-theme="contrast"] .song-practice-timer-bar-label {
+  color: #333333;
+}
+
+html[data-theme="light"] .song-practice-timer-bar[data-song-pract

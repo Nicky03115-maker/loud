@@ -1,0 +1,22 @@
+.dataset.songPracticeTimerBarState = 'idle';
+      if (!wasHidden || prevStatus !== 'idle') {
+        updatePracticeTimerBarTop();
+        window.dispatchEvent(new Event('resize'));
+      }
+      return;
+    }
+    const status = state.status === 'running' ? 'running' : 'paused';
+    const title = songPracticeTimerBarTitle(song, state);
+    const label = status === 'paused' ? 'Practice timer paused' : 'Practice timer';
+    practiceTimerBarStatus = status;
+    practiceTimerBar.hidden = false;
+    practiceTimerBar.dataset.songPracticeTimerBarState = status;
+    practiceTimerBar.dataset.songPracticeTimerBarId = String((state.song && state.song.id) || song.id || '');
+    practiceTimerBar.dataset.handed = store.getLeftHanded() ? 'left' : 'right';
+    if (practiceTimerBarLabel && practiceTimerBarLabel.textContent !== label) practiceTimerBarLabel.textContent = label;
+    if (practiceTimerBarTitleEl && practiceTimerBarTitleEl.textContent !== title) practiceTimerBarTitleEl.textContent = title;
+    if (practiceTimerBarStop) practiceTimerBarStop.setAttribute('aria-label', `Stop practice timer for ${title}`);
+    paintPracticeTimerClock(state);
+    if (status === 'running') {
+      if (!practiceTimerBarInterval) practiceTimerBarInterval = window.setInterval(paintPracticeTimerBarTick, 250);
+  

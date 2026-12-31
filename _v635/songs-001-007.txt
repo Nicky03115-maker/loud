@@ -1,0 +1,21 @@
+el="${esc(`Stop practice timer for ${title}`)}">Stop</button>
+      </div>`;
+}
+
+// Extra space under a visible timer bar keeps the jump bar from touching it.
+function songPracticeTimerBarHeight(view) {
+  const bar = view && typeof view.querySelector === 'function' ? view.querySelector('[data-song-practice-timer-bar]') : null;
+  if (!bar || bar.hidden) return 0;
+  const rect = bar.getBoundingClientRect();
+  return rect.height > 0 ? rect.height + 6 : 0;
+}
+
+// Feature 304: Tap tempo on the song page. The tap count and result live in memory
+// only. Set fills the metronome BPM and opens the metronome page from the song page.
+@@V635@@    ${setMode ? `<div data-setlist-strip-slot>${setStrip}</div>` : ''}
+    <article class="song-view theme-${song.theme}" data-big-chords="${bigChords ? 'on' : 'off'}" data-easy-version="${easyOn ? 'on' : 'off'}" data-chart-text="${chartTextSize}" data-chord-size="${chordSize}">
+      ${songSectionsNavMarkup(song)}
+      <header class="song-hero">
+@@V635@@    ${setMode ? `<div data-setlist-strip-slot>${setStrip}</div>` : ''}
+    <article class="song-view theme-${song.theme}" data-big-chords="${bigChords ? 'on' : 'off'}" data-easy-version="${easyOn ? 'on' : 'off'}" data-chart-text="${chartTextSize}" data-chord-size="${chordSize}">
+      ${songPracticeTimer

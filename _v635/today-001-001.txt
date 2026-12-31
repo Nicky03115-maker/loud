@@ -1,0 +1,27 @@
+import { playSuccess } from '../sound.js';
+import { getThisWeek, recordManualPracticeDay } from '../extras.js';
+import { addPracticeSession, formatClock, getPracticeStreak, practiceDateKey, readPracticeLog } from '../practice-timer.js';
+import { addSongPracticeSession } from '../practice-history.js';
+import { prepareSongsSearch } from './songs.js';
+import { getGoalsSummary } from '../goals.js';
+@@V635@@import { playSuccess } from '../sound.js';
+import { getThisWeek, recordManualPracticeDay } from '../extras.js';
+import { addPracticeSession, finishPracticeTimer, formatClock, getPracticeStreak, practiceDateKey, readPracticeLog } from '../practice-timer.js';
+import { prepareSongsSearch } from './songs.js';
+import { getGoalsSummary } from '../goals.js';
+@@V635@@    if (!timerActive) return;
+    const nowMs = Date.now();
+    const total = timerTotalMs(nowMs);
+    const minutes = Math.floor(total / 60000);
+    const song = timerSong;
+    stopTimerTicker();
+    if (minutes < 1) {
+      timerActive = false;
+      timerRunning = false;
+@@V635@@    if (!timerActive) return;
+    const nowMs = Date.now();
+    const song = timerSong;
+    const snapshot = {
+      status: timerRunning && timerRunStartedAt > 0 ? 'running' : 'paused',
+      elapsedMs: timerElapsedMs,
+      startedAt: timerRunning

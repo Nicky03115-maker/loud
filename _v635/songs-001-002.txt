@@ -1,0 +1,26 @@
+    if (top !== lastTop || jumpH !== lastJump) {
+      lastTop = top;
+      lastJump = jumpH;
+      anchor.style.setProperty('--song-strip-top', `${Math.round(stackTop * 100) / 100}px`);
+    }
+@@V635@@    if (!view.isConnected || !section.isConnected) return;
+    const top = topbarHeight();
+    const timerH = songPracticeTimerBarHeight(view);
+    const jumpH = jumpBarHeight();
+    const stackTop = top + timerH + jumpH;
+    if (top !== lastTop || jumpH !== lastJump || timerH !== lastTimer) {
+      lastTop = top;
+      lastJump = jumpH;
+      lastTimer = timerH;
+      anchor.style.setProperty('--song-strip-top', `${Math.round(stackTop * 100) / 100}px`);
+    }
+@@V635@@    if (tRect.top >= window.innerHeight || tRect.bottom <= 0) return firstSection;
+    const hb = headerBottom();
+    const jumpH = jumpBarHeight();
+    if (tRect.bottom <= hb + jumpH + 1) return lastSection;
+    const stripHeight = strip && !strip.hidden ? strip.getBoundingClientRect().height : 0;
+    const visibleTop = Math.max(tRect.top, hb + jumpH + stripHeight + 4);
+    const visibleBottom = Math.min(tRect.bottom, window.innerHeight - 1);
+    if (visibleBottom <= visibleTop) return tRect.top < hb + jumpH ? lastSection : firstSection;
+    const span = visibleBottom - visibleTop;
+    let probe = visibleTop + Math.mi

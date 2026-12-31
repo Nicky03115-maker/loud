@@ -1,0 +1,14 @@
+;
+  const state = read.state;
+  const active = Boolean(state);
+  const status = state ? (state.status === 'running' ? 'running' : 'paused') : 'idle';
+  const title = songPracticeTimerBarTitle(song, state);
+  const total = songPracticeTimerTotalMs(state);
+  const label = status === 'paused' ? 'Practice timer paused' : 'Practice timer';
+  return `<div class="song-practice-timer-bar" data-song-practice-timer-bar data-song-practice-timer-bar-state="${status}" data-song-practice-timer-bar-id="${esc(String((state && state.song && state.song.id) || (song && song.id) || ''))}" data-handed="${store.getLeftHanded() ? 'left' : 'right'}" role="region" aria-label="Practice timer"${active ? '' : ' hidden'}>
+        <span class="song-practice-timer-bar-clock" data-song-practice-timer-bar-clock role="timer" aria-live="off" aria-label="${esc(songPracticeTimerClockAria(total))}">${formatClock(total)}</span>
+        <span class="song-practice-timer-bar-copy">
+          <span class="song-practice-timer-bar-label" data-song-practice-timer-bar-label>${esc(label)}</span>
+          <span class="song-practice-timer-bar-title" data-song-practice-timer-bar-title>${esc(title)}</span>
+        </span>
+        <button type="button" class="song-practice-timer-bar-stop" data-song-practice-timer-bar-stop aria-lab
