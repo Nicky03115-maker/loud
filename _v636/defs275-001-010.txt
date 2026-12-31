@@ -1,0 +1,9 @@
+ Oli Band","Kapaa band known for coast chant songs and coconut coast refrains.",[["Kapaa Coast Chant",100,3,"D"],["Coconut Coast Refrain",105,2,"C"]]],["Lihue Hula Kahiko Group","Lihue group known for grove chant songs and rice mill refrains.",[["Lihue Grove Chant",107,3,"C"],["Rice Mill Refrain",112,2,"Em"]]],["Molokai Oli Heritage Group","Heritage group keeping ridge chant songs and fishpond refrains.",[["Molokai Ridge Chant",71,2,"Em"],["Fishpond Refrain",76,3,"Am"]]]]]];
+export const EXPANSION275_LANES = S275.map(([code, name, blurb]) => ({ code, name, blurb }));
+export const EXPANSION275_ACTS = S275.flatMap(([code, name, blurb, acts]) => acts.map(([artist, note]) => ({ name: artist, lane: name, description: note })));
+export const EXPANSION275_PATTERNS = Object.fromEntries(S275.flatMap(([code]) => Object.keys(BASE_PATTERNS).map((kind) => [code + '_' + kind, BASE_PATTERNS[kind]])));
+const ROWS275 = [];
+for (const [code, , , acts] of S275) for (const [artist, , songs] of acts) for (const [title, bpm, level, kind] of songs) ROWS275.push([slug(artist + ' ' + title), title, artist, code, bpm, level, kind]);
+export const EXPANSION275_DEFS = ROWS275.map(([id, title, artist, code, bpm, level, kind]) => {
+  const pattern = code + '_' + kind;
+  const p = EXPANSION275_PATTERNS[pattern]

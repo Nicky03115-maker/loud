@@ -1,0 +1,7 @@
+uning with no capo.
+const NOTES275 = {
+  "RSH_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Rapa Nui sau sau and hoko dance song often uses voice, guitar, ukulele, conch shell, stones and drums; these guitar charts outline the chord movement.",
+  "TOA_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Tahitian otea and paoa drum dance song often uses voice, pahu drum, toere slit drum, ukulele, guitar and dance clappers; these guitar charts outline the chord movement.",
+  "SMU_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Samoan ma'ulu'ulu and sāsā seated dance song often uses voice, hand claps, pate slit drum, guitar and village choir; these guitar charts outline the chord movement.",
+  "TOH_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Tongan otuhaka and tau'olunga dance song often uses voice, lali drum, ukulele, guitar and dance clappers; these guitar charts outline the chord movement.",
+  "HLK_OPEN": "Standard 

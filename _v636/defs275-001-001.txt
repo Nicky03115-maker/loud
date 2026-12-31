@@ -1,0 +1,19 @@
+});
+export const EXPANSION274_KEYS = Object.fromEntries(EXPANSION274_DEFS.map((d) => [d[0], d[10].key]));
+@@V634@@});
+export const EXPANSION274_KEYS = Object.fromEntries(EXPANSION274_DEFS.map((d) => [d[0], d[10].key]));
+
+// === v636 expansion 275 data ===
+// Expansion 275 (song batch 273), stored in this cached module so APP_SHELL stays at 794 entries.
+// Five fresh lanes, 50 acts and 100 songs:
+// Rapa Nui sau sau and hoko dance song (RSH), Tahitian otea and paoa drum dance song (TOA),
+// Samoan ma'ulu'ulu and sāsā seated dance song (SMU), Tongan otuhaka and tau'olunga dance song (TOH),
+// and Hawaiian hula kahiko and oli chant song (HLK).
+// RSH replaced the colliding Rapa Nui traditional song suggestion because code RPN is already
+// used by the existing Rapa Nui patautau and himene lane in expansion 253. RSH is a nearby
+// tradition on Rapa Nui. TOA replaced the colliding Tahitian himene suggestion because the
+// existing Tahitian himene and aparima lane (THA) in expansion 248 already covers that
+// tradition. TOA is a nearby tradition in Tahiti. SMU replaced the colliding Samoan pese
+// suggestion because the existing Samoan pese and siva lane (SMP) in expansion 269 already
+// covers that tradition. SMU is a nearby tradition in Samoa. TOH replaced the colliding
+// Tongan l

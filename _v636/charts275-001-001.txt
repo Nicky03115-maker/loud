@@ -1,0 +1,25 @@
+// All charts are in standard tuning with no capo.
+
+import { EXPANSION270_DEFS, EXPANSION270_PATTERNS, EXPANSION271_DEFS, EXPANSION271_PATTERNS, EXPANSION272_DEFS, EXPANSION272_PATTERNS, EXPANSION273_DEFS, EXPANSION273_PATTERNS, EXPANSION274_DEFS, EXPANSION274_PATTERNS } from './song-expansion270-defs.js';
+
+const NOTES = {
+@@V634@@// All charts are in standard tuning with no capo.
+
+import { EXPANSION270_DEFS, EXPANSION270_PATTERNS, EXPANSION271_DEFS, EXPANSION271_PATTERNS, EXPANSION272_DEFS, EXPANSION272_PATTERNS, EXPANSION273_DEFS, EXPANSION273_PATTERNS, EXPANSION274_DEFS, EXPANSION274_PATTERNS, EXPANSION275_DEFS, EXPANSION275_PATTERNS } from './song-expansion270-defs.js';
+
+const NOTES = {
+@@V634@@    note: NOTES274[options.note],
+    pattern: EXPANSION274_PATTERNS[options.pattern]
+  })];
+}));
+@@V634@@    note: NOTES274[options.note],
+    pattern: EXPANSION274_PATTERNS[options.pattern]
+  })];
+}));
+
+// === v636 expansion 275 charts ===
+// Full chord charts for the 100 songs in the expansion 275 export set in song-expansion270-defs.js.
+// Chords only. No sung text or word cues.
+// Every chart has 11 sections in song order. Each section has 8 written bars and is played
+// once or twice, so every section runs 8 bars or 16 bars with four beats per bar.
+// All charts are in standard t
