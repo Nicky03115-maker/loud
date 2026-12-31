@@ -1,0 +1,47 @@
+
+
+html[data-theme="contrast"] .song-prev-next-btn {
+  border-color: #0a0a0a;
+  border-width: 2px;
+}
+
+html[data-theme="light"] .song-prev-next-btn:focus,
+html[data-theme="light"] .song-prev-next-btn:focus-visible,
+html[data-theme="contrast"] .song-prev-next-btn:focus,
+html[data-theme="contrast"] .song-prev-next-btn:focus-visible {
+  outline-color: #b8320a;
+}
+
+html[data-theme="light"] .song-prev-next-count,
+html[data-theme="contrast"] .song-prev-next-count {
+  color: #555555;
+}
+
+@media (max-width: 360px) {
+  .song-prev-next {
+    gap: 5px;
+  }
+
+  .song-prev-next-btn {
+    padding: 0 7px;
+    font-size: 10.5px;
+  }
+
+  .song-prev-next-count {
+    font-size: 9.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .song-prev-next-btn {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media print {
+  .song-prev-next,
+  .song-prev-next * {
+    display: none !important;
+  }
+}

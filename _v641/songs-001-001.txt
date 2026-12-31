@@ -1,0 +1,30 @@
+  filters: { artist: '', difficulty: '', grade: '', tuning: '', key: '', chordLimit: '', status: '', learned: false, favourite: false, new: false, known: false, recent: false, chord: '' }
+};
+
+// Recently added: the newest songs from the latest song-expansion files, newest first.
+@@V641@@  filters: { artist: '', difficulty: '', grade: '', tuning: '', key: '', chordLimit: '', status: '', learned: false, favourite: false, new: false, known: false, recent: false, chord: '' }
+};
+
+// Feature 317: Previous song / Next song links use the order of the list the
+// user came from. This lives in module memory only and resets when the song
+// page is left. No storage key is read or written.
+let SONG_NAV_CONTEXT = null;
+
+function setSongNavContext(ids) {
+  const unique = [];
+  const seen = new Set();
+  (Array.isArray(ids) ? ids : []).forEach((value) => {
+    const id = String(value || '');
+    if (!id || seen.has(id)) return;
+    seen.add(id);
+    unique.push(id);
+  });
+  SONG_NAV_CONTEXT = unique.length ? { ids: unique } : null;
+}
+
+function isSongPageHash(hash) {
+  const raw = String(hash || '');
+  if (!raw.startsWith('#/songs/')) return false;
+  const path = raw.slice(1).split('?')[0].replace(/\/+$/, '');
+  const parts = path.split('/');
+  return parts.length === 3 && parts[1] === 'songs' &&

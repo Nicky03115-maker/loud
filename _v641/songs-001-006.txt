@@ -1,0 +1,25 @@
+t.removeEventListener('click', onClick);
+    window.removeEventListener('loud:known-chords', onBandPracticeKnown);
+    window.removeEventListener('loud:left-handed', onBandPracticeHanded);
+@@V641@@    });
+  };
+  const onSongNavClick = (event) => {
+    const link = event.target && typeof event.target.closest === 'function'
+      ? event.target.closest('a[href^="#/songs/"]')
+      : null;
+    if (!link || !view.contains(link) || link.closest('[data-song-practice-link]')) return;
+    if (event.defaultPrevented || event.button > 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const ids = list
+      ? [...list.querySelectorAll('a.song-row.is-ready[data-chart-id]')].map((item) => item.dataset.chartId)
+      : [];
+    if (ids.length) setSongNavContext(ids);
+  };
+  if (list) list.addEventListener('click', onClick);
+  view.addEventListener('click', onSongNavClick);
+  return () => {
+    if (list) list.removeEventListener('click', onClick);
+    view.removeEventListener('click', onSongNavClick);
+    window.removeEventListener('loud:known-chords', onBandPracticeKnown);
+    window.removeEventListener('loud:left-handed', onBandPracticeHanded);
+@@V641@@  const cleanupSongSections = bindSongSections(view, song);
+  const cleanupChordsInOrder = bindChordsInOrder(v

@@ -1,0 +1,38 @@
+nded.v1' && event.key !== null) return;
+    onHanded({ detail: { leftHanded: store.getLeftHanded() } });
+  };
+  const onClick = (event) => {
+    const btn = event.target && typeof event.target.closest === 'function'
+      ? event.target.closest('[data-song-nav-target]')
+      : null;
+    if (!btn || !nav.contains(btn) || btn.disabled) return;
+    const id = btn.dataset.songNavTarget || '';
+    if (!id) return;
+    event.preventDefault();
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const target = `#/songs/${encodeURIComponent(id)}`;
+    if (window.location.hash === target) return;
+    window.location.hash = target;
+  };
+  nav.addEventListener('click', onClick);
+  window.addEventListener('loud:left-handed', onHanded);
+  window.addEventListener('storage', onStorage);
+  onHanded();
+  return () => {
+    nav.removeEventListener('click', onClick);
+    window.removeEventListener('loud:left-handed', onHanded);
+    window.removeEventListener('storage', onStorage);
+  };
+}
+
+@@V641@@  });
+
+  syncControls();
+  syncPickButton();
+@@V641@@  });
+
+  const onSongNavClick = (event) => {
+    const link = event.target && typeof event.target.closest === 'function'
+      ? event.target.closest('a.song-row.is-ready[data-chart-id]')
+      : null;
+    if (!link || !

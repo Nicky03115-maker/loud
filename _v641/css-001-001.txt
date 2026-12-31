@@ -1,0 +1,55 @@
+  .song-back-top * {
+    display: none !important;
+  }
+}
+@@V641@@  .song-back-top * {
+    display: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* v641 Feature 317: Previous song / Next song links on song pages     */
+/* ------------------------------------------------------------------ */
+
+.song-prev-next {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  margin: 14px 0 4px;
+  padding: 0;
+}
+
+.song-prev-next[data-handed="left"] {
+  flex-direction: row-reverse;
+}
+
+.song-prev-next-btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 1 1 0;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong, rgba(255, 255, 255, 0.16));
+  border-radius: 999px;
+  background: var(--card-2, #1e1e27);
+  color: var(--ink, #f6f1e7);
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: none;

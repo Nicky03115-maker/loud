@@ -1,0 +1,5 @@
+the existing cached expansion270 modules, so APP_SHELL stays at 794 entries and one app-v535.js bundle. Final totals are 27,786 songs, 12,233 artists, and 465 exported lanes, with 0 collision scan hits. Cache loud-shell-v640 keeps 794 shell entries and one app-v535.js bundle.
+// v641 adds feature 317: Previous song and Next song buttons under the last section of the chord chart. They follow the order of the list the user came from: the Songs page with its current search, filters and sort, the Favorites list, or a band page list. Each button is disabled at the first or last song and never wraps. A direct song URL with no list in memory shows neither button. Opening a song resets scroll to the top and adds a browser history entry so Back returns to the previous song. Touch targets are 44 by 44 pixels with focus style, theme colors, both handedness modes, reduced motion and print hide. State lives in module memory only, resets when leaving the song page and adds no storage key. Cache loud-shell-v641 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v641';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [

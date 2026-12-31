@@ -1,0 +1,27 @@
+listEl.contains(link)) return;
+    if (event.defaultPrevented || event.button > 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (BROWSER.view === 'all' || BROWSER.view === 'favourites') {
+      setSongNavContext(pickableSongs().map((entry) => entry.chart && entry.chart.id));
+      return;
+    }
+    const scope = link.closest('.band-group-songs') || listEl;
+    setSongNavContext([...scope.querySelectorAll('a.song-row.is-ready[data-chart-id]')].map((item) => item.dataset.chartId));
+  };
+  listEl.addEventListener('click', onSongNavClick);
+
+  syncControls();
+  syncPickButton();
+@@V641@@    listEl.removeEventListener('toggle', onBandToggle, true);
+    listEl.removeEventListener('click', onBandSummaryClick);
+    window.removeEventListener('storage', onKnownStorage);
+    window.removeEventListener('loud:known-chords', onKnownChange);
+@@V641@@    listEl.removeEventListener('toggle', onBandToggle, true);
+    listEl.removeEventListener('click', onBandSummaryClick);
+    listEl.removeEventListener('click', onSongNavClick);
+    window.removeEventListener('storage', onKnownStorage);
+    window.removeEventListener('loud:known-chords', onKnownChange);
+@@V641@@    });
+  };
+  if (list) list.addEventListener('click', onClick);
+  return () => {
+    if (list) lis

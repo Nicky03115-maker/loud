@@ -1,0 +1,32 @@
+ Boolean(parts[2]);
+}
+
+function songPrevNextInfo(song) {
+  const ids = SONG_NAV_CONTEXT && Array.isArray(SONG_NAV_CONTEXT.ids) ? SONG_NAV_CONTEXT.ids : null;
+  const id = String(song && song.id || '');
+  if (!ids || !ids.length || !id) return null;
+  const index = ids.indexOf(id);
+  if (index < 0) return null;
+  return {
+    index,
+    total: ids.length,
+    prevId: index > 0 ? ids[index - 1] : '',
+    nextId: index < ids.length - 1 ? ids[index + 1] : ''
+  };
+}
+
+function songPrevNextMarkup(song) {
+  const nav = songPrevNextInfo(song);
+  if (!nav) return '';
+  const handed = store.getLeftHanded() ? 'left' : 'right';
+  const prevAttrs = nav.prevId
+    ? ` data-song-nav-target="${esc(nav.prevId)}"`
+    : ' disabled aria-disabled="true"';
+  const nextAttrs = nav.nextId
+    ? ` data-song-nav-target="${esc(nav.nextId)}"`
+    : ' disabled aria-disabled="true"';
+  return `
+      <nav class="song-prev-next" data-song-prev-next data-handed="${handed}" aria-label="Song navigation">
+        <button type="button" class="song-prev-next-btn" data-song-prev${prevAttrs} aria-label="Previous song">${icon('arrowLeft')}<span>Previous song</span></button>
+        <span class="song-prev-next-count" data-song-nav-count>${nav.index + 1} of ${nav.total}</span>
+        <button type="button" class="song-pr

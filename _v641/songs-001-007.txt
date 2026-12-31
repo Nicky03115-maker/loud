@@ -1,0 +1,26 @@
+iew, song);
+  const cleanupSongJumpBar = bindSongJumpBar(view, song);
+  const cleanupSongBackToTop = bindSongBackToTop(view, song, cleanupSongJumpBar);
+@@V641@@  const cleanupSongSections = bindSongSections(view, song);
+  const cleanupChordsInOrder = bindChordsInOrder(view, song);
+  const cleanupSongPrevNext = bindSongPrevNext(view);
+  const cleanupSongJumpBar = bindSongJumpBar(view, song);
+  const cleanupSongBackToTop = bindSongBackToTop(view, song, cleanupSongJumpBar);
+@@V641@@  return () => {
+    songDisposed = true;
+    if (initialSectionRaf) window.cancelAnimationFrame(initialSectionRaf);
+    if (initialSectionTimer) window.clearTimeout(initialSectionTimer);
+@@V641@@  return () => {
+    songDisposed = true;
+    if (!isSongPageHash(window.location.hash)) SONG_NAV_CONTEXT = null;
+    if (initialSectionRaf) window.cancelAnimationFrame(initialSectionRaf);
+    if (initialSectionTimer) window.clearTimeout(initialSectionTimer);
+@@V641@@    cleanupChordStrip();
+    cleanupChordsInOrder();
+    cleanupSectionPractice();
+    cleanupSongTools();
+@@V641@@    cleanupChordStrip();
+    cleanupChordsInOrder();
+    cleanupSongPrevNext();
+    cleanupSectionPractice();
+    cleanupSongTools();

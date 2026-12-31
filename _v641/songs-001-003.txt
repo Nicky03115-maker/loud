@@ -1,0 +1,33 @@
+ev-next-btn" data-song-next${nextAttrs} aria-label="Next song"><span>Next song</span>${icon('arrowRight')}</button>
+      </nav>`;
+}
+
+// Recently added: the newest songs from the latest song-expansion files, newest first.
+@@V641@@      </div>
+      <p class="wc-follow-line" data-wc-follow-line role="status" aria-live="polite" hidden></p>
+      <div class="wc-foot">
+        <span class="wc-now" data-wc-now>Bar 1 of ${lines.length}</span>
+@@V641@@      </div>
+      <p class="wc-follow-line" data-wc-follow-line role="status" aria-live="polite" hidden></p>
+      ${songPrevNextMarkup(song)}
+      <div class="wc-foot">
+        <span class="wc-now" data-wc-now>Bar 1 of ${lines.length}</span>
+@@V641@@      <p class="fineprint wc-fineprint">${esc(fineprint)}</p>
+    </section>`;
+}
+
+@@V641@@      <p class="fineprint wc-fineprint">${esc(fineprint)}</p>
+    </section>`;
+}
+
+function bindSongPrevNext(view) {
+  const nav = view.querySelector('[data-song-prev-next]');
+  if (!nav) return () => {};
+  const onHanded = (event) => {
+    const next = event && event.detail && typeof event.detail.leftHanded === 'boolean'
+      ? event.detail.leftHanded
+      : store.getLeftHanded();
+    nav.dataset.handed = next ? 'left' : 'right';
+  };
+  const onStorage = (event) => {
+    if (event.key !== 'loud.leftHa
