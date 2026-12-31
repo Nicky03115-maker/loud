@@ -1,0 +1,4 @@
+ressed and a clear running state. A picked speed scrolls the page down in fixed small steps on a timer, and a new speed changes without a jump. Any other tap, leaving the page, opening the practice timer, print, the chord panel, a hidden tab or page hide stops it, so nothing runs in the background. Reduced motion uses small instant steps, the control hides in print, works left-handed, at 320 pixels and in all four themes with 44 by 44 pixel targets, and state lives in module memory with no new storage key. The existing cached files change, so APP_SHELL stays at 794 entries and one app-v535.js bundle. Cache loud-shell-v649 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v649';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [

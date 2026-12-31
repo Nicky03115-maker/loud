@@ -1,0 +1,10 @@
+view, song);
+@@V649@@    cleanupVideo();
+    cleanupSongBackToTop();
+    cleanupSongJumpBar();
+    cleanupSongSections();
+@@V649@@    cleanupVideo();
+    cleanupSongBackToTop();
+    cleanupSongScroll();
+    cleanupSongJumpBar();
+    cleanupSongSections();

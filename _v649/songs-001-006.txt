@@ -1,0 +1,36 @@
+sest === 'function'
+      ? event.target.closest('[data-song-scroll-btn]')
+      : null;
+    if (!btn || !row.contains(btn)) return;
+    event.preventDefault();
+    startSpeed(btn.dataset.songScrollSpeed);
+  }
+
+  function isScrollButton(target) {
+    const btn = target && typeof target.closest === 'function'
+      ? target.closest('[data-song-scroll-btn]')
+      : null;
+    return Boolean(btn && row.contains(btn));
+  }
+
+  function onInteract(event) {
+    if (disposed) return;
+    if (isScrollButton(event.target)) return;
+    if (speedId !== 'off' || timer) stopScrolling('Scroll off');
+  }
+
+  function onBeforePrint() { stopScrolling('Scroll off'); }
+  function onVisibility() { if (document.hidden) stopScrolling('Scroll off'); }
+  function onPageHide() { stopScrolling('Scroll off'); }
+  function onTimerStorage(event) {
+    if (event.key !== 'loud.practiceTimer.v1' && event.key !== null) return;
+    try {
+      if (readSongPracticeTimerState().state) stopScrolling('Scroll off');
+    } catch { /* keep the page usable */ }
+  }
+
+  row.addEventListener('click', onScrollButtonClick);
+  view.addEventListener('pointerdown', onInteract, true);
+  view.addEventListener('click', onInteract, true);
+  window.addEventListener('beforeprint', onBeforePrint);
+  window.addEventListener('pagehide', on

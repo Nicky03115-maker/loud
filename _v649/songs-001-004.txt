@@ -1,0 +1,37 @@
+dule memory only and adds no storage key.
+function bindSongScroll(view) {
+  const row = view.querySelector('[data-song-scroll-row]');
+  if (!row) return () => {};
+  const buttons = [...row.querySelectorAll('[data-song-scroll-btn]')];
+  const statusEl = row.querySelector('[data-song-scroll-status]');
+  let speedId = 'off';
+  let timer = 0;
+  let disposed = false;
+
+  function reduceMotion() {
+    return typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function clearTimer() {
+    if (timer) {
+      window.clearInterval(timer);
+      timer = 0;
+    }
+  }
+
+  function paint(statusText) {
+    const cfg = songScrollSpeedFor(speedId);
+    const running = speedId !== 'off';
+    row.dataset.songScrollState = speedId;
+    row.dataset.songScrollRunning = running ? 'true' : 'false';
+    row.setAttribute('aria-label', `Chart scroll. Current speed: ${cfg.label}${running ? '. Scrolling.' : ''}`);
+    buttons.forEach((btn) => {
+      const on = btn.dataset.songScrollSpeed === speedId;
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.classList.toggle('is-active', on);
+    });
+    if (statusEl) statusEl.textContent = statusText || (running ? `Scrolling: ${cfg.label}` : 'Scroll off');
+  }
+
+  function stopScr

@@ -1,0 +1,13 @@
+hord-size-value {
+    display: none !important;
+  }
+@@V649@@  .song-chord-size-controls,
+  .song-chord-size-btn,
+  .song-chord-size-value,
+  .song-scroll-row,
+  .song-scroll-title,
+  .song-scroll-controls,
+  .song-scroll-btn,
+  .song-scroll-status {
+    display: none !important;
+  }

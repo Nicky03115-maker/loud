@@ -1,0 +1,34 @@
+ction onPickerClick(event) {
+@@V649@@  };
+  view.addEventListener('loud:song-section-jump', onSectionJump);
+  function onPageScrollStart() {
+    if (!autoOn) return;
+    stopAuto();
+    setSaved('Auto-scroll off.');
+  }
+  view.addEventListener('loud:song-page-scroll', onPageScrollStart);
+
+  function onPickerClick(event) {
+@@V649@@    section.removeEventListener('click', onPickerClick);
+    view.removeEventListener('loud:song-section-jump', onSectionJump);
+    clearAutoTimer();
+    clearFollowVisuals();
+@@V649@@    section.removeEventListener('click', onPickerClick);
+    view.removeEventListener('loud:song-section-jump', onSectionJump);
+    view.removeEventListener('loud:song-page-scroll', onPageScrollStart);
+    clearAutoTimer();
+    clearFollowVisuals();
+@@V649@@  cleanup.jumpToSection = jumpToSection;
+  cleanup.holdCurrent = holdCurrent;
+  return cleanup;
+}
+@@V649@@  cleanup.jumpToSection = jumpToSection;
+  cleanup.holdCurrent = holdCurrent;
+  return cleanup;
+}
+
+// v649 Feature 321: page auto-scroll control on song pages. A picked speed
+// moves the page down in fixed small steps on a timer. Off, any other tap,
+// leaving the page, opening the practice timer, print, the chord panel or a
+// hidden tab stops the timer. Reduced motion uses small instant steps. State
+// lives in mo

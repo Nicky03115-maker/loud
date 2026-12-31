@@ -1,0 +1,71 @@
+(--card)));
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--accent, var(--orange));
+}
+
+.song-scroll-btn:focus-visible {
+  outline: 2px solid var(--accent, var(--orange));
+  outline-offset: 2px;
+}
+
+.song-scroll-btn:active {
+  transform: translateY(1px);
+}
+
+@media (hover: hover) {
+  .song-scroll-btn:hover {
+    border-color: var(--accent, var(--orange));
+  }
+}
+
+.song-scroll-status {
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.song-scroll-row[data-song-scroll-running="true"] .song-scroll-status {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.song-scroll-row[data-song-scroll-running="true"] .song-scroll-status::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--accent, var(--orange));
+  vertical-align: middle;
+}
+
+@media (max-width: 350px) {
+  .song-scroll-row {
+    gap: 6px;
+  }
+
+  .song-scroll-controls {
+    gap: 5px;
+  }
+
+  .song-scroll-title {
+    font-size: 11px;
+  }
+
+  .song-scroll-btn {
+    padding: 8px 9px;
+    font-size: 12.5px;
+  }
+}
+
+@media print {
+  .song-chord-size-row,
+@@V649@@  .song-chord-size-controls,
+  .song-chord-size-btn,
+  .song-c

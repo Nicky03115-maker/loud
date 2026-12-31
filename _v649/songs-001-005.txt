@@ -1,0 +1,40 @@
+olling(statusText) {
+    clearTimer();
+    const changed = speedId !== 'off';
+    speedId = 'off';
+    if (changed || statusText) paint(statusText || 'Scroll off');
+  }
+
+  function tick() {
+    if (disposed || speedId === 'off') return;
+    const cfg = songScrollSpeedFor(speedId);
+    const root = document.documentElement;
+    const maxScroll = Math.max(0, root.scrollHeight - window.innerHeight);
+    const y = window.scrollY || window.pageYOffset || 0;
+    if (y >= maxScroll - 1) {
+      stopScrolling('End of page. Scroll off.');
+      return;
+    }
+    if (reduceMotion()) {
+      const next = Math.min(maxScroll, y + cfg.step);
+      window.scrollTo({ top: next, left: window.scrollX || 0, behavior: 'auto' });
+      return;
+    }
+    window.scrollBy({ top: cfg.step, left: 0, behavior: 'smooth' });
+  }
+
+  function startSpeed(id) {
+    const cfg = songScrollSpeedFor(id);
+    clearTimer();
+    speedId = cfg.id;
+    if (speedId === 'off') {
+      paint('Scroll off');
+      return;
+    }
+    try { view.dispatchEvent(new CustomEvent('loud:song-page-scroll')); } catch { /* keep the page usable */ }
+    paint(`Scrolling: ${cfg.label}`);
+    timer = window.setInterval(tick, cfg.intervalMs);
+  }
+
+  function onScrollButtonClick(event) {
+    const btn = event.target && typeof event.target.clo

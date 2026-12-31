@@ -1,0 +1,28 @@
+}
+
+function chartTextSizeMarkup(current) {
+  return `<div class="wc-text-size" data-wc-text-size role="group" aria-labelledby="wc-text-size-label">
+@@V649@@}
+
+// v649 Feature 321: page auto-scroll control for song charts. Speed steps
+// are fixed small pixel steps on a timer at three distinct speeds. The state
+// stays in module memory and the timer stops on any other tap or page action.
+const SONG_SCROLL_SPEEDS = [
+  { id: 'off', label: 'Off', step: 0, intervalMs: 0 },
+  { id: 'slow', label: 'Slow', step: 2, intervalMs: 80 },
+  { id: 'medium', label: 'Medium', step: 4, intervalMs: 80 },
+  { id: 'fast', label: 'Fast', step: 8, intervalMs: 80 }
+];
+
+function cleanSongScrollSpeed(value) {
+  return SONG_SCROLL_SPEEDS.some((speed) => speed.id === value) ? value : 'off';
+}
+
+function songScrollSpeedFor(value) {
+  const id = cleanSongScrollSpeed(value);
+  return SONG_SCROLL_SPEEDS.find((speed) => speed.id === id) || SONG_SCROLL_SPEEDS[0];
+}
+
+function songScrollMarkup() {
+  const buttons = SONG_SCROLL_SPEEDS.map((speed) => `<button type="button" class="song-scroll-btn" data-song-scroll-btn data-song-scroll-speed="${speed.id}" aria-pressed="${speed.id === 'off' ? 'true' : 'false'}">${speed.label}</button>`).join('');
+  return `<div class="song-scroll-row" data-song-scroll-row data-song-scr

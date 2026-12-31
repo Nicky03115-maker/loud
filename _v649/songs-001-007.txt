@@ -1,0 +1,29 @@
+PageHide);
+  window.addEventListener('storage', onTimerStorage);
+  document.addEventListener('visibilitychange', onVisibility);
+  paint('Scroll off');
+
+  const cleanup = () => {
+    disposed = true;
+    clearTimer();
+    speedId = 'off';
+    row.removeEventListener('click', onScrollButtonClick);
+    view.removeEventListener('pointerdown', onInteract, true);
+    view.removeEventListener('click', onInteract, true);
+    window.removeEventListener('beforeprint', onBeforePrint);
+    window.removeEventListener('pagehide', onPageHide);
+    window.removeEventListener('storage', onTimerStorage);
+    document.removeEventListener('visibilitychange', onVisibility);
+  };
+  cleanup.stop = () => stopScrolling('Scroll off');
+  return cleanup;
+}
+@@V649@@  const cleanupSongPrevNext = bindSongPrevNext(view);
+  const cleanupSongJumpBar = bindSongJumpBar(view, song);
+  const cleanupSongBackToTop = bindSongBackToTop(view, song, cleanupSongJumpBar);
+  const cleanupChordStrip = bindSongChordStrip(view, song);
+@@V649@@  const cleanupSongPrevNext = bindSongPrevNext(view);
+  const cleanupSongJumpBar = bindSongJumpBar(view, song);
+  const cleanupSongScroll = bindSongScroll(view);
+  const cleanupSongBackToTop = bindSongBackToTop(view, song, cleanupSongJumpBar);
+  const cleanupChordStrip = bindSongChordStrip(

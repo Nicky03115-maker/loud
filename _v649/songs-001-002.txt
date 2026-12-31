@@ -1,0 +1,22 @@
+oll-state="off" data-song-scroll-running="false" role="group" aria-label="Chart scroll. Current speed: Off">
+        <span class="song-scroll-title" id="song-scroll-title">Scroll</span>
+        <div class="song-scroll-controls" role="group" aria-labelledby="song-scroll-title">${buttons}</div>
+        <span class="song-scroll-status" data-song-scroll-status role="status" aria-live="polite">Scroll off</span>
+      </div>`;
+}
+
+function chartTextSizeMarkup(current) {
+  return `<div class="wc-text-size" data-wc-text-size role="group" aria-labelledby="wc-text-size-label">
+@@V649@@      <p class="chart-key-note" data-chart-key-note hidden></p>
+      ${chordSizeMarkup(chordSize)}
+      <p class="wc-easy-count" data-easy-count-line role="status" aria-live="polite"${easyOn ? '' : ' hidden'}>${easyOn ? esc(easyCountLine(easyChanged)) : ''}</p>
+      ${songCapoPanelMarkup(song)}
+@@V649@@      <p class="chart-key-note" data-chart-key-note hidden></p>
+      ${chordSizeMarkup(chordSize)}
+      ${songScrollMarkup()}
+      <p class="wc-easy-count" data-easy-count-line role="status" aria-live="polite"${easyOn ? '' : ' hidden'}>${easyOn ? esc(easyCountLine(easyChanged)) : ''}</p>
+      ${songCapoPanelMarkup(song)}
+@@V649@@  };
+  view.addEventListener('loud:song-section-jump', onSectionJump);
+
+  fun

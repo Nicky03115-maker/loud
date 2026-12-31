@@ -1,0 +1,7 @@
+---
+permalink: /css/chord-text.css
+---
+{% capture base %}{% include_relative v629-chord-text.css %}{% endcapture %}{% assign strip = '---
+permalink: /css/chord-text.css
+---
+' %}{% assign old = base | remove_first: strip %}{% capture p630 %}{% include_relative _v649/chordcss-001-001.txt %}{% include_relative _v649/chordcss-001-002.txt %}{% include_relative _v649/chordcss-001-003.txt %}{% endcapture %}{% assign q630 = p630 | split: '@@V649@@' %}{% assign chordcss0o = q630[0] %}{% assign chordcss0n = q630[1] %}{% assign chordcss1o = q630[2] %}{% assign chordcss1n = q630[3] %}{{ old | replace: chordcss0o, chordcss0n | replace: chordcss1o, chordcss1n }}
