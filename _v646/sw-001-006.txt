@@ -1,0 +1,4 @@
+e (FKV), Sámi joik (SAM), Greenlandic drum song (GDR) and Finnish runo song (runosong). Estonian runo song was also checked and is covered by ERF. The two new export sets live inside the existing cached modules so APP_SHELL stays at 794 entries and one app-v535.js bundle. All lane names, codes and aliases were checked against 27,986 songs, 12,333 artists, and 475 exported lanes. Final scan has 0 name, code, alias, full-text, act, title and pair hits, and 0 inside-batch duplicates. The catalog now has 28,086 songs, 12,383 artists, and 480 exported lanes. Cache loud-shell-v646 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v646';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [

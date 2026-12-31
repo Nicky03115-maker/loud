@@ -1,0 +1,16 @@
+ámi vocal song.
+// GCH replaced Greenlandic drum song because GDR Greenlandic drum song and kalattuut in expansion
+// 232 already covers drum song and kalattuut, and DSP Davis Strait polka in expansion 244 covers
+// Greenlandic dance music.
+// FRK replaced Finnish runo song because KRL Karelian runosong in expansion 270 covers runosong,
+// with FPF Finnish pelimanni and folk song and FTH Finnish tango and humppa covering other
+// Finnish folk lanes. Estonian runo song was also checked and is covered by ERF Estonian
+// runo-song and folk in expansion 205; the batch has five lanes and the fifth slot went to FRK.
+// All lane names, codes and aliases were checked against 27,986 songs, 12,333 artists, 475 exported
+// lanes, 530 lane-name strings, 966 lane codes and every existing expansion file.
+// Final scan has 0 name, code, alias, full-text, act, title and act/title pair hits. All 50 acts
+// and 100 titles have 0 existing hits and 0 inside-batch duplicates. Every chart is standard
+// tuning, no capo, chords only, no lyrics or word cues, with 11 sections of 8 written bars and
+// chords only from the existing chord library. Difficulty: 50 Easy and 50 Advanced.
+
+const S280 = [["IVK","Icelandic vikivaki circle dance and folk song","Icelandic vikivaki circle dance and folk songs from R

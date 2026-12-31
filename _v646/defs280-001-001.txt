@@ -1,0 +1,19 @@
+});
+export const EXPANSION279_KEYS = Object.fromEntries(EXPANSION279_DEFS.map((d) => [d[0], d[10].key]));
+@@V646@@});
+export const EXPANSION279_KEYS = Object.fromEntries(EXPANSION279_DEFS.map((d) => [d[0], d[10].key]));
+
+// === v646 expansion 280 data ===
+// Expansion 280 (song batch 278), stored in this cached module so APP_SHELL stays at 794 entries.
+// Five fresh lanes, 50 acts and 100 songs:
+// Icelandic vikivaki circle dance and folk song (IVK), Faroese Kingo hymn and choir song (FKH),
+// Sámi herding call and lullaby song (SML), Greenlandic choir and hymn song (GCH),
+// and Finnish rekilaulu and kupletti song (FRK).
+// All six suggested lanes were already used in the library, so each final lane is a nearby
+// unused tradition in the same region:
+// IVK replaced Icelandic rímur because IRM Icelandic rímur and sagnakvæði in expansion 233
+// already covers rímur, and ICE, ITH and ILS cover other Icelandic folk lanes.
+// FKH replaced Faroese kvæði chain dance because FKV Faroese kvæði and visur in expansion 237
+// and FTG Faroese táttur and gígja song in expansion 261 already cover kvæði and chain dance.
+// SML replaced Sámi joik because SAM Sámi joik and Nordic folk in expansion 203 and SFS Sámi
+// folk and vocal song in expansion 240 already cover joik and S

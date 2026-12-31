@@ -1,0 +1,11 @@
+"]]],["Joensuu Kupletti Circle","Joensuu circle known for forest rekilaulu songs and Karelian gate kupletti refrains.",[["Joensuu Forest Rekilaulu",116,2,"Em"],["Kupletti at the Karelian Gate",121,3,"Am"]]]]]];
+export const EXPANSION280_LANES = S280.map(([code, name, blurb]) => ({ code, name, blurb }));
+export const EXPANSION280_ACTS = S280.flatMap(([code, name, blurb, acts]) => acts.map(([artist, note]) => ({ name: artist, lane: name, description: note })));
+export const EXPANSION280_PATTERNS = Object.fromEntries(S280.flatMap(([code]) => Object.keys(BASE_PATTERNS).map((kind) => [code + '_' + kind, BASE_PATTERNS[kind]])));
+const ROWS280 = [];
+for (const [code, , , acts] of S280) for (const [artist, , songs] of acts) for (const [title, bpm, level, kind] of songs) ROWS280.push([slug(artist + ' ' + title), title, artist, code, bpm, level, kind]);
+export const EXPANSION280_DEFS = ROWS280.map(([id, title, artist, code, bpm, level, kind]) => {
+  const pattern = code + '_' + kind;
+  const p = EXPANSION280_PATTERNS[pattern];
+  const info = { key: KEY_BY_KIND[kind].replace(' major', '').replace(' minor', 'm'), easy: KEY_INFO[kind] };
+  return [id, title, artist, 'standard', level, p.v.split(' ').slice(0, 4).join(' ') + ' | ' + p.p.split(' ').slice(0, 4).join(' ') + ' | ' + p.c.split(' ').
