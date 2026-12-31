@@ -1,0 +1,6 @@
+// v635 adds feature 314: a thin sticky practice timer bar on song pages while the existing practice timer runs or is paused. It shows elapsed time, the song title and a Stop button that uses the same stop path as Today and saves minutes to loud.songPractice.v1 for the tagged song. Leaving the page keeps the timer running, and no new storage key is added. Cache version v635 kept 794 shell entries and one app-v535.js bundle.
+// v637 adds feature 315: Previous section and Next section buttons beside the sticky chart section jump bar. They step through the song's chart sections, keep the jump bar highlight in step, disable at the first and last section, hide in print, and keep state in module memory with no new storage key. Cache loud-shell-v637 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v637';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [
+@@V638@@// v635 adds feature 314: a thin sticky practice timer bar on song pages while the existing practice timer runs or is paused. It shows elapsed time, the song title and a Stop button that uses the same stop path as Today and saves minutes to loud.songPractice.v1 for the tagged song. Leaving the page keeps the timer running, and no new storage key is added. Cache version v635

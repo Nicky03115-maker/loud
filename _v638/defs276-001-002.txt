@@ -1,0 +1,15 @@
+ the colliding
+// Azerbaijani mugham suggestion because code AZE is already used by Azerbaijani ashiq song
+// and mugham in expansion 223. YAL is a nearby tradition in Nakhchivan and Azerbaijan. OST
+// kept the Ossetian simd suggestion because code OST is free and no existing lane covers
+// Ossetian simd or Nart epic song; it was expanded to Ossetian simd and Nart epic song. CHN
+// replaced the colliding Chechen and Ingush illi and lezginka suggestion because code CIF is
+// already used by Chechen and Ingush folk song in expansion 238, which already covers heroic
+// illi recitatives and accordion dances. CHN is a nearby tradition in Chechnya and Ingushetia.
+// All lane names, codes and aliases were checked against 27,586 songs, 12,133 artists,
+// 455 exported lanes, 510 lane-name strings, 946 lane codes and every existing expansion file.
+// Final scan has 0 name, code, alias, full-text, act, title and act/title pair hits. All 50 acts
+// and 100 titles have 0 existing hits and 0 inside-batch duplicates. Every chart is standard
+// tuning, no capo, chords only, no lyrics or word cues, with 11 sections of 8 written bars and
+// chords only from the existing chord library. Difficulty: 50 Easy and 50 Advanced.
+const S276 = [["GUR","Georgian Gurian krimanchuli and perkhuli round dance so

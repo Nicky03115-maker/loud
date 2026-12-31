@@ -1,0 +1,18 @@
+});
+export const EXPANSION275_KEYS = Object.fromEntries(EXPANSION275_DEFS.map((d) => [d[0], d[10].key]));
+@@V638@@});
+export const EXPANSION275_KEYS = Object.fromEntries(EXPANSION275_DEFS.map((d) => [d[0], d[10].key]));
+
+// === v638 expansion 276 data ===
+// Expansion 276 (song batch 274), stored in this cached module so APP_SHELL stays at 794 entries.
+// Five fresh lanes, 50 acts and 100 songs:
+// Georgian Gurian krimanchuli and perkhuli round dance song (GUR), Armenian sharakan chant and kochari dance song (SHK),
+// Azerbaijani yalli and halay circle dance song (YAL), Ossetian simd and Nart epic song (OST),
+// and Chechen and Ingush nazm and lovzar wedding song (CHN).
+// GUR replaced the colliding Georgian supra and mravalzhamieri suggestion because code GEO is
+// already used by Georgian polyphonic folk in expansion 203 and expansion 244 already has
+// Alazani mravalzhamieri and supra song. GUR is a nearby tradition in Guria, Georgia. SHK
+// replaced the colliding Armenian ashugh and duduk suggestion because code ARM is already
+// used by Armenian folk and rabiz in expansion 219, Caucasus ashugh song (CAA) in expansion
+// 243 already covers ashugh songs, and Armenian folk and rabiz already covers duduk-like
+// melody. SHK is a nearby pair of traditions in Armenia. YAL replaced

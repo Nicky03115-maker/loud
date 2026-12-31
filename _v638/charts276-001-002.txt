@@ -1,0 +1,7 @@
+tion runs 8 bars or 16 bars with four beats per bar.
+// All charts are in standard tuning with no capo.
+const NOTES276 = {
+  "GUR_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Georgian Gurian krimanchuli and perkhuli round dance song often uses voice, chonguri, panduri, soinari and doli; these guitar charts outline the chord movement.",
+  "SHK_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Armenian sharakan chant and kochari dance song often uses voice, duduk, shvi, kanon, kamancha, dhol and zurna; these guitar charts outline the chord movement.",
+  "YAL_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Azerbaijani yalli and halay circle dance song often uses voice, zurna, davul, naghara, balaban, gaval, tar and saz; these guitar charts outline the chord movement.",
+  "OST_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Ossetian simd and Nart epic song often uses voice, kisyn fandyr, duadastanon, zurna, doli and garmo
