@@ -1,0 +1,18 @@
+});
+export const EXPANSION276_KEYS = Object.fromEntries(EXPANSION276_DEFS.map((d) => [d[0], d[10].key]));
+@@V640@@});
+export const EXPANSION276_KEYS = Object.fromEntries(EXPANSION276_DEFS.map((d) => [d[0], d[10].key]));
+
+// === v640 expansion 277 data ===
+// Expansion 277 (song batch 275), stored in this cached module so APP_SHELL stays at 794 entries.
+// Five fresh lanes, 50 acts and 100 songs:
+// Sicilian Easter lament and cart driver song (SIE), Sardinian ballu tundu and organetto song (SBO),
+// Campanian tammurriata and canto a fronne song (CMT), Corsican serinata and nanna song (CSN),
+// and Maltese l-Imnarja harvest and carnival song (MIM).
+// SIE replaced the colliding Sicilian tarantella and stornelli suggestion because code SIC is
+// already a pattern prefix in expansion 108 and the tradition is already covered by SCF Sicilian
+// folk song in expansion 224, TSR Tuscan stornelli and rispetti in expansion 271, APL Apulian
+// pizzica and tarantella in expansion 245 and VDD Calabrian tarantella in expansion 271. SIE is a
+// nearby pair of traditions in Sicily. SBO replaced the colliding Sardinian cantos a tenores and
+// canto a chitarra suggestion because code SAR is already a pattern prefix in expansion 108 and
+// the tradition is already covered by STF Sardinian cantu a te

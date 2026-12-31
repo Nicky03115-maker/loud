@@ -1,0 +1,10 @@
+d refrains.",[["Żejtun Olive Harvest Song",100,3,"D"],["Windmill Field Refrain",105,2,"C"]]],["Mellieħa Bay Singers","Mellieħa singers known for summer feast songs and redoubt shore refrains.",[["Mellieħa Summer Feast",107,3,"C"],["Redoubt Shore Refrain",112,2,"Em"]]],["Gozo Victoria Carnival Circle","Gozo circle known for island carnival dances and citadel hill refrains.",[["Victoria Gozo Carnival",114,2,"Em"],["Citadel Hill Refrain",119,3,"Am"]]]]]];
+export const EXPANSION277_LANES = S277.map(([code, name, blurb]) => ({ code, name, blurb }));
+export const EXPANSION277_ACTS = S277.flatMap(([code, name, blurb, acts]) => acts.map(([artist, note]) => ({ name: artist, lane: name, description: note })));
+export const EXPANSION277_PATTERNS = Object.fromEntries(S277.flatMap(([code]) => Object.keys(BASE_PATTERNS).map((kind) => [code + '_' + kind, BASE_PATTERNS[kind]])));
+const ROWS277 = [];
+for (const [code, , , acts] of S277) for (const [artist, , songs] of acts) for (const [title, bpm, level, kind] of songs) ROWS277.push([slug(artist + ' ' + title), title, artist, code, bpm, level, kind]);
+export const EXPANSION277_DEFS = ROWS277.map(([id, title, artist, code, bpm, level, kind]) => {
+  const pattern = code + '_' + kind;
+  const p = EXPANSION277_PATTERNS[pattern];
+  const info = { 

@@ -1,0 +1,4 @@
+hony; Maltese l-Imnarja harvest and carnival song replaced the colliding Maltese ghana lane because MGF and MGH already cover Maltese ghana. The new export set lives inside the existing cached expansion270 modules, so APP_SHELL stays at 794 entries and one app-v535.js bundle. Final totals are 27,786 songs, 12,233 artists, and 465 exported lanes, with 0 collision scan hits. Cache loud-shell-v640 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v640';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [

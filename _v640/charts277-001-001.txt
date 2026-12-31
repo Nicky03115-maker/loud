@@ -1,0 +1,23 @@
+// All charts are in standard tuning with no capo.
+
+import { EXPANSION270_DEFS, EXPANSION270_PATTERNS, EXPANSION271_DEFS, EXPANSION271_PATTERNS, EXPANSION272_DEFS, EXPANSION272_PATTERNS, EXPANSION273_DEFS, EXPANSION273_PATTERNS, EXPANSION274_DEFS, EXPANSION274_PATTERNS, EXPANSION275_DEFS, EXPANSION275_PATTERNS, EXPANSION276_DEFS, EXPANSION276_PATTERNS } from './song-expansion270-defs.js';
+
+const NOTES = {
+@@V640@@// All charts are in standard tuning with no capo.
+
+import { EXPANSION270_DEFS, EXPANSION270_PATTERNS, EXPANSION271_DEFS, EXPANSION271_PATTERNS, EXPANSION272_DEFS, EXPANSION272_PATTERNS, EXPANSION273_DEFS, EXPANSION273_PATTERNS, EXPANSION274_DEFS, EXPANSION274_PATTERNS, EXPANSION275_DEFS, EXPANSION275_PATTERNS, EXPANSION276_DEFS, EXPANSION276_PATTERNS, EXPANSION277_DEFS, EXPANSION277_PATTERNS } from './song-expansion270-defs.js';
+
+const NOTES = {
+@@V640@@    note: NOTES276[options.note],
+    pattern: EXPANSION276_PATTERNS[options.pattern]
+  })];
+}));
+@@V640@@    note: NOTES276[options.note],
+    pattern: EXPANSION276_PATTERNS[options.pattern]
+  })];
+}));
+
+// === v640 expansion 277 charts ===
+// Full chord charts for the 100 songs in the expansion 277 export set in song-expansion270-defs.js.
+// Chords only. No sung text or word cues.
+// Every chart has 11 sections in song

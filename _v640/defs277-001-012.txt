@@ -1,0 +1,4 @@
+key: KEY_BY_KIND[kind].replace(' major', '').replace(' minor', 'm'), easy: KEY_INFO[kind] };
+  return [id, title, artist, 'standard', level, p.v.split(' ').slice(0, 4).join(' ') + ' | ' + p.p.split(' ').slice(0, 4).join(' ') + ' | ' + p.c.split(' ').slice(0, 4).join(' ') + ' | ' + p.v.split(' ').slice(0, 4).join(' '), info.easy, bpm, HARD[level], LEARN[level], { key: KEY_BY_KIND[kind], pattern, repeat: bpm <= 92 ? 'REP80' : 'REP88', note: code + '_OPEN' }];
+});
+export const EXPANSION277_KEYS = Object.fromEntries(EXPANSION277_DEFS.map((d) => [d[0], d[10].key]));

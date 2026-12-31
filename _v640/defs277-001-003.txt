@@ -1,0 +1,8 @@
+ses were checked against 27,686 songs, 12,183 artists, 460 exported
+// lanes, 515 lane-name strings, 951 lane codes and every existing expansion file.
+// Final scan has 0 name, code, alias, full-text, act, title and act/title pair hits. All 50 acts
+// and 100 titles have 0 existing hits and 0 inside-batch duplicates. Every chart is standard
+// tuning, no capo, chords only, no lyrics or word cues, with 11 sections of 8 written bars and
+// chords only from the existing chord library. Difficulty: 50 Easy and 50 Advanced.
+
+const S277 = [["SIE","Sicilian Easter lament and cart driver song","Sicilian Easter lament and cart driver songs from Palermo, Catania, Messina, Siracusa, Trapani, Agrigento, Caltanissetta, Enna, Ragusa and Marsala, with Holy Week laments, cart driver calls, salt harvest work songs, mandolin, guitar, accordion, organetto and frame drums.",[["Palermo Easter Lament Choir","Palermo choir known for dawn Holy Week laments and market street refrains.",[["Palermo Lament at Dawn",72,2,"G"],["Vucciria Holy Week Refrain",77,3,"D"]]],["Catania Cart Driver Guild","Catania guild known for cart driver calls and mountain road refrains.",[["Catania Cart Driver Call",79,3,"D"],["Etna Road Refrain",84,2,"C"]]],["Messina Strait Singers","Messina singers known for strait laments and h

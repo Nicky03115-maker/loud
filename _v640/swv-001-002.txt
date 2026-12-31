@@ -1,0 +1,6 @@
+p-v535.js bundle. Final totals are 27,686 songs, 12,183 artists, and 460 exported lanes, with 0 collision scan hits. Cache loud-shell-v638 keeps 794 shell entries and one app-v535.js bundle.
+// v639 adds feature 316: a floating Top button on song pages that appears after the song heading scrolls past, scrolls smoothly back to the title, focuses the song heading, keeps the chart jump bar highlight in place, moves up when the practice timer bar is visible, works in both handedness modes, uses a 44 by 44 pixel target, focus style, theme colors, reduced motion and print hide, and keeps state in module memory with no new storage key. Cache loud-shell-v639 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v639';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [
+@@V640@@// v638 adds 100 new songs in song batch 274 (song expansion 276): Georgian Gurian krimanchuli and perkhuli round dance song, Armenian sharakan chant and kochari dance song, Azerbaijani yalli and halay circle dance song, Ossetian simd and Nart epic song, and Chechen and Ingush nazm and lovzar wedding song. Gurian krimanchuli and perkhuli replaced the colliding Georgian supra and mravalzhamieri lane because code GEO is already used by Georgian polyphonic folk and exp

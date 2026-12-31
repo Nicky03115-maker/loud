@@ -1,0 +1,15 @@
+nore and launeddas in expansion 206,
+// SBM Sardinian cantu a ballu seriu and muttos in expansion 228 and SCT Sardinian cantu a chiterra
+// and ballu cantau in expansion 237. SBO is a nearby dance tradition in Sardinia. CMT replaced the
+// colliding Neapolitan canzone suggestion because code NAP is already used by Italian canzone
+// napoletana in expansion 202, which covers the Neapolitan canzone tradition. CMT is a nearby pair
+// of traditions in Campania. CSN replaced the colliding Corsican polyphony suggestion because code
+// COR is already a pattern prefix in expansion 83 and Corsican polyphony is already covered by CPF
+// Corsican polyphony and paghjella in expansion 206, CPG Corsican paghjella and lamentu in
+// expansion 228 and CCV Corsican chjama and voceru in expansion 258. CSN is a nearby pair of
+// traditions in Corsica, separate from every existing Corsican lane. MIM replaced the colliding
+// Maltese ghana suggestion because Maltese ghana is already covered by MGF Maltese ghana and folk
+// song in expansion 206 and MGH Maltese ghana fil-għoli and tal-fatt in expansion 228, with MPI
+// Maltese pop and indie in expansion 241 and MFK Maltese festa band march and klarinett in
+// expansion 259. MIM is a nearby pair of traditions in Malta.
+// All lane names, codes and alia
