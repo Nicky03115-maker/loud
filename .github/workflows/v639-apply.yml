@@ -1,0 +1,47 @@
+name: v639 apply payload
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v639-apply.yml']
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply payload
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 3 "https://paste.c-net.org/PhrasesMissing" -o /tmp/payload.b64
+          base64 -d /tmp/payload.b64 > /tmp/payload.tar.gz
+          echo "d86e5be36319c3dbb91bd58221c09c8c87af09a71e67be6908efcf9f39dcd558  /tmp/payload.tar.gz" | sha256sum -c -
+          python3 - <<'PY'
+          import pathlib, subprocess, tarfile
+          tar = tarfile.open('/tmp/payload.tar.gz', 'r:gz')
+          members = tar.getmembers()
+          if len(members) != 18:
+              raise SystemExit('member count %d != 18' % len(members))
+          for m in members:
+              p = pathlib.Path(m.name)
+              if not m.isfile() or p.is_absolute() or '..' in p.parts:
+                  raise SystemExit('bad payload member ' + m.name)
+              if not (m.name.startswith('_v639/') or m.name.startswith('v639-')):
+                  raise SystemExit('unexpected payload member ' + m.name)
+              data = tar.extractfile(m).read()
+              p.parent.mkdir(parents=True, exist_ok=True)
+              p.write_bytes(data)
+          for name in ['_v639/css-001-001.txt', '_v639/css-001-002.txt', '_v639/css-001-003.txt', '_v639/songs-001-001.txt', '_v639/songs-001-002.txt', '_v639/songs-001-003.txt', '_v639/songs-001-004.txt', '_v639/songs-001-005.txt', '_v639/songs-001-006.txt', '_v639/songs-001-007.txt', '_v639/songs-001-008.txt', '_v639/swv-001-001.txt', '_v639/swv-001-002.txt', '_v639/swv-001-003.txt', '_v639/swv-001-004.txt', 'v639-songs-view.js', 'v639-sw.js', 'v639-tools-songs.css']:
+              if not pathlib.Path(name).exists():
+                  raise SystemExit('missing payload file ' + name)
+          subprocess.run(['git', 'rm', '.github/workflows/v639-apply.yml'], check=True)
+          subprocess.run(['git', 'config', 'user.name', 'github-actions[bot]'], check=True)
+          subprocess.run(['git', 'config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com'], check=True)
+          subprocess.run(['git', 'add', '-A'], check=True)
+          footer = '\U0001F916 Generated with Freebuff' + chr(10) + 'Co-Authored-By: Freebuff <noreply@freebuff.com>'
+          subprocess.run(['git', 'commit', '-m', 'v639 publish: feature 316 song page Top button', '-m', footer], check=True)
+          subprocess.run(['git', 'push', 'origin', 'HEAD:main'], check=True)
+          subprocess.run(['git', 'log', '-1', '--stat', '--oneline'], check=True)
+          PY
