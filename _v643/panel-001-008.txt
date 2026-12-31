@@ -1,0 +1,21 @@
+etAttribute('aria-controls', CHART_CHORD_PANEL_ID);
+    } catch { /* keep the page usable */ }
+    document.addEventListener('click', onDocClick, true);
+    document.addEventListener('keydown', onDocKeyDown, true);
+    window.addEventListener('resize', positionPanel);
+    window.addEventListener('scroll', positionPanel, true);
+    window.addEventListener('loud:left-handed', onHanded);
+    window.addEventListener('storage', onStorage);
+    positionPanel();
+    const animateIn = () => {
+      if (activeChartChordPanel && activeChartChordPanel.panel === panel) panel.classList.add('is-open');
+    };
+    if (typeof window.requestAnimationFrame === 'function') window.requestAnimationFrame(animateIn);
+    else animateIn();
+    if (closeBtn && typeof closeBtn.focus === 'function') {
+      try { closeBtn.focus({ preventScroll: true }); } catch { /* focus stays where it is */ }
+    }
+  }
+
+  return { open, close };
+}

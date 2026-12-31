@@ -1,0 +1,5 @@
+43@@  return () => {
+    view.removeEventListener('click', onChordOpenClick);
+    chartPanel.close(false);
+    modal.closePanel(false);
+  };

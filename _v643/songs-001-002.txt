@@ -1,0 +1,32 @@
+type="button" class="wc-chord${cls}" data-wc-chord data-orig-chord="${esc(name)}"${status ? ` data-easy-status="${status}"` : ''} aria-haspopup="dialog" aria-expanded="false" aria-label="${esc(aria)}"><span class="wc-chord-name">${esc(name)}</span>${mark}</button>`;
+  };
+  const practisedSections = new Set(
+@@V643@@    )
+  });
+  function onChordOpenClick(event) {
+    const target = event.target;
+    if (!target || typeof target.closest !== 'function') return;
+    const chordBtn = target.closest('[data-wc-chord], [data-strip-chord]');
+    if (chordBtn && section.contains(chordBtn)) {
+      event.preventDefault();
+@@V643@@    )
+  });
+  const chartPanel = createChartChordPanel();
+  function onChordOpenClick(event) {
+    const target = event.target;
+    if (!target || typeof target.closest !== 'function') return;
+    const chartBtn = target.closest('[data-wc-chord]');
+    if (chartBtn && section.contains(chartBtn)) {
+      event.preventDefault();
+      event.stopPropagation();
+      chartPanel.open(chartBtn);
+      return;
+    }
+    const chordBtn = target.closest('[data-strip-chord]');
+    if (chordBtn && section.contains(chordBtn)) {
+      event.preventDefault();
+@@V643@@  return () => {
+    view.removeEventListener('click', onChordOpenClick);
+    modal.closePanel(false);
+  };
+@@V6

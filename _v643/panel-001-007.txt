@@ -1,0 +1,52 @@
+get && (target === trigger || trigger.contains(target))) return;
+      close(true);
+    }
+
+    function onDocKeyDown(event) {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      close(true);
+    }
+
+    function onHanded() {
+      if (activeChartChordPanel && activeChartChordPanel.panel === panel) paintShape();
+    }
+
+    function onStorage(event) {
+      if (event.key !== 'loud.leftHanded.v1' && event.key !== null) return;
+      onHanded();
+    }
+
+    if (closeBtn) {
+      closeBtn.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        close(true);
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (total < 1) return;
+        shapeIndex = (shapeIndex + 1) % total;
+        paintShape();
+        try { nextBtn.focus({ preventScroll: true }); } catch { /* focus stays where it is */ }
+      });
+    }
+
+    activeChartChordPanel = {
+      trigger,
+      layer,
+      panel,
+      onDocClick,
+      onDocKeyDown,
+      onHanded,
+      onStorage,
+      positionPanel
+    };
+    paintShape();
+    try {
+      trigger.setAttribute('aria-expanded', 'true');
+      trigger.s

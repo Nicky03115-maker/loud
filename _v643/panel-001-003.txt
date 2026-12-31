@@ -1,0 +1,17 @@
+anel.setAttribute('aria-modal', 'false');
+    panel.setAttribute('aria-label', `${fullName}, shape 1 of ${count}`);
+    panel.setAttribute('data-chart-chord-panel', '');
+    panel.setAttribute('data-chart-chord-name', chordName);
+    panel.setAttribute('data-chart-chord-full', fullName);
+    panel.setAttribute('data-chart-chord-shape-index', '0');
+    panel.setAttribute('data-chart-chord-shape-count', String(total));
+    panel.innerHTML = `<header class="chart-chord-head">
+        <div class="chart-chord-headcopy">
+          <p class="chart-chord-kicker">Chord shape</p>
+          <h2 class="chart-chord-title" id="song-chart-chord-title" data-chart-chord-title>${esc(chordName)}</h2>
+          <p class="chart-chord-shape-label" id="song-chart-chord-shape" data-chart-chord-shape-label role="status" aria-live="polite">Shape 1 of ${count}</p>
+        </div>
+        <button type="button" class="chart-chord-close" data-chart-chord-close aria-label="Close chord shapes">Close</button>
+      </header>
+      <div class="chart-chord-diagram" data-chart-chord-diagram></div>
+      <p class="chart-chord-legend chord-panel-legend" role="group" aria-label="Finger labels: T thumb, 1 index, 2 middle, 3 ring, 4 pinky"><span><b>T</b> thumb</span><span><b>1</b> index</span><span><b>2</b> middle</span>

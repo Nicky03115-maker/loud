@@ -1,0 +1,33 @@
+-id', shape && shape.id ? String(shape.id) : '');
+      panel.setAttribute('data-chart-chord-diagram-state', diagram ? 'ready' : 'empty');
+    }
+
+    function isSmallScreen() {
+      return typeof window.matchMedia === 'function' && window.matchMedia(CHART_CHORD_SHEET_QUERY).matches;
+    }
+
+    function positionPanel() {
+      if (!activeChartChordPanel || activeChartChordPanel.panel !== panel) return;
+      const small = isSmallScreen();
+      panel.classList.toggle('is-sheet', small);
+      if (layer) layer.classList.toggle('is-sheet', small);
+      if (small) {
+        panel.setAttribute('data-chart-chord-placement', 'sheet');
+        panel.style.left = '';
+        panel.style.top = '';
+        return;
+      }
+      const rect = trigger.getBoundingClientRect();
+      const width = panel.offsetWidth || 320;
+      const height = panel.offsetHeight || 300;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const margin = 8;
+      const gap = 8;
+      const clampX = (x) => Math.max(margin, Math.min(vw - margin - width, x));
+      const clampY = (y) => Math.max(margin, Math.min(vh - margin - height, y));
+      const intersects = (left, top) => (
+        left + width > rect.left + 1
+        && left < rect.right - 1
+        && top + height > rect.top + 1
+ 

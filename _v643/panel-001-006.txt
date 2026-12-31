@@ -1,0 +1,29 @@
+       && top < rect.bottom - 1
+      );
+      const centerX = clampX(rect.left + rect.width / 2 - width / 2);
+      const centerY = clampY(rect.top + rect.height / 2 - height / 2);
+      const candidates = [
+        { placement: 'below', left: centerX, top: rect.bottom + gap },
+        { placement: 'above', left: centerX, top: rect.top - gap - height },
+        { placement: 'right', left: rect.right + gap, top: centerY },
+        { placement: 'left', left: rect.left - gap - width, top: centerY }
+      ];
+      const fits = (item) => (
+        item.left >= margin && item.left + width <= vw - margin
+        && item.top >= margin && item.top + height <= vh - margin
+        && !intersects(item.left, item.top)
+      );
+      let chosen = candidates.find(fits);
+      if (!chosen) {
+        chosen = candidates.find((item) => !intersects(item.left, item.top)) || candidates[0];
+      }
+      panel.setAttribute('data-chart-chord-placement', chosen.placement);
+      panel.style.left = `${Math.round(chosen.left)}px`;
+      panel.style.top = `${Math.round(chosen.top)}px`;
+    }
+
+    function onDocClick(event) {
+      if (!activeChartChordPanel || activeChartChordPanel.panel !== panel) return;
+      const target = event.target;
+      if (target && panel.contains(target)) return;
+      if (tar

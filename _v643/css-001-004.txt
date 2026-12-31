@@ -1,0 +1,29 @@
+splay: flex;
+  min-width: 0;
+}
+
+.chart-chord-empty {
+  margin: 0;
+  padding: 16px 8px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chart-chord-panel,
+  .chart-chord-panel * {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .chart-chord-layer,
+  .chart-chord-panel {
+    display: none !important;
+  }
+}

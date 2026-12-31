@@ -1,0 +1,18 @@
+import { chordGrid, detailTopbar, difficultyPips, esc, topbar } from '../ui.js';
+import { CHORD_LIBRARY } from '../chord-library.js';
+import { chordStrumLine, createChordPanelModal } from '../chord-panel.js';
+import { defaultShapeIndex, shapeList } from '../chord-switch.js';
+import { mountSongChordCheck, songChordCheckMarkup } from '../song-chord-check.js';
+@@V643@@import { chordGrid, detailTopbar, difficultyPips, esc, topbar } from '../ui.js';
+import { CHORD_LIBRARY } from '../chord-library.js';
+import { chordStrumLine, createChartChordPanel, createChordPanelModal } from '../chord-panel.js';
+import { defaultShapeIndex, shapeList } from '../chord-switch.js';
+import { mountSongChordCheck, songChordCheckMarkup } from '../song-chord-check.js';
+@@V643@@        ? `Choose a shape for ${name}. No easier shape saved.`
+        : `Choose a shape for ${name}`;
+    return `<button type="button" class="wc-chord${cls}" data-wc-chord data-orig-chord="${esc(name)}"${status ? ` data-easy-status="${status}"` : ''} aria-haspopup="dialog" aria-label="${esc(aria)}"><span class="wc-chord-name">${esc(name)}</span>${mark}</button>`;
+  };
+  const practisedSections = new Set(
+@@V643@@        ? `Choose a shape for ${name}. No easier shape saved.`
+        : `Choose a shape for ${name}`;
+    return `<button 

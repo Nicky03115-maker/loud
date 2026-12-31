@@ -1,0 +1,24 @@
+<span><b>3</b> ring</span><span><b>4</b> pinky</span></p>
+      <div class="chart-chord-actions">
+        <button type="button" class="chart-chord-next" data-chart-chord-next${total > 1 ? '' : ' hidden'}>Next shape</button>
+      </div>`;
+    layer.appendChild(panel);
+    document.body.appendChild(layer);
+    const diagramWrap = panel.querySelector('[data-chart-chord-diagram]');
+    const shapeLabel = panel.querySelector('[data-chart-chord-shape-label]');
+    const nextBtn = panel.querySelector('[data-chart-chord-next]');
+    const closeBtn = panel.querySelector('[data-chart-chord-close]');
+
+    function paintShape() {
+      const shape = shapes[shapeIndex] || null;
+      const diagram = shape ? chordPanelDiagramFor(shape, chordName, 0) : null;
+      if (diagramWrap) {
+        diagramWrap.innerHTML = diagram
+          ? chordDiagram(diagram)
+          : '<p class="chart-chord-empty" data-chart-chord-empty>No chord shape saved for this name.</p>';
+      }
+      const label = `Shape ${shapeIndex + 1} of ${count}`;
+      if (shapeLabel) shapeLabel.textContent = label;
+      panel.setAttribute('aria-label', `${fullName}, shape ${shapeIndex + 1} of ${count}`);
+      panel.setAttribute('data-chart-chord-shape-index', String(shapeIndex));
+      panel.setAttribute('data-chart-chord-shape

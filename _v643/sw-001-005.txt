@@ -1,0 +1,4 @@
+small screen slides the panel up from the bottom, a wide screen keeps it off the chord when there is room, handedness and reduced motion work, chord symbols and panel buttons keep 44 by 44 pixel targets, print hides the panel, and state lives in module memory with no new storage key. The existing cached files change, so APP_SHELL stays at 794 entries and one app-v535.js bundle. Cache loud-shell-v643 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v643';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [

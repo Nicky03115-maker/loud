@@ -1,0 +1,71 @@
+nter-events: auto;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.chart-chord-panel.is-open {
+  opacity: 1;
+  transform: none;
+}
+
+.chart-chord-panel.is-sheet {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: auto !important;
+  width: 100%;
+  max-width: none;
+  max-height: min(78vh, 520px);
+  max-height: min(78dvh, 520px);
+  padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+  border-radius: 18px 18px 0 0;
+}
+
+.chart-chord-panel.is-sheet:not(.is-open) {
+  transform: translateY(100%);
+}
+
+.chart-chord-layer.is-sheet {
+  pointer-events: auto;
+  background: rgba(0, 0, 0, 0.42);
+}
+
+.chart-chord-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.chart-chord-headcopy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.chart-chord-kicker {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.chart-chord-title {
+  margin: 3px 0 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.chart-chord-shape-label {
+  margin: 5px 0

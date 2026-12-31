@@ -1,0 +1,30 @@
+  return { openPanel, closePanel };
+}
+@@V643@@  return { openPanel, closePanel };
+}
+
+// v643 Feature 318: compact panel for chord symbols in a song chart.
+// One panel at a time, module memory only, first library shape plus Next shape.
+let activeChartChordPanel = null;
+const CHART_CHORD_PANEL_ID = 'song-chart-chord-panel';
+const CHART_CHORD_SHEET_QUERY = '(max-width: 640px)';
+
+export function createChartChordPanel() {
+  function close(restoreFocus = true) {
+    const current = activeChartChordPanel;
+    if (!current) return;
+    activeChartChordPanel = null;
+    document.removeEventListener('click', current.onDocClick, true);
+    document.removeEventListener('keydown', current.onDocKeyDown, true);
+    window.removeEventListener('resize', current.positionPanel);
+    window.removeEventListener('scroll', current.positionPanel, true);
+    window.removeEventListener('loud:left-handed', current.onHanded);
+    window.removeEventListener('storage', current.onStorage);
+    try {
+      if (current.trigger) {
+        current.trigger.setAttribute('aria-expanded', 'false');
+        current.trigger.removeAttribute('aria-controls');
+      }
+    } catch { /* keep the page usable */ }
+    if (current.layer && current.layer.parentNode) current.layer.parentNode.removeChild(current.layer);
+    if (r

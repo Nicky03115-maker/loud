@@ -1,0 +1,31 @@
+estoreFocus && current.trigger && current.trigger.isConnected) {
+      try { current.trigger.focus({ preventScroll: true }); } catch { /* focus stays where it is */ }
+    }
+  }
+
+  function open(trigger) {
+    if (!trigger || !trigger.isConnected) return;
+    if (activeChartChordPanel && activeChartChordPanel.trigger === trigger) {
+      close(true);
+      return;
+    }
+    if (activeChartChordPanel) close(false);
+    const nameNode = trigger.querySelector('.wc-chord-name');
+    const rawName = (nameNode ? nameNode.textContent : trigger.textContent || '').trim();
+    if (!rawName) return;
+    const chord = resolveChordPanelChord(rawName);
+    const shapes = chord && Array.isArray(chord.shapes) ? chord.shapes : [];
+    const chordName = chord && chord.name ? String(chord.name).trim() : rawName;
+    const fullName = chord && chord.full ? String(chord.full).trim() : chordName;
+    const total = shapes.length;
+    const count = total || 1;
+    let shapeIndex = 0;
+
+    const layer = document.createElement('div');
+    layer.className = 'chart-chord-layer';
+    layer.setAttribute('data-chart-chord-layer', '');
+    const panel = document.createElement('section');
+    panel.className = 'chart-chord-panel';
+    panel.id = CHART_CHORD_PANEL_ID;
+    panel.setAttribute('role', 'dialog');
+    p

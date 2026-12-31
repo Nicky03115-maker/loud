@@ -1,0 +1,55 @@
+  .song-prev-next * {
+    display: none !important;
+  }
+}
+@@V643@@  .song-prev-next * {
+    display: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* v643 Feature 318: compact chord panel for song chart symbols       */
+/* ------------------------------------------------------------------ */
+
+/* Keep the chord symbol box unchanged and add a 44 by 44 hit area. */
+.song-wc-section .wc-timeline .wc-chord {
+  position: relative;
+}
+
+.song-wc-section .wc-timeline .wc-chord::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translateY(-50%);
+}
+
+.chart-chord-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 2100;
+  pointer-events: none;
+}
+
+.chart-chord-panel {
+  position: fixed;
+  z-index: 2101;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(320px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  max-height: calc(100dvh - 16px);
+  padding: 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow-float, 0 18px 44px rgba(0, 0, 0, 0.5));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  poi
