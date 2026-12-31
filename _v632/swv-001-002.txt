@@ -1,0 +1,6 @@
+ stopped adds the minutes to the existing song practice record (loud.songPractice.v1). A running timer changes the button to Practice timer running, and tapping it opens the running timer on Today instead of starting a second timer. No new storage key, no new timer, no game, coins or badges. The button hides in print and falls back to a disabled Practice timer unavailable label when storage is blocked. Cache loud-shell-v631 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v631';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [
+@@V632@@// v629 adds feature 311: A- / A+ Chord size control on song pages. Normal, Large and Extra large change only chord symbols in the chart lane sections and labels in the section jump bar. Bar widths, lane spacing, fret-number lanes, the left-handed mirror and print layout stay the same. The choice lives in module memory for the session, survives route changes, resets on reload, and adds no storage key. Cache version v629 kept 794 shell entries and one app-v535.js bundle.
+// v630 adds 100 new songs in song batch 270 (song expansion 272): Khakas heroic song and chatkhan tunes, Enets tundra vocal song, Selkup songs, Karelian runosong, and Veps folk songs. Khakas replaced the colliding Evenki lane

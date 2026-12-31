@@ -1,0 +1,4 @@
+laced the colliding Ainu lane because code AIN is already used by the existing Ainu lane and Ainu upopo hits older text; Paiwan replaced the colliding Amis lane because code AMS is already used as a chord pattern prefix. The two new export sets live inside the existing cached expansion270 modules, so APP_SHELL stays at 794 entries and one app-v535.js bundle. Final totals are 27,386 songs, 12,033 artists, and 445 exported lanes, with 0 collision scan hits. Cache loud-shell-v632 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v632';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [

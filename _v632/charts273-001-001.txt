@@ -1,0 +1,27 @@
+// All charts are in standard tuning with no capo.
+
+import { EXPANSION270_DEFS, EXPANSION270_PATTERNS, EXPANSION271_DEFS, EXPANSION271_PATTERNS, EXPANSION272_DEFS, EXPANSION272_PATTERNS } from './song-expansion270-defs.js';
+
+const NOTES = {
+@@V632@@// All charts are in standard tuning with no capo.
+
+import { EXPANSION270_DEFS, EXPANSION270_PATTERNS, EXPANSION271_DEFS, EXPANSION271_PATTERNS, EXPANSION272_DEFS, EXPANSION272_PATTERNS, EXPANSION273_DEFS, EXPANSION273_PATTERNS } from './song-expansion270-defs.js';
+
+const NOTES = {
+@@V632@@    note: NOTES272[options.note],
+    pattern: EXPANSION272_PATTERNS[options.pattern]
+  })];
+}));
+@@V632@@    note: NOTES272[options.note],
+    pattern: EXPANSION272_PATTERNS[options.pattern]
+  })];
+}));
+
+// === v632 expansion 273 charts ===
+// Full chord charts for the 100 songs in the expansion 273 export set in song-expansion270-defs.js.
+// Chords only. No sung text or word cues.
+// Every chart has 11 sections in song order. Each section has 8 written bars and is played
+// once or twice, so every section runs 8 bars or 16 bars with four beats per bar.
+// All charts are in standard tuning with no capo.
+const NOTES273 = {
+  "UIL_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-cho

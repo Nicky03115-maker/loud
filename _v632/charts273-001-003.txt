@@ -1,0 +1,9 @@
+t EXPANSION273_CHARTS = Object.fromEntries(EXPANSION273_DEFS.map((def) => {
+  const bpm = def[7];
+  const options = def[10];
+  return [def[0], makeChart({
+    bpm,
+    note: NOTES273[options.note],
+    pattern: EXPANSION273_PATTERNS[options.pattern]
+  })];
+}));
