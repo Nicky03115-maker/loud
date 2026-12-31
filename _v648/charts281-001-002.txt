@@ -1,0 +1,17 @@
+})];
+}));
+@@V647@@    note: NOTES280[options.note],
+    pattern: EXPANSION280_PATTERNS[options.pattern]
+  })];
+}));
+
+// === v648 expansion 281 charts ===
+// Full chord charts for the 100 songs in the expansion 281 export set in song-expansion270-defs.js.
+// Chords only. No sung text or word cues.
+// Every chart has 11 sections in song order. Each section has 8 written bars and is played
+// once or twice, so every section runs 8 bars or 16 bars with four beats per bar.
+// All charts are in standard tuning with no capo.
+const NOTES281 = {
+  "VQH_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Vietnamese quan ho folk song often uses voice, dan bau, dan nguyet, bamboo clappers and small percussion; these guitar charts outline the chord movement.",
+  "MDK_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Malaysian dikir barat song often uses voice, chorus, rebana drums, gongs and hand claps; these guitar charts outline the chord movement.",
+  "TLT_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Thai likay and lam ta

@@ -1,0 +1,19 @@
+});
+export const EXPANSION280_KEYS = Object.fromEntries(EXPANSION280_DEFS.map((d) => [d[0], d[10].key]));
+@@V647@@});
+export const EXPANSION280_KEYS = Object.fromEntries(EXPANSION280_DEFS.map((d) => [d[0], d[10].key]));
+
+// === v648 expansion 281 data ===
+// Expansion 281 (song batch 279), stored in this cached module so APP_SHELL stays at 794 entries.
+// Five fresh lanes, 50 acts and 100 songs:
+// Vietnamese quan ho folk song (VQH), Malaysian dikir barat song (MDK),
+// Thai likay and lam tat theater song (TLT), Filipino balitaw and kasingkil folk song (FBK),
+// and Indonesian campursari and jaipong song (ICJ).
+// Two suggested lanes were unused and kept: Vietnamese quan ho folk song and Malaysian dikir barat song.
+// Three suggested lanes were already used, so each final lane is a nearby unused tradition in the same region:
+// TLT replaced Thai luk thung song because TML Thai mor lam and luk thung in expansion 191 already
+// covers luk thung, and TPK Thai piphat and khon dance song in expansion 270 covers Thai classical dance theater.
+// FBK replaced Filipino kundiman song because KUN Filipino kundiman and harana in expansion 222 already
+// covers kundiman, with FRS Filipino rondalla and sarswela and OPM Filipino OPM and Manila sound covering
+// other Filipino lanes.
+// ICJ repl

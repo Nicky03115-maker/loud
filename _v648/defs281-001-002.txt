@@ -1,0 +1,15 @@
+aced Indonesian keroncong song because KRN Indonesian keroncong and langgam in expansion 190
+// already covers keroncong, with DNG dangdut, JGS Javanese gamelan and BGA Balinese gamelan covering
+// other Indonesian lanes.
+// The sixth suggested lane, Japanese enka song, was already covered by ENK Enka and Japanese ballads in
+// expansion 185, with JMS Japanese min'yō and shamisen, JCP Japanese city pop and kayōkyoku, JID Japanese
+// idol pop, OKI and OKY Okinawan lanes and RYS Ryukyu sanshin covering other Japanese traditions. The
+// batch has five lanes, so the Japanese enka candidate was checked and left out instead of adding a sixth lane.
+// All lane names, codes and aliases were checked against 28,086 songs, 12,383 artists, 480 exported lanes,
+// 535 lane-name strings, 971 lane codes and every existing expansion file.
+// Final scan has 0 name, code, alias, full-text, act, title and act/title pair hits. All 50 acts and 100 titles
+// have 0 existing hits and 0 inside-batch duplicates. Every chart is standard tuning, no capo, chords only,
+// no lyrics or word cues, with 11 sections of 8 written bars and chords only from the existing chord library.
+// Difficulty: 50 Easy and 50 Advanced.
+
+const S281 = [["VQH","Vietnamese quan ho folk song","Vietnamese quan ho folk songs from Ba
