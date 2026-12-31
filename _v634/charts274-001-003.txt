@@ -1,0 +1,12 @@
+nd barre shapes plus open-chord Easy versions. Mon traditional song often uses voice, gong circle, bamboo xylophone, Mon drum, flute and river festival clappers; these guitar charts outline the chord movement."
+};
+
+export const EXPANSION274_CHARTS = Object.fromEntries(EXPANSION274_DEFS.map((def) => {
+  const bpm = def[7];
+  const options = def[10];
+  return [def[0], makeChart({
+    bpm,
+    note: NOTES274[options.note],
+    pattern: EXPANSION274_PATTERNS[options.pattern]
+  })];
+}));

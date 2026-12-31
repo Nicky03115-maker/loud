@@ -1,0 +1,6 @@
+ Final scan has 0 name,
+// code, alias, full-text, act, title and act/title pair hits. All 50 acts and 100 titles have
+// 0 existing hits and 0 inside-batch duplicates. Every chart is standard tuning, no capo,
+// chords only, no lyrics or word cues, with 11 sections of 8 written bars and chords only
+// from the existing chord library. Difficulty: 50 Easy and 50 Advanced.
+const S274 = [["MHR","Khmer mahori and apsara dance song","Khmer mahori and apsara dance songs from Phnom Penh, Siem Reap, Battambang, Kampong Thom, Kampong Cham, Takeo, Kandal, Pursat, Kampot and Svay Rieng, with roneat xylophone, kong gong circle, tro fiddle, flute and slow classical dance rhythms.",[["Phnom Penh Mahori Ensemble","Phnom Penh ensemble known for palace dawn melodies and garden refrains.",[["Silver Pagoda Dawn",70,2,"G"],["Palace Garden Refrain",75,3,"D"]]],["Siem Reap Apsara Ensemble","Siem Reap ensemble known for temple dawn processions and moonlit refrains.",[["Angkor Dawn Procession",77,3,"D"],["Temple Moon Refrain",82,2,"C"]]],["Battambang Mahori Circle","Battambang circle known for rice boat songs and silk weaving refrains.",[["Battambang Rice Boat Song",84,3,"C"],["River Silk Refrain",89,2,"Em"]]],["Kampong Thom Apsara Choir","Kampong Thom choir known for temple courtyard songs and banyan g

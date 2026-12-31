@@ -1,0 +1,19 @@
+});
+export const EXPANSION273_KEYS = Object.fromEntries(EXPANSION273_DEFS.map((d) => [d[0], d[10].key]));
+@@V634@@});
+export const EXPANSION273_KEYS = Object.fromEntries(EXPANSION273_DEFS.map((d) => [d[0], d[10].key]));
+
+// === v634 expansion 274 data ===
+// Expansion 274 (song batch 272), stored in this cached module so APP_SHELL stays at 794 entries.
+// Five fresh lanes, 50 acts and 100 songs:
+// Khmer mahori and apsara dance song (MHR), Lao khaen and lamvong song (LKV),
+// Thai piphat and khon dance song (TPK), Shan traditional song (SHN), and
+// Mon traditional song (MNN).
+// MHR replaced the colliding KHM suggestion (Khmer chapei dang veng and Cambodian pinpeat songs),
+// because code KHM is already used by the existing Cambodian rock and kantrum lane in
+// expansion 250. LKV replaced the colliding LAO suggestion (Lao lam singing), because code
+// LAO is already used by the existing Laos lane in expansion 163. TPK replaced the colliding
+// TML suggestion (Thai molam), because code TML is already used by the existing Thai mor lam
+// and luk thung lane in expansion 191. All three replacements are nearby traditions in the
+// same regions. All lane names, codes and aliases were checked against 27,386 songs,
+// 12,033 artists, 445 exported lanes and every existing expansion file.
