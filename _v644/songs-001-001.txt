@@ -1,0 +1,15 @@
+import { EXPANSION270_DEFS, EXPANSION271_DEFS, EXPANSION272_DEFS, EXPANSION273_DEFS, EXPANSION274_DEFS, EXPANSION275_DEFS, EXPANSION276_DEFS, EXPANSION277_DEFS, EXPANSION278_DEFS } from '../song-expansion270-defs.js';
+import { EXPANSION269_DEFS } from '../song-expansion269-defs.js';
+import { EXPANSION268_DEFS } from '../song-expansion268-defs.js';
+@@V643@@import { EXPANSION270_DEFS, EXPANSION271_DEFS, EXPANSION272_DEFS, EXPANSION273_DEFS, EXPANSION274_DEFS, EXPANSION275_DEFS, EXPANSION276_DEFS, EXPANSION277_DEFS, EXPANSION278_DEFS, EXPANSION279_DEFS } from '../song-expansion270-defs.js';
+import { EXPANSION269_DEFS } from '../song-expansion269-defs.js';
+import { EXPANSION268_DEFS } from '../song-expansion268-defs.js';
+@@V643@@// Add each new expansion at the front. Inside a file, later rows were added later.
+const RECENT_ADDED_FILES = [
+  EXPANSION278_DEFS,
+  EXPANSION277_DEFS,
+@@V643@@// Add each new expansion at the front. Inside a file, later rows were added later.
+const RECENT_ADDED_FILES = [
+  EXPANSION279_DEFS,
+  EXPANSION278_DEFS,
+  EXPANSION277_DEFS,

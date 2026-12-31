@@ -1,0 +1,7 @@
+María circle known for Calchaquí bailecito songs and plaza refrains.",[["Santa María Calchaquí Bailecito",110,3,"D"],["Carnavalito de la Plaza",115,2,"C"]]],["Cachi Bailecito Players","Cachi players known for stone village bailecito songs and snow peak refrains.",[["Cachi Stone Village Bailecito",117,3,"C"],["Carnavalito del Nevado",122,2,"Em"]]],["San Antonio de los Cobres Carnavalito Group","San Antonio group known for puna carnavalito songs and wind refrains.",[["San Antonio Puna Carnavalito",124,2,"Em"],["Bailecito del Viento",129,3,"Am"]]]]]];
+export const EXPANSION279_LANES = S279.map(([code, name, blurb]) => ({ code, name, blurb }));
+export const EXPANSION279_ACTS = S279.flatMap(([code, name, blurb, acts]) => acts.map(([artist, note]) => ({ name: artist, lane: name, description: note })));
+export const EXPANSION279_PATTERNS = Object.fromEntries(S279.flatMap(([code]) => Object.keys(BASE_PATTERNS).map((kind) => [code + '_' + kind, BASE_PATTERNS[kind]])));
+const ROWS279 = [];
+for (const [code, , , acts] of S279) for (const [artist, , songs] of acts) for (const [title, bpm, level, kind] of songs) ROWS279.push([slug(artist + ' ' + title), title, artist, code, bpm, level, kind]);
+export const EXPANSION279_DEFS = ROWS279.map(([id, title, artist, code, bpm, level, kind]) => {

@@ -1,0 +1,3 @@
+ef[0]] || EXPANSION117_KEYS[def[0]] || EXPANSION115_KEYS[def[0]] || EXPANSION114_KEYS[def[0]] || EXPANSION113_KEYS[def[0]] || SING_EXTRA_KEYS[def[0]];
+  if (key) def[10] = { ...(def[10] || {}), key };
+});

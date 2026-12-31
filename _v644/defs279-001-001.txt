@@ -1,0 +1,18 @@
+});
+export const EXPANSION278_KEYS = Object.fromEntries(EXPANSION278_DEFS.map((d) => [d[0], d[10].key]));
+@@V643@@});
+export const EXPANSION278_KEYS = Object.fromEntries(EXPANSION278_DEFS.map((d) => [d[0], d[10].key]));
+
+// === v644 expansion 279 data ===
+// Expansion 279 (song batch 277), stored in this cached module so APP_SHELL stays at 794 entries.
+// Five fresh lanes, 50 acts and 100 songs:
+// Colombian guabina and torbellino song (GTV), Venezuelan parranda and aguinaldo song (VPA),
+// Ecuadorian yaraví and pasacalle song (YPS), Chilean northern cachimbo and trote song (CHT),
+// and Argentine carnavalito and bailecito song (CVB).
+// GTV replaced the colliding Colombian cumbia and porro lane because cumbia is already covered by
+// MCB Mexican cumbia and sonidero in expansion 209, ACV Argentine cumbia villera in expansion 209,
+// CPT Champeta in expansion 210, and VLL Colombian vallenato and accordion songs in expansion 187.
+// Colombian guabina and torbellino song is a nearby Andean string-band and dance tradition.
+// VPA replaced the colliding Venezuelan joropo lane because VJG Venezuelan joropo and gaita in
+// expansion 190 already covers joropo and gaita songs with harp and cuatro rhythms. Venezuelan
+// parranda and aguinaldo song is a nearby community and holiday refrain

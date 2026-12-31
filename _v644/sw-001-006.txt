@@ -1,0 +1,4 @@
+lives inside the existing cached expansion270 modules, so APP_SHELL stays at 794 entries and one app-v535.js bundle. Final totals are 27,986 songs, 12,333 artists, and 475 exported lanes, with 0 collision scan hits. Cache loud-shell-v644 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v644';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [

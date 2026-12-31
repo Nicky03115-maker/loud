@@ -1,0 +1,16 @@
+ tradition.
+// YPS replaced the colliding Ecuadorian albazo and sanjuanito lane because code ECU is already used
+// by ECU Ecuadorian pasillo and sanjuanito in expansion 217, and SJA Ecuadorian sanjuanito and
+// albazo in expansion 226 already covers sanjuanito and albazo. Ecuadorian yaraví and pasacalle
+// song is a nearby highland song and street-dance tradition.
+// CHT replaced the colliding Chilean tonada and cueca chilota lane because code CHI is already used
+// by CHI Chicago house in expansion 201, CUE Chilean cueca and tonada in expansion 203 already
+// covers cueca and tonada, and CSP Chilean sirilla and pericona in expansion 263 covers Chiloé
+// village feast dances. Chilean northern cachimbo and trote song is a nearby desert dance tradition.
+// CVB replaced the colliding Argentine chacarera and zamba lane because CBG Chacarera and baguala
+// song in expansion 248 already covers chacarera and AZG Argentine zamba and gato song in expansion
+// 257 already covers zamba. Argentine carnavalito and bailecito song is a nearby northern Andean
+// carnival dance tradition.
+// All lane names, codes and aliases were checked against 27,886 songs, 12,283 artists, 470 exported
+// lanes, 525 lane-name strings, 961 lane codes and every existing expansion file.
+// Final scan has 0 name

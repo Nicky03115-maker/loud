@@ -1,0 +1,7 @@
+, code, alias, full-text, act, title and act/title pair hits. All 50 acts
+// and 100 titles have 0 existing hits and 0 inside-batch duplicates. Every chart is standard
+// tuning, no capo, chords only, no lyrics or word cues, with 11 sections of 8 written bars and
+// chords only from the existing chord library. Difficulty: 50 Easy and 50 Advanced.
+
+
+const S279 = [["GTV","Colombian guabina and torbellino song","Colombian guabina and torbellino songs from Vélez, Socorro, San Gil, Charalá, Barichara, Mogotes, Curití, Gámbita, Oiba and Simacota, with Andean tiple and guitar strums, walking bass lines, hand claps and call-and-response verses.",[["Vélez Guabina Circle","Vélez circle known for mountain guabina songs and cordillera refrains.",[["Vélez Mountain Guabina",76,2,"G"],["Cordillera Torbellino Refrain",81,3,"D"]]],["Socorro Torbellino Group","Socorro group known for plaza torbellino dances and comuna refrains.",[["Socorro Plaza Torbellino",83,3,"D"],["Guabina de la Comuna",88,2,"C"]]],["San Gil Guabina Singers","San Gil singers known for river guabina songs and dawn refrains.",[["San Gil River Guabina",90,3,"C"],["Fonce Torbellino Dawn",95,2,"Em"]]],["Charalá Torbellino Ensemble","Charalá ensemble known for field torbellino tunes and road refrains.",[["Charalá Hemp Fiel
