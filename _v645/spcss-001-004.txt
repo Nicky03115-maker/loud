@@ -1,0 +1,9 @@
+cts dd {
+    font-size: 9.5pt;
+    color: #000 !important;
+  }
+
+  html body #song-print-view[data-print-kind='song-sheet'] .song-print-section-head h2 {
+    color: #000 !important;
+  }
+}

@@ -1,0 +1,27 @@
+-label="Chords used in ${esc(names.join(', '))}">
+          ${names.map((name) => `<span class="song-sheet-chord-item" data-print-chord="${esc(name)}" data-print-chord-name="${esc(name)}">${esc(name)}</span>`).join('')}
+        </div>
+      </section>`;
+}
+
+function sheetPrintMarkup(data, song) {
+  const idAttr = data.id ? ` data-print-song="${esc(data.id)}"` : '';
+  return `
+    <article class="song-print-song song-sheet-sheet"${idAttr} data-print-capo="${data.capoFret}" data-print-handed="${data.leftHanded ? 'left' : 'right'}">
+      <header class="song-print-head">
+        <h1 class="song-print-title" data-print-title>${esc(data.title)}</h1>
+@@V645@@        </dl>
+      </header>
+      <div class="song-print-sections">
+        ${data.sections.map((section) => sheetSectionMarkup(section)).join('')}
+@@V645@@        </dl>
+      </header>
+      ${sheetChordsMarkup(data.chords)}
+      <div class="song-print-sections">
+        ${data.sections.map((section) => sheetSectionMarkup(section)).join('')}
+@@V645@@  el.setAttribute('aria-hidden', 'true');
+  el.dataset.printKind = 'song-sheet';
+  el.dataset.printCapo = String(data.capoFret);
+  el.innerHTML = `<div class="song-print-paper song-sheet-paper">${sheetPrintMarkup(data)}</div>`;
+  sheetAfterPrintHandler = () => {
+    sheetAfterPrintHa

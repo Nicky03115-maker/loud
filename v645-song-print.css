@@ -1,0 +1,7 @@
+---
+permalink: /css/song-print.css
+---
+{% capture base %}{% include_relative v617-song-print.css %}{% endcapture %}{% assign strip = '---
+permalink: /css/song-print.css
+---
+' %}{% assign old = base | remove_first: strip %}{% capture p630 %}{% include_relative _v645/spcss-001-001.txt %}{% include_relative _v645/spcss-001-002.txt %}{% include_relative _v645/spcss-001-003.txt %}{% include_relative _v645/spcss-001-004.txt %}{% endcapture %}{% assign q630 = p630 | split: '@@V645@@' %}{% assign spcss0o = q630[0] %}{% assign spcss0n = q630[1] %}{% assign spcss1o = q630[2] %}{% assign spcss1n = q630[3] %}{{ old | replace: spcss0o, spcss0n | replace: spcss1o, spcss1n }}

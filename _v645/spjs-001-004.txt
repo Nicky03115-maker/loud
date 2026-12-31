@@ -1,0 +1,3 @@
+tton>
+      <button type="button" class="song-export-btn" data-song-save-text>${icon('download')}<span>Save as text</span></button>
+    </div>`;

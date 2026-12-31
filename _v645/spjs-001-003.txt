@@ -1,0 +1,24 @@
+ndler = null;
+@@V645@@  el.setAttribute('aria-hidden', 'true');
+  el.dataset.printKind = 'song-sheet';
+  el.dataset.printHanded = data.leftHanded ? 'left' : 'right';
+  el.dataset.printCapo = String(data.capoFret);
+  el.innerHTML = `<div class="song-print-paper song-sheet-paper">${sheetPrintMarkup(data, song)}</div>`;
+  sheetAfterPrintHandler = () => {
+    sheetAfterPrintHandler = null;
+@@V645@@}
+
+export function songExportMarkup() {
+  return `
+    <div class="song-export-row" data-song-export-row role="group" aria-label="Print this song and save chord chart">
+      <button type="button" class="song-export-btn" data-song-print>${icon('print')}<span>Print this song</span></button>
+      <button type="button" class="song-export-btn" data-song-save-text>${icon('download')}<span>Save as text</span></button>
+    </div>`;
+@@V645@@}
+
+export function songExportMarkup(song = null) {
+  const title = String((song && song.title) || '').trim();
+  const printLabel = title ? `Print this song: ${title}` : 'Print this song';
+  return `
+    <div class="song-export-row" data-song-export-row role="group" aria-label="Print this song and save chord chart">
+      <button type="button" class="song-export-btn" data-song-print aria-label="${esc(printLabel)}">${icon('print')}<span>Print this song</span></bu

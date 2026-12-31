@@ -1,0 +1,4 @@
+. Cache loud-shell-v645 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v645';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [

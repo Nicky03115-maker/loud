@@ -1,0 +1,45 @@
+!important;
+    font-size: 10pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  html body #song-print-view[data-print-kind='song-sheet'] .song-print-section-start {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  html body #song-print-view[data-print-kind='song-sheet'] .song-print-section-head {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  html body #song-print-view[data-print-kind='song-sheet'] .song-print-section {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  html body #song-print-view[data-print-kind='song-sheet'] .song-print-section-start .song-print-bar-row,
+  html body #song-print-view[data-print-kind='song-sheet'] .song-print-bar-row {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  html body #song-print-view[data-print-kind='song-sheet'] .song-print-bar {
+    font-size: 10.5pt;
+    color: #000 !important;
+  }
+
+  html body #song-print-view[data-print-kind='song-sheet'] .song-print-title {
+    font-size: 20pt;
+    color: #000 !important;
+  }
+
+  html body #song-print-view[data-print-kind='song-sheet'] .song-print-artist {
+    font-size: 12pt;
+    color: #000 !important;
+  }
+
+  html body #song-print-view[data-print-kind='song-sheet'] .song-print-fa

@@ -1,0 +1,42 @@
+ html body [data-song-print],
+  html body [data-wc-print-chart],
+  html body .wc-print-chart-btn,
+  html body .song-jumpbar,
+  html body .song-jumpbar *,
+  html body .song-section-steps,
+  html body .song-section-steps *,
+  html body [data-song-practice-timer-bar],
+  html body [data-song-chord-size-row],
+  html body [data-song-back-top],
+  html body [data-song-prev-next],
+  html body [data-chart-chord-layer],
+  html body [data-chart-chord-panel],
+  html body .chart-chord-layer,
+  html body .chart-chord-panel,
+  html body .song-print-toolbar,
+  html body .tabbar,
+  html body #back-to-top {
+    display: none !important;
+  }
+
+  html body #song-print-view[data-print-kind='song-sheet'] {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  html body #song-print-view[data-print-kind='song-sheet'] .song-print-chords,
+  html body #song-print-view[data-print-kind='song-sheet'] .song-sheet-chords {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  html body #song-print-view[data-print-kind='song-sheet'] .song-sheet-chord-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.4mm 2mm;
+  }
+
+  html body #song-print-view[data-print-kind='song-sheet'] .song-sheet-chord-item {
+    border: 0.6pt solid #000 !important;
+    background: #fff !important;
+    color: #000 

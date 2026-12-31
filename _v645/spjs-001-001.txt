@@ -1,0 +1,30 @@
+    capoFret: capoState.selected,
+    key: keyLabel(song, steps),
+    sections,
+    pageAddress: siteAddress()
+@@V645@@    capoFret: capoState.selected,
+    key: keyLabel(song, steps),
+    chords: printChord(printChordRefs(song, sections, steps), sections),
+    leftHanded: store.getLeftHanded(),
+    sections,
+    pageAddress: siteAddress()
+@@V645@@}
+
+function sheetPrintMarkup(data) {
+  const idAttr = data.id ? ` data-print-song="${esc(data.id)}"` : '';
+  return `
+    <article class="song-print-song song-sheet-sheet"${idAttr} data-print-capo="${data.capoFret}">
+      <header class="song-print-head">
+        <h1 class="song-print-title" data-print-title>${esc(data.title)}</h1>
+@@V645@@}
+
+// v645 Feature 319: extend the existing Print this song sheet with a chord list,
+// a song-named aria-label on the existing button, handedness data and break-safe print rules.
+function sheetChordsMarkup(chords) {
+  if (!Array.isArray(chords) || !chords.length) return '';
+  const names = chords.map((chord) => chord && chord.name).filter(Boolean);
+  if (!names.length) return '';
+  return `
+      <section class="song-print-chords song-sheet-chords" data-print-chord-list aria-label="Chord list">
+        <h2 class="song-print-chords-title">Chord list</h2>
+        <div class="song-sheet-chord-list" aria
