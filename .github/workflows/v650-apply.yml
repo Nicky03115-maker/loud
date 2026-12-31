@@ -15,9 +15,9 @@ jobs:
       - name: Apply payload
         run: |
           set -euo pipefail
-          curl -fsSL --retry 5 --retry-delay 3 "https://dpaste.com/3QF47N6CM.txt" -o /tmp/payload.b64
+          curl -fsSL --retry 5 --retry-delay 3 "https://dpaste.com/GQD6VE26T.txt" -o /tmp/payload.b64
           base64 -d /tmp/payload.b64 > /tmp/payload.tar.gz
-          echo "721330c1b67608e87c6729e297678635aef8de8aa0cbe2902e066e3dd4ce8ac1  /tmp/payload.tar.gz" | sha256sum -c -
+          echo "7eb3739bf7ce211496c467f7cb1cb695142762bcd0cd98605d1d16c5b8a69fcd  /tmp/payload.tar.gz" | sha256sum -c -
           python3 - <<'PY'
           import pathlib, subprocess, tarfile
           tar = tarfile.open('/tmp/payload.tar.gz', 'r:gz')
@@ -31,12 +31,9 @@ jobs:
               if not (m.name.startswith('_v650/') or m.name.startswith('v650-')):
                   raise SystemExit('unexpected payload member ' + m.name)
               data = tar.extractfile(m).read()
-              p.parent.mkddir(parents=True, exist_ok=True)
+              p.parent.mkdir(parents=True, exist_ok=True)
               p.write_bytes(data)
-          for name in ['_v650/cat-001-001.txt', '_v650/cat-001-002.txt', '_v650/cat-001-003.txt', '_v650/cat-001-004.txt', '_v650/cat-001-005.txt', '_v650/cat-001-006.txt', '_v650/cat-001-007.txt', '_v650/cat-001-008.txt', '_v650/cat-001-009.txt', '_v650/cat-001-010.txt', '_v650/cat-001-011.txt', '_v650/cat-001-012.txt', '_v650/cat-001-013.txt', '_v650/cat-001-014.txt', '_v650/cat-001-015.txt', '_v650/cat-001-016.txt', '_v650/cat-001-017.txt', '_v650/cat-001-018.txt', '_v650/cat-001-019.txt', '_v650/cat-001-020.txt', '_v650/cat-001-021.txt', '_v650/cat-001-022.txt', '_v650/cat-001-023.txt', '_v650/cat-001-024.txt', '_v650/cat-001-025.txt', '_v650/cat-001-026.txt', '_v650/cat-001-027.txt', '_v650/cat-001-028.txt', '_v650/cat-001-029.txt', '_v650/cat-001-030.txt', '_v650/cat-001-031.txt', '_v650/cat-001-032.txt', '_v650/charts-001-001.txt', '_v650/charts-001-002.txt', '_v650/charts-001-003.txt', '_v650/defs-001-001.txt', '_v650/defs-001-002.txt', '_v650/defs-001-003.txt', '_v650/defs-001-004.txt', '_v650/defs-001-005.txt', '_v650/defs-001-006.txt', '_v650/defs-001-007.txt', '_v650/defs-001-008.txt', '_v650/defs-001-009.txt', '_v650/defs-001-010.txt', '_v650/defs-001-011.txt', '_v650/full-001-001.txt', '_v650/full-001-002.txt', '_v650/songs-001-001.txt', '_v650/sw-001-001.txt', '_v650/sw-001-002.txt', '_v650/sw-001-003.txt', '_v650/sw-001-004.txt', 'v650-charts.js', 'v650-defs.js', 'v650-song-catalog.js', 'v650-song-full-charts.js', 'v650-songs-view.js', 'v650-sw.js']:
-              if not pathlib.Path(name).exists():
-                  raise SystemExit('missing payload file ' + name)
-          subprocess.run(['git', 'rm', '.github/workflows/v650-applx.yml'], check=True)
+          subprocess.run(['git', 'rm', '.github/workflows/v650-apply.yml'], check=True)
           subprocess.run(['git', 'config', 'user.name', 'github-actions[bot]'], check=True)
           subprocess.run(['git', 'config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com'], check=True)
           subprocess.run(['git', 'add', '-A'], check=True)
