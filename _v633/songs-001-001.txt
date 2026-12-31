@@ -1,0 +1,27 @@
+  { value: 'newest', label: 'Newest first' },
+  { value: 'fewest', label: 'Fewest chords first' },
+  { value: 'tempo', label: 'Slowest tempo first' }
+];
+const SONG_SORT_VALUES = new Set(SONG_SORT_OPTIONS.map((option) => option.value));
+@@V633@@  { value: 'newest', label: 'Newest first' },
+  { value: 'fewest', label: 'Fewest chords first' },
+  { value: 'tempo', label: 'Slowest tempo first' },
+  { value: 'practiced', label: 'Recently practiced' }
+];
+const SONG_SORT_VALUES = new Set(SONG_SORT_OPTIONS.map((option) => option.value));
+@@V633@@}
+
+// Sort modes from the Songs page control. Ties always fall back to title A to Z.
+// Songs without a tempo go after every song that has one.
+function sortedRows(rows) {
+  const mode = normalizeSongSort(BROWSER.sort);
+  if (mode === 'newest') {
+    return rows.slice().sort((a, b) => {
+@@V633@@}
+
+// v633 Feature 313: Recently practiced sort. Reads only loud.songPractice.v1
+// first, then falls back to loud.practiceLog.v1 when a song has no per-song
+// record. Missing, empty or unreadable data means not practiced.
+const PRACTICE_SORT_LISTS = ['sessions', 'history', 'entries', 'practiceSessions'];
+const PRACTICE_SORT_MAPS = ['sessionsBySong', 'songSessions', 'practiceSessionsBySong', 'historyBySong', 'practiceHistory', 'practice'];
+const PRACTICE_S

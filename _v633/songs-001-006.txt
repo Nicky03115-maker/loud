@@ -1,0 +1,33 @@
+value) || (value && typeof value === 'object')) walk(value, key);
+  });
+}
+
+function practiceSortNorm(value) {
+  return String(value || '').trim().toLowerCase()
+    .replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ');
+}
+
+function collectPracticeLogStamps(byId, byTitleKey, byTitleOnly) {
+  const raw = readSummaryJson('loud.practiceLog.v1');
+  if (!Array.isArray(raw)) return;
+  const mark = (map, key, stamp) => {
+    if (!key || !stamp) return;
+    if (!(map.get(key) >= stamp)) map.set(key, stamp);
+  };
+  raw.forEach((entry) => {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return;
+    let stamp = 0;
+    for (const field of PRACTICE_SORT_DATE_FIELDS) {
+      stamp = practiceSortWhen(entry[field]);
+      if (stamp) break;
+    }
+    if (!stamp) return;
+    let rawSongs = [];
+    if (Array.isArray(entry.songs)) rawSongs = entry.songs;
+    else if (entry.songs && typeof entry.songs === 'object') rawSongs = [entry.songs];
+    else if (entry.song !== undefined && entry.song !== null) rawSongs = [entry.song];
+    else if (typeof entry.songTitle === 'string' && entry.songTitle.trim()) {
+      rawSongs = [{ title: entry.songTitle, artist: entry.songArtist || entry.artist, id: entry.songId }];
+    }
+    const songs = rawSongs.map((item) => {
+      if (typeof item ===

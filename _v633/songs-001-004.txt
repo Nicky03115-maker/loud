@@ -1,0 +1,35 @@
+  };
+  const walk = (value, scopedId) => {
+    if (Array.isArray(value)) {
+      value.forEach((entry) => clean(entry, scopedId));
+      return;
+    }
+    if (!value || typeof value !== 'object') return;
+    const ownStamp = practiceSortSessionStamp(value);
+    if (ownStamp && (practiceSortOwner(value) || scopedId)) {
+      clean(value, scopedId);
+      return;
+    }
+    let found = false;
+    for (const key of PRACTICE_SORT_CONTAINERS) {
+      if (Object.prototype.hasOwnProperty.call(value, key)) {
+        walk(value[key], scopedId);
+        found = true;
+      }
+    }
+    if (found) return;
+    Object.entries(value).forEach(([key, rawEntry]) => {
+      if (!key || key.length > 120) return;
+      const dateStamp = practiceSortWhen(key);
+      if (dateStamp) {
+        if (!scopedId) return;
+        if (rawEntry && typeof rawEntry === 'object' && !Array.isArray(rawEntry)) {
+          const entryStamp = practiceSortSessionStamp({ date: key, ...rawEntry });
+          if (entryStamp) mark(scopedId, entryStamp);
+        } else if (Number.isFinite(Number(rawEntry)) && Number(rawEntry) > 0) {
+          mark(scopedId, dateStamp);
+        }
+        return;
+      }
+      if (Array.isArray(rawEntry) || (rawEntry && typeof rawEntry === 'object')) {
+        walk(rawEntry, practiceSortOwner(ra

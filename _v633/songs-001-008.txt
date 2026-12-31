@@ -1,0 +1,28 @@
+Song);
+  const logById = new Map();
+  const logByTitleKey = new Map();
+  const logByTitleOnly = new Map();
+  collectPracticeLogStamps(logById, logByTitleKey, logByTitleOnly);
+  return (chart) => {
+    if (!chart || typeof chart !== 'object') return 0;
+    const id = String(chart.id || '').trim();
+    if (id && perSong.has(id)) return perSong.get(id);
+    if (id && logById.has(id)) return logById.get(id);
+    const titleNorm = practiceSortNorm(chart.title);
+    if (!titleNorm) return 0;
+    const artistNorm = practiceSortNorm(chart.artist);
+    if (artistNorm && logByTitleKey.has(`${titleNorm}\u0001${artistNorm}`)) return logByTitleKey.get(`${titleNorm}\u0001${artistNorm}`);
+    return logByTitleOnly.get(titleNorm) || 0;
+  };
+}
+
+// Sort modes from the Songs page control. Ties always fall back to title A to Z.
+// Songs without a tempo go after every song that has one. Songs never practiced
+// go last in the default A to Z order.
+function sortedRows(rows, practiceStampReader = null) {
+  const mode = normalizeSongSort(BROWSER.sort);
+  if (mode === 'practiced') {
+    const practiceStamp = practiceStampReader || practiceSortStampReader();
+    return rows.slice().sort((a, b) => {
+      const aStamp = a.chart ? practiceStamp(a.chart) : 0;
+      const bStamp = b.chart ? practiceStamp(b.ch

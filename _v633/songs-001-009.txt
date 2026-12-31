@@ -1,0 +1,37 @@
+art) : 0;
+      return (bStamp - aStamp) || titleSortCompare(a, b);
+    });
+  }
+  if (mode === 'newest') {
+    return rows.slice().sort((a, b) => {
+@@V633@@  const matching = songEntries().filter((entry) => matchesEntry(entry));
+  if (BROWSER.view === 'favourites') {
+    return matching.filter((entry) => entry.chart && isFavouriteEntry(entry));
+  }
+  if (BROWSER.view === 'bands') {
+@@V633@@  const matching = songEntries().filter((entry) => matchesEntry(entry));
+  if (BROWSER.view === 'favourites') {
+    return sortedRows(matching.filter((entry) => entry.chart && isFavouriteEntry(entry)));
+  }
+  if (BROWSER.view === 'bands') {
+@@V633@@      group.entries.forEach((entry) => { if (entry.chart) pool.push(entry); });
+    });
+    return pool;
+  }
+  return matching.filter((entry) => entry.chart);
+}
+
+@@V633@@      group.entries.forEach((entry) => { if (entry.chart) pool.push(entry); });
+    });
+    return sortedRows(pool);
+  }
+  return sortedRows(matching.filter((entry) => entry.chart));
+}
+
+@@V633@@  const all = songEntries();
+  const matching = all.filter((entry) => matchesEntry(entry));
+  const allGroups = bandGroups(matching).map((group) => {
+    const ordered = sortedRows(group.entries);
+    return { ...group, entries: ordered, songs: ordered };
+  });
+@@V633@@  const all = songEntrie

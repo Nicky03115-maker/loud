@@ -1,0 +1,5 @@
+s a chord pattern prefix. The two new export sets live inside the existing cached expansion270 modules, so APP_SHELL stays at 794 entries and one app-v535.js bundle. Final totals are 27,386 songs, 12,033 artists, and 445 exported lanes, with 0 collision scan hits. Cache version v632 kept 794 shell entries and one app-v535.js bundle.
+// v633 adds feature 313: a Recently practiced option in the Songs page sort menu. It reads loud.songPractice.v1 per-song records first and falls back to loud.practiceLog.v1 when a song has no per-song record. The newest practice time comes first, and songs never practiced stay last in the default A to Z order. Filters, tabs and Pick one for me use the same order. The sort choice stays in memory only, writes nothing, and adds no storage key. Cache loud-shell-v633 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v633';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [

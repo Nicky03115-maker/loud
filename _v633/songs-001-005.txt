@@ -1,0 +1,36 @@
+wEntry) || key.trim());
+      }
+    });
+  };
+  if (Array.isArray(raw)) {
+    walk(raw, '');
+    return;
+  }
+  const rootOwner = practiceSortOwner(raw);
+  if (rootOwner) {
+    const rootStamp = practiceSortSessionStamp(raw);
+    if (rootStamp) mark(rootOwner, rootStamp);
+  }
+  for (const key of PRACTICE_SORT_CONTAINERS) {
+    if (!Object.prototype.hasOwnProperty.call(raw, key)) continue;
+    const container = raw[key];
+    if (PRACTICE_SORT_MAPS.includes(key) && container && typeof container === 'object' && !Array.isArray(container)) {
+      Object.entries(container).forEach(([songId, list]) => {
+        if (!practiceSortWhen(songId) && songId.trim()) walk(list, songId.trim());
+        else walk(list, rootOwner);
+      });
+    } else {
+      walk(container, rootOwner);
+    }
+  }
+  if (raw.songs && typeof raw.songs === 'object' && !Array.isArray(raw.songs)) {
+    Object.entries(raw.songs).forEach(([songId, value]) => {
+      if (Array.isArray(value) || (value && typeof value === 'object' && (Array.isArray(value.sessions) || practiceSortSessionStamp(value)))) {
+        walk(value, songId);
+      }
+    });
+  }
+  Object.entries(raw).forEach(([key, value]) => {
+    if (PRACTICE_SORT_SKIP.has(key) || key.length > 120) return;
+    if (practiceSortWhen(key)) return;
+    if (Array.isArray(

@@ -1,0 +1,7 @@
+s();
+  const matching = all.filter((entry) => matchesEntry(entry));
+  const practiceReader = normalizeSongSort(BROWSER.sort) === 'practiced' ? practiceSortStampReader() : null;
+  const allGroups = bandGroups(matching).map((group) => {
+    const ordered = sortedRows(group.entries, practiceReader);
+    return { ...group, entries: ordered, songs: ordered };
+  });

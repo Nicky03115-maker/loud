@@ -1,0 +1,6 @@
+
+// v632 adds 100 new songs in song batch 271 (song expansion 273): Uilta traditional songs and dance tunes, Paiwan traditional songs and dance tunes, Sherpa folk song, Garo folk song, and Garifuna punta and paranda. Uilta replaced the colliding Ainu lane because code AIN is already used by the existing Ainu lane and Ainu upopo hits older text; Paiwan replaced the colliding Amis lane because code AMS is already used as a chord pattern prefix. The two new export sets live inside the existing cached expansion270 modules, so APP_SHELL stays at 794 entries and one app-v535.js bundle. Final totals are 27,386 songs, 12,033 artists, and 445 exported lanes, with 0 collision scan hits. Cache loud-shell-v632 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v632';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [
+@@V633@@// v630 adds 100 new songs in song batch 270 (song expansion 272): Khakas heroic song and chatkhan tunes, Enets tundra vocal song, Selkup songs, Karelian runosong, and Veps folk songs. Khakas replaced the colliding Evenki lane and Enets replaced the colliding Nganasan code NGA. The two new export sets live inside the existing cached expansion270 modules, so APP_SHELL stays at 794 entries and one app-v535.js bundle. Fi

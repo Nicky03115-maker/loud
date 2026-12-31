@@ -1,0 +1,26 @@
+ORT_CONTAINERS = [...PRACTICE_SORT_LISTS, ...PRACTICE_SORT_MAPS];
+const PRACTICE_SORT_SKIP = new Set([
+  ...PRACTICE_SORT_CONTAINERS, 'songs', 'steps', 'playAlong', 'easyVersion', 'updatedAt',
+  'songId', 'song_id', 'songKey', 'song', 'title', 'artist', 'date', 'day', 'practicedOn',
+  'at', 'timestamp', 'practicedAt', 'when', 'createdAt', 'minutes'
+]);
+const PRACTICE_SORT_DATE_FIELDS = ['date', 'day', 'practicedOn', 'at', 'timestamp', 'practicedAt', 'when', 'createdAt'];
+
+function practiceSortWhen(value) {
+  if (typeof value === 'number') {
+    let stamp = value;
+    if (Number.isFinite(stamp) && stamp > 0 && stamp < 10000000000) stamp *= 1000;
+    return Number.isFinite(stamp) && stamp >= Date.UTC(2000, 0, 1) && stamp <= Date.UTC(2100, 0, 1) ? stamp : 0;
+  }
+  if (typeof value !== 'string') return 0;
+  const text = value.trim();
+  if (!text) return 0;
+  if (/^\d{10,}$/.test(text)) return practiceSortWhen(Number(text));
+  const dateOnly = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/.exec(text);
+  if (dateOnly) {
+    const year = Number(dateOnly[1]);
+    const month = Number(dateOnly[2]);
+    const day = Number(dateOnly[3]);
+    if (year < 2000 || year > 2100 || month < 1 || month > 12 || day < 1 || day > 31) return 0;
+    const d = new Date(year, month - 1, day, 12, 0, 0, 0);
+    if (
