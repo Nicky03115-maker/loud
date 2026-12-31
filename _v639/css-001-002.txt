@@ -1,0 +1,58 @@
+: transparent;
+  touch-action: manipulation;
+  transition: none;
+  animation: none;
+}
+
+.song-back-top[hidden] {
+  display: none !important;
+}
+
+.song-back-top[data-handed="left"] {
+  right: auto;
+  left: max(16px, calc((100vw - var(--app-w)) / 2 + 18px));
+}
+
+.song-back-top:focus,
+.song-back-top:focus-visible {
+  outline: 2px solid var(--orange-hot, #ff8040);
+  outline-offset: 2px;
+}
+
+.song-back-top:active {
+  background: var(--card-3, #272732);
+}
+
+@media (hover: hover) {
+  .song-back-top:hover {
+    border-color: var(--ink-soft, #d8d2c8);
+  }
+}
+
+.song-hero h1[data-song-heading]:focus,
+.song-hero h1[data-song-heading]:focus-visible {
+  outline: 2px solid var(--orange-hot, #ff8040);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+html[data-theme="light"] .song-back-top,
+html[data-theme="contrast"] .song-back-top {
+  border-color: rgba(0, 0, 0, 0.55);
+  background: #ffffff;
+  color: #0a0a0a;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.08), 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+html[data-theme="contrast"] .song-back-top {
+  border-color: #0a0a0a;
+  border-width: 2px;
+}
+
+html[data-theme="light"] .song-back-top:active,
+html[data-theme="contrast"] .song-back-top:active {
+  background: #e8e8e8;
+}
+
+html[data-theme="light"] .song-back-top:focus,
+html[data-theme="light"] .song-back-top:focus-visible,

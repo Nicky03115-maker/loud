@@ -1,0 +1,34 @@
+
+html[data-theme="contrast"] .song-back-top:focus,
+html[data-theme="contrast"] .song-back-top:focus-visible,
+html[data-theme="light"] .song-hero h1[data-song-heading]:focus,
+html[data-theme="light"] .song-hero h1[data-song-heading]:focus-visible,
+html[data-theme="contrast"] .song-hero h1[data-song-heading]:focus,
+html[data-theme="contrast"] .song-hero h1[data-song-heading]:focus-visible {
+  outline-color: #b8320a;
+}
+
+@media (max-width: 350px) {
+  .song-back-top {
+    right: max(12px, calc((100vw - var(--app-w)) / 2 + 12px));
+  }
+
+  .song-back-top[data-handed="left"] {
+    right: auto;
+    left: max(12px, calc((100vw - var(--app-w)) / 2 + 12px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .song-back-top {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media print {
+  .song-back-top,
+  .song-back-top * {
+    display: none !important;
+  }
+}

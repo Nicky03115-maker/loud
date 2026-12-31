@@ -1,0 +1,38 @@
+});
+  }
+
+  btn.addEventListener('click', onClick);
+  window.addEventListener('loud:left-handed', onHanded);
+  window.addEventListener('storage', onHandedStorage);
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', schedule);
+  paint();
+
+  return () => {
+    disposed = true;
+    clearSettled();
+    if (raf) window.cancelAnimationFrame(raf);
+    if (releaseHold) {
+      releaseHold();
+      releaseHold = null;
+    }
+    btn.removeEventListener('click', onClick);
+    window.removeEventListener('loud:left-handed', onHanded);
+    window.removeEventListener('storage', onHandedStorage);
+    window.removeEventListener('scroll', schedule);
+    window.removeEventListener('resize', schedule);
+    if (window.visualViewport) window.visualViewport.removeEventListener('resize', schedule);
+  };
+}
+
+const CAPO_MAX_FRET = 7;
+const CAPO_STORAGE_KEY = 'loud.capo.v1';
+@@V639@@      <header class="song-hero">
+        <p class="eyebrow">${esc(song.artist)}</p>
+        <h1>${esc(song.title)}</h1>
+        ${songMoreMarkup(song)}
+        ${songExportMarkup(song)}
+@@V639@@      <header class="song-hero">
+        <p class="eyebrow">${esc(song.artist)}</p>
+        <h1 tab

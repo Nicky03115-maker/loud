@@ -1,0 +1,36 @@
+    tries += 1;
+      settled = window.setTimeout(wait, 16);
+    };
+    wait();
+  }
+
+  function onClick() {
+    if (disposed) return;
+    const reduce = typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!releaseHold && jumpBarCleanup && typeof jumpBarCleanup.holdCurrent === 'function') {
+      releaseHold = jumpBarCleanup.holdCurrent();
+    }
+    try { heading.focus({ preventScroll: true }); } catch { heading.focus(); }
+    window.scrollTo({ top: 0, left: 0, behavior: reduce ? 'auto' : 'smooth' });
+    releaseAfterSettle();
+    schedule();
+  }
+
+  function onHanded(event) {
+    const next = event && event.detail && typeof event.detail.leftHanded === 'boolean'
+      ? event.detail.leftHanded
+      : store.getLeftHanded();
+    leftHanded = Boolean(next);
+    schedule();
+  }
+
+  function onHandedStorage(event) {
+    if (event.key !== 'loud.leftHanded.v1' && event.key !== null) return;
+    let next = store.getLeftHanded();
+    try {
+      const raw = window.localStorage.getItem('loud.leftHanded.v1');
+      const saved = raw ? JSON.parse(raw) : null;
+      if (saved && typeof saved.leftHanded === 'boolean') next = saved.leftHanded;
+    } catch { /* keep the app setting */ }
+    onHanded({ detail: { leftHanded: next } 

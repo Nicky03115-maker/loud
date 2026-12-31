@@ -1,0 +1,53 @@
+  let raf = 0;
+  let observer = null;
+
+  function getButtons() {
+@@V639@@  let raf = 0;
+  let observer = null;
+  let syncLocked = false;
+  let lockedIndex = firstIndex;
+
+  function getButtons() {
+@@V639@@  function sync() {
+    raf = 0;
+    if (!view.isConnected) return;
+    setCurrent(readingSectionIndex(), { reveal: true });
+  }
+
+@@V639@@  function sync() {
+    raf = 0;
+    if (!view.isConnected || syncLocked) return;
+    setCurrent(readingSectionIndex(), { reveal: true });
+  }
+
+  function holdCurrent() {
+    syncLocked = true;
+    lockedIndex = current;
+    if (raf) {
+      window.cancelAnimationFrame(raf);
+      raf = 0;
+    }
+    let released = false;
+    return () => {
+      if (released) return;
+      released = true;
+      syncLocked = false;
+      if (raf) {
+        window.cancelAnimationFrame(raf);
+        raf = 0;
+      }
+      setCurrent(lockedIndex, { force: true, reveal: false });
+    };
+  }
+
+@@V639@@    if (timeline) timeline.removeEventListener('scroll', schedule);
+    if (window.visualViewport) window.visualViewport.removeEventListener('resize', onResize);
+  };
+  cleanup.jumpToSection = jumpToSection;
+  return cleanup;
+}
+
+const CAPO_MAX_FRET = 7;
+const CAPO_STORAGE_KEY = 'loud.capo.v1';
+@@V639@@    if (timeline) timeline.removeEventListener('scroll', schedule);
+ 

@@ -1,0 +1,33 @@
+ rect.height > 0 ? Math.round(rect.height + 10) : 0;
+  }
+
+  function overlap(a, b) {
+    return Boolean(a && b && a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1);
+  }
+
+  function clearSettled() {
+    if (settled) {
+      window.clearTimeout(settled);
+      settled = 0;
+    }
+  }
+
+  function paint() {
+    raf = 0;
+    if (disposed || !view.isConnected) return;
+    const scrollY = window.scrollY || window.pageYOffset || 0;
+    const topbar = view.querySelector('.topline');
+    const topbarBottom = topbar ? Math.max(0, topbar.getBoundingClientRect().bottom) : 0;
+    const coverBottom = topbarBottom + songPracticeTimerBarHeight(view);
+    const headingRect = heading.getBoundingClientRect();
+    const pastHeading = headingRect.bottom <= coverBottom;
+    const show = scrollY > 8 && pastHeading;
+    if (btn.hidden === show) btn.hidden = !show;
+    btn.dataset.handed = leftHanded ? 'left' : 'right';
+    btn.dataset.songBackTopState = show ? 'shown' : 'hidden';
+    let lift = timerLift();
+    btn.style.setProperty('--song-back-top-lift', `${lift}px`);
+    if (show) {
+      const obstacles = [timerBar, jumpBar, sizeRow, stepPrev, stepNext].filter((el) => {
+        if (!el || el.hidden) return false;
+        const r = el.getBoundingClientRect();

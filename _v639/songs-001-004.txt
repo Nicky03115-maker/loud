@@ -1,0 +1,49 @@
+
+        return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight;
+      });
+      if (obstacles.length) {
+        const btnRect = btn.getBoundingClientRect();
+        let extra = 0;
+        for (const el of obstacles) {
+          const r = el.getBoundingClientRect();
+          if (overlap(btnRect, r)) extra = Math.max(extra, btnRect.bottom - r.top + 10);
+        }
+        if (extra > 0) {
+          lift += Math.round(extra);
+          btn.style.setProperty('--song-back-top-lift', `${lift}px`);
+        }
+      }
+    }
+    btn.dataset.songBackTopLift = String(lift);
+  }
+
+  function schedule() {
+    if (disposed || raf) return;
+    raf = window.requestAnimationFrame(paint);
+  }
+
+  function releaseAfterSettle() {
+    clearSettled();
+    let tries = 0;
+    const wait = () => {
+      settled = 0;
+      if (disposed) {
+        if (releaseHold) {
+          releaseHold();
+          releaseHold = null;
+        }
+        return;
+      }
+      const atTop = (window.scrollY || window.pageYOffset || 0) <= 0;
+      if (atTop || tries >= 80) {
+        settled = window.setTimeout(() => {
+          settled = 0;
+          if (releaseHold) {
+            releaseHold();
+            releaseHold = null;
+          }
+          schedule();
+        }, 90);
+        return;
+      }
+  

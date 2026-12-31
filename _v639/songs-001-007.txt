@@ -1,0 +1,26 @@
+index="-1" data-song-heading>${esc(song.title)}</h1>
+        ${songMoreMarkup(song)}
+        ${songExportMarkup(song)}
+@@V639@@        ${songMarksMarkup(song)}
+      </header>
+
+      <div id="song-play-along-panel" class="song-play-along-panel" data-song-play-along-panel hidden></div>
+@@V639@@        ${songMarksMarkup(song)}
+      </header>
+      <button type="button" class="song-back-top" data-song-back-top data-handed="${leftHanded ? 'left' : 'right'}" aria-label="Back to top" title="Back to top" hidden>Top</button>
+
+      <div id="song-play-along-panel" class="song-play-along-panel" data-song-play-along-panel hidden></div>
+@@V639@@  const cleanupChordsInOrder = bindChordsInOrder(view, song);
+  const cleanupSongJumpBar = bindSongJumpBar(view, song);
+  const cleanupChordStrip = bindSongChordStrip(view, song);
+  const cleanupChordPanel = bindChordPanel(view, song);
+@@V639@@  const cleanupChordsInOrder = bindChordsInOrder(view, song);
+  const cleanupSongJumpBar = bindSongJumpBar(view, song);
+  const cleanupSongBackToTop = bindSongBackToTop(view, song, cleanupSongJumpBar);
+  const cleanupChordStrip = bindSongChordStrip(view, song);
+  const cleanupChordPanel = bindChordPanel(view, song);
+@@V639@@    }
+    cleanupVideo();
+    cleanupSongJumpBar();
+    cleanupSongSections();
+@@V639@@ 

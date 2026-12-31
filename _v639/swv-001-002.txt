@@ -1,0 +1,6 @@
+the Ossetian simd lane because code OST is free; Chechen and Ingush nazm and lovzar wedding song replaced the colliding Chechen and Ingush illi and lezginka lane because code CIF is already used by Chechen and Ingush folk song, which already covers illi. The two new export sets live inside the existing cached expansion270 modules, so APP_SHELL stays at 794 entries and one app-v535.js bundle. Final totals are 27,686 songs, 12,183 artists, and 460 exported lanes, with 0 collision scan hits. Cache loud-shell-v638 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v638';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [
+@@V639@@// v637 adds feature 315: Previous section and Next section buttons beside the sticky chart section jump bar. They step through the song's chart sections, keep the jump bar highlight in step, disable at the first and last section, hide in print, and keep state in module memory with no new storage key. Cache loud-shell-v637 keeps 794 shell entries and one app-v535.js bundle.
+// v638 adds 100 new songs in song batch 274 (song expansion 276): Georgian Gurian krimanchuli and perkhuli round dance song, Armenian sharakan chant and kochari dance song, Azerbaijani yalli and halay circle dance song, Ossetian simd a

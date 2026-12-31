@@ -1,0 +1,4 @@
+on on song pages that appears after the song heading scrolls past, scrolls smoothly back to the title, focuses the song heading, keeps the chart jump bar highlight in place, moves up when the practice timer bar is visible, works in both handedness modes, uses a 44 by 44 pixel target, focus style, theme colors, reduced motion and print hide, and keeps state in module memory with no new storage key. Cache loud-shell-v639 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v639';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [

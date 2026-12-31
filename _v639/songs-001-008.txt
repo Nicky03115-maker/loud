@@ -1,0 +1,5 @@
+   }
+    cleanupVideo();
+    cleanupSongBackToTop();
+    cleanupSongJumpBar();
+    cleanupSongSections();

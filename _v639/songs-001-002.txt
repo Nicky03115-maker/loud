@@ -1,0 +1,30 @@
+   if (window.visualViewport) window.visualViewport.removeEventListener('resize', onResize);
+  };
+  cleanup.jumpToSection = jumpToSection;
+  cleanup.holdCurrent = holdCurrent;
+  return cleanup;
+}
+
+// v639 Feature 316: floating Top button on song pages. It appears after the
+// song heading scrolls past, scrolls back to the title, focuses the heading and
+// keeps the chart jump bar highlight in place. State lives in module memory and
+// resets when the page leaves. It adds no storage key.
+function bindSongBackToTop(view, song, jumpBarCleanup) {
+  const btn = view.querySelector('[data-song-back-top]');
+  const heading = view.querySelector('.song-hero h1');
+  if (!btn || !heading) return () => {};
+  const timerBar = view.querySelector('[data-song-practice-timer-bar]');
+  const jumpBar = view.querySelector('[data-song-jumpbar]');
+  const sizeRow = view.querySelector('[data-song-chord-size-row]');
+  const stepPrev = view.querySelector('[data-song-section-prev]');
+  const stepNext = view.querySelector('[data-song-section-next]');
+  let raf = 0;
+  let settled = 0;
+  let releaseHold = null;
+  let disposed = false;
+  let leftHanded = store.getLeftHanded();
+
+  function timerLift() {
+    if (!timerBar || timerBar.hidden) return 0;
+    const rect = timerBar.getBoundingClientRect();
+    return
