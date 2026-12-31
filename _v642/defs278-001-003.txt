@@ -1,0 +1,6 @@
+s. All 50 acts
+// and 100 titles have 0 existing hits and 0 inside-batch duplicates. Every chart is standard
+// tuning, no capo, chords only, no lyrics or word cues, with 11 sections of 8 written bars and
+// chords only from the existing chord library. Difficulty: 50 Easy and 50 Advanced.
+
+const S278 = [["QLB","Quebec lumber camp and river drive song","Quebec lumber camp and river drive songs from Gatineau, Trois-Rivières, Chicoutimi, Rimouski, Gaspé, Sherbrooke, Val-d'Or, Rouyn-Noranda, Sept-Îles and Baie-Comeau, with winter shanty work songs, river drive calls, fiddle, accordion, guitar and group voices.",[["Gatineau Shanty Choir","Gatineau choir known for winter camp morning songs and river drive refrains.",[["Gatineau Camp Sunrise",72,2,"G"],["Ottawa River Drive Refrain",77,3,"D"]]],["Trois-Rivières River Drivers","Trois-Rivières drivers known for log run calls and river bend refrains.",[["Trois-Rivières Log Run",79,3,"D"],["Saint-Maurice Bend Refrain",84,2,"C"]]],["Chicoutimi Lumber Camp Singers","Chicoutimi singers known for sawdust morning songs and camp refrains.",[["Chicoutimi Sawdust Morning",86,3,"C"],["Saguenay Camp Refrain",91,2,"Em"]]],["Rimouski Winter Shanty Group","Rimouski group known for frosty shanty songs and camp refrains.",[["Rimouski Frost on the Axe

@@ -1,0 +1,10 @@
+s.
+// Chords only. No sung text or word cues.
+// Every chart has 11 sections in song order. Each section has 8 written bars and is played
+// once or twice, so every section runs 8 bars or 16 bars with four beats per bar.
+// All charts are in standard tuning with no capo.
+const NOTES278 = {
+  "QLB_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Quebec lumber camp and river drive song often uses voice, fiddle, accordion, spoons and foot stomps; these guitar charts outline the chord movement.",
+  "ACB_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Acadian Mardi Gras and boucherie song often uses voice, fiddle, accordion, guitar, triangle and flat-foot steps; these guitar charts outline the chord movement.",
+  "APS_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Appalachian shape-note and Sacred Harp song often uses voice, guitar and unaccompanied four-part harmony; these guitar charts outline the chord movement.",
+  "CBM_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh

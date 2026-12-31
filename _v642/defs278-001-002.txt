@@ -1,0 +1,16 @@
+n courtyard and community supper tradition.
+// APS replaced the colliding Appalachian old-time string band lane because code APP is already a chord
+// pattern prefix in expansion 112 and ABG Appalachian old-time and bluegrass song in expansion 255
+// already covers Appalachian old-time string-band songs with clawhammer banjo, fiddle and tight
+// harmony, while OZF Ozark folk and fiddle song in expansion 253 is a nearby old-time lane. APS is a
+// nearby shaped-note singing tradition in Appalachia.
+// CBM replaced the colliding Cape Breton fiddle tune lane because code CBR is already used by CBR
+// Cape Breton fiddle and Atlantic Canadian folk in expansion 201, which covers Cape Breton fiddle
+// tunes, driving reels, modal chords and Gaelic ballads. CBM is a nearby industrial work-song
+// tradition in Cape Breton.
+// LCJ replaced the colliding Zydeco lane because Zydeco is already covered by ZCD Zydeco and Cajun
+// dance hall in expansion 207. LCJ is a nearby Creole ring-shout and cradle-song tradition in
+// Louisiana.
+// All lane names, codes and aliases were checked against 27,786 songs, 12,233 artists, 465 exported
+// lanes, 520 lane-name strings, 956 lane codes and every existing expansion file.
+// Final scan has 0 name, code, alias, full-text, act, title and act/title pair hit

@@ -1,0 +1,18 @@
+});
+export const EXPANSION277_KEYS = Object.fromEntries(EXPANSION277_DEFS.map((d) => [d[0], d[10].key]));
+@@V642@@});
+export const EXPANSION277_KEYS = Object.fromEntries(EXPANSION277_DEFS.map((d) => [d[0], d[10].key]));
+
+// === v642 expansion 278 data ===
+// Expansion 278 (song batch 276), stored in this cached module so APP_SHELL stays at 794 entries.
+// Five fresh lanes, 50 acts and 100 songs:
+// Quebec lumber camp and river drive song (QLB), Acadian Mardi Gras and boucherie song (ACB),
+// Appalachian shape-note and Sacred Harp song (APS), Cape Breton coal mining and steel town song (CBM),
+// and Louisiana Creole juré and lullaby song (LCJ).
+// QLB replaced the colliding Quebecois chanson a repondre and gigue lane because code QUE is already
+// used by QUE Québécois chanson and traditional folk in expansion 198, which covers Québécois chanson,
+// step-dance beats, fiddle and accordion. QLB is a nearby work-song tradition in Quebec.
+// ACB replaced the colliding Acadian and Cajun two-step lane because the Cajun two-step is already
+// covered by ZCD Zydeco and Cajun dance hall in expansion 207, with accordion, fiddle, rubboard and
+// steady two-step beats, and SWP Swamp pop and bayou soul in expansion 209 also covers Louisiana
+// dance songs. ACB is a nearby Acadian and Caju

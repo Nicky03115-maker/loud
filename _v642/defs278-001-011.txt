@@ -1,0 +1,11 @@
+"]]],["Jeanerette Sugar Singers","Jeanerette singers known for mill lullabies and cane row refrains.",[["Jeanerette Mill Lullaby",102,2,"Em"],["Jeanerette Cane Row Refrain",64,3,"Am"]]]]]];
+export const EXPANSION278_LANES = S278.map(([code, name, blurb]) => ({ code, name, blurb }));
+export const EXPANSION278_ACTS = S278.flatMap(([code, name, blurb, acts]) => acts.map(([artist, note]) => ({ name: artist, lane: name, description: note })));
+export const EXPANSION278_PATTERNS = Object.fromEntries(S278.flatMap(([code]) => Object.keys(BASE_PATTERNS).map((kind) => [code + '_' + kind, BASE_PATTERNS[kind]])));
+const ROWS278 = [];
+for (const [code, , , acts] of S278) for (const [artist, , songs] of acts) for (const [title, bpm, level, kind] of songs) ROWS278.push([slug(artist + ' ' + title), title, artist, code, bpm, level, kind]);
+export const EXPANSION278_DEFS = ROWS278.map(([id, title, artist, code, bpm, level, kind]) => {
+  const pattern = code + '_' + kind;
+  const p = EXPANSION278_PATTERNS[pattern];
+  const info = { key: KEY_BY_KIND[kind].replace(' major', '').replace(' minor', 'm'), easy: KEY_INFO[kind] };
+  return [id, title, artist, 'standard', level, p.v.split(' ').slice(0, 4).join(' ') + ' | ' + p.p.split(' ').slice(0, 4).join(' ') + ' | ' + p.c.split(' ').slice(0, 4).join(' ')
