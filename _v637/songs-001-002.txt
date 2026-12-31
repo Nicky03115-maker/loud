@@ -1,0 +1,19 @@
+}" data-handed="${leftHanded ? 'left' : 'right'}" aria-label="Jump to a chart section">
+      <div class="song-jumpbar-row" data-song-jumpbar-row role="group" aria-label="Chart sections">${buttons}</div>
+    </nav>`;
+}
+@@V634@@  return `<nav class="song-jumpbar" data-song-jumpbar data-song-jump-count="${total}" data-song-jump-current="${sections[0].index}" data-handed="${leftHanded ? 'left' : 'right'}" aria-label="Jump to a chart section">
+      <div class="song-jumpbar-row" data-song-jumpbar-row role="group" aria-label="Chart sections">${buttons}</div>
+      ${songSectionStepsMarkup(sections)}
+    </nav>`;
+}
+@@V634@@  const buttons = [...bar.querySelectorAll('[data-song-jump-btn]')];
+  if (!row || sections.length <= 1 || buttons.length !== sections.length) return () => {};
+  const validIndexes = new Set(sections.map((section) => section.index));
+  const firstIndex = sections[0].index;
+@@V634@@  const buttons = [...bar.querySelectorAll('[data-song-jump-btn]')];
+  if (!row || sections.length <= 1 || buttons.length !== sections.length) return () => {};
+  const stepPrev = bar.querySelector('[data-song-section-prev]');
+  const stepNext = bar.querySelector('[data-song-section-next]');
+  const validIndexes = new Set(sections.map((section) => section.index));
+  const firstIndex = sectio

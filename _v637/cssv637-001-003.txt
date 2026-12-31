@@ -1,0 +1,19 @@
+  .song-section-step-btn {
+    padding: 0 5px;
+    font-size: 10.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .song-section-step-btn {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media print {
+  .song-section-steps,
+  .song-section-step-btn {
+    display: none !important;
+  }
+}

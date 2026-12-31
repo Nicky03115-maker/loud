@@ -1,0 +1,33 @@
+ns[0].index;
+@@V634@@  }
+
+  function paintCurrent(options = {}) {
+    const links = getButtons();
+@@V634@@  }
+
+  function paintSteps() {
+    const position = sections.findIndex((section) => section.index === current);
+    const at = position < 0 ? 0 : position;
+    const prevSection = at > 0 ? sections[at - 1] : null;
+    const nextSection = at < sections.length - 1 ? sections[at + 1] : null;
+    if (stepPrev) {
+      stepPrev.disabled = !prevSection;
+      stepPrev.setAttribute('aria-disabled', prevSection ? 'false' : 'true');
+      const label = prevSection ? `Previous section: ${prevSection.name}` : 'Previous section';
+      stepPrev.setAttribute('aria-label', label);
+      stepPrev.title = label;
+    }
+    if (stepNext) {
+      stepNext.disabled = !nextSection;
+      stepNext.setAttribute('aria-disabled', nextSection ? 'false' : 'true');
+      const label = nextSection ? `Next section: ${nextSection.name}` : 'Next section';
+      stepNext.setAttribute('aria-label', label);
+      stepNext.title = label;
+    }
+  }
+
+  function paintCurrent(options = {}) {
+    const links = getButtons();
+@@V634@@    bar.dataset.songJumpCurrent = String(current);
+    bar.dataset.songJumpCurrentName = target.dataset.songJumpName || target.textContent.trim();
+    if (options.reveal) revealButton(tar

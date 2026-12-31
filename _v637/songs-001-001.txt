@@ -1,0 +1,22 @@
+}
+
+function songJumpBarMarkup(song) {
+  const sections = songSectionsFor(song);
+@@V634@@}
+
+// v637 Feature 315: Previous section and Next section controls beside the
+// sticky jump bar. Labels come from the chart's own section names. The step
+// state stays in module memory with the jump bar and resets when the page leaves.
+function songSectionStepsMarkup(sections) {
+  const next = sections.length > 1 ? sections[1] : null;
+  const prevLabel = 'Previous section';
+  const nextLabel = next ? `Next section: ${next.name}` : 'Next section';
+  return `<div class="song-section-steps" data-song-section-steps role="group" aria-label="Section steps">
+        <button type="button" class="song-section-step-btn" data-song-section-step="prev" data-song-section-prev disabled aria-disabled="true" aria-label="${esc(prevLabel)}" title="${esc(prevLabel)}">Prev</button>
+        <button type="button" class="song-section-step-btn" data-song-section-step="next" data-song-section-next aria-disabled="false" aria-label="${esc(nextLabel)}" title="${esc(nextLabel)}">Next</button>
+      </div>`;
+}
+
+function songJumpBarMarkup(song) {
+  const sections = songSectionsFor(song);
+@@V634@@  return `<nav class="song-jumpbar" data-song-jumpbar data-song-jump-count="${total}" data-song-jump-current="${sections[0].index

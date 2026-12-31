@@ -1,0 +1,7 @@
+---
+permalink: /css/tools-songs.css
+---
+{% capture base %}{% include_relative v635-tools-songs.css %}{% endcapture %}{% assign strip = '---
+permalink: /css/tools-songs.css
+---
+' %}{% assign old = base | remove_first: strip %}{% capture p630 %}{% include_relative _v637/cssv637-001-001.txt %}{% include_relative _v637/cssv637-001-002.txt %}{% include_relative _v637/cssv637-001-003.txt %}{% endcapture %}{% assign q630 = p630 | split: '@@V634@@' %}{% assign cssv6370o = q630[0] %}{% assign cssv6370n = q630[1] %}{{ old | replace: cssv6370o, cssv6370n }}

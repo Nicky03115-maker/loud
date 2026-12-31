@@ -1,0 +1,4 @@
+he song's chart sections, keep the jump bar highlight in step, disable at the first and last section, hide in print, and keep state in module memory with no new storage key. Cache loud-shell-v637 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v637';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [

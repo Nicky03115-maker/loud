@@ -1,0 +1,35 @@
+get);
+  }
+@@V634@@    bar.dataset.songJumpCurrent = String(current);
+    bar.dataset.songJumpCurrentName = target.dataset.songJumpName || target.textContent.trim();
+    paintSteps();
+    if (options.reveal) revealButton(target);
+  }
+@@V634@@    scrollToSection(value);
+    view.dispatchEvent(new CustomEvent('loud:song-section-jump', { detail: { index: value } }));
+  }
+
+  function sync() {
+    raf = 0;
+    if (!view.isConnected) return;
+    setCurrent(readingSectionIndex(), { reveal: true });
+@@V634@@    scrollToSection(value);
+    view.dispatchEvent(new CustomEvent('loud:song-section-jump', { detail: { index: value } }));
+  }
+
+  function stepSection(direction) {
+    const position = sections.findIndex((section) => section.index === current);
+    if (position < 0) return;
+    const nextPosition = direction === 'prev' ? position - 1 : position + 1;
+    if (nextPosition < 0 || nextPosition >= sections.length) return;
+    jumpToSection(sections[nextPosition].index);
+  }
+
+  function sync() {
+    raf = 0;
+    if (!view.isConnected) return;
+    setCurrent(readingSectionIndex(), { reveal: true });
+@@V634@@    const target = event.target;
+    if (!target || typeof target.closest !== 'function') return;
+    const btn = target.closest('[data-song-jump-btn]');
+    if (!btn || !bar.contains(bt

@@ -1,0 +1,12 @@
+n)) return;
+@@V634@@    const target = event.target;
+    if (!target || typeof target.closest !== 'function') return;
+    const stepBtn = target.closest('[data-song-section-step]');
+    if (stepBtn && bar.contains(stepBtn)) {
+      if (stepBtn.disabled) return;
+      event.preventDefault();
+      stepSection(stepBtn.dataset.songSectionStep);
+      return;
+    }
+    const btn = target.closest('[data-song-jump-btn]');
+    if (!btn || !bar.contains(btn)) return;
