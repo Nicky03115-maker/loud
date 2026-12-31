@@ -1,0 +1,36 @@
+);
+  }
+  return out;
+}
+
+// v647 Feature 320: read-only compact summary for this song only.
+// Counts saved sessions from loud.songPractice.v1 and loud.practiceLog.v1.
+// Writes nothing and adds no storage key.
+export function songPracticeSummary(song) {
+  const id = cleanId(song && song.id);
+  const history = id ? songPracticeHistory(id) : { all: [] };
+  const sessions = [...(history.all || []), ...(id ? practiceLogSessionsFor(song) : [])];
+  if (!sessions.length) {
+    return { hasData: false, sessions: 0, minutes: 0, lastKey: '', lastLabel: '' };
+  }
+  let minutes = 0;
+  let latest = sessions[0];
+  for (const session of sessions) {
+    if (Number.isFinite(session.minutes) && session.minutes > 0) minutes += session.minutes;
+    if (session.stamp > latest.stamp) latest = session;
+  }
+  return {
+    hasData: true,
+    sessions: sessions.length,
+    minutes,
+    lastKey: latest.key,
+    lastLabel: latest.label
+  };
+}
+@@V647@@
+function historyBodyMarkup(history, confirmIndex) {
+  if (!history.sessions.length) {
+    return '<p class="song-practice-history-empty" data-practice-history-empty>No practice logged yet.</p>';
+  }
+  const rows = history.sessions.map((session, index) => sessionRowMarkup(session, index, index === confirmIndex)).join('');
+  return `<ol class="song-practice-hist

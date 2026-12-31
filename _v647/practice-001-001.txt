@@ -1,0 +1,36 @@
+// Practice history strip and logging row for song pages.
+// Reads and writes only loud.songPractice.v1. No new storage key, no lyrics or word cues.
+
+import { esc } from './ui.js';
+
+const KEY = 'loud.songPractice.v1';
+const LIMIT = 5;
+const STORED_LIMIT = 50;
+@@V647@@// Practice history strip, read-only summary and logging row for song pages.
+// Reads loud.songPractice.v1 and loud.practiceLog.v1. The compact summary writes
+// nothing. Log and remove still write only loud.songPractice.v1.
+// No new storage key, no lyrics or word cues.
+
+import { esc } from './ui.js';
+
+const KEY = 'loud.songPractice.v1';
+const PRACTICE_LOG_KEY = 'loud.practiceLog.v1';
+const LIMIT = 5;
+const STORED_LIMIT = 50;
+@@V647@@const CONTAINERS = [...LISTS, 'sessionsBySong', 'songSessions', 'practiceSessionsBySong', 'historyBySong', 'practiceHistory', 'practice'];
+
+function readRaw() {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return null;
+    const raw = window.localStorage.getItem(KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+@@V647@@const CONTAINERS = [...LISTS, 'sessionsBySong', 'songSessions', 'practiceSessionsBySong', 'historyBySong', 'practiceHistory', 'practice'];
+
+function readRawForKey(key) {
+  try {
+    if (typeof window === 'undefine

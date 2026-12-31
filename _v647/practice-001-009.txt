@@ -1,0 +1,21 @@
+ = songPracticeHistory(id);
+    body.innerHTML = historyBodyMarkup(history, confirmIndex);
+    section.dataset.practiceHistoryCount = String(history.total);
+  };
+@@V647@@  let clearTimer = 0;
+
+  const paintSummary = () => {
+    const summary = songPracticeSummary(song);
+    if (summaryEl) summaryEl.innerHTML = practiceSummaryMarkup(summary);
+    section.dataset.practiceSummaryState = summary.hasData ? 'has-data' : 'empty';
+    section.dataset.practiceSummarySessions = String(summary.sessions);
+    section.dataset.practiceSummaryMinutes = String(summary.minutes);
+    section.dataset.practiceSummaryLast = summary.lastKey;
+  };
+
+  const paintBody = () => {
+    const history = songPracticeHistory(id);
+    body.innerHTML = historyBodyMarkup(history, confirmIndex);
+    paintSummary();
+    section.dataset.practiceHistoryCount = String(history.total);
+  };

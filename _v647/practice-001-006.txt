@@ -1,0 +1,24 @@
+ory-list" data-practice-history-list>${rows}
+@@V647@@
+function historyBodyMarkup(history, confirmIndex) {
+  if (!history.sessions.length) return '';
+  const rows = history.sessions.map((session, index) => sessionRowMarkup(session, index, index === confirmIndex)).join('');
+  return `<ol class="song-practice-history-list" data-practice-history-list>${rows}
+@@V647@@}
+
+export function songPracticeHistoryMarkup(song) {
+  const id = cleanId(song && song.id);
+  const history = songPracticeHistory(id);
+  const fieldId = `song-practice-minutes-${id.replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 60) || 'song'}`;
+  const options = PICKER_MINUTES.map((minutes) => `<option value="${minutes}"${minutes === 10 ? ' selected' : ''}>${minutes} min</option>`).join('');
+  return `
+    <section class="sheet song-practice-history" data-practice-history data-practice-history-count="${history.total}" aria-labelledby="song-practice-history-title">
+      <div class="song-practice-history-head">
+        <h2 id="song-practice-history-title">Your practice</h2>
+      </div>
+      <div data-practice-history-body>
+@@V647@@}
+
+function practiceSummaryMarkup(summary) {
+  if (!summary.hasData) {
+    return '<p class="song-practice-history-empty" data-practice-history-empty data-practice-summary-empty>No practice logged ye

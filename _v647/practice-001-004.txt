@@ -1,0 +1,28 @@
+= 'object') return null;
+      const title = String(item.title ?? item.name ?? item.song ?? item.songTitle ?? '').trim();
+      const itemId = cleanId(item.id ?? item.songId);
+      if (!title && !itemId) return null;
+      return {
+        title,
+        artist: String(item.artist ?? item.band ?? item.songArtist ?? '').trim(),
+        id: itemId,
+        minutes: minutesOf(item)
+      };
+    }).filter(Boolean);
+    if (!songs.length && typeof entry.summary === 'string') {
+      const re = /["\u201c]([^"\u201d]{1,120})["\u201d](?:\s+by\s+([^.,;\u00b7"\u201d]{1,120}))?/g;
+      let match;
+      while ((match = re.exec(entry.summary))) {
+        if (match[1].trim()) songs.push({ title: match[1].trim(), artist: (match[2] || '').trim(), id: '', minutes: 0 });
+      }
+    }
+    const matched = songs.find((item) => {
+      if (item.id) return item.id === id;
+      if (!targetTitle || practiceTextValue(item.title) !== targetTitle) return false;
+      const itemArtist = practiceTextValue(item.artist);
+      return !(itemArtist && targetArtist && itemArtist !== targetArtist);
+    });
+    if (!matched) continue;
+    let minutes = matched.minutes;
+    if (!minutes && songs.length === 1) minutes = minutesOf(entry);
+    out.push({ key: date.key, label: date.label, stamp: date.stamp, minutes }

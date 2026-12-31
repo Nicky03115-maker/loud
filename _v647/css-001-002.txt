@@ -1,0 +1,5 @@
+ .song-practice-summary,
+  .song-practice-summary-grid,
+  .song-practice-summary-item,
+  .song-practice-log,
+  .song-practice-log-status {

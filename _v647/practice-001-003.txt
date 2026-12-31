@@ -1,0 +1,31 @@
+ song.title);
+  const targetArtist = practiceTextValue(song && song.artist);
+  const out = [];
+  for (const entry of raw) {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+    let date = null;
+    for (const field of ['date', 'day', 'practicedOn', 'at', 'timestamp']) {
+      date = dateInfo(entry[field]);
+      if (date) break;
+    }
+    if (!date) continue;
+    let rawSongs = [];
+    if (Array.isArray(entry.songs)) rawSongs = entry.songs;
+    else if (entry.songs && typeof entry.songs === 'object') rawSongs = [entry.songs];
+    else if (entry.song !== undefined && entry.song !== null) rawSongs = [entry.song];
+    else if (typeof entry.songTitle === 'string' && entry.songTitle.trim()) {
+      rawSongs = [{
+        title: entry.songTitle,
+        artist: entry.songArtist || entry.artist,
+        id: entry.songId,
+        minutes: entry.songMinutes
+      }];
+    } else if (entry.songId || entry.song_id || entry.songKey) {
+      rawSongs = [{ id: entry.songId || entry.song_id || entry.songKey, minutes: entry.minutes }];
+    }
+    const songs = rawSongs.map((item) => {
+      if (typeof item === 'string') {
+        const title = item.trim();
+        return title ? { title, artist: '', id: '', minutes: 0 } : null;
+      }
+      if (!item || typeof item !=

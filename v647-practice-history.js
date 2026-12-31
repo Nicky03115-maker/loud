@@ -1,0 +1,7 @@
+---
+permalink: /js/practice-history.js
+---
+{% capture base %}{% include_relative v580-practice-history.js %}{% endcapture %}{% assign strip = '---
+permalink: /js/practice-history.js
+---
+' %}{% assign old = base | remove_first: strip %}{% capture p630 %}{% include_relative _v647/practice-001-001.txt %}{% include_relative _v647/practice-001-002.txt %}{% include_relative _v647/practice-001-003.txt %}{% include_relative _v647/practice-001-004.txt %}{% include_relative _v647/practice-001-005.txt %}{% include_relative _v647/practice-001-006.txt %}{% include_relative _v647/practice-001-007.txt %}{% include_relative _v647/practice-001-008.txt %}{% include_relative _v647/practice-001-009.txt %}{% endcapture %}{% assign q630 = p630 | split: '@@V647@@' %}{% assign practice0o = q630[0] %}{% assign practice0n = q630[1] %}{% assign practice1o = q630[2] %}{% assign practice1n = q630[3] %}{% assign practice2o = q630[4] %}{% assign practice2n = q630[5] %}{% assign practice3o = q630[6] %}{% assign practice3n = q630[7] %}{% assign practice4o = q630[8] %}{% assign practice4n = q630[9] %}{% assign practice5o = q630[10] %}{% assign practice5n = q630[11] %}{% assign practice6o = q630[12] %}{% assign practice6n = q630[13] %}{{ old | replace: practice0o, practice0n | replace: practice1o, practice1n | replace: practice2o, practice2n | replace: practice3o, practice3n | replace: practice4o, practice4n | replace: practice5o, practice5n | replace: practice6o, practice6n }}

@@ -1,0 +1,19 @@
+t. The timer will count it.</p>';
+  }
+  const sessionUnit = summary.sessions === 1 ? 'session' : 'sessions';
+  const minuteUnit = summary.minutes === 1 ? 'minute' : 'minutes';
+  return `<dl class="song-practice-summary-grid" data-practice-summary-grid>
+        <div class="song-practice-summary-item" data-practice-summary-item="sessions"><dt>Sessions</dt><dd data-practice-summary-sessions-value>${summary.sessions} ${sessionUnit}</dd></div>
+        <div class="song-practice-summary-item" data-practice-summary-item="minutes"><dt>Total</dt><dd data-practice-summary-minutes-value>${summary.minutes} ${minuteUnit}</dd></div>
+        <div class="song-practice-summary-item" data-practice-summary-item="last"><dt>Last</dt><dd data-practice-summary-last-value>${esc(summary.lastLabel)}</dd></div>
+      </dl>`;
+}
+
+export function songPracticeHistoryMarkup(song) {
+  const id = cleanId(song && song.id);
+  const history = songPracticeHistory(id);
+  const summary = songPracticeSummary(song);
+  const fieldId = `song-practice-minutes-${id.replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 60) || 'song'}`;
+  const options = PICKER_MINUTES.map((minutes) => `<option value="${minutes}"${minutes === 10 ? ' selected' : ''}>${minutes} min</option>`).join('');
+  return `
+    <section class="sheet song-practice-histor

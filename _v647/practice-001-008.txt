@@ -1,0 +1,21 @@
+y" data-practice-history data-practice-history-count="${history.total}" data-practice-summary-state="${summary.hasData ? 'has-data' : 'empty'}" data-practice-summary-sessions="${summary.sessions}" data-practice-summary-minutes="${summary.minutes}" data-practice-summary-last="${esc(summary.lastKey)}" aria-labelledby="song-practice-history-title">
+      <div class="song-practice-history-head">
+        <h2 id="song-practice-history-title">Your practice</h2>
+      </div>
+      <div class="song-practice-summary" data-practice-summary>
+        ${practiceSummaryMarkup(summary)}
+      </div>
+      <div data-practice-history-body>
+@@V647@@  if (!id || !section) return () => {};
+  const body = section.querySelector('[data-practice-history-body]');
+  const picker = section.querySelector('[data-practice-minutes-picker]');
+  const status = section.querySelector('[data-practice-log-status]');
+@@V647@@  if (!id || !section) return () => {};
+  const body = section.querySelector('[data-practice-history-body]');
+  const summaryEl = section.querySelector('[data-practice-summary]');
+  const picker = section.querySelector('[data-practice-minutes-picker]');
+  const status = section.querySelector('[data-practice-log-status]');
+@@V647@@  let clearTimer = 0;
+
+  const paintBody = () => {
+    const history
