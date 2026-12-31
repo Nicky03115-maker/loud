@@ -1,0 +1,19 @@
+});
+export const EXPANSION281_KEYS = Object.fromEntries(EXPANSION281_DEFS.map((d) => [d[0], d[10].key]));
+@@V650@@});
+export const EXPANSION281_KEYS = Object.fromEntries(EXPANSION281_DEFS.map((d) => [d[0], d[10].key]));
+
+// === v650 expansion 282 data ===
+// Expansion 282 (song batch 280), stored in this cached module so APP_SHELL stays at 794 entries.
+// Five fresh lanes, 50 acts and 100 songs:
+// Egyptian tahtib and mizmar baladi song (EGT), Moroccan ahidous and melhoun song (MOR),
+// Algerian chaoui and zorna song (CHZ), Tunisian mezoued and wedding song (TME),
+// and Libyan malouf and bedouin song (LBM).
+// Two suggested lanes were unused and kept with their suggested codes: Egyptian tahtib and mizmar
+// baladi song (EGT) and Moroccan ahidous and melhoun song (MOR).
+// Three suggested lanes collided, so each final lane is a nearby unused tradition or free code in the same region:
+// CHZ replaced Algerian chaoui and rai folk song because RAI Algerian rai and Moroccan chaabi in expansion 189
+// already covers rai, with KBL Kabyle song and mandole in expansion 248 covering nearby Kabyle song, and old
+// pattern prefix ALG is already used. Algerian chaoui and zorna song is a nearby unused Aurès mountain dance
+// and reed-band tradition.
+// TME replaced Tunisian mezoued and stamb

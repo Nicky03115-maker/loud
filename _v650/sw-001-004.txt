@@ -1,0 +1,4 @@
+ chaabi and old code ALG is used, so it was swapped to Algerian chaoui and zorna song (CHZ). Tunisian malouf and stambeli already uses TUN, so the suggested Tunisian mezoued and stambali lane was swapped to Tunisian mezoued and wedding song (TME). The Libyan malouf and bedouin tradition was kept with free code LBM because old prefix LBY is used. All suggested lanes, names, codes and aliases were checked against the whole library. All 50 new acts and 100 new titles have 0 existing hits and 0 inside-batch duplicates, with 50 Easy and 50 Advanced songs, full 11-section chord charts, standard tuning, no capo, library chords only, and no lyrics. Totals are now 28,286 songs, 12,483 artists, and 490 exported lanes. Cache loud-shell-v650 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v650';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [

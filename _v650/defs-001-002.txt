@@ -1,0 +1,13 @@
+ali song because TUN Tunisian malouf and stambeli in expansion 222
+// already uses code TUN and covers Tunisian malouf and stambeli. Tunisian mezoued and wedding song is a nearby
+// unused Tunisian wedding-song tradition.
+// The Libyan malouf and bedouin tradition was unused as a lane name and aliases are clean, but old pattern prefix
+// LBY is already used in expansion 103, so the lane uses free code LBM.
+// All lane names, codes and aliases were checked against 28,186 songs, 12,433 artists, 485 exported lanes,
+// 540 lane-name strings, 976 lane codes and every existing expansion file.
+// Final scan has 0 name, code, alias, full-text, act, title and act/title pair hits. All 50 acts and 100 titles
+// have 0 existing hits and 0 inside-batch duplicates. Every chart is standard tuning, no capo, chords only,
+// no lyrics or word cues, with 11 sections of 8 written bars and chords only from the existing chord library.
+// Difficulty: 50 Easy and 50 Advanced.
+
+const S282 = [["EGT","Egyptian tahtib and mizmar baladi song","Egyptian tahtib and mizmar baladi songs from Cairo, Giza, Alexandria, Luxor, Aswan, Sohag, Asyut, Minya, Tanta and Mansoura, with stick-dance rhythms, mizmar reed calls, darbuka and frame-drum grooves, and lively wedding and village refrains.",[["Cairo Tahtib Troupe","
