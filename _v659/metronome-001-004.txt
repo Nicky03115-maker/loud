@@ -1,0 +1,37 @@
+toggle-icon toggle-play" aria-hidden="true"></span> Start click';
+  }
+
+  function paintPlaying() {
+    root.dataset.playing = playing ? 'true' : 'false';
+    el.toggle.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    paintToggleButton();
+    paintIndicator(activeBeatIndex);
+  }
+@@V659@@    paintOptions();
+    onCountInChange(countInBars);
+    if (!playing) paintCountInStatus();
+  }
+
+@@V659@@    paintOptions();
+    onCountInChange(countInBars);
+    if (!playing) {
+      countInTotal = countInBars;
+      paintCountInStatus();
+    }
+  }
+
+@@V659@@      const beatDuration = 60 / bpm;
+      const level = volume / 100;
+      // 6/8 always plays six even eighth-note clicks per bar.
+      const subCount = signature === '6/8' ? 1 : rhythm === 'triplet' ? 3 : rhythm === 'eighth' ? 2 : 1;
+      const subStep = beatDuration / subCount;
+      const shownBeat = beat;
+      const when = nextNoteTime;
+      const inCountIn = countInLeft > 0;
+      const countInBarForBeat = inCountIn ? countInTotal - countInLeft + 1 : 0;
+      if (level > 0) {
+@@V659@@      const beatDuration = 60 / bpm;
+      const level = volume / 100;
+      // 6/8 always plays six even eighth-note clicks per bar. The count-in
+      // plays one click per beat so one bar has 4 clicks in 4/4.
+      const inCountIn = 
