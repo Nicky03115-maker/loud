@@ -1,0 +1,28 @@
+  let countInLeft = 0;
+  let countInDone = false;
+  let playing = false;
+  let ctx = null;
+@@V659@@  let countInLeft = 0;
+  let countInDone = false;
+  let countInUiActive = false;
+  let playing = false;
+  let ctx = null;
+@@V659@@    rhythmButtons: Array.from(root.querySelectorAll('[data-metro-rhythm]')),
+    soundButtons: Array.from(root.querySelectorAll('[data-metro-sound]')),
+    countInButtons: Array.from(root.querySelectorAll('[data-metro-countin]')),
+    status: root.querySelector('[data-metro-status]'),
+    volume: root.querySelector('[data-metro-volume]'),
+@@V659@@    rhythmButtons: Array.from(root.querySelectorAll('[data-metro-rhythm]')),
+    soundButtons: Array.from(root.querySelectorAll('[data-metro-sound]')),
+    countInRow: root.querySelector('[data-metro-countin-row]'),
+    countIn: root.querySelector('[data-metro-countin]'),
+    countInState: root.querySelector('[data-metro-countin-state]'),
+    status: root.querySelector('[data-metro-status]'),
+    volume: root.querySelector('[data-metro-volume]'),
+@@V659@@    if (el.bigBeats) el.bigBeats.dataset.handed = handed;
+    if (el.barIndicator) el.barIndicator.dataset.handed = handed;
+  }
+
+@@V659@@    if (el.bigBeats) el.bigBeats.dataset.handed = handed;
+    if (el.barIndicator) el.barIndicator.dataset.handed = handed;
+  
