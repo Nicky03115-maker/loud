@@ -1,0 +1,28 @@
+  if (el.countInRow) el.countInRow.dataset.handed = handed;
+  }
+
+@@V659@@      button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    });
+    el.countInButtons.forEach((button) => {
+      const selected = cleanCountInBars(button.dataset.metroCountin) === countInBars;
+      button.classList.toggle('is-active', selected);
+      button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    });
+    if (el.volume) {
+      el.volume.value = String(volume);
+@@V659@@      button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    });
+    if (el.countIn) el.countIn.checked = countInBars === 1;
+    if (el.countInState) el.countInState.textContent = countInBars === 1 ? 'On' : 'Off';
+    if (el.volume) {
+      el.volume.value = String(volume);
+@@V659@@  function paintCountInStatus(barNumber = 0, counting = false) {
+    const isCounting = playing && counting && barNumber > 0;
+    root.dataset.countingIn = isCounting ? 'true' : 'false';
+    if (!el.status) return;
+    if (isCounting) {
+@@V659@@  function paintCountInStatus(barNumber = 0, counting = false) {
+    const isCounting = playing && counting && barNumber > 0;
+    const changed = isCounting !== countInUiActive;
+    countInUiActive = isCounting;
+    root.dataset.countingIn = isCounting ? 'true' : 'false'
