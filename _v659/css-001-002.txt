@@ -1,0 +1,10 @@
+nt;
+  }
+}
+
+@media print {
+  .tool-panel .metro-card .metro-countin-toggle-row,
+  .tool-panel .metro-card .metro-countin-toggle-row * {
+    display: none !important;
+  }
+}
