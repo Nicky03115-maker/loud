@@ -1,0 +1,25 @@
+f';
+    setBtn.setAttribute('aria-label', `${on ? 'Remove' : 'Add'} ${song.title} ${on ? 'from' : 'to'} setlist`);
+    const label = setBtn.querySelector('[data-song-setlist-label]');
+    if (label) label.textContent = on ? 'In setlist' : 'Add to setlist';
+  };
+  if (setBtn) {
+@@V655@@      if (onSetlistChange) onSetlistChange();
+      if (status) status.textContent = next
+        ? 'Added to your setlist. Open My setlist on the Songs page to see it.'
+        : 'Removed from your setlist.';
+      if (undo) undo.push('setlist', () => {
+        if (previous) store.addToSetlist(song.id);
+@@V655@@      if (onSetlistChange) onSetlistChange();
+      if (status) status.textContent = next
+        ? 'Added to setlist. Open My setlist on the Songs page to see it.'
+        : 'Removed from setlist.';
+      if (undo) undo.push('setlist', () => {
+        if (previous) store.addToSetlist(song.id);
+@@V655@@        paintSet();
+        if (onSetlistChange) onSetlistChange();
+        if (status) status.textContent = previous ? 'Undid change. The song is in your setlist again.' : 'Undid change. The song is out of your setlist.';
+        showToast(previous ? 'Undid change. Song added to your setlist again.' : 'Undid change. Song removed from your setlist.');
+      });
+    });
+@@V655@@        paintSet

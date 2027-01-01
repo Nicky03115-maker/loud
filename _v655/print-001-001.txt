@@ -1,0 +1,12 @@
+
+@media print {
+  html body .song-export-row,
+  html body .song-export-row *,
+@@V655@@
+@media print {
+  html body [data-song-setlist-toggle],
+  html body [data-song-setlist-toggle] *,
+  html body .song-mark-btn.is-set,
+  html body .song-mark-btn.is-set *,
+  html body .song-export-row,
+  html body .song-export-row *,

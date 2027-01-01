@@ -1,0 +1,12 @@
+}
+
+function songMarksMarkup(song) {
+  const favourite = store.isSongMarked(song.id, 'favourite');
+  const learned = store.isSongMarked(song.id, 'learned');
+  const inSet = store.isInSetlist(song.id);
+  return `
+    <div class="song-marks-row" data-song-marks>
+      <button type="button" class="song-mark-btn${favourite ? ' is-on' : ''}" data-song-fav-toggle aria-pressed="${favourite ? 'true' : 'false'}" aria-label="${favourite ? 'Remove' : 'Add'} ${esc(song.title)} ${favourite ? 'from' : 'to'} favorites">${icon('heart')}<span data-song-fav-label>${favourite ? 'Favorite saved' : 'Add to favorites'}</span></button>
+      <button type="button" class="song-mark-btn is-learn${learned ? ' is-on' : ''}" data-song-learned-toggle aria-pressed="${learned ? 'true' : 'false'}">${icon('check')}<span data-song-learned-label>${learned ? 'Learned' : 'Mark as learned'}</span></button>
+      <button type="button" class="song-mark-btn is-set${inSet ? ' is-on' : ''}" data-song-setlist-toggle aria-pressed="${inSet ? 'true' : 'false'}" aria-label="${inSet ? 'Remove' : 'Add'} ${esc(song.title)} ${inSet ? 'from' : 'to'} your setlist">${icon('pick')}<span data-song-setlist-label>${inSet ? 'In your setlist' : 'Add to setlist'}</span></button>
+      <button type="button" class="song-mark-btn song-undo-btn" 

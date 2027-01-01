@@ -1,0 +1,14 @@
+rned ? 'Learned' : 'Mark as learned'}</span></button>
+      <button type="button" class="song-mark-btn is-set${inSet ? ' is-on' : ''}" data-song-setlist-toggle data-handed="${handed}" data-song-setlist-state="${inSet ? 'on' : 'off'}" aria-pressed="${inSet ? 'true' : 'false'}" aria-label="${inSet ? 'Remove' : 'Add'} ${esc(song.title)} ${inSet ? 'from' : 'to'} setlist">${icon('pick')}<span data-song-setlist-label>${inSet ? 'In setlist' : 'Add to setlist'}</span></button>
+      <button type="button" class="song-mark-btn song-undo-btn" data-song-undo disabled aria-label="Undo last change">${icon('reset')}<span>Undo</span></button>
+      <span class="song-mark-status" data-song-mark-status role="status" aria-live="polite"></span>
+@@V655@@    setBtn.classList.toggle('is-on', on);
+    setBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    setBtn.setAttribute('aria-label', `${on ? 'Remove' : 'Add'} ${song.title} ${on ? 'from' : 'to'} your setlist`);
+    const label = setBtn.querySelector('[data-song-setlist-label]');
+    if (label) label.textContent = on ? 'In your setlist' : 'Add to setlist';
+  };
+  if (setBtn) {
+@@V655@@    setBtn.classList.toggle('is-on', on);
+    setBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    setBtn.dataset.songSetlistState = on ? 'on' : 'of

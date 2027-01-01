@@ -1,0 +1,5 @@
+ exported lanes. Cache loud-shell-v654 keeps 794 shell entries and one app-v535.js bundle.
+// v655 adds feature 324: extends the existing Add to setlist toggle in the song page actions row near the practice controls, with no second setlist button. The single button starts as Add to setlist and becomes In setlist when the song is saved, with aria-pressed, an updated screen reader label and polite status text. A second tap removes the song, duplicates are blocked, and new songs go at the end of the existing list order. It reuses only loud.setlist.v1 with no new storage key, page, route or extra bundle. The button keeps a 44 by 44 pixel target, left-handed layout, all themes and reduced motion, and print hides it. The existing cached files change, so APP_SHELL stays at 794 entries and one app-v535.js bundle. Cache loud-shell-v655 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v655';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [

@@ -1,0 +1,14 @@
+data-song-undo disabled aria-label="Undo last change">${icon('reset')}<span>Undo</span></button>
+      <span class="song-mark-status" data-song-mark-status role="status" aria-live="polite"></span>
+@@V655@@}
+
+// v655 Feature 324: the one existing Add to setlist button in the song page actions row. It toggles In setlist through the existing loud.setlist.v1 store with no second setlist button.
+function songMarksMarkup(song) {
+  const favourite = store.isSongMarked(song.id, 'favourite');
+  const learned = store.isSongMarked(song.id, 'learned');
+  const inSet = store.isInSetlist(song.id);
+  const handed = store.getLeftHanded() ? 'left' : 'right';
+  return `
+    <div class="song-marks-row" data-song-marks data-handed="${handed}">
+      <button type="button" class="song-mark-btn${favourite ? ' is-on' : ''}" data-song-fav-toggle aria-pressed="${favourite ? 'true' : 'false'}" aria-label="${favourite ? 'Remove' : 'Add'} ${esc(song.title)} ${favourite ? 'from' : 'to'} favorites">${icon('heart')}<span data-song-fav-label>${favourite ? 'Favorite saved' : 'Add to favorites'}</span></button>
+      <button type="button" class="song-mark-btn is-learn${learned ? ' is-on' : ''}" data-song-learned-toggle aria-pressed="${learned ? 'true' : 'false'}">${icon('check')}<span data-song-learned-label>${lea

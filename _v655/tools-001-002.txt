@@ -1,0 +1,18 @@
+ * {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .song-mark-btn.is-set:active {
+    transform: none;
+  }
+}
+
+@media print {
+  .song-mark-btn.is-set,
+  .song-mark-btn.is-set *,
+  [data-song-setlist-toggle],
+  [data-song-setlist-toggle] * {
+    display: none !important;
+  }
+}
