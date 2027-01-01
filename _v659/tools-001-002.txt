@@ -1,0 +1,18 @@
+ck" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </label>
+          <label class="switch-row metro-option-row">
+            <span class="metro-option-copy">
+@@V659@@            <span class="toggle-icon toggle-play" aria-hidden="true"></span> Start click
+          </button>
+          <div class="metro-countin-row">
+            <span class="eyebrow" id="metro-countin-label">Count-in</span>
+            <div class="metro-countin-group" role="group" aria-labelledby="metro-countin-label" data-metro-countin-group>
+              ${countInChoices.map(([bars, label]) => `<button type="button" class="metro-countin-btn${bars === countInBars ? ' is-active' : ''}" data-metro-countin="${bars}" aria-pressed="${bars === countInBars ? 'true' : 'false'}">${label}</button>`).join('')}
+            </div>
+          </div>
+        </div>
+        <p class="metro-hint" data-metro-hint>${hint}</p>
+@@V659@@            <span class="toggle-icon toggle-play" aria-hidden="true"></span> Start click
+          </button>
+        </div>
+        <p class="metro-hint" data-metro-hint>${hint}</p>
