@@ -1,0 +1,26 @@
+    ['drum', 'Low drum']
+  ];
+  const countInChoices = [
+    [0, 'Off'],
+    [1, '1 bar']
+  ];
+  const rawBpm = Number(saved.bpm);
+  const bpm = Number.isFinite(rawBpm) ? Math.min(220, Math.max(40, Math.round(rawBpm))) : 100;
+@@V659@@    ['drum', 'Low drum']
+  ];
+  const rawBpm = Number(saved.bpm);
+  const bpm = Number.isFinite(rawBpm) ? Math.min(220, Math.max(40, Math.round(rawBpm))) : 100;
+@@V659@@        </div>
+        <div class="metro-options" data-metro-options>
+          <label class="switch-row metro-option-row">
+            <span class="metro-option-copy">
+@@V659@@        </div>
+        <div class="metro-options" data-metro-options>
+          <label class="switch-row metro-option-row metro-countin-toggle-row" data-metro-countin-row data-handed="${leftHanded ? 'left' : 'right'}">
+            <span class="metro-option-copy">
+              <span class="metro-option-title">Count in</span>
+              <span class="metro-option-note">One bar of clicks before the normal click.</span>
+            </span>
+            <span class="metro-option-state" data-metro-countin-state>${countInBars === 1 ? 'On' : 'Off'}</span>
+            <input type="checkbox" role="switch" data-metro-countin aria-label="Count in"${countInBars === 1 ? ' checked' : ''}>
+            <span class="switch-tra
