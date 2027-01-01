@@ -1,0 +1,39 @@
+countInLeft > 0;
+      const subCount = inCountIn ? 1 : signature === '6/8' ? 1 : rhythm === 'triplet' ? 3 : rhythm === 'eighth' ? 2 : 1;
+      const subStep = beatDuration / subCount;
+      const shownBeat = beat;
+      const when = nextNoteTime;
+      const countInBarForBeat = inCountIn ? countInTotal - countInLeft + 1 : 0;
+      if (level > 0) {
+@@V659@@    countInLeft = countInBars;
+    countInDone = false;
+    if (speedRoot && speed.enabled && !keepBpm) {
+      bpm = clampBpm(speed.startBpm);
+@@V659@@    countInLeft = countInBars;
+    countInDone = false;
+    countInUiActive = countInBars > 0;
+    if (speedRoot && speed.enabled && !keepBpm) {
+      bpm = clampBpm(speed.startBpm);
+@@V659@@    countInLeft = 0;
+    countInDone = false;
+    window.clearTimeout(schedulerId);
+    schedulerId = 0;
+@@V659@@    countInLeft = 0;
+    countInDone = false;
+    countInUiActive = false;
+    window.clearTimeout(schedulerId);
+    schedulerId = 0;
+@@V659@@  }
+
+  function onCountInClick(event) {
+    setCountInBars(event.currentTarget.dataset.metroCountin);
+  }
+
+@@V659@@  }
+
+  function onCountInToggle() {
+    setCountInBars(el.countIn && el.countIn.checked ? 1 : 0);
+  }
+
+@@V659@@  el.rhythmButtons.forEach((button) => button.addEventListener('click', onRhythmClick));
+  el.soundButtons.forEach((b
