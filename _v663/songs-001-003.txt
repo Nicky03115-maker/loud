@@ -1,0 +1,26 @@
+in-order" data-easy-version="${easyOn ? 'on' : 'off'}" data-easy-changed="${easyChanged}" data-chart-text="${chartTextSize}" data-chord-size="${chordSize}" data-handed="${leftHanded ? 'left' : 'right'}" aria-labelledby="wc-title">
+      <div class="section-head">
+        <div>
+@@V658@@        <span class="tag tag-yellow">${esc(tagText)}</span>
+      </div>
+              <p class="section-copy">${esc(copy)}</p>
+      <p class="chart-key-note" data-chart-key-note hidden></p>
+@@V658@@        <span class="tag tag-yellow">${esc(tagText)}</span>
+      </div>
+      <p class="song-chord-tap-line" data-song-chord-tap-line>Tap a chord to hear it.</p>
+              <p class="section-copy">${esc(copy)}</p>
+      <p class="chart-key-note" data-chart-key-note hidden></p>
+@@V658@@  });
+  const chartPanel = createChartChordPanel();
+  function onChordOpenClick(event) {
+    const target = event.target;
+    if (!target || typeof target.closest !== 'function') return;
+    const chartBtn = target.closest('[data-wc-chord]');
+    if (chartBtn && section.contains(chartBtn)) {
+      event.preventDefault();
+      event.stopPropagation();
+      chartPanel.open(chartBtn);
+      return;
+@@V658@@  });
+  const chartPanel = createChartChordPanel();
+  // v663 Feature 328: a tap on a chart chord chip plays that l

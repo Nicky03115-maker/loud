@@ -1,0 +1,4 @@
+apped, and respects the existing sound setting in Me. One plain line under the chart header says "Tap a chord to hear it." It keeps 44 by 44 tap targets, left-handed layout, all themes, reduced motion, hides the chord sound and tap line in print, and adds no new storage key, page, route, game, coins, badges or rewards. Cache loud-shell-v663 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v663';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [

@@ -1,0 +1,33 @@
+rn false;
+    if (hear.active) stopHearChord();
+    clearChartSound();
+    const token = chartSound.token + 1;
+    chartSound.token = token;
+    const started = playHearChord(target.shape, {
+      holdSeconds: 1,
+      onDone: () => clearChartSound(token),
+      onBlocked: () => clearChartSound(token)
+    });
+    if (!started) return false;
+    chartSound.key = target.key;
+    chartSound.timer = window.setTimeout(() => clearChartSound(token), 1300);
+    return true;
+  }
+  const onChartHanded = (event) => {
+    const next = event && event.detail && typeof event.detail.leftHanded === 'boolean'
+      ? event.detail.leftHanded
+      : store.getLeftHanded();
+    section.dataset.handed = next ? 'left' : 'right';
+  };
+  const onChartHandedStorage = (event) => {
+    if (event.key !== 'loud.leftHanded.v1' && event.key !== null) return;
+    onChartHanded({ detail: { leftHanded: store.getLeftHanded() } });
+  };
+  section.dataset.handed = store.getLeftHanded() ? 'left' : 'right';
+  window.addEventListener('loud:left-handed', onChartHanded);
+  window.addEventListener('storage', onChartHandedStorage);
+  function onChordOpenClick(event) {
+    const target = event.target;
+    if (!target || typeof target.closest !== 'function') return;
+    let chartBtn = target.closest('[data-wc-chord]');
+    //

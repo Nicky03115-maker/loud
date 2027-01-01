@@ -1,0 +1,17 @@
+import { chordGrid, detailTopbar, difficultyPips, esc, topbar } from '../ui.js';
+import { CHORD_LIBRARY } from '../chord-library.js';
+import { chordStrumLine, createChartChordPanel, createChordPanelModal } from '../chord-panel.js';
+import { defaultShapeIndex, shapeList } from '../chord-switch.js';
+import { mountSongChordCheck, songChordCheckMarkup } from '../song-chord-check.js';
+@@V658@@import { chordGrid, detailTopbar, difficultyPips, esc, topbar } from '../ui.js';
+import { CHORD_LIBRARY } from '../chord-library.js';
+import { chordStrumLine, createChartChordPanel, createChordPanelModal, resolveChordPanelChord } from '../chord-panel.js';
+import { defaultShapeIndex, shapeList } from '../chord-switch.js';
+import { mountSongChordCheck, songChordCheckMarkup } from '../song-chord-check.js';
+@@V658@@import { chordChangeTipsMarkup } from '../song-chord-tips.js';
+import { chordChangesPairFromNames } from '../chord-changes.js';
+import { chordHearControlsMarkup, bindChordHearControls, stopHearChord } from '../chord-preview.js';
+import { mountSongHearChords } from '../song-hear-chords.js';
+import { buildPracticeSections, slowStartBpm } from '../song-practice.js';
+@@V658@@import { chordChangeTipsMarkup } from '../song-chord-tips.js';
+import { chordChangesPairFromNames } from '../chord-chang

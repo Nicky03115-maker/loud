@@ -1,0 +1,29 @@
+ibrary shape
+  // once through the shared Web Audio chord engine. No sound on load. A second
+  // tap on the same chord while it plays is ignored. Another chord stops the
+  // first sound and plays the new shape. The sound setting in Me stays in charge.
+  const chartSound = { key: '', token: 0, timer: 0 };
+  const clearChartSound = (token) => {
+    if (token !== undefined && token !== chartSound.token) return;
+    chartSound.key = '';
+    if (chartSound.timer) {
+      window.clearTimeout(chartSound.timer);
+      chartSound.timer = 0;
+    }
+  };
+  function chartChordTarget(chip) {
+    const nameNode = chip.querySelector('.wc-chord-name');
+    const rawName = (nameNode ? nameNode.textContent : chip.textContent || '').trim();
+    if (!rawName) return null;
+    const chord = resolveChordPanelChord(rawName);
+    const shapes = chord && Array.isArray(chord.shapes) ? chord.shapes : [];
+    const shape = shapes[0] || null;
+    if (!shape) return null;
+    return { key: (chord && chord.id) || chord.name || rawName, shape };
+  }
+  function playChartChordSound(chip) {
+    if (!store.getSoundOn()) return false;
+    const target = chartChordTarget(chip);
+    if (!target) return false;
+    const hear = getHearState();
+    if (chartSound.key && chartSound.key === target.key && hear.active) retu

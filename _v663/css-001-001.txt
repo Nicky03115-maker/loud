@@ -1,0 +1,42 @@
+  .tool-panel .metro-card .metro-countin-toggle-row * {
+    display: none !important;
+  }
+}
+@@V658@@  .tool-panel .metro-card .metro-countin-toggle-row * {
+    display: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Song page: tap a chord chip to hear it (v663 Feature 328)           */
+/* ------------------------------------------------------------------ */
+
+.song-chord-tap-line {
+  margin: 6px 0 6px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.song-wc-section[data-handed='left'] .song-chord-tap-line {
+  text-align: right;
+}
+
+/* The chart chips keep their existing 44 by 44 tap area; song.js picks the
+   nearest chip when narrow neighbours overlap, in either hand mode. */
+
+@media (prefers-reduced-motion: reduce) {
+  .song-wc-section .wc-timeline .wc-chord {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media print {
+  .song-chord-tap-line,
+  [data-song-chord-tap-line],
+  .song-wc-section .wc-timeline .wc-chord {
+    display: none !important;
+  }
+}

@@ -1,0 +1,30 @@
+ The chart keeps a 44 by 44 tap area around each chip. When narrow
+    // neighbours overlap, pick the chip nearest the real tap point so every
+    // chord symbol hears its own tap.
+    if (chartBtn && section.contains(chartBtn)
+      && event.detail > 0 && Number.isFinite(event.clientX) && Number.isFinite(event.clientY)) {
+      const own = chartBtn.getBoundingClientRect();
+      const insideOwnBox = event.clientX >= own.left && event.clientX <= own.right
+        && event.clientY >= own.top && event.clientY <= own.bottom;
+      if (!insideOwnBox) {
+        let nearest = chartBtn;
+        let best = Infinity;
+        for (const chip of section.querySelectorAll('.wc-timeline [data-wc-chord]')) {
+          const rect = chip.getBoundingClientRect();
+          if (!rect.width && !rect.height) continue;
+          const dx = event.clientX - (rect.left + rect.width / 2);
+          const dy = event.clientY - (rect.top + rect.height / 2);
+          const dist = dx * dx + dy * dy;
+          if (dist < best) {
+            best = dist;
+            nearest = chip;
+          }
+        }
+        chartBtn = nearest;
+      }
+    }
+    if (chartBtn && section.contains(chartBtn)) {
+      event.preventDefault();
+      event.stopPropagation();
+      playChartChordSound(chartBtn);
+      chartPanel.op

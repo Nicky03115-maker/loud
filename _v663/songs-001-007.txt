@@ -1,0 +1,15 @@
+en(chartBtn);
+      return;
+@@V658@@  return () => {
+    view.removeEventListener('click', onChordOpenClick);
+    chartPanel.close(false);
+    modal.closePanel(false);
+@@V658@@  return () => {
+    view.removeEventListener('click', onChordOpenClick);
+    window.removeEventListener('loud:left-handed', onChartHanded);
+    window.removeEventListener('storage', onChartHandedStorage);
+    const wasChartSoundActive = Boolean(chartSound.key && getHearState().active);
+    clearChartSound();
+    if (wasChartSoundActive) stopHearChord();
+    chartPanel.close(false);
+    modal.closePanel(false);

@@ -1,0 +1,6 @@
+ 515 exported lanes, 570 lane-name strings and 1006 lane codes. All 50 new acts and 100 new titles have 0 existing hits and 0 inside-batch duplicates, with 50 Easy and 50 Advanced songs, full 11-section chord charts, standard tuning, no capo, library chords only, and no lyrics or word cues. Totals are now 28,886 songs, 12,783 artists, and 520 exported lanes. Cache loud-shell-v662 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v662';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [
+@@V658@@// v661 adds feature 327: a compact Transpose control on song pages near the capo control, with - and + buttons, a signed half-step label such as 0, +2 or -1, and a Reset to 0 control that appears only after a move. Chords move in memory for this visit only, with correct sharps and flats, slash chords move both halves, capo stays separate and unchanged, and the control works on the song page and in practice views that show the chart. It keeps 44 by 44 pixel targets, left-handed layout, all themes, reduced motion, hides in print, and adds no new storage key, page, route, game, coins, badges or rewards. Cache loud-shell-v661 keeps 794 shell entries and one app-v535.js bundle.
+// v662 adds 100 new songs in song batch 286 (song expansion 28
