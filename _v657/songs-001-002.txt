@@ -1,0 +1,15 @@
+tools/tuner" data-song-tuner aria-label="Open the tuner to tune your guitar">${icon('wave')}<span>Tuner</span></a>
+            </div>
+            <div class="fact-value"><strong>${esc(song.tuning.name)}</strong></div>
+            <span class="fact-sub">${esc(song.tuning.notes)}</span>
+          </div>
+@@V657@@            <span class="fact-sub">Level ${song.difficulty.level} out of 5</span>
+          </div>
+          <div class="song-fact song-fact-tuning" data-song-tuning-fact data-handed="${leftHanded ? 'left' : 'right'}">
+            <div class="fact-label-row">
+              <span class="fact-label">Tuning</span>
+              <a class="song-tuner-btn" href="#/tools/tuner" data-song-tuner aria-label="Open the tuner to tune your guitar">${icon('wave')}<span>Tuner</span></a>
+            </div>
+            <div class="fact-value"><strong>${esc(song.tuning.name)}</strong>${songTuneStringsMarkup(song, leftHanded)}</div>
+            <span class="fact-sub">${esc(song.tuning.notes)}</span>
+          </div>

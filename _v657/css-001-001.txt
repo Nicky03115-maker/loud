@@ -1,0 +1,58 @@
+  [data-song-setlist-toggle] * {
+    display: none !important;
+  }
+}
+@@V657@@  [data-song-setlist-toggle] * {
+    display: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Song page: Tune strings helper link (v657 Feature 325)              */
+/* ------------------------------------------------------------------ */
+
+.song-tune-strings-btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card-2);
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-decoration: none;
+  white-space: nowrap;
+  direction: ltr;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.14s ease;
+}
+
+.song-tune-strings-btn .icon {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  color: var(--accent);
+}
+
+.song-tune-strings-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.song-tune-strings-btn:active {
+  transform: translateY(1px);
+}
+
+@media (hover: hover) {
+  .song-

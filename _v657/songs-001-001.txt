@@ -1,0 +1,21 @@
+}
+
+// v655 Feature 324: the one existing Add to setlist button in the song page actions row. It toggles In setlist through the existing loud.setlist.v1 store with no second setlist button.
+function songMarksMarkup(song) {
+@@V657@@}
+
+// v657 Feature 325: one Tune strings helper link next to the tuning value on standard-tuning songs. It opens the existing tuner page at #/tools/tuner and adds no second tuner.
+function songTuneStringsMarkup(song, leftHanded) {
+  if (!songUsesStandardTuning(song)) return '';
+  const handed = leftHanded ? 'left' : 'right';
+  return `<a class="song-tune-strings-btn" href="#/tools/tuner" data-song-tune-strings data-handed="${handed}" aria-label="Tune strings: open the tuner to tune your strings">${icon('wave')}<span>Tune strings</span></a>`;
+}
+
+// v655 Feature 324: the one existing Add to setlist button in the song page actions row. It toggles In setlist through the existing loud.setlist.v1 store with no second setlist button.
+function songMarksMarkup(song) {
+@@V657@@            <span class="fact-sub">Level ${song.difficulty.level} out of 5</span>
+          </div>
+          <div class="song-fact song-fact-tuning">
+            <div class="fact-label-row">
+              <span class="fact-label">Tuning</span>
+              <a class="song-tuner-btn" href="#/

@@ -1,0 +1,4 @@
+tuner, page or storage key. The existing cached files change, so APP_SHELL stays at 794 entries and one app-v535.js bundle. Cache loud-shell-v657 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v657';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [

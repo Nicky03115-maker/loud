@@ -1,0 +1,31 @@
+tune-strings-btn:hover {
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+}
+
+.song-fact-tuning[data-handed='left'] .fact-label-row,
+.song-fact-tuning[data-handed='left'] .fact-value {
+  flex-direction: row-reverse;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .song-tune-strings-btn,
+  .song-tune-strings-btn * {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .song-tune-strings-btn:active {
+    transform: none;
+  }
+}
+
+@media print {
+  .song-tune-strings-btn,
+  .song-tune-strings-btn *,
+  [data-song-tune-strings],
+  [data-song-tune-strings] * {
+    display: none !important;
+  }
+}
