@@ -1,0 +1,26 @@
+utton) => button.addEventListener('click', onSoundClick));
+  el.countInButtons.forEach((button) => button.addEventListener('click', onCountInClick));
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  window.addEventListener('pagehide', onPageHide);
+@@V659@@  el.rhythmButtons.forEach((button) => button.addEventListener('click', onRhythmClick));
+  el.soundButtons.forEach((button) => button.addEventListener('click', onSoundClick));
+  if (el.countIn) el.countIn.addEventListener('change', onCountInToggle);
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  window.addEventListener('pagehide', onPageHide);
+@@V659@@      return playing;
+    },
+    destroy() {
+      stop();
+@@V659@@      return playing;
+    },
+    isCountingIn() {
+      return playing && countInUiActive;
+    },
+    destroy() {
+      stop();
+@@V659@@      el.rhythmButtons.forEach((button) => button.removeEventListener('click', onRhythmClick));
+      el.soundButtons.forEach((button) => button.removeEventListener('click', onSoundClick));
+      el.countInButtons.forEach((button) => button.removeEventListener('click', onCountInClick));
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('pagehide', onPageHide);
+@@V659@@      el.rh
