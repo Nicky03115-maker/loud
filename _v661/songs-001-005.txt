@@ -1,0 +1,24 @@
+compactRoot) {
+      compactRoot.dataset.songTransposeOffset = String(offset);
+      if (compactValue) compactValue.textContent = transposeControlText(song, offset);
+      if (compactSentence) compactSentence.textContent = keySentenceFor(song, offset);
+      if (compactDown) compactDown.disabled = offset <= -MAX_KEY_STEPS;
+      if (compactUp) compactUp.disabled = offset >= MAX_KEY_STEPS;
+      if (compactReset) compactReset.disabled = offset === 0;
+      if (compactStatus) {
+        const nowWords = info.words || info.simple || 'the same key';
+@@V658@@    if (compactRoot) {
+      compactRoot.dataset.songTransposeOffset = String(offset);
+      compactRoot.dataset.handed = store.getLeftHanded() ? 'left' : 'right';
+      if (compactValue) compactValue.textContent = transposeOffsetText(offset);
+      if (compactSentence) compactSentence.textContent = keySentenceFor(song, offset);
+      if (compactDown) compactDown.disabled = offset <= -MAX_KEY_STEPS;
+      if (compactUp) compactUp.disabled = offset >= MAX_KEY_STEPS;
+      if (compactReset) {
+        compactReset.hidden = offset === 0;
+        compactReset.disabled = offset === 0;
+      }
+      if (compactStatus) {
+        const nowWords = info.words || info.simple || 'the same key';
+@@V658@@  const onCompactReset = () => {
+    if (o

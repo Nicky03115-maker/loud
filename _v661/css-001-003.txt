@@ -1,0 +1,23 @@
+l {
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .song-transpose,
+  .song-transpose * {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .song-transpose-btn:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+@media print {
+  .song-transpose,
+  .song-transpose * {
+    display: none !important;
+  }
+}
+

@@ -1,0 +1,21 @@
+ffset === 0) return;
+    changeOffset(0, 'Normal key. The song is back in its original key.');
+  };
+  if (downBtn) downBtn.addEventListener('click', onDownClick);
+@@V658@@  const onCompactReset = () => {
+    if (offset === 0) return;
+    const capo = activeCapo();
+    changeOffset(0, capo > 0
+      ? `Reset to 0. Capo ${capo} shapes are still shown.`
+      : 'Reset to 0. The chart is back to the original chords.');
+  };
+  if (downBtn) downBtn.addEventListener('click', onDownClick);
+@@V658@@  sync();
+  return () => {
+    view.removeEventListener('loud:song-easy-change', onEasyChange);
+    if (summaryToggleEl) summaryToggleEl.removeEventListener('click', onSummaryToggle);
+@@V658@@  sync();
+  return () => {
+    window.removeEventListener('loud:left-handed', onTransposeHanded);
+    view.removeEventListener('loud:song-easy-change', onEasyChange);
+    if (summaryToggleEl) summaryToggleEl.removeEventListener('click', onSummaryToggle);

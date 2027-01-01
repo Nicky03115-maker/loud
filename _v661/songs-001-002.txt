@@ -1,0 +1,13 @@
+RuleText(capo))}</p>
+      <ul class="song-capo-shapes" data-song-capo-shapes aria-label="Capo shapes and how they sound"${entries.length ? '' : ' hidden'}>${lines}</ul>
+      <div class="song-transpose" data-song-transpose data-song-transpose-offset="${offset}">
+        <p class="song-key-sentence" data-song-key-sentence role="status" aria-live="polite">${esc(keySentenceFor(song, offset))}</p>
+        <div class="song-transpose-row" role="group" aria-label="Change song key">
+          <span class="song-transpose-label">Key</span>
+          <button type="button" class="song-transpose-btn" data-song-transpose-down aria-label="Down one half step">Down</button>
+          <span class="song-transpose-value" data-song-transpose-value aria-live="polite">${esc(transposeControlText(song, offset))}</span>
+          <button type="button" class="song-transpose-btn" data-song-transpose-up aria-label="Up one half step">Up</button>
+          <button type="button" class="song-transpose-btn song-transpose-normal" data-song-transpose-reset aria-label="Normal key"${offset === 0 ? ' disabled' : ''}>Normal key</button>
+        </div>
+        <p class="song-transpose-status" data-song-transpose-status>${esc(statusText)}</p>
+        <p class="song-transpose-warning" data-song-transpose-warning hidden><

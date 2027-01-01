@@ -1,0 +1,4 @@
+ns, a signed half-step label such as 0, +2 or -1, and a Reset to 0 control that appears only after a move. Chords move in memory for this visit only, with correct sharps and flats, slash chords move both halves, capo stays separate and unchanged, and the control works on the song page and in practice views that show the chart. It keeps 44 by 44 pixel targets, left-handed layout, all themes, reduced motion, hides in print, and adds no new storage key, page, route, game, coins, badges or rewards. Cache loud-shell-v661 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v661';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [

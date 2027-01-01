@@ -1,0 +1,33 @@
+}
+
+const MAX_KEY_STEPS = 7;
+const BAND_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const CHART_BY_KEY = new Map();
+@@V658@@}
+
+const MAX_KEY_STEPS = 12;
+const BAND_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const CHART_BY_KEY = new Map();
+@@V658@@}
+
+function songCapoPanelMarkup(song, offset = 0) {
+  const capo = defaultCapoForSong(song);
+  const entries = chartCapoShapeEntries(song, capo, offset, (name) => capoShapeForSong(song, name, offset, capo));
+  const disabled = isStandardTuning(song) ? '' : ' disabled';
+@@V658@@}
+
+// v661 Feature 327: compact in-memory Transpose control near the capo control.
+function transposeOffsetText(offset) {
+  const steps = Math.round(Number(offset) || 0);
+  if (!steps) return '0';
+  return steps > 0 ? `+${steps}` : String(steps);
+}
+
+const TRANSPOSE_NOTE_TEXT = 'Transpose moves the chord names. Capo shows the shapes you play.';
+
+function songCapoPanelMarkup(song, offset = 0) {
+  const capo = defaultCapoForSong(song);
+  const handed = store.getLeftHanded() ? 'left' : 'right';
+  const entries = chartCapoShapeEntries(song, capo, offset, (name) => capoShapeForSong(song, name, offset, capo));
+  const disabled = isStandardTuning(song) ? '' : ' disabled';
+@@V658@@      <p class="song-capo-rule" id="song-capo-rule" data-song-capo-rule>${esc(capo

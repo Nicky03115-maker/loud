@@ -1,0 +1,7 @@
+---
+permalink: /css/tools-songs.css
+---
+{% capture base %}{% include_relative v659-tools-songs.css %}{% endcapture %}{% assign strip = '---
+permalink: /css/tools-songs.css
+---
+' %}{% assign old = base | remove_first: strip %}{% capture p661 %}{% include_relative _v661/css-001-001.txt %}{% include_relative _v661/css-001-002.txt %}{% include_relative _v661/css-001-003.txt %}{% endcapture %}{% assign q661 = p661 | split: '@@V658@@' %}{% assign css0o = q661[0] %}{% assign css0n = q661[1] %}{% assign css1o = q661[2] %}{% assign css1n = q661[3] %}{% assign css2o = q661[4] %}{% assign css2n = q661[5] %}{% assign css3o = q661[6] %}{% assign css3n = q661[7] %}{% assign css4o = q661[8] %}{% assign css4n = q661[9] %}{% assign css5o = q661[10] %}{% assign css5n = q661[11] %}{{ old | replace: css0o, css0n | replace: css1o, css1n | replace: css2o, css2n | replace: css3o, css3n | replace: css4o, css4n | replace: css5o, css5n }}

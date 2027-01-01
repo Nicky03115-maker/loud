@@ -1,0 +1,55 @@
+
+/* ------------------------------------------------------------------ */
+/* v577 Feature 274: Key transpose control near the capo helper        */
+/* ------------------------------------------------------------------ */
+
+@@V658@@
+/* ------------------------------------------------------------------ */
+/* v577 Feature 274 / v661 Feature 327: Compact Transpose control near the capo helper */
+/* ------------------------------------------------------------------ */
+
+@@V658@@  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.song-transpose-label {
+  color: var(--ink-soft);
+@@V658@@  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.song-transpose[data-handed='left'] .song-transpose-row {
+  flex-direction: row-reverse;
+}
+
+.song-transpose[data-handed='left'] .song-key-sentence,
+.song-transpose[data-handed='left'] .song-transpose-note,
+.song-transpose[data-handed='left'] .song-transpose-status,
+.song-transpose[data-handed='left'] .song-transpose-warning {
+  text-align: right;
+}
+
+.song-transpose-label {
+  color: var(--ink-soft);
+@@V658@@}
+
+.song-transpose-normal {
+  flex: 1 1 auto;
+}
+
+@@V658@@}
+
+.song-transpose-reset {
+  flex: 0 1 auto;
+}
+
+.song-transpose-reset[hidden] {
+  display: none !important;
+}
+
+@@V658@@  display: inline-flex;
+  align-it

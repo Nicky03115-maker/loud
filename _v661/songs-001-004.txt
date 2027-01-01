@@ -1,0 +1,20 @@
+data-song-transpose-note>${esc(TRANSPOSE_NOTE_TEXT)}</p>
+        <p class="song-transpose-status" data-song-transpose-status>${esc(statusText)}</p>
+        <p class="song-transpose-warning" data-song-transpose-warning hidden></p>
+@@V658@@  const compactStatus = compactRoot ? compactRoot.querySelector('[data-song-transpose-status]') : null;
+  const compactWarning = compactRoot ? compactRoot.querySelector('[data-song-transpose-warning]') : null;
+  const hardestEl = view.querySelector('[data-song-hardest-chord]');
+  const factValue = view.querySelector('[data-key-fact-value]');
+@@V658@@  const compactStatus = compactRoot ? compactRoot.querySelector('[data-song-transpose-status]') : null;
+  const compactWarning = compactRoot ? compactRoot.querySelector('[data-song-transpose-warning]') : null;
+  const onTransposeHanded = (event) => {
+    if (!compactRoot) return;
+    const left = event && event.detail && typeof event.detail.leftHanded === 'boolean'
+      ? event.detail.leftHanded
+      : store.getLeftHanded();
+    compactRoot.dataset.handed = left ? 'left' : 'right';
+  };
+  window.addEventListener('loud:left-handed', onTransposeHanded);
+  const hardestEl = view.querySelector('[data-song-hardest-chord]');
+  const factValue = view.querySelector('[data-key-fact-value]');
+@@V658@@    if (

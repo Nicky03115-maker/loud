@@ -1,0 +1,57 @@
+ems: center;
+  min-width: 44px;
+  min-height: 44px;
+@@V658@@  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+@@V658@@  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+@@V658@@  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.song-transpose-note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+@@V658@@    font-size: 13px;
+  }
+}
+
+html[data-theme="light"] .song-transpose-status,
+html[data-theme="contrast"] .song-transpose-status,
+html[data-theme="light"] .song-transpose-label,
+html[data-theme="contrast"] .song-transpose-label {
+  color: var(--ink);
+}
+
+@@V658@@    font-size: 13px;
+  }
+
+  .song-transpose-note {
+    font-size: 12px;
+  }
+}
+
+html[data-theme="light"] .song-transpose-status,
+html[data-theme="contrast"] .song-transpose-status,
+html[data-theme="light"] .song-transpose-note,
+html[data-theme="contrast"] .song-transpose-note,
+html[data-theme="light"] .song-transpose-label,
+html[data-theme="contrast"] .song-transpose-labe
