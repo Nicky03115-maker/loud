@@ -1,0 +1,3 @@
+EY_BY_KIND[kind], pattern, repeat: bpm <= 92 ? 'REP80' : 'REP88', note: code + '_OPEN' }];
+});
+export const EXPANSION283_KEYS = Object.fromEntries(EXPANSION283_DEFS.map((d) => [d[0], d[10].key]));

@@ -1,0 +1,19 @@
+});
+export const EXPANSION282_KEYS = Object.fromEntries(EXPANSION282_DEFS.map((d) => [d[0], d[10].key]));
+@@V652@@});
+export const EXPANSION282_KEYS = Object.fromEntries(EXPANSION282_DEFS.map((d) => [d[0], d[10].key]));
+
+// === v652 expansion 283 data ===
+// Expansion 283 (song batch 281), stored in this cached module so APP_SHELL stays at 794 entries.
+// Five fresh lanes, 50 acts and 100 songs:
+// Saraiki jhummar and kafi song (SRK), Sindhi bhagat and lada song (SND),
+// Nepali panche baja and deuda song (NPB), Kashmiri roff and ladishah song (KRF),
+// and Hazara Hindko and mahiya song (HZM).
+// Two suggested lanes were unused and kept with their suggested codes: Saraiki jhummar and kafi
+// song (SRK) and Sindhi bhagat and lada song (SND).
+// Three suggested lanes collided or repeated an existing tradition, so each final lane is a nearby unused tradition in the same region:
+// NPB replaced Nepali dohori and bhajan folk song because NPL Nepali lok geet and dohori in expansion 221
+// already covers Nepali dohori, while CKB Carnatic kirtan and bhajan in expansion 212 and GYD Guyanese
+// gospel and bhajan song in expansion 230 already cover bhajan. Nepali panche baja and deuda song is a
+// nearby unused far-western Nepali band and circle-song tradition.
+// KRF replaced Kashmiri chak

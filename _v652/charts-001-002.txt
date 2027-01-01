@@ -1,0 +1,21 @@
+SION283_PATTERNS } from './song-expansion270-defs.js';
+
+const NOTES = {
+@@V652@@    note: NOTES282[options.note],
+    pattern: EXPANSION282_PATTERNS[options.pattern]
+  })];
+}));
+@@V652@@    note: NOTES282[options.note],
+    pattern: EXPANSION282_PATTERNS[options.pattern]
+  })];
+}));
+
+// === v652 expansion 283 charts ===
+// Full chord charts for the 100 songs in the expansion 283 export set in song-expansion270-defs.js.
+// Chords only. No sung text or word cues.
+// Every chart has 11 sections in song order. Each section has 8 written bars and is played
+// once or twice, so every section runs 8 bars or 16 bars with four beats per bar.
+// All charts are in standard tuning with no capo.
+const NOTES283 = {
+  "SRK_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Saraiki jhummar and kafi song often uses dhol, dholak, tumbak, flute, harmonium and group claps; these guitar charts outline the chord movement.",
+  "SND_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Sindhi bhagat and lada song often uses dhol, dholak, harmonium, sarangi, ghunghroo and group claps; these guitar charts outline the chord movement."

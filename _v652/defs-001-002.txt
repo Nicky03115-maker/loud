@@ -1,0 +1,15 @@
+ri and roff song because KCS Kashmiri chakri and Kashmiri sufi song in
+// expansion 228 already covers Kashmiri chakri, and expansion 245 already swapped a Kashmiri chakri and
+// rouf candidate for the same reason. Kashmiri roff and ladishah song pairs the unused roff dance with
+// the unused ladishah ballad form.
+// HZM replaced Balochi chaap and liko song because BLC Balochi folk song and benju in expansion 234
+// already covers the Balochi tradition. Hazara Hindko and mahiya song is a nearby unused mountain-region
+// tradition.
+// All lane names, codes and aliases were checked against 28,286 songs, 12,483 artists, 490 exported lanes,
+// 545 lane-name strings, 981 lane codes and every existing expansion file.
+// Final scan has 0 name, code, alias, full-text, act, title and act/title pair hits. All 50 acts and 100 titles
+// have 0 existing hits and 0 inside-batch duplicates. Every chart is standard tuning, no capo, chords only,
+// no lyrics or word cues, with 11 sections of 8 written bars and chords only from the existing chord library.
+// Difficulty: 50 Easy and 50 Advanced.
+
+const S283 = [["SRK","Saraiki jhummar and kafi song","Saraiki jhummar and kafi songs from Multan, Bahawalpur, Rahim Yar Khan, Dera Ghazi Khan, Muzaffargarh, Layyah, Bhakkar, Khanewal, Lodhran and Vehari, w

@@ -1,0 +1,11 @@
+s.",[["Havelian Township Mahiya",110,2,"Em"],["Havelian Evening Hindko",115,3,"Am"]]]]]];
+export const EXPANSION283_LANES = S283.map(([code, name, blurb]) => ({ code, name, blurb }));
+export const EXPANSION283_ACTS = S283.flatMap(([code, name, blurb, acts]) => acts.map(([artist, note]) => ({ name: artist, lane: name, description: note })));
+export const EXPANSION283_PATTERNS = Object.fromEntries(S283.flatMap(([code]) => Object.keys(BASE_PATTERNS).map((kind) => [code + '_' + kind, BASE_PATTERNS[kind]])));
+const ROWS283 = [];
+for (const [code, , , acts] of S283) for (const [artist, , songs] of acts) for (const [title, bpm, level, kind] of songs) ROWS283.push([slug(artist + ' ' + title), title, artist, code, bpm, level, kind]);
+export const EXPANSION283_DEFS = ROWS283.map(([id, title, artist, code, bpm, level, kind]) => {
+  const pattern = code + '_' + kind;
+  const p = EXPANSION283_PATTERNS[pattern];
+  const info = { key: KEY_BY_KIND[kind].replace(' major', '').replace(' minor', 'm'), easy: KEY_INFO[kind] };
+  return [id, title, artist, 'standard', level, p.v.split(' ').slice(0, 4).join(' ') + ' | ' + p.p.split(' ').slice(0, 4).join(' ') + ' | ' + p.c.split(' ').slice(0, 4).join(' ') + ' | ' + p.v.split(' ').slice(0, 4).join(' '), info.easy, bpm, HARD[level], LEARN[level], { key: K

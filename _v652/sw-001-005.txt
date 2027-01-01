@@ -1,0 +1,4 @@
+e Hazara Hindko and mahiya song (HZM) because BLC Balochi folk song and benju already covers the Balochi tradition. Adds 50 new acts, 50 Easy and 50 Advanced songs, 11 sections of 8 written bars, standard tuning, no capo, library chords only, and no lyrics or word cues. Totals are now 28,386 songs, 12,533 artists, and 495 exported lanes. Cache loud-shell-v652 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v652';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [
