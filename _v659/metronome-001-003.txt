@@ -1,0 +1,30 @@
+;
+    if (changed) paintToggleButton();
+    if (!el.status) return;
+    if (isCounting) {
+@@V659@@  }
+
+  function paintPlaying() {
+    root.dataset.playing = playing ? 'true' : 'false';
+    el.toggle.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    el.toggle.classList.toggle('btn-primary', !playing);
+    el.toggle.classList.toggle('btn-stop', playing);
+    el.toggle.innerHTML = playing
+      ? '<span class="toggle-icon" aria-hidden="true"><span></span><span></span></span> Stop click'
+      : '<span class="toggle-icon toggle-play" aria-hidden="true"></span> Start click';
+    paintIndicator(activeBeatIndex);
+  }
+@@V659@@  }
+
+  function paintToggleButton() {
+    const counting = playing && countInUiActive;
+    el.toggle.classList.toggle('btn-primary', !playing);
+    el.toggle.classList.toggle('btn-stop', playing);
+    el.toggle.classList.toggle('is-counting-in', counting);
+    if (counting) el.toggle.setAttribute('aria-label', 'Stop count-in');
+    else el.toggle.removeAttribute('aria-label');
+    el.toggle.innerHTML = counting
+      ? '<span class="toggle-icon" aria-hidden="true"><span></span><span></span></span> Counting in...'
+      : playing
+        ? '<span class="toggle-icon" aria-hidden="true"><span></span><span></span></span> Stop click'
+        : '<span class="
