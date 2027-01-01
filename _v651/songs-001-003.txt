@@ -1,0 +1,21 @@
+="stopped" data-song-speed-active="" data-handed="${leftHanded ? 'left' : 'right'}" role="group" aria-label="Speed trainer. Set the metronome to 70, 85 or 100 percent of the song BPM and start it.">
+    <span class="song-speed-trainer-title">Speed trainer</span>
+    <div class="song-speed-trainer-controls">${buttons}</div>
+    <p class="sr-only" data-song-speed-trainer-status role="status" aria-live="polite">${status}</p>
+  </div>
+  <div class="song-speed-metronome" data-song-speed-metronome hidden aria-hidden="true">
+    <strong data-metro-num>${initial}</strong>
+    <span data-metro-word>Steady</span>
+    <input type="range" data-metro-range min="40" max="220" step="1" value="${initial}" aria-hidden="true" tabindex="-1">
+    <button type="button" data-metro-minus aria-hidden="true" tabindex="-1"></button>
+    <button type="button" data-metro-plus aria-hidden="true" tabindex="-1"></button>
+    <button type="button" data-metro-toggle aria-hidden="true" tabindex="-1"></button>
+    <p data-metro-hint></p>
+  </div>`;
+}
+
+function bindSongSpeedTrainer(view) {
+  const row = view.querySelector('[data-song-speed-trainer]');
+  const host = view.querySelector('[data-song-speed-metronome]');
+  if (!row || !host) return () => {};
+  const buttons = [...row.querySelectorAll('[data-song-speed-t

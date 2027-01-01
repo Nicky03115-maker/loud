@@ -1,0 +1,41 @@
+ction onSpeedClick(event) {
+    const button = event.currentTarget;
+    const id = button.dataset.speed || '';
+    const target = Number(button.dataset.speedBpm);
+    if (!id || !Number.isFinite(target)) return;
+    if (activeId === id) {
+      destroyMetro();
+      activeId = '';
+      paint();
+      return;
+    }
+    const controller = ensureMetro();
+    controller.setBpm(target);
+    try {
+      const started = controller.start({ keepBpm: true });
+      if (started && typeof started.catch === 'function') started.catch(() => {});
+    } catch { /* keep the buttons usable if audio cannot start */ }
+    activeId = id;
+    paint();
+  }
+
+  function onVisibilityChange() {
+    if (document.visibilityState !== 'hidden' || !activeId) return;
+    activeId = '';
+    paint();
+  }
+
+  buttons.forEach((button) => button.addEventListener('click', onSpeedClick));
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  paint();
+
+  return () => {
+    buttons.forEach((button) => button.removeEventListener('click', onSpeedClick));
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+    destroyMetro();
+  };
+}
+
+function bindSongTapTempo(view, metroBtn, hooks = {}) {
+  const root = view.querySelector('[data-song-tap-tempo]');
+@@V650@@              <button type="but

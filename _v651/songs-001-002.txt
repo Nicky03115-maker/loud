@@ -1,0 +1,24 @@
+'fast', label: 'Fast', pct: 100 }
+];
+const SONG_SPEED_MIN_BPM = 40;
+const SONG_SPEED_MAX_BPM = 220;
+
+function speedTrainerBpm(songBpm, pct) {
+  const raw = Number(songBpm);
+  if (!Number.isFinite(raw) || raw <= 0) return null;
+  const exact = (raw * pct) / 100;
+  const rounded = Math.floor(exact + 0.5 - 1e-9);
+  return Math.min(SONG_SPEED_MAX_BPM, Math.max(SONG_SPEED_MIN_BPM, rounded));
+}
+
+function songSpeedTrainerMarkup(songBpm, leftHanded) {
+  const raw = Number(songBpm);
+  if (!Number.isFinite(raw) || raw <= 0) return '';
+  const buttons = SONG_SPEED_TRAINER_STEPS.map((step) => {
+    const bpm = speedTrainerBpm(raw, step.pct);
+    if (bpm === null) return '';
+    return `<button type="button" class="song-speed-trainer-btn" data-song-speed-trainer-btn data-speed="${step.id}" data-speed-pct="${step.pct}" data-speed-bpm="${bpm}" aria-pressed="false" aria-label="${step.label} ${bpm} beats per minute. Start the metronome at ${bpm} beats per minute.">${step.label} ${bpm}</button>`;
+  }).join('');
+  const initial = speedTrainerBpm(raw, 100) || Math.min(SONG_SPEED_MAX_BPM, Math.max(SONG_SPEED_MIN_BPM, Math.round(raw)));
+  const status = `Speed trainer at ${initial} BPM. Metronome stopped.`;
+  return `<div class="song-speed-trainer" data-song-speed-trainer data-song-speed-trainer-state

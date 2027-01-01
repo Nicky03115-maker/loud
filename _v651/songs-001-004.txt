@@ -1,0 +1,41 @@
+rainer-btn]')];
+  const statusEl = row.querySelector('[data-song-speed-trainer-status]');
+  if (!buttons.length) return () => {};
+  let metro = null;
+  let activeId = '';
+
+  function paint() {
+    buttons.forEach((button) => {
+      const on = button.dataset.speed === activeId;
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    row.dataset.songSpeedTrainerState = activeId ? 'running' : 'stopped';
+    row.dataset.songSpeedActive = activeId;
+    if (!statusEl) return;
+    if (activeId) {
+      const active = buttons.find((button) => button.dataset.speed === activeId);
+      const bpm = active ? active.dataset.speedBpm : '';
+      statusEl.textContent = `Metronome started at ${bpm} BPM. Speed ${active ? active.textContent : ''}.`;
+    } else {
+      statusEl.textContent = 'Metronome stopped. Speed trainer ready.';
+    }
+  }
+
+  function destroyMetro() {
+    if (!metro) return;
+    try { metro.destroy(); } catch { /* keep page cleanup safe */ }
+    metro = null;
+  }
+
+  function ensureMetro() {
+    if (metro) return metro;
+    const settings = store.getMetronomeSettings();
+    metro = createMetronome(host, {
+      ...settings,
+      leftHanded: store.getLeftHanded(),
+      onChange: (bpm) => { store.setMetronomeBpm(bpm); }
+    });
+    return metro;
+  }
+
+  fun

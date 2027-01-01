@@ -1,0 +1,25 @@
+import { mountSongHearChords } from '../song-hear-chords.js';
+import { buildPracticeSections, slowStartBpm } from '../song-practice.js';
+import { showToast } from '../toast.js';
+import { getRecentSongHistory, recordRecentSong } from '../recent-songs.js';
+@@V650@@import { mountSongHearChords } from '../song-hear-chords.js';
+import { buildPracticeSections, slowStartBpm } from '../song-practice.js';
+import { createMetronome } from '../metronome.js';
+import { showToast } from '../toast.js';
+import { getRecentSongHistory, recordRecentSong } from '../recent-songs.js';
+@@V650@@}
+
+function bindSongTapTempo(view, metroBtn, hooks = {}) {
+  const root = view.querySelector('[data-song-tap-tempo]');
+@@V650@@}
+
+// v651 Feature 322: Speed trainer on song pages. Slow, Normal and Fast set the
+// existing metronome to 70, 85 and 100 percent of the song BPM, rounded to a
+// whole number (an exact half rounds down), and start it at that tempo. The
+// metronome saves through the existing loud.metronome.v1 key and is created
+// only after a tap, so the page stays silent until then. A second tap on the
+// active speed stops it, and leaving the page destroys the controller.
+const SONG_SPEED_TRAINER_STEPS = [
+  { id: 'slow', label: 'Slow', pct: 70 },
+  { id: 'normal', label: 'Normal', pct: 85 },
+  { id: 

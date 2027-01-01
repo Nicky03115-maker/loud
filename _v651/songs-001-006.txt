@@ -1,0 +1,24 @@
+ton" class="song-slow-start-btn" data-song-slow-start aria-pressed="false">Slow start</button>
+            </div>
+            ${songTapTempoMarkup()}
+            ${songBeatPulseMarkup(metroBpm)}
+@@V650@@              <button type="button" class="song-slow-start-btn" data-song-slow-start aria-pressed="false">Slow start</button>
+            </div>
+            ${songSpeedTrainerMarkup(songBpm, leftHanded)}
+            ${songTapTempoMarkup()}
+            ${songBeatPulseMarkup(metroBpm)}
+@@V650@@  const bpmFactEl = view.querySelector('.song-fact-bpm');
+  const cleanupSongPulse = bindSongPulse(view, metroBpm);
+  const onSlowStartClick = () => {
+    if (!slowStartBtn || slowBpm === null) return;
+@@V650@@  const bpmFactEl = view.querySelector('.song-fact-bpm');
+  const cleanupSongPulse = bindSongPulse(view, metroBpm);
+  const cleanupSongSpeedTrainer = bindSongSpeedTrainer(view);
+  const onSlowStartClick = () => {
+    if (!slowStartBtn || slowBpm === null) return;
+@@V650@@    if (slowStartBtn) slowStartBtn.removeEventListener('click', onSlowStartClick);
+    cleanupSongPulse();
+    cleanupSongTapTempo();
+    if (playAlongBtn) playAlongBtn.removeEventListener('click', onPlayAlongClick);
+@@V650@@    if (slowStartBtn) slowStartBtn.removeEventListener('click', onSlowStartClick);
+    cleanupSon

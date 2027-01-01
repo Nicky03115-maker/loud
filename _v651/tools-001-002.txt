@@ -1,0 +1,62 @@
+: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.song-speed-trainer-btn[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.song-speed-trainer-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.song-speed-trainer-btn:active {
+  transform: translateY(1px);
+}
+
+@media (hover: hover) {
+  .song-speed-trainer-btn:hover {
+    border-color: var(--accent);
+  }
+}
+
+.song-speed-trainer[data-handed='left'] .song-speed-trainer-title {
+  text-align: right;
+}
+
+.song-speed-trainer[data-handed='left'] .song-speed-trainer-controls {
+  direction: rtl;
+}
+
+.song-speed-trainer[data-handed='left'] .song-speed-trainer-btn {
+  direction: ltr;
+}
+
+@media (max-width: 360px) {
+  .song-fact-bpm .song-speed-trainer {
+    padding: 6px;
+  }
+
+  .song-speed-trainer-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .song-speed

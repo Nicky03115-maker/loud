@@ -1,0 +1,19 @@
+}
+
+@media print {
+  .song-more,
+@@V650@@}
+
+/* v651 Feature 322: the speed trainer is a screen control and never prints. */
+@media print {
+  .song-more,
+@@V650@@  .song-sections-list,
+  .song-sections-link,
+  .wc-section-practice-btn,
+  .section-practice-panel {
+@@V650@@  .song-sections-list,
+  .song-sections-link,
+  .song-speed-trainer,
+  .song-speed-metronome,
+  .wc-section-practice-btn,
+  .section-practice-panel {

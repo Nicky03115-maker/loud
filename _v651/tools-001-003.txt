@@ -1,0 +1,46 @@
+-trainer-btn:nth-child(3) {
+    grid-column: auto;
+  }
+
+  .song-speed-trainer-btn {
+    padding: 6px 3px;
+    font-size: 11.5px;
+  }
+}
+
+@media (min-width: 520px) {
+  .song-speed-trainer-controls {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .song-speed-trainer-btn:nth-child(3) {
+    grid-column: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .song-speed-trainer-btn {
+    transition: none;
+    animation: none;
+  }
+
+  .song-speed-trainer-btn:active {
+    transform: none;
+  }
+}
+
+.song-speed-metronome {
+  display: none !important;
+}
+
+@media print {
+  .song-speed-trainer,
+  .song-speed-trainer *,
+  .song-speed-metronome {
+    display: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Song page: Change drill button (feature 300)                       */
+/* ------------------------------------------------------------------ */

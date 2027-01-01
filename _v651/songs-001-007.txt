@@ -1,0 +1,4 @@
+gPulse();
+    cleanupSongSpeedTrainer();
+    cleanupSongTapTempo();
+    if (playAlongBtn) playAlongBtn.removeEventListener('click', onPlayAlongClick);
