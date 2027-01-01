@@ -1,0 +1,19 @@
+});
+export const EXPANSION285_KEYS = Object.fromEntries(EXPANSION285_DEFS.map((d) => [d[0], d[10].key]));
+@@V658@@});
+export const EXPANSION285_KEYS = Object.fromEntries(EXPANSION285_DEFS.map((d) => [d[0], d[10].key]));
+
+// === v658 expansion 286 data ===
+// Expansion 286 (song batch 284), stored in this cached module so APP_SHELL stays at 794 entries.
+// Five fresh lanes, 50 acts and 100 songs:
+// Madagascan moraingy and kabosy song (MSL), Tuareg tishoumaren and takamba song (TUA),
+// Omani al-ayala and al-razha song (OMA), Korean pungmul nori and ganggangsullae song (KPN),
+// and New Caledonian kaneka and pilou song (KNK).
+// All five lanes use unused traditions and free codes:
+// MSL, TUA, OMA, KPN and KNK. The regions are Madagascar and the Indian Ocean,
+// the Sahara and North Africa, the Arabian Peninsula and Middle East, Korea, and Melanesia.
+// All lane names, codes and aliases were checked against 28,586 songs, 12,633 artists, 505 exported lanes,
+// 560 lane-name strings, 996 lane codes and every existing expansion file.
+// Final scan has 0 name, code, alias, full-text, act, title and act/title pair hits. All 50 acts and 100 titles
+// have 0 existing hits and 0 inside-batch duplicates. Every chart is standard tuning, no capo, chords only,
+// no lyrics or word cues, with 

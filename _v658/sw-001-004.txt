@@ -1,0 +1,4 @@
+xported lanes. Cache loud-shell-v658 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v658';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [

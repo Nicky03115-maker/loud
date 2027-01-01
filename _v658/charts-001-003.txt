@@ -1,0 +1,8 @@
+o capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Tuareg tishoumaren and takamba song often uses electric guitar, tindé drum, ngoni, calabash, hand drums and group claps; these guitar charts outline the chord movement.",
+  "OMA_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Omani al-ayala and al-razha song often uses rababa, oud, kasir drum, tabl, hand drums and group claps; these guitar charts outline the chord movement.",
+  "KPN_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Korean pungmul nori and ganggangsullae song often uses janggu, buk, gong, jing, sogo and group claps; these guitar charts outline the chord movement.",
+  "KNK_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. New Caledonian kaneka and pilou song often uses electric guitar, bass, drums, bamboo percussion, shakers and group claps; these guitar charts outline the chord movement."
+};
+
+export const EXPANSION286_CHARTS = Object.fromEntries(EXPANSION286_DEFS.map((def) => {
+  cons
