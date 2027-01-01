@@ -1,0 +1,44 @@
+name: v663 apply payload
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v663-apply.yml']
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply payload
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 3 "https://dpaste.com/5KPC8K2SJ.txt" -o /tmp/payload.b64
+          base64 -d /tmp/payload.b64 > /tmp/payload.tar.gz
+          echo "57aebea2998cfc9a9228f61e11f4651095a301dc4629decfb156f67db2722508  /tmp/payload.tar.gz" | sha256sum -c -
+          python3 - <<'PY'
+          import pathlib, subprocess, tarfile
+          tar = tarfile.open('/tmp/payload.tar.gz', 'r:gz')
+          members = tar.getmembers()
+          if len(members) != 15:
+              raise SystemExit('member count %d != 15' % len(members))
+          for m in members:
+              p = pathlib.Path(m.name)
+              if not m.isfile() or p.is_absolute() or '..' in p.parts:
+                  raise SystemExit('bad payload member ' + m.name)
+              if not (m.name.startswith('_v663/') or m.name.startswith('v663-')):
+                  raise SystemExit('unexpected payload member ' + m.name)
+              data = tar.extractfile(m).read()
+              p.parent.mkdir(parents=True, exist_ok=True)
+              p.write_bytes(data)
+          subprocess.run(['git', 'rm', '.github/workflows/v663-apply.yml'], check=True)
+          subprocess.run(['git', 'config', 'user.name', 'github-actions[bot]'], check=True)
+          subprocess.run(['git', 'config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com'], check=True)
+          subprocess.run(['git', 'add', '-A'], check=True)
+          footer = '\U0001F916 Generated with Freebuff' + chr(10) + 'Co-Authored-By: Freebuff <noreply@freebuff.com>'
+          subprocess.run(['git', 'commit', '-m', 'v663 publish: feature 328 tap song chart chords to hear them', '-m', footer], check=True)
+          subprocess.run(['git', 'push', 'origin', 'HEAD:main'], check=True)
+          subprocess.run(['git', 'log', '-1', '--stat', '--oneline'], check=True)
+          PY
