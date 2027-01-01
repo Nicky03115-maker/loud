@@ -1,0 +1,4 @@
+yrics or word cues. Totals are now 28,486 songs, 12,583 artists, and 500 exported lanes. Cache loud-shell-v654 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v654';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [

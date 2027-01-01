@@ -1,0 +1,6 @@
+ong refrains.",[["Novoye Chaplino Yupik Mask Dance",78,3,"Am"],["Novoye Chaplino Walrus Hunt Song",83,2,"G"]]],["Sireniki Yupik Singers","Sireniki singers known for Yupik Drum Song and sea Ice Chant refrains.",[["Sireniki Yupik Drum Song",85,2,"G"],["Sireniki Sea Ice Chant",90,3,"D"]]],["Uelen Yupik Ensemble","Uelen ensemble known for Yupik Whaling Song and coast Dance Song refrains.",[["Uelen Yupik Whaling Song",92,3,"D"],["Uelen Coast Dance Song",97,2,"C"]]],["Lorino Yupik Circle","Lorino circle known for Yupik Circle Dance and winter Feast Song refrains.",[["Lorino Yupik Circle Dance",99,3,"C"],["Lorino Winter Feast Song",104,2,"Em"]]],["Lavrentiya Yupik Choir","Lavrentiya choir known for Yupik Gathering Song and bay Mist Dance refrains.",[["Lavrentiya Yupik Gathering Song",106,2,"Em"],["Lavrentiya Bay Mist Dance",111,3,"Am"]]]]]];
+export const EXPANSION284_LANES = S284.map(([code, name, blurb]) => ({ code, name, blurb }));
+export const EXPANSION284_ACTS = S284.flatMap(([code, name, blurb, acts]) => acts.map(([artist, note]) => ({ name: artist, lane: name, description: note })));
+export const EXPANSION284_PATTERNS = Object.fromEntries(S284.flatMap(([code]) => Object.keys(BASE_PATTERNS).map((kind) => [code + '_' + kind, BASE_PATTERNS[kind]])));
+const ROWS284 = [];
+for (const [c

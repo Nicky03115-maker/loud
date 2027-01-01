@@ -1,0 +1,13 @@
+ndré gourd drums, djembe, flute, rattles and group claps; these guitar charts outline the chord movement.",
+  "KNY_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Jamaican kumina and nyabinghi song often uses kumina drums, nyabinghi akete and funde drums, rattles, shakers and group claps; these guitar charts outline the chord movement.",
+  "CRT_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Costa Rican tambito and parrandera song often uses marimba, guitar, accordion, tambito drums and group claps; these guitar charts outline the chord movement.",
+  "AYS_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Aleut and Siberian Yupik song often uses frame drums, rattles, voice, dance steps and group claps; these guitar charts outline the chord movement."
+};
+
+export const EXPANSION284_CHARTS = Object.fromEntries(EXPANSION284_DEFS.map((def) => {
+  const bpm = def[7];
+  const options = def[10];
+  return [def[0], makeChart({
+    bpm,
+    note: NOTES284[options.note],
+    pattern: EXPANSION284_PATTERNS[options.pattern]

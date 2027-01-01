@@ -1,0 +1,19 @@
+});
+export const EXPANSION283_KEYS = Object.fromEntries(EXPANSION283_DEFS.map((d) => [d[0], d[10].key]));
+@@V654@@});
+export const EXPANSION283_KEYS = Object.fromEntries(EXPANSION283_DEFS.map((d) => [d[0], d[10].key]));
+
+// === v654 expansion 284 data ===
+// Expansion 284 (song batch 282), stored in this cached module so APP_SHELL stays at 794 entries.
+// Five fresh lanes, 50 acts and 100 songs:
+// Beninese tchink and sakpata song (TCH), Burkinabe warba and bendré song (WBD),
+// Jamaican kumina and nyabinghi song (KNY), Costa Rican tambito and parrandera song (CRT),
+// and Aleut and Siberian Yupik song (AYS).
+// All five suggested lanes were unused in the library and kept with free codes:
+// TCH, WBD, KNY, CRT and AYS. The regions were not yet covered by a lane: West Africa,
+// the Sahel, the Caribbean, Central America, and Siberia/Far East.
+// All lane names, codes and aliases were checked against 28,386 songs, 12,533 artists, 495 exported lanes,
+// 550 lane-name strings, 986 lane codes and every existing expansion file.
+// Final scan has 0 name, code, alias, full-text, act, title and act/title pair hits. All 50 acts and 100 titles
+// have 0 existing hits and 0 inside-batch duplicates. Every chart is standard tuning, no capo, chords only,
+// no lyrics or word cues, with 11 sect

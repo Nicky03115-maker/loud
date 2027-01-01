@@ -1,0 +1,8 @@
+ode, , , acts] of S284) for (const [artist, , songs] of acts) for (const [title, bpm, level, kind] of songs) ROWS284.push([slug(artist + ' ' + title), title, artist, code, bpm, level, kind]);
+export const EXPANSION284_DEFS = ROWS284.map(([id, title, artist, code, bpm, level, kind]) => {
+  const pattern = code + '_' + kind;
+  const p = EXPANSION284_PATTERNS[pattern];
+  const info = { key: KEY_BY_KIND[kind].replace(' major', '').replace(' minor', 'm'), easy: KEY_INFO[kind] };
+  return [id, title, artist, 'standard', level, p.v.split(' ').slice(0, 4).join(' ') + ' | ' + p.p.split(' ').slice(0, 4).join(' ') + ' | ' + p.c.split(' ').slice(0, 4).join(' ') + ' | ' + p.v.split(' ').slice(0, 4).join(' '), info.easy, bpm, HARD[level], LEARN[level], { key: KEY_BY_KIND[kind], pattern, repeat: bpm <= 92 ? 'REP80' : 'REP88', note: code + '_OPEN' }];
+});
+export const EXPANSION284_KEYS = Object.fromEntries(EXPANSION284_DEFS.map((d) => [d[0], d[10].key]));
