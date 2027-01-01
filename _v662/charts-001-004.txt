@@ -1,0 +1,12 @@
+pa'u drums, ukulele, guitar, bass, shakers and group claps; these guitar charts outline the chord movement."
+};
+
+export const EXPANSION288_CHARTS = Object.fromEntries(EXPANSION288_DEFS.map((def) => {
+  const bpm = def[7];
+  const options = def[10];
+  return [def[0], makeChart({
+    bpm,
+    note: NOTES288[options.note],
+    pattern: EXPANSION288_PATTERNS[options.pattern]
+  })];
+}));

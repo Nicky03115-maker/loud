@@ -1,0 +1,4 @@
+u in Micronesia, Wallis and Futuna in Polynesia, Pitcairn and Norfolk Island in the South Pacific, Lusatia in eastern Germany, and the Cook Islands in Polynesia. All lane names, codes and aliases were checked against 28,786 songs, 12,733 artists, 515 exported lanes, 570 lane-name strings and 1006 lane codes. All 50 new acts and 100 new titles have 0 existing hits and 0 inside-batch duplicates, with 50 Easy and 50 Advanced songs, full 11-section chord charts, standard tuning, no capo, library chords only, and no lyrics or word cues. Totals are now 28,886 songs, 12,783 artists, and 520 exported lanes. Cache loud-shell-v662 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v662';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [
