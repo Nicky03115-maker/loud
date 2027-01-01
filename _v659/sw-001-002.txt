@@ -1,0 +1,6 @@
+ibrary chords only, and no lyrics or word cues. Totals are now 28,686 songs, 12,683 artists, and 510 exported lanes. Cache loud-shell-v658 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v658';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [
+@@V659@@// v657 adds feature 325: one Tune strings helper link next to the tuning value on standard-tuning song pages. It opens the existing tuner page at #/tools/tuner as a real keyboard-reachable link, hides in print, works left-handed, in all themes and with reduced motion, and adds no new route, tuner, page or storage key. The existing cached files change, so APP_SHELL stays at 794 entries and one app-v535.js bundle. Cache loud-shell-v657 keeps 794 shell entries and one app-v535.js bundle.
+// v658 adds 100 new songs in song batch 284 (song expansion 286): Madagascan moraingy and kabosy song, Tuareg tishoumaren and takamba song, Omani al-ayala and al-razha song, Korean pungmul nori and ganggangsullae song, and New Caledonian kaneka and pilou song. All five lanes use unused traditions and free codes: MSL, TUA, OMA, KPN and KNK. The regions are Madagascar and the Indian Ocean, the Sahara and North Africa, the Arabian Peninsula and Middle East, Korea, and Melanesia. All lane names, c
