@@ -1,0 +1,5 @@
+,
+    note: NOTES285[options.note],
+    pattern: EXPANSION285_PATTERNS[options.pattern]
+  })];
+}));

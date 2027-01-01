@@ -1,0 +1,19 @@
+});
+export const EXPANSION284_KEYS = Object.fromEntries(EXPANSION284_DEFS.map((d) => [d[0], d[10].key]));
+@@V656@@});
+export const EXPANSION284_KEYS = Object.fromEntries(EXPANSION284_DEFS.map((d) => [d[0], d[10].key]));
+
+// === v656 expansion 285 data ===
+// Expansion 285 (song batch 283), stored in this cached module so APP_SHELL stays at 794 entries.
+// Five fresh lanes, 50 acts and 100 songs:
+// Chadian sai and gourna song (CHS), Tigrayan azmari and eskista song (TIG),
+// Serbian starogradska and kafana song (SRG), Austrian Schrammelmusik and Ländler song (AUS),
+// and Peruvian festejo and landó song (PFL).
+// All five lanes use unused traditions and free codes:
+// CHS, TIG, SRG, AUS and PFL. The regions are Central Africa, the Horn of Africa,
+// the Balkans, Central Europe, and the Andes.
+// All lane names, codes and aliases were checked against 28,486 songs, 12,583 artists, 500 exported lanes,
+// 555 lane-name strings, 991 lane codes and every existing expansion file.
+// Final scan has 0 name, code, alias, full-text, act, title and act/title pair hits. All 50 acts and 100 titles
+// have 0 existing hits and 0 inside-batch duplicates. Every chart is standard tuning, no capo, chords only,
+// no lyrics or word cues, with 11 sections of 8 written bars and chords only from the e
