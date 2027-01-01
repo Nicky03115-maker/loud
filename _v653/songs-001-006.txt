@@ -1,0 +1,35 @@
+{result.minutes === 1 ? 'minute' : 'minutes'}`;
+        showToast(`Saved ${minuteLabel} of practice.`, 'ok');
+      } else if (result.reason === 'under-minute') {
+        showToast('Under 1 minute. Nothing saved.', 'info');
+      }
+    }
+    return result;
+  }
+
+  function startFlow() {
+    if (disposed || stopping) return;
+    if (active) {
+      stopFlow();
+      return;
+    }
+    const timer = startSongPracticeTimer(song);
+    if (timer.unavailable) {
+      paint(false, 'Practice timer is unavailable on this device.');
+      return;
+    }
+    if (timer.alreadyActive) {
+      const state = timer.state || (readSongPracticeTimerState().state);
+      const taggedId = state && state.song && state.song.id ? String(state.song.id) : '';
+      const sameRunningSong = taggedId && taggedId === songId && state.status === 'running';
+      if (!sameRunningSong) {
+        const otherTitle = state && state.song && state.song.title ? state.song.title : 'another song';
+        paint(false, `Practice timer is already running for ${otherTitle}. Stop it before starting practice for ${song.title}.`);
+        return;
+      }
+    }
+    const tempo = songPracticeFlowBpm(song);
+    try {
+      const controller = ensureMetro();
+      controller.setBpm(tempo.bpm);
+      const started = controller.start({ 

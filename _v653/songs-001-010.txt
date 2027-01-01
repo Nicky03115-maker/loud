@@ -1,0 +1,18 @@
+tListener('visibilitychange', onPracticeTimerVisibility);
+  cleanupSongPracticeFlow = bindSongPracticeFlow(view, song, {
+    scroll: cleanupSongScroll,
+    onTimerChange: () => paintPracticeTimerUi()
+  });
+  practiceFlowSync = cleanupSongPracticeFlow.syncTimerState || null;
+  updatePracticeTimerBarTop();
+  paintPracticeTimerUi();
+@@V652@@    cleanupVideo();
+    cleanupSongBackToTop();
+    cleanupSongScroll();
+    cleanupSongJumpBar();
+@@V652@@    cleanupVideo();
+    cleanupSongBackToTop();
+    cleanupSongPracticeFlow();
+    practiceFlowSync = null;
+    cleanupSongScroll();
+    cleanupSongJumpBar();

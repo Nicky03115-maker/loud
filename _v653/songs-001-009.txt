@@ -1,0 +1,31 @@
+  let sectionLoopCapo = 0;
+  const sectionLoopBridge = {
+@@V652@@  let barByBarLoading = false;
+  let slowStartOn = false;
+  let cleanupSongPracticeFlow = () => {};
+  let sectionLoopCapo = 0;
+  const sectionLoopBridge = {
+@@V652@@  let songDisposed = false;
+  let practiceTimerBlocked = false;
+  const practiceTimerBtn = view.querySelector('[data-toolkit-practice-timer]');
+  const practiceTimerBar = view.querySelector('[data-song-practice-timer-bar]');
+@@V652@@  let songDisposed = false;
+  let practiceTimerBlocked = false;
+  let practiceFlowSync = null;
+  const practiceTimerBtn = view.querySelector('[data-toolkit-practice-timer]');
+  const practiceTimerBar = view.querySelector('[data-song-practice-timer-bar]');
+@@V652@@    paintPracticeTimerButton();
+    paintPracticeTimerBar();
+  };
+  const onPracticeTimerClick = () => {
+@@V652@@    paintPracticeTimerButton();
+    paintPracticeTimerBar();
+    if (typeof practiceFlowSync === 'function') practiceFlowSync();
+  };
+  const onPracticeTimerClick = () => {
+@@V652@@  window.addEventListener('resize', onPracticeTimerResize);
+  document.addEventListener('visibilitychange', onPracticeTimerVisibility);
+  updatePracticeTimerBarTop();
+  paintPracticeTimerUi();
+@@V652@@  window.addEventListener('resize', onPracticeTimerResize);
+  document.addEven

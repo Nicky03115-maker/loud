@@ -1,0 +1,4 @@
+th no new page, route, storage key, game, coins, badges or reward. Print hides the button; left-handed layout, all themes, reduced motion and 44 by 44 pixel targets are kept. The existing cached files change, so APP_SHELL stays at 794 entries and one app-v535.js bundle. Cache loud-shell-v653 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v653';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [

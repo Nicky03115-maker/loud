@@ -1,0 +1,17 @@
+-has-bpm="${tempo.fallback ? 'false' : 'true'}" data-song-practice-bpm="${tempo.bpm}" data-handed="${leftHanded ? 'left' : 'right'}" role="group" aria-label="Practice this song. Start the practice timer, metronome and Slow scroll together.">
+        <button type="button" class="song-practice-flow-btn" data-song-practice-flow-btn aria-pressed="false">Practice this song</button>
+        <p class="song-practice-flow-status" data-song-practice-flow-status role="status" aria-live="polite">Ready. Timer, metronome and Slow scroll start together.</p>
+      </div>
+      <div class="song-practice-metronome" data-song-practice-metronome hidden aria-hidden="true">
+        <strong data-metro-num>${tempo.bpm}</strong>
+        <span data-metro-word>Steady</span>
+        <input type="range" data-metro-range min="40" max="220" step="1" value="${tempo.bpm}" aria-hidden="true" tabindex="-1">
+        <button type="button" data-metro-minus aria-hidden="true" tabindex="-1"></button>
+        <button type="button" data-metro-plus aria-hidden="true" tabindex="-1"></button>
+        <button type="button" data-metro-toggle aria-hidden="true" tabindex="-1"></button>
+        <p data-metro-hint></p>
+      </div>`;
+}
+
+function chartTextSizeMarkup(current) {
+  return `<div class="wc-text-size" data-wc-text-size 

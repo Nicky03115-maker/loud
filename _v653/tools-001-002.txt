@@ -1,0 +1,61 @@
+anipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.song-practice-flow-btn[aria-pressed='true'],
+.song-practice-flow-btn.is-running {
+  border-color: var(--accent, var(--orange));
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--accent, var(--orange));
+}
+
+.song-practice-flow-btn:focus-visible {
+  outline: 2px solid var(--accent, var(--orange));
+  outline-offset: 2px;
+}
+
+.song-practice-flow-btn:active {
+  transform: translateY(1px);
+}
+
+@media (hover: hover) {
+  .song-practice-flow-btn:hover {
+    border-color: var(--accent, var(--orange));
+  }
+}
+
+.song-practice-flow-status {
+  margin: 0;
+  min-width: 0;
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.song-practice-flow[data-song-practice-flow-state='running'] .song-practice-flow-status {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.song-practice-flow[data-handed='left'] .song-practice-flow-status {
+  text-align: right;
+}
+
+.song-practice-metronome {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .song-practice-flow-btn {
+    transition: none;
+    animation: none;
+  }
+
+  .song-practice-flow-btn:active {
+    trans

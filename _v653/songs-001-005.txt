@@ -1,0 +1,42 @@
+ch { /* keep page cleanup safe */ }
+    metro = null;
+  }
+
+  function ensureMetro() {
+    if (metro) return metro;
+    const settings = store.getMetronomeSettings();
+    metro = createMetronome(host, {
+      ...settings,
+      leftHanded: store.getLeftHanded(),
+      onChange: (bpm) => { store.setMetronomeBpm(bpm); }
+    });
+    return metro;
+  }
+
+  function stopTimer() {
+    const read = readSongPracticeTimerState();
+    if (!read.state) return null;
+    try {
+      return finishPracticeTimer(read.state, Date.now());
+    } catch {
+      return null;
+    }
+  }
+
+  function stopFlow(options = {}) {
+    const wasActive = active || Boolean(metro);
+    active = false;
+    destroyMetro();
+    if (scrollApi && typeof scrollApi.stop === 'function') {
+      try { scrollApi.stop(); } catch { /* keep the flow usable */ }
+    }
+    const result = options.keepTimer ? null : stopTimer();
+    paint(false, typeof options.status === 'string'
+      ? options.status
+      : 'Practice stopped. Timer, metronome and scroll are off.');
+    notifyTimer();
+    if (wasActive && !options.silent && result) {
+      if (result.reason === 'save-failed') {
+        showToast('Could not save this session. Try Stop again.', 'error');
+      } else if (result.saved) {
+        const minuteLabel = `${result.minutes} $

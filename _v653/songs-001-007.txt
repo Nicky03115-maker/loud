@@ -1,0 +1,36 @@
+keepBpm: true });
+      if (started && typeof started.catch === 'function') started.catch(() => {});
+    } catch { /* keep the button usable if sound cannot start */ }
+    if (scrollApi && typeof scrollApi.start === 'function') {
+      try { scrollApi.start('slow'); } catch { /* keep the flow usable */ }
+    }
+    const status = tempo.fallback
+      ? `No song BPM. Practice started at ${tempo.bpm} BPM using the current metronome tempo. Timer, metronome and Slow scroll are on.`
+      : `Practice started at ${tempo.bpm} BPM. Timer, metronome and Slow scroll are on.`;
+    paint(true, status);
+    notifyTimer();
+  }
+
+  function syncTimerState() {
+    if (disposed || !active) return;
+    const read = readSongPracticeTimerState();
+    const state = read.state;
+    const id = state && state.song && state.song.id ? String(state.song.id) : '';
+    if (!state || state.status !== 'running' || id !== songId) {
+      stopFlow({ keepTimer: true, silent: true });
+    }
+  }
+
+  function onButtonClick(event) {
+    event.preventDefault();
+    startFlow();
+  }
+
+  function onStorage(event) {
+    if (event.key !== 'loud.practiceTimer.v1' && event.key !== null) return;
+    syncTimerState();
+  }
+
+  function onVisibilityChange() {
+    if (disposed) return;
+    if ((document.hidden || document.visibilityS

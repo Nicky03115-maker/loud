@@ -1,0 +1,39 @@
+tate === 'hidden') && (active || metro)) {
+      stopFlow({ silent: true });
+    }
+  }
+
+  function onLeave() {
+    if (disposed) return;
+    if (active || metro) stopFlow({ silent: true });
+  }
+
+  btn.addEventListener('click', onButtonClick);
+  window.addEventListener('storage', onStorage);
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  window.addEventListener('pagehide', onLeave);
+  window.addEventListener('beforeunload', onLeave);
+  paint(false, statusEl ? statusEl.textContent : 'Ready. Timer, metronome and Slow scroll start together.');
+
+  const cleanup = () => {
+    if (disposed) return;
+    if (active || metro) {
+      stopping = true;
+      stopFlow({ silent: true });
+      stopping = false;
+    }
+    disposed = true;
+    btn.removeEventListener('click', onButtonClick);
+    window.removeEventListener('storage', onStorage);
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+    window.removeEventListener('pagehide', onLeave);
+    window.removeEventListener('beforeunload', onLeave);
+  };
+  cleanup.syncTimerState = syncTimerState;
+  return cleanup;
+}
+
+function bindSongTapTempo(view, metroBtn, hooks = {}) {
+  const root = view.querySelector('[data-song-tap-tempo]');
+@@V652@@  let barByBarLoading = false;
+  let slowStartOn = false;

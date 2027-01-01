@@ -1,0 +1,33 @@
+host = view.querySelector('[data-song-practice-metronome]');
+  const btn = root ? root.querySelector('[data-song-practice-flow-btn]') : null;
+  const statusEl = root ? root.querySelector('[data-song-practice-flow-status]') : null;
+  const scrollApi = hooks && hooks.scroll ? hooks.scroll : null;
+  const notifyTimer = () => {
+    if (hooks && typeof hooks.onTimerChange === 'function') {
+      try { hooks.onTimerChange(); } catch { /* keep the flow usable */ }
+    }
+  };
+  if (!root || !host || !btn) {
+    const noop = () => {};
+    noop.syncTimerState = () => {};
+    return noop;
+  }
+  let metro = null;
+  let active = false;
+  let disposed = false;
+  let stopping = false;
+  const songId = String(song && song.id || '');
+
+  function paint(nextActive, statusText) {
+    active = Boolean(nextActive);
+    btn.textContent = active ? 'Stop practice' : 'Practice this song';
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    btn.classList.toggle('is-running', active);
+    root.dataset.songPracticeFlowState = active ? 'running' : 'idle';
+    root.dataset.songPracticeActive = active ? 'true' : 'false';
+    if (statusEl && typeof statusText === 'string') statusEl.textContent = statusText;
+  }
+
+  function destroyMetro() {
+    if (!metro) return;
+    try { metro.destroy(); } cat

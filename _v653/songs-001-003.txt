@@ -1,0 +1,34 @@
+role="group" aria-labelledby="wc-text-size-label">
+@@V652@@              <p class="section-copy">${esc(copy)}</p>
+      <p class="chart-key-note" data-chart-key-note hidden></p>
+      ${chordSizeMarkup(chordSize)}
+      ${songScrollMarkup()}
+@@V652@@              <p class="section-copy">${esc(copy)}</p>
+      <p class="chart-key-note" data-chart-key-note hidden></p>
+      ${songPracticeFlowMarkup(song)}
+      ${chordSizeMarkup(chordSize)}
+      ${songScrollMarkup()}
+@@V652@@  };
+  cleanup.stop = () => stopScrolling('Scroll off');
+  return cleanup;
+}
+@@V652@@  };
+  cleanup.stop = () => stopScrolling('Scroll off');
+  cleanup.start = (speed) => {
+    if (!disposed) startSpeed(speed);
+  };
+  return cleanup;
+}
+@@V652@@}
+
+function bindSongTapTempo(view, metroBtn, hooks = {}) {
+  const root = view.querySelector('[data-song-tap-tempo]');
+@@V652@@}
+
+// v653 Feature 323: Practice this song flow. One tap starts the existing timer,
+// sets and starts the existing metronome at the song BPM and turns the existing
+// Scroll control on at Slow. A second tap stops all three. Older timer stops,
+// leaving the page and a hidden tab also stop the flow and reset the button.
+function bindSongPracticeFlow(view, song, hooks = {}) {
+  const root = view.querySelector('[data-song-practice-flow]');
+  const 

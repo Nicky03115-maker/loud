@@ -1,0 +1,29 @@
+}
+
+function chartTextSizeMarkup(current) {
+  return `<div class="wc-text-size" data-wc-text-size role="group" aria-labelledby="wc-text-size-label">
+@@V652@@}
+
+// v653 Feature 323: one Practice this song button near the top of the chart
+// actions. It starts the existing practice timer, sets the existing metronome
+// to the song BPM and starts it, and turns the existing Scroll control on at
+// Slow. The same controls still work on their own, and no new storage key is
+// added.
+function songPracticeFlowBpm(song) {
+  const raw = Number(song && song.bpm);
+  if (Number.isFinite(raw) && raw > 0) {
+    const rounded = Math.round(raw);
+    return { bpm: Math.min(220, Math.max(40, rounded)), songBpm: rounded, fallback: false };
+  }
+  const settings = store.getMetronomeSettings();
+  const current = Number(settings && settings.bpm);
+  const fallbackBpm = Number.isFinite(current) && current > 0
+    ? Math.min(220, Math.max(40, Math.round(current)))
+    : 100;
+  return { bpm: fallbackBpm, songBpm: null, fallback: true };
+}
+
+function songPracticeFlowMarkup(song) {
+  const tempo = songPracticeFlowBpm(song);
+  const leftHanded = store.getLeftHanded();
+  return `<div class="song-practice-flow" data-song-practice-flow data-song-practice-flow-state="idle" data-song-practice-active="false" data-song

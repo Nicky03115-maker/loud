@@ -1,0 +1,15 @@
+form: none;
+  }
+}
+
+@media print {
+  .song-practice-flow,
+  .song-practice-flow *,
+  .song-practice-metronome {
+    display: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Song page: Change drill button (feature 300)                       */
+/* ------------------------------------------------------------------ */
