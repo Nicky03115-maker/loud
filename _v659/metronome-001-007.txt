@@ -1,0 +1,5 @@
+ythmButtons.forEach((button) => button.removeEventListener('click', onRhythmClick));
+      el.soundButtons.forEach((button) => button.removeEventListener('click', onSoundClick));
+      if (el.countIn) el.countIn.removeEventListener('change', onCountInToggle);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('pagehide', onPageHide);
