@@ -1,0 +1,19 @@
+});
+export const EXPANSION288_KEYS = Object.fromEntries(EXPANSION288_DEFS.map((d) => [d[0], d[10].key]));
+@@V658@@});
+export const EXPANSION288_KEYS = Object.fromEntries(EXPANSION288_DEFS.map((d) => [d[0], d[10].key]));
+
+// === v664 expansion 289 data ===
+// Expansion 289 (song batch 287), stored in this cached module so APP_SHELL stays at 794 entries.
+// Five fresh lanes, 50 acts and 100 songs:
+// Niuean hiva and takalo song (NIU), Slavonian tamburica and becarac song (HRV),
+// Moravian cimbal and hody song (MVA), Nicaraguan son nica and palo de mayo song (NIC),
+// and Kuwaiti sawt and fijiri song (KWT).
+// All five lanes use unused traditions and free codes:
+// NIU, HRV, MVA, NIC and KWT. The regions are Niue in Polynesia, Slavonia in eastern Croatia,
+// Moravia in the eastern Czech Republic, Nicaragua in Central America, and Kuwait in the Persian Gulf.
+// All lane names, codes and aliases were checked against 28,886 songs, 12,783 artists, 520 exported lanes,
+// 575 lane-name strings, 1011 lane codes and every existing expansion file.
+// Final scan has 0 name, code, alias, full-text, act, title and act/title pair hits. All 50 acts and 100 titles
+// have 0 existing hits and 0 inside-batch duplicates. Every chart is standard tuning, no capo, chords only,
+// no lyrics or word cues

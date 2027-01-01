@@ -1,0 +1,4 @@
+ed traditions and free codes: NIU, HRV, MVA, NIC and KWT. The regions are Niue in Polynesia, Slavonia in eastern Croatia, Moravia in the eastern Czech Republic, Nicaragua in Central America, and Kuwait in the Persian Gulf. All lane names, codes and aliases were checked against 28,886 songs, 12,783 artists, 520 exported lanes, 575 lane-name strings and 1011 lane codes. All 50 new acts and 100 new titles have 0 existing hits and 0 inside-batch duplicates, with 50 Easy and 50 Advanced songs, full 11-section chord charts, standard tuning, no capo, library chords only, and no lyrics or word cues. Totals are now 28,986 songs, 12,833 artists, and 525 exported lanes. Cache loud-shell-v664 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v664';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [

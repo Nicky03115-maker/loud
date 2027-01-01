@@ -1,0 +1,12 @@
+ften uses oud, mirwas drums, violins, voices and group claps; these guitar charts outline the chord movement."
+};
+
+export const EXPANSION289_CHARTS = Object.fromEntries(EXPANSION289_DEFS.map((def) => {
+  const bpm = def[7];
+  const options = def[10];
+  return [def[0], makeChart({
+    bpm,
+    note: NOTES289[options.note],
+    pattern: EXPANSION289_PATTERNS[options.pattern]
+  })];
+}));

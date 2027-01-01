@@ -1,0 +1,12 @@
+de, name, blurb]) => ({ code, name, blurb }));
+export const EXPANSION289_ACTS = S289.flatMap(([code, name, blurb, acts]) => acts.map(([artist, note]) => ({ name: artist, lane: name, description: note })));
+export const EXPANSION289_PATTERNS = Object.fromEntries(S289.flatMap(([code]) => Object.keys(BASE_PATTERNS).map((kind) => [code + '_' + kind, BASE_PATTERNS[kind]])));
+const ROWS289 = [];
+for (const [code, , , acts] of S289) for (const [artist, , songs] of acts) for (const [title, bpm, level, kind] of songs) ROWS289.push([slug(artist + ' ' + title), title, artist, code, bpm, level, kind]);
+export const EXPANSION289_DEFS = ROWS289.map(([id, title, artist, code, bpm, level, kind]) => {
+  const pattern = code + '_' + kind;
+  const p = EXPANSION289_PATTERNS[pattern];
+  const info = { key: KEY_BY_KIND[kind].replace(' major', '').replace(' minor', 'm'), easy: KEY_INFO[kind] };
+  return [id, title, artist, 'standard', level, p.v.split(' ').slice(0, 4).join(' ') + ' | ' + p.p.split(' ').slice(0, 4).join(' ') + ' | ' + p.c.split(' ').slice(0, 4).join(' ') + ' | ' + p.v.split(' ').slice(0, 4).join(' '), info.easy, bpm, HARD[level], LEARN[level], { key: KEY_BY_KIND[kind], pattern, repeat: bpm <= 92 ? 'REP80' : 'REP88', note: code + '_OPEN' }];
+});
+export const EXPANSION289_KEYS = Object.fr
