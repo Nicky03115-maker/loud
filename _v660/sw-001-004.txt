@@ -1,0 +1,4 @@
+yrtos song, Hutsul trembita and kolomyika song, and Salvadoran xuc and marimba song. All five lanes use unused traditions and free codes: GOA, MNP, CYR, HUT and SLV. The regions are Goa and the Konkan coast of India, Manipur and Northeast India, Cyprus and the Eastern Mediterranean, the Hutsul Carpathian region, and El Salvador in Central America. All lane names, codes and aliases were checked against 28,686 songs, 12,683 artists, 510 exported lanes, 565 lane-name strings and 1001 lane codes. All 50 new acts and 100 new titles have 0 existing hits and 0 inside-batch duplicates, with 50 Easy and 50 Advanced songs, full 11-section chord charts, standard tuning, no capo, library chords only, and no lyrics or word cues. Totals are now 28,786 songs, 12,733 artists, and 515 exported lanes. Cache loud-shell-v660 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v660';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [

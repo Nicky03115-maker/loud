@@ -1,0 +1,20 @@
+});
+export const EXPANSION286_KEYS = Object.fromEntries(EXPANSION286_DEFS.map((d) => [d[0], d[10].key]));
+@@V658@@});
+export const EXPANSION286_KEYS = Object.fromEntries(EXPANSION286_DEFS.map((d) => [d[0], d[10].key]));
+
+// === v660 expansion 287 data ===
+// Expansion 287 (song batch 285), stored in this cached module so APP_SHELL stays at 794 entries.
+// Five fresh lanes, 50 acts and 100 songs:
+// Goan mando and dulpod song (GOA), Manipuri lai haraoba and pena song (MNP),
+// Cypriot kantades and syrtos song (CYR), Hutsul trembita and kolomyika song (HUT),
+// and Salvadoran xuc and marimba song (SLV).
+// All five lanes use unused traditions and free codes:
+// GOA, MNP, CYR, HUT and SLV. The regions are Goa and the Konkan coast of India,
+// Manipur and Northeast India, Cyprus and the Eastern Mediterranean, the Hutsul Carpathian region,
+// and El Salvador in Central America.
+// All lane names, codes and aliases were checked against 28,686 songs, 12,683 artists, 510 exported lanes,
+// 565 lane-name strings, 1001 lane codes and every existing expansion file.
+// Final scan has 0 name, code, alias, full-text, act, title and act/title pair hits. All 50 acts and 100 titles
+// have 0 existing hits and 0 inside-batch duplicates. Every chart is standard tuning, no capo, chords only,
+// no l

@@ -1,0 +1,9 @@
+tries(EXPANSION287_DEFS.map((def) => {
+  const bpm = def[7];
+  const options = def[10];
+  return [def[0], makeChart({
+    bpm,
+    note: NOTES287[options.note],
+    pattern: EXPANSION287_PATTERNS[options.pattern]
+  })];
+}));

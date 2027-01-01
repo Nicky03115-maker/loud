@@ -1,0 +1,11 @@
+gulf Xuc and island Marimba refrains.",[["La Unión Gulf Xuc",129,3,"C"],["La Unión Island Marimba",83,2,"Em"]]],["Chalatenango Marimba Ensemble","Chalatenango ensemble known for hillside Xuc and evening Marimba refrains.",[["Chalatenango Hillside Xuc",85,2,"Em"],["Chalatenango Evening Marimba",90,3,"Am"]]]]]];
+export const EXPANSION287_LANES = S287.map(([code, name, blurb]) => ({ code, name, blurb }));
+export const EXPANSION287_ACTS = S287.flatMap(([code, name, blurb, acts]) => acts.map(([artist, note]) => ({ name: artist, lane: name, description: note })));
+export const EXPANSION287_PATTERNS = Object.fromEntries(S287.flatMap(([code]) => Object.keys(BASE_PATTERNS).map((kind) => [code + '_' + kind, BASE_PATTERNS[kind]])));
+const ROWS287 = [];
+for (const [code, , , acts] of S287) for (const [artist, , songs] of acts) for (const [title, bpm, level, kind] of songs) ROWS287.push([slug(artist + ' ' + title), title, artist, code, bpm, level, kind]);
+export const EXPANSION287_DEFS = ROWS287.map(([id, title, artist, code, bpm, level, kind]) => {
+  const pattern = code + '_' + kind;
+  const p = EXPANSION287_PATTERNS[pattern];
+  const info = { key: KEY_BY_KIND[kind].replace(' major', '').replace(' minor', 'm'), easy: KEY_INFO[kind] };
+  return [id, title, artist, 'standard', level, p.v.sp

@@ -1,0 +1,8 @@
+ these guitar charts outline the chord movement.",
+  "MNP_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Manipuri lai haraoba and pena song often uses pena, dhol, cymbal, flute and group claps; these guitar charts outline the chord movement.",
+  "CYR_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Cypriot kantades and syrtos song often uses violin, lute, mandolin, accordion, tambourine and group claps; these guitar charts outline the chord movement.",
+  "HUT_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Hutsul trembita and kolomyika song often uses trembita, fiddle, sopilka, tsymbaly, drymba and group claps; these guitar charts outline the chord movement.",
+  "SLV_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Salvadoran xuc and marimba song often uses marimba, guitar, bass, drums, scraper, shakers and group claps; these guitar charts outline the chord movement."
+};
+
+export const EXPANSION287_CHARTS = Object.fromEn
