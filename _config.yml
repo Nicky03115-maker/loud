@@ -2,6 +2,7 @@ exclude:
   - js/song-catalog.js
   - js/song-full-charts.js
   - js/views/songs.js
+  - js/views/song-practice.js
   - sw.js
   - v534-song-catalog.js
   - v534-song-full-charts.js
