@@ -1,0 +1,20 @@
+});
+export const EXPANSION292_KEYS = Object.fromEntries(EXPANSION292_DEFS.map((d) => [d[0], d[10].key]));
+@@V658@@});
+export const EXPANSION292_KEYS = Object.fromEntries(EXPANSION292_DEFS.map((d) => [d[0], d[10].key]));
+
+// === v672 expansion 293 data ===
+// Expansion 293 (song batch 291), stored in this cached module so APP_SHELL stays at 794 entries.
+// Five fresh lanes, 50 acts and 100 songs:
+// Ligurian trallalero and mugugno song (LIG), Aromanian cântic and sârba song (ARO),
+// Romansh chanzun and balla song (ROH), Extremaduran jota and perantón song (EXT),
+// and Balearic glosa and xeremies song (BLX).
+// Proposed code ARM collided with the Armenian folk lane and ARM_ pattern prefix in
+// song-expansion219-defs.js and was swapped to ARO. Proposed code BAL collided with the
+// old Baltimore rock lane and BAL_ pattern prefix in song-expansion119-defs.js and was
+// swapped to BLX. LIG, ROH and EXT were free and kept.
+// All five lanes use traditions that did not have a lane before and free codes:
+// LIG, ARO, ROH, EXT and BLX. The regions are Liguria in northwestern Italy,
+// the Aromanian communities of the southern Balkans, the Romansh valleys of Switzerland,
+// Extremadura in western Spain, and the Balearic Islands in Spain.
+// All lane names, codes and aliases were chec

@@ -1,0 +1,4 @@
+50 Easy and 50 Advanced songs, full 11-section chord charts, standard tuning, no capo, library chords only, and no lyrics or word cues. Totals are now 29,386 songs, 13,033 artists, and 545 exported lanes. Cache loud-shell-v672 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v672';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [

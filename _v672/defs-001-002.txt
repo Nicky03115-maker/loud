@@ -1,0 +1,8 @@
+ked against 29,286 songs, 12,983 artists, 540 exported lanes,
+// 595 lane-name strings, 1031 lane codes and every existing expansion file.
+// Final scan has 0 name, code, alias, full-text, act, title and act/title pair hits. All 50 acts and 100 titles
+// have 0 existing hits and 0 inside-batch duplicates. Every chart is standard tuning, no capo, chords only,
+// no lyrics or word cues, with 11 sections of 8 written bars and chords only from the existing chord library.
+// Difficulty: 50 Easy and 50 Advanced.
+
+const S293 = [["LIG","Ligurian trallalero and mugugno song","Ligurian trallalero and mugugno songs from Genoa, La Spezia, Savona, Sanremo, Imperia, Chiavari, Rapallo, Sestri Levante, Ventimiglia and Sarzana, with trallalero polyphonic refrains, mugugno lament lines, accordion melodies, mandolin patterns, guitar calls and harbor choir harmonies.",[["Genoa Trallalero Group","Genoa group known for harbor Trallalero and evening Mugugno refrains.",[["Genoa Harbor Trallalero",122,2,"G"],["Genoa Evening Mugugno",127,3,"D"]]],["La Spezia Mugugno Band","La Spezia band known for bay Mugugno and morning Trallalero refrains.",[["La Spezia Bay Mugugno",129,3,"D"],["La Spezia Morning Trallalero",81,2,"C"]]],["Savona Trallalero Choir","Savona choir known for coast Trallalero and dawn Mugugno

@@ -1,0 +1,7 @@
+ley Glosa",80,2,"G"],["Sóller Festival Xeremies",85,3,"D"]]],["Alcúdia Xeremies Society","Alcúdia society known for wall Xeremies and sunset Glosa refrains.",[["Alcúdia Wall Xeremies",87,3,"D"],["Alcúdia Sunset Glosa",92,2,"C"]]],["Sineu Glosa Orchestra","Sineu orchestra known for fair Glosa and dance Xeremies refrains.",[["Sineu Fair Glosa",94,3,"C"],["Sineu Dance Xeremies",99,2,"Em"]]],["Maó Xeremies Troupe","Maó troupe known for harbor Xeremies and star Glosa refrains.",[["Maó Harbor Xeremies",101,2,"Em"],["Maó Star Glosa",106,3,"Am"]]]]]];
+export const EXPANSION293_LANES = S293.map(([code, name, blurb]) => ({ code, name, blurb }));
+export const EXPANSION293_ACTS = S293.flatMap(([code, name, blurb, acts]) => acts.map(([artist, note]) => ({ name: artist, lane: name, description: note })));
+export const EXPANSION293_PATTERNS = Object.fromEntries(S293.flatMap(([code]) => Object.keys(BASE_PATTERNS).map((kind) => [code + '_' + kind, BASE_PATTERNS[kind]])));
+const ROWS293 = [];
+for (const [code, , , acts] of S293) for (const [artist, , songs] of acts) for (const [title, bpm, level, kind] of songs) ROWS293.push([slug(artist + ' ' + title), title, artist, code, bpm, level, kind]);
+export const EXPANSION293_DEFS = ROWS293.map(([id, title, artist, code, bpm, level, kind]) => {
