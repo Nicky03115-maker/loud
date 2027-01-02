@@ -35,7 +35,7 @@ jobs:
               p.write_bytes(data)
           subprocess.run(['git', 'rm', '.github/workflows/v669-apply.yml'], check=True)
           subprocess.run(['git', 'config', 'user.name', 'github-actions[bot]'], check=True)
-          subprocess.run(['git', 'config',''user.email', '41898282+github-actions[bot]@users.noreply.github.com'], check=True)
+          subprocess.run(['git', 'config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com'], check=True)
           subprocess.run(['git', 'add', '-A'], check=True)
           footer = '\U0001F916 Generated with Freebuff' + chr(10) + 'Co-Authored-By: Freebuff <noreply@freebuff.com>'
           subprocess.run(['git', 'commit', '-m', 'v669 publish: add finger instructions in the chart chord panel (feature 331)', '-m', footer], check=True)
