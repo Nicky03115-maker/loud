@@ -1,0 +1,19 @@
+});
+export const EXPANSION291_KEYS = Object.fromEntries(EXPANSION291_DEFS.map((d) => [d[0], d[10].key]));
+@@V658@@});
+export const EXPANSION291_KEYS = Object.fromEntries(EXPANSION291_DEFS.map((d) => [d[0], d[10].key]));
+
+// === v670 expansion 292 data ===
+// Expansion 292 (song batch 290), stored in this cached module so APP_SHELL stays at 794 entries.
+// Five fresh lanes, 50 acts and 100 songs:
+// Greek nisiotika and kalamatiano song (GRE), Venetian villotta and balletto song (VNT),
+// Azorean chamarrita and sapateia song (AZO), Amis ilisin and malikuda song (AMI),
+// and Circassian kafa and pshina song (CIR).
+// Proposed code VEN collided with the Venezuelan rock pattern prefix and old lane in
+// song-expansion122-defs.js and was swapped to VNT. GRE, AZO, AMI and CIR were free and kept.
+// All five lanes use traditions that did not have a lane and free codes:
+// GRE, VNT, AZO, AMI and CIR. The regions are the Greek Aegean islands,
+// the Veneto in northeastern Italy, the Azores in Portugal, Taiwan and the North Caucasus.
+// All lane names, codes and aliases were checked against 29,186 songs, 12,933 artists, 535 exported lanes,
+// 590 lane-name strings, 1026 lane codes and every existing expansion file.
+// Final scan has 0 name, code, alias, full-text, act, title and act/title p

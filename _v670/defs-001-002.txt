@@ -1,0 +1,6 @@
+air hits. All 50 acts and 100 titles
+// have 0 existing hits and 0 inside-batch duplicates. Every chart is standard tuning, no capo, chords only,
+// no lyrics or word cues, with 11 sections of 8 written bars and chords only from the existing chord library.
+// Difficulty: 50 Easy and 50 Advanced.
+
+const S292 = [["GRE","Greek nisiotika and kalamatiano song","Greek nisiotika and kalamatiano songs from Ermoupoli, Chios, Mytilene, Rhodes, Kos, Naxos, Paros, Santorini, Kalymnos and Leros, with island violin and laouto lines, kalamatiano dance rhythms, tsabouna bagpipe melodies, toubeleki patterns, mandolin refrains and village choir harmonies.",[["Ermoupoli Nisiotika Group","Ermoupoli group known for harbor Nisiotika and morning Kalamatiano refrains.",[["Ermoupoli Harbor Nisiotika",97,2,"G"],["Ermoupoli Morning Kalamatiano",102,3,"D"]]],["Chios Kalamatiano Band","Chios band known for mastic Kalamatiano and evening Nisiotika refrains.",[["Chios Mastic Kalamatiano",104,3,"D"],["Chios Evening Nisiotika",109,2,"C"]]],["Mytilene Nisiotika Choir","Mytilene choir known for bay Nisiotika and dawn Kalamatiano refrains.",[["Mytilene Bay Nisiotika",111,3,"C"],["Mytilene Dawn Kalamatiano",116,2,"Em"]]],["Rhodes Kalamatiano Ensemble","Rhodes ensemble known for harbor Kalamatiano and sunset Nisiotik
