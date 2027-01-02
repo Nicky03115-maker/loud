@@ -1,0 +1,35 @@
+ be closed */ }
+  }
+
+  async function ensureBarLoopAudio() {
+    if (loopAudioCtx && loopAudioCtx.state !== 'closed') {
+      if (loopAudioCtx.state === 'suspended' && typeof loopAudioCtx.resume === 'function') {
+        try { await loopAudioCtx.resume(); } catch { /* audio can stay suspended */ }
+      }
+      return loopAudioCtx;
+    }
+    const Ctor = window.AudioContext || window.webkitAudioContext;
+    if (!Ctor) return null;
+    try {
+      loopAudioCtx = new Ctor();
+      if (loopAudioCtx.state === 'suspended' && typeof loopAudioCtx.resume === 'function') {
+        try { await loopAudioCtx.resume(); } catch { /* audio can stay suspended */ }
+      }
+      return loopAudioCtx;
+    } catch {
+      loopAudioCtx = null;
+      return null;
+    }
+  }
+
+  function emitBarLoopClick(accent, medium) {
+    loopBeats += 1;
+    if (barLoopRoot) barLoopRoot.dataset.songBarLoopBeats = String(loopBeats);
+    if (!store.getSoundOn()) return;
+    const ctx = loopAudioCtx && loopAudioCtx.state !== 'closed' ? loopAudioCtx : null;
+    if (!ctx) return;
+    const settings = store.getMetronomeSettings() || {};
+    const sound = settings.sound || 'plain';
+    const rawVolume = Number(settings.volume);
+    const volume = Number.isFinite(rawVolume) ? Math.max(0, Math.min(1, rawVolume / 100)) : 1;
+  

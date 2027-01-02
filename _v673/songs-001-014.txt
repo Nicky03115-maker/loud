@@ -1,0 +1,37 @@
+d || token !== loopToken) return;
+      loopTick(token);
+    }, delay);
+  }
+
+  function loopTick(token) {
+    if (barLoopDisposed || token !== loopToken) return;
+    if (loopPhase !== 'countin' && loopPhase !== 'playing') return;
+    const now = performance.now();
+    if (loopPhase === 'countin') {
+      if (loopCountInBeat >= 4) {
+        loopPhase = 'playing';
+        loopBarPos = 0;
+        loopBeat = 0;
+        loopPass = 1;
+      } else {
+        const beatIndex = loopCountInBeat;
+        loopCountInBeat += 1;
+        if (barLoopRoot) {
+          barLoopRoot.dataset.songBarLoopCountInBeat = String(beatIndex + 1);
+          barLoopRoot.dataset.songBarLoopCountInTotal = '4';
+          barLoopRoot.dataset.songBarLoopBar = '';
+          barLoopRoot.dataset.songBarLoopBeat = '';
+          barLoopRoot.dataset.songBarLoopPass = '0';
+        }
+        emitBarLoopClick(beatIndex === 0, beatIndex === 2);
+        const tempo = barLoopTempo(barLoopStart >= 0 ? barLoopStart : 0);
+        loopNextBeatAt = Math.max(loopNextBeatAt + 60000 / tempo, now + 4);
+        scheduleBarLoopTick();
+        return;
+      }
+    }
+    if (loopPhase !== 'playing') return;
+    const rangeIndex = barLoopStart + loopBarPos;
+    const tempo = barLoopTempo(rangeIndex);
+    const beatMs = 60000 / tempo;
+    set

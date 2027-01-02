@@ -1,0 +1,4 @@
+de, reduced motion and reduced data, is hidden on print sheets, keeps the chord list untouched, writes no storage key, and clears selection and loop state on leaving, reload and print. No new shell entries, coins, badges, games, pages or routes. Cache loud-shell-v673 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v673';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [

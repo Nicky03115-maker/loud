@@ -1,0 +1,22 @@
+n>
+    </div>`;
+@@V658@@      ${songSectionPickerMarkup(song)}
+      ${songJumpBarMarkup(song)}
+      <div class="wc-timeline" data-wc-timeline data-chords="${settings.chords ? 'on' : 'off'}" data-follow="off" data-easy-version="${easyOn ? 'on' : 'off'}" data-easy-changed="${easyChanged}" tabindex="0" aria-label="Chord changes timeline">
+        <div class="wc-lines" data-wc-lines>${linesMarkup}</div>
+@@V658@@      ${songSectionPickerMarkup(song)}
+      ${songJumpBarMarkup(song)}
+      ${songBarLoopMarkup(song, leftHanded)}
+      <div class="wc-timeline" data-wc-timeline data-chords="${settings.chords ? 'on' : 'off'}" data-follow="off" data-easy-version="${easyOn ? 'on' : 'off'}" data-easy-changed="${easyChanged}" tabindex="0" aria-label="Chord changes timeline">
+        <div class="wc-lines" data-wc-lines>${linesMarkup}</div>
+@@V658@@  });
+
+  lineEls.forEach((el, index) => {
+    el.addEventListener('click', (event) => {
+@@V658@@  });
+
+  // v673 Feature 333: Practice this section. The range, arm state and loop
+  // position live only in this closure. No storage key is read or written.
+  const barLoopRoot = section.querySelector('[data-song-bar-loop]');
+  const barLoopToggle = barLoopRoot ? barLoopRoot.querySelector('[data-song-bar-loop-toggle]') : null;
+  const barLoopHint = barL

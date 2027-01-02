@@ -1,0 +1,25 @@
+;
+    const tapBpm = Number(tapLine && tapLine.dataset.tapBpm);
+    if (tapLine && tapLine.dataset.tapActive === 'true' && Number.isFinite(tapBpm) && tapBpm > 0) {
+      return Math.max(40, Math.min(240, Math.round(tapBpm)));
+    }
+    const speedRow = view.querySelector('[data-song-speed-trainer]');
+    const speedId = speedRow && speedRow.dataset.songSpeedActive;
+    if (speedRow && speedId) {
+      const activeBtn = speedRow.querySelector(`[data-song-speed-trainer-btn][data-speed="${speedId}"]`);
+      const speedBpm = Number(activeBtn && activeBtn.dataset.speedBpm);
+      if (Number.isFinite(speedBpm) && speedBpm > 0) return Math.max(40, Math.min(240, Math.round(speedBpm)));
+    }
+    const slowBtn = view.querySelector('[data-song-slow-start]');
+    const slowOn = slowBtn && slowBtn.getAttribute('aria-pressed') === 'true';
+    const bpmFact = view.querySelector('.song-fact-bpm');
+    const slowBpm = Number(bpmFact && bpmFact.dataset.slowStartBpm);
+    if (slowOn && Number.isFinite(slowBpm) && slowBpm > 0) return Math.max(40, Math.min(240, Math.round(slowBpm)));
+    return null;
+  }
+
+  function barLoopTempo(index) {
+    const override = barLoopTempoOverride();
+    if (override) return override;
+    const line = lines[index] || {};
+    return Math.max(40, Math.min(240, Math.rou

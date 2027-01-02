@@ -1,0 +1,42 @@
+)} selected for section loop.`);
+    paintBarLoopStatus();
+  }
+
+  function clearBarLoopSelection(options = {}) {
+    stopBarLoopPlayback();
+    barLoopArmed = false;
+    barLoopAnchor = -1;
+    barLoopStart = -1;
+    barLoopEnd = -1;
+    loopClicks = 0;
+    loopBeats = 0;
+    if (barLoopRoot) {
+      barLoopRoot.dataset.songBarLoopClicks = '0';
+      barLoopRoot.dataset.songBarLoopBeats = '0';
+      barLoopRoot.dataset.songBarLoopCountInBeat = '';
+    }
+    paintBarLoopStatus();
+    if (!options.silent) announceBarLoop('Section loop cleared.');
+    if (options.focus && barLoopToggle && typeof barLoopToggle.focus === 'function') {
+      try { barLoopToggle.focus({ preventScroll: true }); } catch { /* keep usable */ }
+    }
+  }
+
+  function clearBarLoopForPrint() {
+    if (barLoopStart < 0 && loopPhase === 'idle' && !barLoopArmed) return;
+    clearBarLoopSelection({ silent: true });
+  }
+
+  function onBarLoopToggleClick(event) {
+    if (event) event.preventDefault();
+    if (barLoopArmed) {
+      barLoopArmed = false;
+      barLoopAnchor = -1;
+      announceBarLoop('Section marking canceled.');
+      paintBarLoopStatus();
+      return;
+    }
+    if (loopPhase !== 'idle') stopBarLoopPlayback();
+    barLoopArmed = true;
+    barLoopAnchor = -1;
+    announceBarLoop('Practice this section

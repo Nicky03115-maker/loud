@@ -1,0 +1,38 @@
+nd(Number(line.bpm) || bpm)));
+  }
+
+  function barLoopBarMs(index) {
+    const line = lines[index] || {};
+    const barCount = Math.max(1, Math.round(Number(line.bars) || 1));
+    return (barCount * 4 * 60000) / barLoopTempo(index);
+  }
+
+  function barLoopEachMs() {
+    if (barLoopStart < 0 || barLoopEnd < barLoopStart) return 0;
+    let total = 0;
+    for (let i = barLoopStart; i <= barLoopEnd; i += 1) total += barLoopBarMs(i);
+    return total / Math.max(1, barLoopEnd - barLoopStart + 1);
+  }
+
+  function barLoopSecondsText(ms) {
+    const seconds = Math.max(0.1, Math.round(Number(ms) / 100) / 10);
+    return `${seconds.toFixed(1)}s`;
+  }
+
+  function barLoopRangeLabel() {
+    if (barLoopStart < 0 || barLoopEnd < barLoopStart) return '';
+    return barLoopStart === barLoopEnd
+      ? `Bar ${barLoopStart + 1}`
+      : `Bars ${barLoopStart + 1} to ${barLoopEnd + 1}`;
+  }
+
+  function barLoopSummaryText() {
+    if (barLoopStart < 0 || barLoopEnd < barLoopStart) return '';
+    const loopOn = loopPhase === 'countin' || loopPhase === 'playing';
+    return `${barLoopRangeLabel()} · ${barLoopSecondsText(barLoopEachMs())} each · ${loopOn ? 'loop on' : 'loop off'}`;
+  }
+
+  function announceBarLoop(message) {
+    if (!barLoopAnnounce) return;
+    barLoopAnnounce.textContent = message;
+  }

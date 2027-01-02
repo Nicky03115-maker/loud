@@ -1,0 +1,42 @@
+. Tap the first bar, then the last bar.');
+    paintBarLoopStatus();
+  }
+
+  function onBarLoopPlayClick(event) {
+    if (event) event.preventDefault();
+    if (loopPhase === 'countin' || loopPhase === 'playing') {
+      pauseBarLoopPlayback();
+      return;
+    }
+    startOrResumeBarLoop();
+  }
+
+  function onBarLoopClearClick(event) {
+    if (event) event.preventDefault();
+    clearBarLoopSelection({ focus: true });
+  }
+
+  function onBarLoopTempoChange(event) {
+    const target = event.target && typeof event.target.closest === 'function'
+      ? event.target.closest('[data-song-tap], [data-song-slow-start], [data-song-speed-trainer-btn]')
+      : null;
+    if (!target || !view.contains(target)) return;
+    paintBarLoopSummaryOnly();
+  }
+
+  function onBarLoopSectionPick() {
+    if (barLoopStart >= 0 || barLoopArmed) clearBarLoopSelection({ silent: true });
+  }
+
+  function onBarLoopVisibility() {
+    if ((document.hidden || document.visibilityState === 'hidden') && (loopPhase === 'countin' || loopPhase === 'playing')) {
+      pauseBarLoopPlayback();
+    }
+  }
+
+  function onBarLoopPageHide() {
+    if (barLoopStart >= 0 || loopPhase !== 'idle' || barLoopArmed) clearBarLoopSelection({ silent: true });
+  }
+
+  function onBarLoopHanded(event) {
+    const next = event && event.detail && t

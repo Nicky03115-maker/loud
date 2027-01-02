@@ -1,0 +1,33 @@
+V658@@        : null;
+      if (chordBtn) return;
+      setActive(index);
+      if (autoOn) scheduleAuto();
+@@V658@@        : null;
+      if (chordBtn) return;
+      if (barLoopArmed) {
+        pickBarForLoop(index);
+        return;
+      }
+      setActive(index);
+      if (autoOn) scheduleAuto();
+@@V658@@      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      setActive(index);
+      if (autoOn) scheduleAuto();
+@@V658@@      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      if (barLoopArmed) {
+        pickBarForLoop(index);
+        return;
+      }
+      setActive(index);
+      if (autoOn) scheduleAuto();
+@@V658@@    view.removeEventListener('loud:song-section-jump', onSectionJump);
+    view.removeEventListener('loud:song-page-scroll', onPageScrollStart);
+    clearAutoTimer();
+    clearFollowVisuals();
+@@V658@@    view.removeEventListener('loud:song-section-jump', onSectionJump);
+    view.removeEventListener('loud:song-page-scroll', onPageScrollStart);
+    cleanupBarLoop();
+    clearAutoTimer();
+    clearFollowVisuals();

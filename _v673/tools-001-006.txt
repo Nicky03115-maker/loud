@@ -1,0 +1,36 @@
+d-motion: reduce) {
+  .song-bar-loop,
+  .song-bar-loop *,
+  .song-wc-section .wc-line.is-loop-selected,
+  .song-wc-section .wc-line.is-loop-playing {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (prefers-reduced-data: reduce) {
+  .song-bar-loop,
+  .song-bar-loop *,
+  .song-wc-section .wc-line.is-loop-selected,
+  .song-wc-section .wc-line.is-loop-playing {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  .song-bar-loop,
+  [data-song-bar-loop],
+  [data-song-bar-loop] * {
+    display: none !important;
+  }
+
+  .song-wc-section .wc-line.is-loop-selected,
+  .song-wc-section .wc-line.is-loop-playing {
+    outline: none !important;
+    box-shadow: none !important;
+    border-color: var(--line) !important;
+    background: transparent !important;
+    background-image: none !important;
+  }
+}

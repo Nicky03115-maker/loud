@@ -1,0 +1,23 @@
+import { mountSongHearChords } from '../song-hear-chords.js';
+import { bindSongTapTempo, buildPracticeSections, slowStartBpm, songTapTempoMarkup, songTapTempoReadoutMarkup } from '../song-practice.js';
+import { createMetronome } from '../metronome.js';
+import { showToast } from '../toast.js';
+import { getRecentSongHistory, recordRecentSong } from '../recent-songs.js';
+@@V658@@import { mountSongHearChords } from '../song-hear-chords.js';
+import { bindSongTapTempo, buildPracticeSections, slowStartBpm, songTapTempoMarkup, songTapTempoReadoutMarkup } from '../song-practice.js';
+import { createMetronome, playClick } from '../metronome.js';
+import { showToast } from '../toast.js';
+import { getRecentSongHistory, recordRecentSong } from '../recent-songs.js';
+@@V658@@}
+
+function chordsInOrderMarkup(song) {
+  const lines = chordLinesFor(song);
+@@V658@@}
+
+// v673 Feature 333: Practice this section. Pick the first and last chart bars
+// to loop only that range. The control, selection and loop live in memory only
+// and write no storage key. Playback uses the existing click settings, count-in
+// and page tempo controls and never changes capo or transpose.
+function songBarLoopMarkup(song, leftHanded = false) {
+  const handed = leftHanded ? 'left' : 'right';
+  const safeId = String((song && son

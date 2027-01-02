@@ -1,0 +1,26 @@
+
+  function paintBarLoopSummaryOnly() {
+    if (!barLoopRoot) return;
+    const hasRange = barLoopStart >= 0 && barLoopEnd >= barLoopStart;
+    const eachMs = hasRange ? barLoopEachMs() : 0;
+    barLoopRoot.dataset.songBarLoopSeconds = hasRange ? barLoopSecondsText(eachMs).replace(/s$/, '') : '';
+    barLoopRoot.dataset.songBarLoopTempo = hasRange ? String(barLoopTempo(barLoopStart)) : '';
+    if (barLoopSummary) {
+      const text = hasRange ? barLoopSummaryText() : '';
+      if (barLoopSummary.textContent !== text) barLoopSummary.textContent = text;
+    }
+  }
+
+  function paintBarLoopStatus() {
+    if (!barLoopRoot) return;
+    const hasRange = barLoopStart >= 0 && barLoopEnd >= barLoopStart;
+    const playing = loopPhase === 'countin' || loopPhase === 'playing';
+    let state = 'idle';
+    if (playing || loopPhase === 'paused') state = loopPhase;
+    else if (hasRange) state = barLoopArmed ? 'armed' : 'selected';
+    else if (barLoopArmed) state = 'armed';
+    barLoopRoot.dataset.songBarLoopState = state;
+    barLoopRoot.dataset.songBarLoopArmed = barLoopArmed ? 'true' : 'false';
+    barLoopRoot.dataset.songBarLoopHasRange = hasRange ? 'true' : 'false';
+    barLoopRoot.dataset.songBarLoopStart = hasRange ? String(barLoopStart + 1) : '';
+    barLoopRoot.dataset.songBarLoopEnd = 

@@ -1,0 +1,46 @@
+aintBarLoopStatus();
+    announceBarLoop('Section loop paused.');
+  }
+
+  function startOrResumeBarLoop() {
+    if (barLoopStart < 0 || barLoopEnd < barLoopStart) return;
+    barLoopArmed = false;
+    barLoopAnchor = -1;
+    if (loopPhase === 'paused') {
+      const token = loopToken + 1;
+      loopToken = token;
+      if (loopPausedDuringCountIn) {
+        loopPhase = 'countin';
+        loopCountInBeat = 0;
+        loopBarPos = 0;
+        loopBeat = 0;
+        loopPass = 0;
+        loopPausedDuringCountIn = false;
+      } else {
+        loopPhase = 'playing';
+        if (loopPass < 1) loopPass = 1;
+      }
+      paintBarLoopStatus();
+      announceBarLoop('Section loop resumed.');
+      startBarLoopAudioClock(token);
+      return;
+    }
+    loopToken += 1;
+    const token = loopToken;
+    clearBarLoopTimer();
+    closeBarLoopAudio();
+    loopPhase = 'countin';
+    loopCountInBeat = 0;
+    loopBarPos = 0;
+    loopBeat = 0;
+    loopPass = 0;
+    loopPausedDuringCountIn = false;
+    loopClicks = 0;
+    loopBeats = 0;
+    loopVisualIndex = -1;
+    setLoopCurrentBar(-1);
+    if (barLoopRoot) {
+      barLoopRoot.dataset.songBarLoopCountInBeat = '';
+      barLoopRoot.dataset.songBarLoopCountInTotal = '4';
+      barLoopRoot.dataset.songBarLoopClicks = '0';
+      barLoopRoot.dataset.songB

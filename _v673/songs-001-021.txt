@@ -1,0 +1,28 @@
+ypeof event.detail.leftHanded === 'boolean'
+      ? event.detail.leftHanded
+      : store.getLeftHanded();
+    if (barLoopRoot) barLoopRoot.dataset.handed = next ? 'left' : 'right';
+  }
+
+  if (barLoopToggle) barLoopToggle.addEventListener('click', onBarLoopToggleClick);
+  if (barLoopPlay) barLoopPlay.addEventListener('click', onBarLoopPlayClick);
+  if (barLoopClear) barLoopClear.addEventListener('click', onBarLoopClearClick);
+  if (printChartBtn) printChartBtn.addEventListener('click', clearBarLoopForPrint);
+  view.addEventListener('click', onBarLoopTempoChange);
+  view.addEventListener('loud:song-section-pick', onBarLoopSectionPick);
+  window.addEventListener('loud:left-handed', onBarLoopHanded);
+  window.addEventListener('beforeprint', clearBarLoopForPrint);
+  window.addEventListener('loud:song-print-open', clearBarLoopForPrint);
+  window.addEventListener('pagehide', onBarLoopPageHide);
+  document.addEventListener('visibilitychange', onBarLoopVisibility);
+  paintBarLoopStatus();
+
+  function cleanupBarLoop() {
+    barLoopDisposed = true;
+    loopToken += 1;
+    clearBarLoopTimer();
+    closeBarLoopAudio();
+    if (loopVisualIndex >= 0 && lineEls[loopVisualIndex]) lineEls[loopVisualIndex].classList.remove('is-loop-playing');
+    loopVisualIndex = -1;
+    barLoopArmed = false;
+   

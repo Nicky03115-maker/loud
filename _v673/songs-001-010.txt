@@ -1,0 +1,24 @@
+hasRange ? String(barLoopEnd + 1) : '';
+    barLoopRoot.dataset.songBarLoopCount = hasRange ? String(barLoopEnd - barLoopStart + 1) : '0';
+    barLoopRoot.dataset.songBarLoopLoop = playing ? 'on' : 'off';
+    barLoopRoot.dataset.songBarLoopPhase = loopPhase;
+    barLoopRoot.dataset.songBarLoopClicks = String(loopClicks);
+    barLoopRoot.dataset.songBarLoopBeats = String(loopBeats);
+    if (!playing) {
+      barLoopRoot.dataset.songBarLoopBar = '';
+      barLoopRoot.dataset.songBarLoopBarIndex = '';
+      barLoopRoot.dataset.songBarLoopBeat = '';
+      barLoopRoot.dataset.songBarLoopPass = loopPhase === 'paused' ? String(loopPass) : '0';
+      barLoopRoot.dataset.songBarLoopCountInBeat = '';
+    }
+    paintBarLoopSummaryOnly();
+    if (barLoopToggle) barLoopToggle.setAttribute('aria-pressed', barLoopArmed ? 'true' : 'false');
+    if (barLoopBar) barLoopBar.hidden = !hasRange;
+    if (barLoopPlay) {
+      const playLabel = playing ? 'Pause' : 'Play';
+      if (barLoopPlay.textContent !== playLabel) barLoopPlay.textContent = playLabel;
+      barLoopPlay.setAttribute('aria-pressed', playing ? 'true' : 'false');
+      barLoopPlay.setAttribute('aria-label', playing ? 'Pause section loop' : 'Play section loop');
+      barLoopPlay.disabled = !hasRange;
+    }
+    if (barLoopClear) barLoop

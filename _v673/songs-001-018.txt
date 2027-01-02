@@ -1,0 +1,36 @@
+arLoopBeats = '0';
+      barLoopRoot.dataset.songBarLoopPass = '0';
+      barLoopRoot.dataset.songBarLoopBar = '';
+      barLoopRoot.dataset.songBarLoopBeat = '';
+    }
+    paintBarLoopStatus();
+    if (autoOn) {
+      stopAuto();
+      setSaved('Auto-scroll off. Section loop on.');
+    }
+    announceBarLoop(barLoopStart === barLoopEnd
+      ? `Section loop started for bar ${barLoopStart + 1}. One bar count-in.`
+      : `Section loop started for bars ${barLoopStart + 1} to ${barLoopEnd + 1}. One bar count-in.`);
+    startBarLoopAudioClock(token);
+  }
+
+  function pickBarForLoop(index) {
+    if (!barLoopArmed || index < 0 || index >= lineEls.length) return;
+    if (loopPhase !== 'idle') stopBarLoopPlayback();
+    if (barLoopAnchor < 0) {
+      barLoopAnchor = index;
+      barLoopStart = index;
+      barLoopEnd = index;
+      setActive(index, { scroll: false });
+      announceBarLoop(`Bar ${index + 1} selected for section loop. Tap the last bar or press Play.`);
+      paintBarLoopStatus();
+      return;
+    }
+    const start = Math.min(barLoopAnchor, index);
+    const end = Math.max(barLoopAnchor, index);
+    barLoopAnchor = -1;
+    barLoopArmed = false;
+    barLoopStart = start;
+    barLoopEnd = end;
+    setActive(index, { scroll: false });
+    announceBarLoop(`${barLoopRangeLabel(

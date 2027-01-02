@@ -1,0 +1,55 @@
+  .song-chord-summary .chord-summary-row:active {
+    transform: none;
+  }
+}
+@@V658@@  .song-chord-summary .chord-summary-row:active {
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* v673 Feature 333: Practice this section bar-range loop             */
+/* Memory-only controls above the chart. Static outline and tint      */
+/* work in every theme and never animate.                             */
+/* ------------------------------------------------------------------ */
+
+.song-bar-loop {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  margin: 10px 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card-2);
+  color: var(--ink);
+  font: inherit;
+  transition: none;
+  animation: none;
+}
+
+.song-bar-loop-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.song-bar-loop[data-handed='left'] .song-bar-loop-head {
+  flex-direction: row-reverse;
+}
+
+.song-bar-loop-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--orange, #ff5a1f);
+  border-ra

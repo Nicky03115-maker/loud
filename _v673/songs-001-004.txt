@@ -1,0 +1,14 @@
+ractisedSections.has(line.sectionName);
+    const barStateId = `wc-bar-loop-state-${safeSongId}-${index}`;
+    const heading = full && line.isSectionStart ? `
+      <div class="wc-section-head${done ? ' is-practised' : ''}" id="song-section-${line.sectionIndex}" data-song-section-anchor="${line.sectionIndex}" data-wc-section-head="${line.sectionIndex}" tabindex="-1">
+@@V658@@      </div>` : '';
+    return `${heading}
+    <div class="wc-line${index === 0 ? ' is-active' : ''}" data-wc-line="${index}" data-wc-line-section="${Number.isFinite(Number(line.sectionIndex)) ? Number(line.sectionIndex) : 0}" aria-current="${index === 0 ? 'true' : 'false'}" tabindex="0">
+      <span class="wc-chords">${line.chords.map(easyChordMarkup).join('')}</span>
+    </div>`;
+@@V658@@      </div>` : '';
+    return `${heading}
+    <div class="wc-line${index === 0 ? ' is-active' : ''}" data-wc-line="${index}" data-wc-bar-number="${index + 1}" data-wc-line-section="${Number.isFinite(Number(line.sectionIndex)) ? Number(line.sectionIndex) : 0}" aria-current="${index === 0 ? 'true' : 'false'}" aria-label="Bar ${index + 1}" role="group" tabindex="0">
+      <span class="sr-only" id="${esc(barStateId)}" data-wc-bar-loop-state></span>
+      <span class="wc-chords">${line.chords.map(easyChordMarkup).join('')}</spa

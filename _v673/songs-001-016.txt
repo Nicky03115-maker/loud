@@ -1,0 +1,47 @@
+  loopTick(token);
+    }).catch(() => {
+      if (barLoopDisposed || token !== loopToken) return;
+      if (loopPhase !== 'countin' && loopPhase !== 'playing') return;
+      loopNextBeatAt = performance.now() + 10;
+      loopTick(token);
+    });
+  }
+
+  function stopBarLoopPlayback() {
+    loopToken += 1;
+    clearBarLoopTimer();
+    closeBarLoopAudio();
+    loopPhase = 'idle';
+    loopCountInBeat = 0;
+    loopBarPos = 0;
+    loopBeat = 0;
+    loopPass = 0;
+    loopPausedDuringCountIn = false;
+    setLoopCurrentBar(-1);
+    if (barLoopRoot) {
+      barLoopRoot.dataset.songBarLoopBar = '';
+      barLoopRoot.dataset.songBarLoopBarIndex = '';
+      barLoopRoot.dataset.songBarLoopBeat = '';
+      barLoopRoot.dataset.songBarLoopPass = '0';
+      barLoopRoot.dataset.songBarLoopCountInBeat = '';
+    }
+    paintBarLoopStatus();
+  }
+
+  function pauseBarLoopPlayback() {
+    if (loopPhase !== 'countin' && loopPhase !== 'playing') return;
+    loopToken += 1;
+    clearBarLoopTimer();
+    closeBarLoopAudio();
+    loopPausedDuringCountIn = loopCountInBeat < 4;
+    loopPhase = 'paused';
+    if (loopPausedDuringCountIn) {
+      loopCountInBeat = 0;
+      loopBarPos = 0;
+      loopBeat = 0;
+      loopPass = 0;
+    } else if (loopPass < 1) {
+      loopPass = 1;
+    }
+    setLoopCurrentBar(-1);
+    p

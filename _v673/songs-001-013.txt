@@ -1,0 +1,32 @@
+  const accentOn = settings.accentFirstBeat !== false;
+    try {
+      const played = playClick(ctx, ctx.currentTime + 0.02, accent && accentOn, medium, volume, sound);
+      if (played) {
+        loopClicks += 1;
+        if (barLoopRoot) barLoopRoot.dataset.songBarLoopClicks = String(loopClicks);
+      }
+    } catch { /* the click is optional; the loop keeps time */ }
+  }
+
+  function setLoopCurrentBar(index) {
+    const next = Number.isInteger(index) && index >= 0 && index < lineEls.length ? index : -1;
+    if (loopVisualIndex === next) return;
+    if (loopVisualIndex >= 0 && lineEls[loopVisualIndex]) lineEls[loopVisualIndex].classList.remove('is-loop-playing');
+    loopVisualIndex = next;
+    if (next < 0 || !lineEls[next]) return;
+    const el = lineEls[next];
+    el.classList.add('is-loop-playing');
+    const top = Math.max(0, el.offsetTop - timeline.clientHeight * 0.3);
+    const prev = timeline.style.scrollBehavior;
+    timeline.style.scrollBehavior = 'auto';
+    timeline.scrollTop = top;
+    timeline.style.scrollBehavior = prev;
+  }
+
+  function scheduleBarLoopTick() {
+    clearBarLoopTimer();
+    const token = loopToken;
+    const delay = Math.max(0, loopNextBeatAt - performance.now());
+    loopTimer = window.setTimeout(() => {
+      loopTimer = 0;
+      if (barLoopDispose

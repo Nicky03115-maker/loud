@@ -1,0 +1,21 @@
+r-loop-play aria-pressed="false" aria-label="Play section loop" disabled>Play</button>
+            <button type="button" class="song-bar-loop-clear" data-song-bar-loop-clear aria-label="Clear section loop" disabled>Clear</button>
+          </div>
+        </div>
+        <p class="sr-only" data-song-bar-loop-announce role="status" aria-live="polite" aria-atomic="true"></p>
+      </div>`;
+}
+
+function chordsInOrderMarkup(song) {
+  const lines = chordLinesFor(song);
+@@V658@@    sections.filter((section) => store.isSectionPracticeDone(song.id, section.name)).map((section) => section.name)
+  );
+  const linesMarkup = lines.map((line, index) => {
+    const done = line.isSectionStart && practisedSections.has(line.sectionName);
+    const heading = full && line.isSectionStart ? `
+      <div class="wc-section-head${done ? ' is-practised' : ''}" id="song-section-${line.sectionIndex}" data-song-section-anchor="${line.sectionIndex}" data-wc-section-head="${line.sectionIndex}" tabindex="-1">
+@@V658@@    sections.filter((section) => store.isSectionPracticeDone(song.id, section.name)).map((section) => section.name)
+  );
+  const safeSongId = String((song && song.id) || 'song').replace(/[^a-zA-Z0-9_-]/g, '');
+  const linesMarkup = lines.map((line, index) => {
+    const done = line.isSectionStart && p

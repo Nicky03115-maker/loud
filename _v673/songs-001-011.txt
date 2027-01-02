@@ -1,0 +1,36 @@
+Clear.disabled = !hasRange;
+    if (barLoopHint) {
+      let hint = 'Tap the first bar, then the last bar.';
+      if (hasRange && barLoopArmed) hint = 'Tap the last bar, or press Play.';
+      else if (hasRange) hint = 'Tap Practice this section to pick a new range.';
+      if (barLoopHint.textContent !== hint) barLoopHint.textContent = hint;
+    }
+    lineEls.forEach((el, index) => {
+      const selected = hasRange && index >= barLoopStart && index <= barLoopEnd;
+      el.classList.toggle('is-loop-selected', selected);
+      el.dataset.loopSelected = selected ? 'true' : 'false';
+      const stateEl = lineStateEls[index];
+      if (selected) {
+        if (stateEl && stateEl.id) el.setAttribute('aria-describedby', stateEl.id);
+        if (stateEl) stateEl.textContent = 'Selected for section loop.';
+      } else {
+        el.removeAttribute('aria-describedby');
+        if (stateEl) stateEl.textContent = '';
+      }
+    });
+  }
+
+  function clearBarLoopTimer() {
+    if (loopTimer) {
+      window.clearTimeout(loopTimer);
+      loopTimer = 0;
+    }
+  }
+
+  function closeBarLoopAudio() {
+    if (!loopAudioCtx) return;
+    const old = loopAudioCtx;
+    loopAudioCtx = null;
+    try {
+      if (typeof old.close === 'function') old.close().catch(() => {});
+    } catch { /* audio can already

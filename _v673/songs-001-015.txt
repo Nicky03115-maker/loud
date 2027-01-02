@@ -1,0 +1,34 @@
+LoopCurrentBar(rangeIndex);
+    if (barLoopRoot) {
+      barLoopRoot.dataset.songBarLoopState = 'playing';
+      barLoopRoot.dataset.songBarLoopPhase = 'playing';
+      barLoopRoot.dataset.songBarLoopLoop = 'on';
+      barLoopRoot.dataset.songBarLoopPass = String(loopPass);
+      barLoopRoot.dataset.songBarLoopBar = String(rangeIndex + 1);
+      barLoopRoot.dataset.songBarLoopBarIndex = String(rangeIndex);
+      barLoopRoot.dataset.songBarLoopBeat = String(loopBeat + 1);
+      barLoopRoot.dataset.songBarLoopTempo = String(Math.round(tempo));
+    }
+    emitBarLoopClick(loopBeat === 0, loopBeat === 2);
+    paintBarLoopSummaryOnly();
+    loopNextBeatAt = Math.max(loopNextBeatAt + beatMs, now + 4);
+    if (loopBeat < 3) {
+      loopBeat += 1;
+    } else {
+      loopBeat = 0;
+      loopBarPos += 1;
+      if (loopBarPos >= barLoopEnd - barLoopStart + 1) {
+        loopBarPos = 0;
+        loopPass += 1;
+      }
+    }
+    scheduleBarLoopTick();
+  }
+
+  function startBarLoopAudioClock(token) {
+    const prep = store.getSoundOn() ? ensureBarLoopAudio() : Promise.resolve(null);
+    Promise.resolve(prep).then(() => {
+      if (barLoopDisposed || token !== loopToken) return;
+      if (loopPhase !== 'countin' && loopPhase !== 'playing') return;
+      loopNextBeatAt = performance.now() + 10;
+    

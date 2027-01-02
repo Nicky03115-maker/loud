@@ -1,0 +1,27 @@
+ barLoopAnchor = -1;
+    barLoopStart = -1;
+    barLoopEnd = -1;
+    loopPhase = 'idle';
+    lineEls.forEach((el, index) => {
+      el.classList.remove('is-loop-selected', 'is-loop-playing');
+      delete el.dataset.loopSelected;
+      el.removeAttribute('aria-describedby');
+      const stateEl = lineStateEls[index];
+      if (stateEl) stateEl.textContent = '';
+    });
+    if (barLoopToggle) barLoopToggle.removeEventListener('click', onBarLoopToggleClick);
+    if (barLoopPlay) barLoopPlay.removeEventListener('click', onBarLoopPlayClick);
+    if (barLoopClear) barLoopClear.removeEventListener('click', onBarLoopClearClick);
+    if (printChartBtn) printChartBtn.removeEventListener('click', clearBarLoopForPrint);
+    view.removeEventListener('click', onBarLoopTempoChange);
+    view.removeEventListener('loud:song-section-pick', onBarLoopSectionPick);
+    window.removeEventListener('loud:left-handed', onBarLoopHanded);
+    window.removeEventListener('beforeprint', clearBarLoopForPrint);
+    window.removeEventListener('loud:song-print-open', clearBarLoopForPrint);
+    window.removeEventListener('pagehide', onBarLoopPageHide);
+    document.removeEventListener('visibilitychange', onBarLoopVisibility);
+  }
+
+  lineEls.forEach((el, index) => {
+    el.addEventListener('click', (event) => {
+@@

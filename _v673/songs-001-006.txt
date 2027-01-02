@@ -1,0 +1,29 @@
+oopRoot ? barLoopRoot.querySelector('[data-song-bar-loop-hint]') : null;
+  const barLoopBar = barLoopRoot ? barLoopRoot.querySelector('[data-song-bar-loop-bar]') : null;
+  const barLoopSummary = barLoopRoot ? barLoopRoot.querySelector('[data-song-bar-loop-summary]') : null;
+  const barLoopPlay = barLoopRoot ? barLoopRoot.querySelector('[data-song-bar-loop-play]') : null;
+  const barLoopClear = barLoopRoot ? barLoopRoot.querySelector('[data-song-bar-loop-clear]') : null;
+  const barLoopAnnounce = barLoopRoot ? barLoopRoot.querySelector('[data-song-bar-loop-announce]') : null;
+  const printChartBtn = section.querySelector('[data-wc-print-chart]');
+  const lineStateEls = lineEls.map((el) => el.querySelector('[data-wc-bar-loop-state]'));
+  let barLoopDisposed = false;
+  let barLoopArmed = false;
+  let barLoopAnchor = -1;
+  let barLoopStart = -1;
+  let barLoopEnd = -1;
+  let loopPhase = 'idle';
+  let loopToken = 0;
+  let loopTimer = 0;
+  let loopAudioCtx = null;
+  let loopCountInBeat = 0;
+  let loopBarPos = 0;
+  let loopBeat = 0;
+  let loopPass = 0;
+  let loopPausedDuringCountIn = false;
+  let loopNextBeatAt = 0;
+  let loopClicks = 0;
+  let loopBeats = 0;
+  let loopVisualIndex = -1;
+
+  function barLoopTempoOverride() {
+    const tapLine = view.querySelector('[data-song-tap-bpm-line]')

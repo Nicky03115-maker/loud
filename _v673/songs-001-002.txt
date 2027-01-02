@@ -1,0 +1,12 @@
+g.id) || 'song').replace(/[^a-zA-Z0-9_-]/g, '');
+  const hintId = `song-bar-loop-hint-${safeId}`;
+  const barId = `song-bar-loop-bar-${safeId}`;
+  return `<div class="song-bar-loop" data-song-bar-loop data-song-bar-loop-state="idle" data-song-bar-loop-armed="false" data-song-bar-loop-has-range="false" data-song-bar-loop-start="" data-song-bar-loop-end="" data-song-bar-loop-count="0" data-song-bar-loop-loop="off" data-song-bar-loop-phase="idle" data-song-bar-loop-clicks="0" data-song-bar-loop-beats="0" data-handed="${handed}">
+        <div class="song-bar-loop-head">
+          <button type="button" class="song-bar-loop-toggle" data-song-bar-loop-toggle aria-pressed="false" aria-controls="${esc(barId)}" aria-describedby="${esc(hintId)}">Practice this section</button>
+          <p class="song-bar-loop-hint" id="${esc(hintId)}" data-song-bar-loop-hint>Tap the first bar, then the last bar.</p>
+        </div>
+        <div class="song-bar-loop-bar" id="${esc(barId)}" data-song-bar-loop-bar role="group" aria-label="Section loop controls" hidden>
+          <p class="song-bar-loop-summary" data-song-bar-loop-summary role="status" aria-live="polite" aria-atomic="true"></p>
+          <div class="song-bar-loop-actions">
+            <button type="button" class="song-bar-loop-play" data-song-ba
