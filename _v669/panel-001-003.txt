@@ -1,0 +1,28 @@
+     const stringNo = 6 - stringIndex;
+      if (Number(frets[stringIndex]) === barreFret && stringNo >= barreLow && stringNo <= barreHigh) {
+        coveredByBarre.add(stringIndex);
+      }
+    }
+  }
+  const fingerGroups = new Map();
+  for (let stringIndex = 0; stringIndex < 6; stringIndex += 1) {
+    const fret = Number(frets[stringIndex]);
+    if (!(fret > 0) || coveredByBarre.has(stringIndex)) continue;
+    const label = chartHowFingerLabel(fingers[stringIndex]);
+    if (!label) continue;
+    if (!fingerGroups.has(label)) fingerGroups.set(label, []);
+    fingerGroups.get(label).push({ stringIndex, stringName: HOW_STRING_NAMES[stringIndex], fret });
+  }
+  const items = [];
+  const barreLine = validBarre ? chartHowBarreLine(barre) : '';
+  for (const label of CHART_HOW_ORDER) {
+    if (validBarre && label === barreFinger && barreLine) {
+      items.push({ kind: 'barre', finger: label, text: barreLine });
+    }
+    const entries = (fingerGroups.get(label) || []).slice().sort((a, b) => a.stringIndex - b.stringIndex);
+    if (!entries.length) continue;
+    const sameFret = entries.every((entry) => entry.fret === entries[0].fret);
+    if (sameFret) {
+      const names = entries.map((entry) => entry.stringName);
+      const word = names.length === 1 ? 'string' : 'strings';
+      item

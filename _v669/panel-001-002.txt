@@ -1,0 +1,24 @@
+ext = finger === 'T' ? 'thumb' : `${howOrdinal(finger)} finger`;
+  if (names.length === 6) return `Barre: ${fingerText} across all strings at fret ${fret}`;
+  return `Barre: ${fingerText} across the ${howListText(names)} strings at fret ${fret}`;
+}
+
+function chartChordHowLines(diagram) {
+  const frets = diagram && Array.isArray(diagram.frets) ? diagram.frets : [];
+  const fingers = diagram && Array.isArray(diagram.fingers) ? diagram.fingers : [];
+  if (frets.length !== 6) return { state: 'empty', lines: [] };
+  const barre = diagram && diagram.barre ? diagram.barre : null;
+  const barreFret = barre ? Number(barre.fret) : NaN;
+  const barreFrom = barre ? Number(barre.from) : NaN;
+  const barreTo = barre ? Number(barre.to) : NaN;
+  const barreFinger = barre ? (chartHowFingerLabel(barre.finger) || '1') : '';
+  const validBarre = Boolean(barre)
+    && Number.isInteger(barreFret) && barreFret >= 1
+    && Number.isInteger(barreFrom) && Number.isInteger(barreTo)
+    && barreFrom >= 1 && barreFrom <= 6 && barreTo >= 1 && barreTo <= 6;
+  const barreLow = validBarre ? Math.min(barreFrom, barreTo) : 0;
+  const barreHigh = validBarre ? Math.max(barreFrom, barreTo) : 0;
+  const coveredByBarre = new Set();
+  if (validBarre) {
+    for (let stringIndex = 0; stringIndex < 6; stringIndex += 1) {
+ 

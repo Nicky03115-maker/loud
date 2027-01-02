@@ -1,0 +1,17 @@
+  <div class="chart-chord-actions">
+@@V658@@      </header>
+      <div class="chart-chord-diagram" data-chart-chord-diagram></div>
+      <section class="chart-chord-how" data-chart-chord-how data-chart-chord-how-state="empty" aria-labelledby="song-chart-chord-how-title">
+        <h3 class="chart-chord-how-title" id="song-chart-chord-how-title" data-chart-chord-how-title>How to play it</h3>
+        <div class="chart-chord-how-body" data-chart-chord-how-body></div>
+      </section>
+      <p class="chart-chord-legend chord-panel-legend" role="group" aria-label="Finger labels: T thumb, 1 index, 2 middle, 3 ring, 4 pinky"><span><b>T</b> thumb</span><span><b>1</b> index</span><span><b>2</b> middle</span><span><b>3</b> ring</span><span><b>4</b> pinky</span></p>
+      <div class="chart-chord-actions">
+@@V658@@    document.body.appendChild(layer);
+    const diagramWrap = panel.querySelector('[data-chart-chord-diagram]');
+    const shapeLabel = panel.querySelector('[data-chart-chord-shape-label]');
+    const nextBtn = panel.querySelector('[data-chart-chord-next]');
+@@V658@@    document.body.appendChild(layer);
+    const diagramWrap = panel.querySelector('[data-chart-chord-diagram]');
+    const howSection = panel.querySelector('[data-chart-chord-how]');
+    const howBody = panel.querySelect

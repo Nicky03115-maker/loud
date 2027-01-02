@@ -1,0 +1,6 @@
+art-chord-how-title">${rows}</ul>`;
+        } else {
+          howBody.innerHTML = '<p class="chart-chord-how-empty" data-chart-chord-how-empty>This shape has no finger order yet.</p>';
+        }
+      }
+      const label = `Shape ${shapeIndex + 1} of ${count}`;

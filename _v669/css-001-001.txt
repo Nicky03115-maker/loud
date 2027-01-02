@@ -1,0 +1,71 @@
+}
+
+.chart-chord-legend {
+  justify-content: center;
+@@V658@@}
+
+/* Song chart chord panel: finger instructions (v669 Feature 331) */
+.chart-chord-how {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card-2, var(--card));
+  text-align: left;
+}
+
+.chart-chord-how-title {
+  margin: 0 0 4px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.chart-chord-how-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chart-chord-how-item {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.chart-chord-how-empty {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.chart-chord-legend {
+  justify-content: center;
+@@V658@@@media print {
+  .chart-chord-layer,
+  .chart-chord-panel {
+    display: none !important;
+  }
+@@V658@@@media print {
+  .chart-chord-layer,
+  .chart-chord-panel,
+  .chart-chord-how,
+  .chart-chord-ho

@@ -1,0 +1,31 @@
+s.push({
+        kind: 'finger',
+        finger: label,
+        text: `${label}: ${howOrdinal(entries[0].fret)} fret, ${howListText(names)} ${word}`
+      });
+    } else {
+      for (const entry of entries) {
+        items.push({
+          kind: 'finger',
+          finger: label,
+          text: `${label}: ${howOrdinal(entry.fret)} fret, ${entry.stringName} string`
+        });
+      }
+    }
+  }
+  const openNames = [];
+  for (let stringIndex = 0; stringIndex < 6; stringIndex += 1) {
+    if (Number(frets[stringIndex]) === 0) openNames.push(HOW_STRING_NAMES[stringIndex]);
+  }
+  if (openNames.length) {
+    items.push({ kind: 'open', finger: 'Open', text: `Open: ${openNames.join(', ')}` });
+  }
+  return { state: items.length ? 'ready' : 'empty', lines: items };
+}
+
+// v643 Feature 318: compact panel for chord symbols in a song chart.
+// One panel at a time, module memory only, first library shape plus Next shape.
+@@V658@@      </header>
+      <div class="chart-chord-diagram" data-chart-chord-diagram></div>
+      <p class="chart-chord-legend chord-panel-legend" role="group" aria-label="Finger labels: T thumb, 1 index, 2 middle, 3 ring, 4 pinky"><span><b>T</b> thumb</span><span><b>1</b> index</span><span><b>2</b> middle</span><span><b>3</b> ring</span><span><b>4</b> pinky</span></p>
+    

@@ -1,0 +1,33 @@
+}
+
+// v643 Feature 318: compact panel for chord symbols in a song chart.
+// One panel at a time, module memory only, first library shape plus Next shape.
+@@V658@@}
+
+// v669 Feature 331: finger instructions for the compact chart chord panel.
+// Built from the same frets, fingers and barre data that the diagram draws.
+const CHART_HOW_ORDER = ['1', '2', '3', '4', 'T'];
+
+function chartHowFingerLabel(value) {
+  const raw = value === null || value === undefined ? '' : String(value).trim();
+  if (!raw || raw === '0') return '';
+  const label = raw.toUpperCase() === 'T' ? 'T' : raw;
+  return CHART_HOW_ORDER.includes(label) ? label : '';
+}
+
+function chartHowBarreLine(barre) {
+  if (!barre) return '';
+  const fret = Number(barre.fret);
+  const from = Number(barre.from);
+  const to = Number(barre.to);
+  if (!Number.isInteger(fret) || fret < 1) return '';
+  if (!Number.isInteger(from) || !Number.isInteger(to) || from < 1 || to < 1 || from > 6 || to > 6) return '';
+  const highString = Math.max(from, to);
+  const lowString = Math.min(from, to);
+  const names = [];
+  for (let stringNo = highString; stringNo >= lowString; stringNo -= 1) {
+    names.push(HOW_STRING_NAMES[6 - stringNo]);
+  }
+  if (!names.length) return '';
+  const finger = chartHowFingerLabel(barre.finger) || '1';
+  const fingerT

@@ -1,0 +1,20 @@
+or('[data-chart-chord-how-body]');
+    const shapeLabel = panel.querySelector('[data-chart-chord-shape-label]');
+    const nextBtn = panel.querySelector('[data-chart-chord-next]');
+@@V658@@          ? chordDiagram(diagram)
+          : '<p class="chart-chord-empty" data-chart-chord-empty>No chord shape saved for this name.</p>';
+      }
+      const label = `Shape ${shapeIndex + 1} of ${count}`;
+@@V658@@          ? chordDiagram(diagram)
+          : '<p class="chart-chord-empty" data-chart-chord-empty>No chord shape saved for this name.</p>';
+      }
+      const how = chartChordHowLines(diagram);
+      if (howSection) {
+        howSection.setAttribute('data-chart-chord-how-shape', String(shapeIndex));
+        howSection.setAttribute('data-chart-chord-how-chord', chordName);
+        howSection.setAttribute('data-chart-chord-how-state', how.state);
+      }
+      if (howBody) {
+        if (how.state === 'ready') {
+          const rows = how.lines.map((line, lineIndex) => `<li class="chart-chord-how-item" data-chart-chord-how-line="${lineIndex}" data-chart-chord-how-kind="${esc(line.kind)}" data-chart-chord-how-finger="${esc(line.finger)}">${esc(line.text)}</li>`).join('');
+          howBody.innerHTML = `<ul class="chart-chord-how-list" data-chart-chord-how-list aria-labelledby="song-ch
