@@ -1,0 +1,49 @@
+trainer]');
+  const host = view.querySelector('[data-song-speed-metronome]');
+@@V658@@      statusEl.textContent = 'Metronome stopped. Speed trainer ready.';
+    }
+  }
+
+  function destroyMetro() {
+    if (!metro) return;
+    try { metro.destroy(); } catch { /* keep page cleanup safe */ }
+    metro = null;
+  }
+
+  function ensureMetro() {
+    if (metro) return metro;
+@@V658@@      statusEl.textContent = 'Metronome stopped. Speed trainer ready.';
+    }
+  }
+
+  function destroyMetro() {
+    if (!metro) return;
+    if (registry) registry.remove(metro);
+    try { metro.destroy(); } catch { /* keep page cleanup safe */ }
+    metro = null;
+  }
+
+  function ensureMetro() {
+    if (metro) return metro;
+@@V658@@      ...settings,
+      leftHanded: store.getLeftHanded(),
+      onChange: (bpm) => { store.setMetronomeBpm(bpm); }
+    });
+    return metro;
+  }
+
+  function onSpeedClick(event) {
+    const button = event.currentTarget;
+    const id = button.dataset.speed || '';
+@@V658@@      ...settings,
+      leftHanded: store.getLeftHanded(),
+      maxBpm: 240,
+      onChange: (bpm) => { store.setMetronomeBpm(bpm); }
+    });
+    if (registry) registry.add(metro);
+    return metro;
+  }
+
+  function onSpeedClick(event) {
+    if (typeof hooks.onSpeedSelect === 'function') hooks.onSpeedSelect();
+    con

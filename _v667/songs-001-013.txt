@@ -1,0 +1,24 @@
+r('[data-song-tap-tempo]');
+  const cleanupSongTapTempo = bindSongTapTempo(songTapRoot, {
+    songBpm,
+    onTempo: (value) => {
+      if (value === null) {
+        songMetroRegistry.setTempo(metroBpm, { silent: true });
+        cleanupSongPulse.setTapBpm(null);
+        if (metroBtn) {
+          metroBtn.dataset.bpm = String(metroBpm);
+          metroBtn.setAttribute('aria-label', `Open the metronome at ${metroBpm} beats per minute`);
+        }
+      } else {
+        songMetroRegistry.setTempo(value, { silent: true });
+        cleanupSongPulse.setTapBpm(value);
+        if (metroBtn) {
+          metroBtn.dataset.bpm = String(value);
+          metroBtn.setAttribute('aria-label', `Open the metronome at ${value} beats per minute`);
+        }
+      }
+    }
+  });
+  resetTapTempo = cleanupSongTapTempo.reset;
+  const onSongSectionPick = (event) => {
+    const sectionIndex = event && event.detail ? event.detail.sectionIndex : null;

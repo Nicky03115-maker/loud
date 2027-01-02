@@ -1,0 +1,15 @@
+oseBtn.focus(); }
+  }
+  return el;
+}
+
+function setlistPrintableSongs(songs) {
+@@V658@@  }
+  if (closeBtn) {
+    try { closeBtn.focus({ preventScroll: true }); } catch { closeBtn.focus(); }
+  }
+  notifySongPrintOpen();
+  return el;
+}
+
+function setlistPrintableSongs(songs) {

@@ -1,0 +1,19 @@
+ongBeatPulseMarkup(metroBpm)}
+            <p class="song-tempo-line" data-song-tempo-line data-song-slow-start-line role="status" aria-live="polite">Tempo: ${songBpm} BPM</p>
+            <span class="fact-sub">${bpmClamped ? `Metronome uses ${metroBpm} BPM` : 'Beats per minute'}</span>
+          </div>` : ''}
+@@V658@@            </div>
+            ${songSpeedTrainerMarkup(songBpm, leftHanded)}
+            ${songTapTempoMarkup(leftHanded)}
+            ${songBeatPulseMarkup(metroBpm)}
+            <p class="song-tempo-line" data-song-tempo-line data-song-slow-start-line role="status" aria-live="polite"><span class="song-tempo-song" data-song-tempo-song>Song ${songBpm} BPM</span> <span class="song-tempo-sep" aria-hidden="true">·</span> ${songTapTempoReadoutMarkup()}</p>
+            <span class="fact-sub">${bpmClamped ? `Metronome uses ${metroBpm} BPM` : 'Beats per minute'}</span>
+          </div>` : ''}
+@@V658@@  window.addEventListener('resize', onPracticeTimerResize);
+  document.addEventListener('visibilitychange', onPracticeTimerVisibility);
+  cleanupSongPracticeFlow = bindSongPracticeFlow(view, song, {
+    scroll: cleanupSongScroll,
+    onTimerChange: () => paintPracticeTimerUi()
+  });
+  practiceFlowSync = cleanupSongPracticeFlow.syncTimerState || null;
+@@V658@@  window.addEvent

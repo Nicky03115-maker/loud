@@ -1,0 +1,26 @@
+t cleanupSongSpeedTrainer = bindSongSpeedTrainer(view, { registry: songMetroRegistry, onSpeedSelect: () => resetTapTempo() });
+  const onSlowStartClick = () => {
+    if (!slowStartBtn || slowBpm === null) return;
+    resetTapTempo();
+    slowStartOn = !slowStartOn;
+    slowStartBtn.textContent = slowStartOn ? 'Full speed' : 'Slow start';
+    slowStartBtn.setAttribute('aria-pressed', slowStartOn ? 'true' : 'false');
+    if (slowStartLine) {
+      const songLine = slowStartLine.querySelector('[data-song-tempo-song]');
+      const label = slowStartOn
+        ? `Song ${slowBpm} BPM (60% of song)`
+        : `Song ${songBpm} BPM`;
+      if (songLine) songLine.textContent = label;
+      else slowStartLine.textContent = label;
+    }
+    if (bpmFactEl) bpmFactEl.dataset.currentTempo = String(slowStartOn ? slowBpm : songBpm);
+@@V658@@  };
+  if (slowStartBtn) slowStartBtn.addEventListener('click', onSlowStartClick);
+  const cleanupSongTapTempo = bindSongTapTempo(view, metroBtn, {
+    onBpm: (value) => cleanupSongPulse.setTapBpm(value)
+  });
+  const onSongSectionPick = (event) => {
+    const sectionIndex = event && event.detail ? event.detail.sectionIndex : null;
+@@V658@@  };
+  if (slowStartBtn) slowStartBtn.addEventListener('click', onSlowStartClick);
+  const songTapRoot = view.querySelecto

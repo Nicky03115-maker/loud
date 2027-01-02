@@ -1,0 +1,28 @@
+ap-btn:active,
+  .song-tap-reset:active,
+  .song-tap-set:active {
+    transform: none;
+  }
+}
+@@V658@@
+@media (prefers-reduced-motion: reduce) {
+  .song-tap,
+  .song-tap *,
+  .song-tempo-line,
+  .song-tempo-line * {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+}
+@@V658@@@media print {
+  .song-tap,
+  .song-tap * {
+    display: none !important;
+  }
+@@V658@@@media print {
+  .song-tap,
+  .song-tap *,
+  [data-song-tap-bpm-line] {
+    display: none !important;
+  }

@@ -1,0 +1,26 @@
+ ${realBpm} BPM`;
+    tempoCopyEl.textContent = `Count-in: one bar of ${timeSig.label} (${timeSig.beats} beats). Next section count-in: ${AUTO_ADVANCE_COUNT_IN} beats.`;
+@@V658@@
+  function paintSpeed() {
+    const realBpm = activePracticeBpm();
+    realBpmEl.textContent = `${realBpm} BPM`;
+    speedOfEl.textContent = tapTempo !== null ? 'Tap tempo in use' : `${speedPct}% of song tempo`;
+    currentTagEl.textContent = `${timeSig.label} · ${realBpm} BPM`;
+    tempoCopyEl.textContent = `Count-in: one bar of ${timeSig.label} (${timeSig.beats} beats). Next section count-in: ${AUTO_ADVANCE_COUNT_IN} beats.`;
+@@V658@@  function schedule() {
+    if (!playing || schedFinished) return;
+    const beatSec = 60 / practiceBpm(songBpm, speedPct);
+    const horizon = nowSeconds() + 0.14;
+    let guard = 0;
+@@V658@@  function schedule() {
+    if (!playing || schedFinished) return;
+    const beatSec = 60 / activePracticeBpm();
+    const horizon = nowSeconds() + 0.14;
+    let guard = 0;
+@@V658@@    if (playing) return;
+    speedPct = Number(event.currentTarget.dataset.pmSpeed) || DEFAULT_PRACTICE_SPEED;
+    paintSpeed();
+  };
+@@V658@@    if (playing) return;
+    speedPct = Number(event.currentTarget.dataset.pmSpeed) || DEFAULT_PRACTICE_SPEED;
+    if (cleanupTapTempo && typeof cleanupTapTempo.rese

@@ -1,0 +1,27 @@
+t === 'function') cleanupTapTempo.reset();
+    paintSpeed();
+  };
+@@V658@@  document.addEventListener('visibilitychange', onVisibility);
+  const cleanupSongToolkit = bindSongToolkit(view, song);
+  view.dataset.chartText = getChartTextSize();
+
+@@V658@@  document.addEventListener('visibilitychange', onVisibility);
+  const cleanupSongToolkit = bindSongToolkit(view, song);
+  const cleanupTapTempo = bindSongTapTempo(view.querySelector('[data-song-tap-tempo]'), {
+    songBpm,
+    onTempo: (value) => {
+      tapTempo = value;
+      paintSpeed();
+    }
+  });
+  view.dataset.chartText = getChartTextSize();
+
+@@V658@@    backingInput.removeEventListener('change', onBackingChange);
+    document.removeEventListener('visibilitychange', onVisibility);
+    cleanupSongToolkit();
+    if (view.dataset) delete view.dataset.chartText;
+@@V658@@    backingInput.removeEventListener('change', onBackingChange);
+    document.removeEventListener('visibilitychange', onVisibility);
+    cleanupTapTempo();
+    cleanupSongToolkit();
+    if (view.dataset) delete view.dataset.chartText;

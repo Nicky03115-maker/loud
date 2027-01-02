@@ -1,0 +1,25 @@
+" data-pm-real-bpm>${practiceBpm(songBpm, speedPct)} BPM</strong>
+        </div>
+        <span class="pm-speed-of" data-pm-speed-of>${speedPct}% of song tempo</span>
+@@V658@@          <span class="pm-speed-label">Speed</span>
+          <strong class="pm-real-bpm" data-pm-real-bpm>${practiceBpm(songBpm, speedPct)} BPM</strong>
+          <p class="song-tempo-line pm-tap-line" data-pm-tap-line><span class="song-tempo-song" data-song-tempo-song>Song ${songBpm} BPM</span> <span class="song-tempo-sep" aria-hidden="true">·</span> ${songTapTempoReadoutMarkup()}</p>
+        </div>
+        <span class="pm-speed-of" data-pm-speed-of>${speedPct}% of song tempo</span>
+@@V658@@      <div class="pm-speed-grid" role="group" aria-label="Practice speed">
+        ${speedMarkup(songBpm, speedPct)}
+      </div>
+
+@@V658@@      <div class="pm-speed-grid" role="group" aria-label="Practice speed">
+        ${speedMarkup(songBpm, speedPct)}
+      </div>
+      <div class="pm-tap-wrap" data-pm-tap-wrap>
+        ${songTapTempoMarkup(store.getLeftHanded())}
+      </div>
+
+@@V658@@
+  function paintSpeed() {
+    const realBpm = practiceBpm(songBpm, speedPct);
+    realBpmEl.textContent = `${realBpm} BPM`;
+    speedOfEl.textContent = `${speedPct}% of song tempo`;
+    currentTagEl.textContent = `${timeSig.label} ·

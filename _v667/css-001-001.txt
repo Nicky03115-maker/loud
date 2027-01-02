@@ -1,0 +1,52 @@
+
+/* ------------------------------------------------------------------ */
+/* Song page: Tap tempo (feature 304)                                 */
+/* ------------------------------------------------------------------ */
+
+@@V658@@
+/* ------------------------------------------------------------------ */
+/* Song page: Tap tempo (v667 Feature 330)                             */
+/* ------------------------------------------------------------------ */
+
+@@V658@@  border-radius: 11px;
+  background: var(--card-2);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+@@V658@@  border-radius: 11px;
+  background: var(--card-2);
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+@@V658@@}
+
+.song-tap-head {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.song-tap-btn,
+.song-tap-reset,
+.song-tap-set {
+  box-sizing: border-box;
+  display: inline-flex;
+@@V658@@}
+
+.song-tap[data-handed='left'] {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.song-tap-btn {
+  box-sizing: border-box;
+  display: inline-flex;
+@@V658@@  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 7px;
+  border: 1px solid

@@ -1,0 +1,26 @@
+  const onSoundChange = options.onSoundChange || (() => {});
+  const onCountInChange = options.onCountInChange || (() => {});
+  let bpm = clampBpm(options.bpm || 100);
+  let signature = cleanSignature(options.signature);
+  let beats = cleanBeats(options.beatsPerBar, signature);
+@@V658@@  const onSoundChange = options.onSoundChange || (() => {});
+  const onCountInChange = options.onCountInChange || (() => {});
+  const rawMaxBpm = Number(options.maxBpm);
+  const maxBpm = Number.isFinite(rawMaxBpm) && rawMaxBpm > 220 ? Math.min(240, rawMaxBpm) : 220;
+  function clampTempo(value) {
+    const number = Math.round(Number(value));
+    if (!Number.isFinite(number)) return 100;
+    return Math.min(maxBpm, Math.max(40, number));
+  }
+  let bpm = clampTempo(options.bpm || 100);
+  let signature = cleanSignature(options.signature);
+  let beats = cleanBeats(options.beatsPerBar, signature);
+@@V658@@    el.num.textContent = String(bpm);
+    el.word.textContent = tempoWord(bpm);
+    el.range.value = String(bpm);
+    el.range.style.setProperty('--fill', `${((bpm - 40) / 180) * 100}%`);
+    el.range.setAttribute('aria-valuetext', `${bpm} beats per minute, ${tempoWord(bpm)}`);
+    el.presets.forEach((button) => {
+@@V658@@    el.num.textContent = String(bpm);
+    el.word.textContent = tempoWord(bpm);
+ 

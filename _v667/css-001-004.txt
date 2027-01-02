@@ -1,0 +1,86 @@
+-tap-count-line {
+  margin: 0;
+}
+
+.song-tap-count {
+  color: var(--muted);
+  font-size: 12px;
+@@V658@@}
+
+.song-tap-set[hidden] {
+  display: none !important;
+}
+
+@@V658@@}
+
+.song-tap[data-handed='left'] .song-tap-count-line,
+.song-tap[data-handed='left'] .song-tap-status {
+  text-align: right;
+}
+
+.song-tempo-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+}
+
+.song-tempo-song,
+.song-tempo-tap {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.song-tempo-tap {
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+.song-tempo-tap.is-active {
+  color: var(--ink);
+}
+
+.song-tempo-tap strong {
+  font-family: var(--font-display);
+  font-size: 15px;
+}
+
+.song-tempo-sep {
+  color: var(--muted);
+}
+
+.pm-tap-line {
+  margin: 4px 0 0;
+}
+
+.pm-tempo-card .song-tap {
+  margin-top: 8px;
+}
+
+@@V658@@    padding: 6px;
+  }
+  .song-tap-btn,
+  .song-tap-set {
+    min-height: 40px;
+    font-size: 12px;
+  }
+  .song-tap-reset {
+    min-height: 30px;
+  }
+  .song-fact-bpm .fact-label-row {
+@@V658@@    padding: 6px;
+  }
+  .song-tap-btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 8px 6px;
+    font-size: 12px;
+  }
+  .song-tap-count,
+  .song-tap-status {
+    font-size: 12px;
+  }
+  .song-fact-bpm .fact-label-row {
+@@V658@@
+@media (prefers-reduced-motion: reduce) {
+  .song-t

@@ -1,0 +1,23 @@
+import { chordHearControlsMarkup, bindChordHearControls, stopHearChord, playHearChord, getHearState } from '../chord-preview.js';
+import { mountSongHearChords } from '../song-hear-chords.js';
+import { buildPracticeSections, slowStartBpm } from '../song-practice.js';
+import { createMetronome } from '../metronome.js';
+import { showToast } from '../toast.js';
+@@V658@@import { chordHearControlsMarkup, bindChordHearControls, stopHearChord, playHearChord, getHearState } from '../chord-preview.js';
+import { mountSongHearChords } from '../song-hear-chords.js';
+import { bindSongTapTempo, buildPracticeSections, slowStartBpm, songTapTempoMarkup, songTapTempoReadoutMarkup } from '../song-practice.js';
+import { createMetronome } from '../metronome.js';
+import { showToast } from '../toast.js';
+@@V658@@}
+
+// Feature 304: Tap tempo on the song page. The tap count and result live in memory
+// only. Set fills the metronome BPM and opens the metronome page from the song page.
+const SONG_TAP_MIN_BPM = 40;
+const SONG_TAP_MAX_BPM = 200;
+const SONG_TAP_GAP_MS = 2000;
+const SONG_TAP_STOP_AT = 5;
+
+function songTapTempoMarkup() {
+  return `<div class="song-tap" data-song-tap-tempo data-song-tap-state="idle">
+    <div class="song-tap-head">
+      <button type="button" class="song-tap-btn" data-song-tap ari

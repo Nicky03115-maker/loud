@@ -1,0 +1,18 @@
+cted + 1} of ${sections.length} · ${sectionBarLabel(sections[selected].barCount)} · ${practiceBpm(songBpm, speedPct)} BPM · ${timeSig.label}`;
+    }
+    return `${sections.length} sections in order · ${sectionBarLabel(totalBars)} · ${practiceBpm(songBpm, speedPct)} BPM · ${timeSig.label}`;
+  };
+  const sectionMeta = (section) => `Section ${section.index + 1} of ${sections.length} · ${sectionBarLabel(section.barCount)} · ${practiceBpm(songBpm, speedPct)} BPM · ${timeSig.label}`;
+  const drumGuide = drumGuideFor(timeSig.label);
+  const soundNoteCopy = () => {
+@@V658@@  const previewMeta = () => {
+    if (selected >= 0) {
+      return `Section ${selected + 1} of ${sections.length} · ${sectionBarLabel(sections[selected].barCount)} · ${activePracticeBpm()} BPM · ${timeSig.label}`;
+    }
+    return `${sections.length} sections in order · ${sectionBarLabel(totalBars)} · ${activePracticeBpm()} BPM · ${timeSig.label}`;
+  };
+  const sectionMeta = (section) => `Section ${section.index + 1} of ${sections.length} · ${sectionBarLabel(section.barCount)} · ${activePracticeBpm()} BPM · ${timeSig.label}`;
+  const drumGuide = drumGuideFor(timeSig.label);
+  const soundNoteCopy = () => {
+@@V658@@          <span class="pm-speed-label">Speed</span>
+          <strong class="pm-real-bpm

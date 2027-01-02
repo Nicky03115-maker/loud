@@ -1,0 +1,29 @@
+    paintBpm();
+      onChange(bpm);
+@@V658@@    if (speed.enabled) {
+      speedBarsDone = 0;
+      bpm = clampTempo(speed.startBpm);
+      paintBpm();
+      onChange(bpm);
+@@V658@@      speedBarsDone = 0;
+      if (speed.enabled) {
+        bpm = clampBpm(speed.startBpm);
+        paintBpm();
+        onChange(bpm);
+@@V658@@      speedBarsDone = 0;
+      if (speed.enabled) {
+        bpm = clampTempo(speed.startBpm);
+        paintBpm();
+        onChange(bpm);
+@@V658@@
+  return {
+    setBpm(value) {
+      setBpm(value);
+    },
+    setSignature(value) {
+@@V658@@
+  return {
+    setBpm(value, options) {
+      setBpm(value, options);
+    },
+    setSignature(value) {

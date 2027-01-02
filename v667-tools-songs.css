@@ -1,0 +1,7 @@
+---
+permalink: /css/tools-songs.css
+---
+{% capture base %}{% include_relative v663-tools-songs.css %}{% endcapture %}{% assign strip = '---
+permalink: /css/tools-songs.css
+---
+' %}{% assign old = base | remove_first: strip %}{% capture p630 %}{% include_relative _v667/css-001-001.txt %}{% include_relative _v667/css-001-002.txt %}{% include_relative _v667/css-001-003.txt %}{% include_relative _v667/css-001-004.txt %}{% include_relative _v667/css-001-005.txt %}{% endcapture %}{% assign q630 = p630 | split: '@@V658@@' %}{% assign css0o = q630[0] %}{% assign css0n = q630[1] %}{% assign css1o = q630[2] %}{% assign css1n = q630[3] %}{% assign css2o = q630[4] %}{% assign css2n = q630[5] %}{% assign css3o = q630[6] %}{% assign css3n = q630[7] %}{% assign css4o = q630[8] %}{% assign css4n = q630[9] %}{% assign css5o = q630[10] %}{% assign css5n = q630[11] %}{% assign css6o = q630[12] %}{% assign css6n = q630[13] %}{% assign css7o = q630[14] %}{% assign css7n = q630[15] %}{% assign css8o = q630[16] %}{% assign css8n = q630[17] %}{% assign css9o = q630[18] %}{% assign css9n = q630[19] %}{{ old | replace: css0o, css0n | replace: css1o, css1n | replace: css2o, css2n | replace: css3o, css3n | replace: css4o, css4n | replace: css5o, css5n | replace: css6o, css6n | replace: css7o, css7n | replace: css8o, css8n | replace: css9o, css9n }}

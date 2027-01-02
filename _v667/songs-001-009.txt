@@ -1,0 +1,38 @@
+addEventListener('keydown', onPadKeyDown);
+  pad.addEventListener('keyup', onPadKeyUp);
+  if (resetBtn) resetBtn.addEventListener('click', onResetClick);
+  if (setBtn) setBtn.addEventListener('click', onSetClick);
+  resetTaps('Tap in time with the song.');
+
+  return () => {
+    pad.removeEventListener('click', onPadClick);
+    pad.removeEventListener('keydown', onPadKeyDown);
+    pad.removeEventListener('keyup', onPadKeyUp);
+    if (resetBtn) resetBtn.removeEventListener('click', onResetClick);
+    if (setBtn) setBtn.removeEventListener('click', onSetClick);
+  };
+}
+@@V658@@}
+
+// v667 Feature 330: shared metronome registry for the song page. Tap tempo
+// changes any existing metronome controller without starting it or saving it.
+function createSongMetroRegistry() {
+  const controllers = new Set();
+  return {
+    add(controller) {
+      if (controller) controllers.add(controller);
+    },
+    remove(controller) {
+      controllers.delete(controller);
+    },
+    setTempo(value, settings = {}) {
+      controllers.forEach((controller) => {
+        try { controller.setBpm(value, settings); } catch { /* keep tap tempo usable */ }
+      });
+    }
+  };
+}
+@@V658@@            </div>
+            ${songSpeedTrainerMarkup(songBpm, leftHanded)}
+            ${songTapTempoMarkup()}
+            ${s

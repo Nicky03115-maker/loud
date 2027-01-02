@@ -1,0 +1,47 @@
+El) return () => {};
+
+  let taps = [];
+  let finishedBpm = null;
+  let lastKeyboardTap = 0;
+
+  function notifyTapBpm(value) {
+    if (!hooks || typeof hooks.onBpm !== 'function') return;
+    try { hooks.onBpm(value); } catch { /* keep tap tempo usable */ }
+  }
+
+  function clampTapBpm(value) {
+    return Math.min(SONG_TAP_MAX_BPM, Math.max(SONG_TAP_MIN_BPM, Math.round(value)));
+  }
+
+  function paintBpm(value) {
+    if (bpmEl) bpmEl.textContent = value === null || value === undefined ? '--' : String(value);
+  }
+
+  function paintCount(count) {
+    if (countEl) countEl.textContent = `${count} ${count === 1 ? 'tap' : 'taps'} counted`;
+  }
+
+  function hideSet() {
+    if (!setBtn) return;
+    setBtn.hidden = true;
+    setBtn.textContent = 'Set BPM';
+    setBtn.setAttribute('aria-label', 'Set metronome to the tapped tempo');
+  }
+
+  function resetTaps(statusText) {
+    taps = [];
+    finishedBpm = null;
+    lastKeyboardTap = 0;
+    pad.disabled = false;
+    root.dataset.songTapState = 'idle';
+    paintBpm(null);
+    paintCount(0);
+    hideSet();
+    notifyTapBpm(null);
+    statusEl.textContent = statusText || 'Tap in time with the song.';
+  }
+
+  function estimateBpm() {
+    if (taps.length < 2) return null;
+    const intervals = [];
+    for (let i = 1; i < taps.length; i += 1) intervals.p

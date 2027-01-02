@@ -1,0 +1,41 @@
+ush(taps[i] - taps[i - 1]);
+    const average = intervals.reduce((sum, value) => sum + value, 0) / intervals.length;
+    if (!Number.isFinite(average) || average <= 0) return SONG_TAP_MAX_BPM;
+    return clampTapBpm(60000 / average);
+  }
+
+  function tap() {
+    if (finishedBpm !== null || pad.disabled) return;
+    const now = performance.now();
+    if (taps.length && now - taps[taps.length - 1] > SONG_TAP_GAP_MS) {
+      taps = [];
+      root.dataset.songTapState = 'counting';
+      paintBpm(null);
+      notifyTapBpm(null);
+      paintCount(0);
+      hideSet();
+    }
+    taps.push(now);
+    const count = taps.length;
+    paintCount(count);
+    root.dataset.songTapState = 'counting';
+    if (count < 2) {
+      paintBpm(null);
+      statusEl.textContent = 'Keep tapping to find the tempo.';
+      return;
+    }
+    const bpm = estimateBpm();
+    paintBpm(bpm);
+    notifyTapBpm(bpm);
+    if (count >= SONG_TAP_STOP_AT) {
+      finishedBpm = bpm;
+      pad.disabled = true;
+      root.dataset.songTapState = 'finished';
+      statusEl.textContent = `Stopped at ${bpm} BPM. Tap Set to use it.`;
+      if (setBtn) {
+        setBtn.textContent = `Set ${bpm} BPM`;
+        setBtn.setAttribute('aria-label', `Set metronome BPM to ${bpm}`);
+        setBtn.hidden = false;
+      }
+      return;
+    }

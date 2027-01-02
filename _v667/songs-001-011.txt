@@ -1,0 +1,27 @@
+Listener('resize', onPracticeTimerResize);
+  document.addEventListener('visibilitychange', onPracticeTimerVisibility);
+  const songMetroRegistry = createSongMetroRegistry();
+  cleanupSongPracticeFlow = bindSongPracticeFlow(view, song, {
+    scroll: cleanupSongScroll,
+    onTimerChange: () => paintPracticeTimerUi(),
+    registry: songMetroRegistry
+  });
+  practiceFlowSync = cleanupSongPracticeFlow.syncTimerState || null;
+@@V658@@  const bpmFactEl = view.querySelector('.song-fact-bpm');
+  const cleanupSongPulse = bindSongPulse(view, metroBpm);
+  const cleanupSongSpeedTrainer = bindSongSpeedTrainer(view);
+  const onSlowStartClick = () => {
+    if (!slowStartBtn || slowBpm === null) return;
+    slowStartOn = !slowStartOn;
+    slowStartBtn.textContent = slowStartOn ? 'Full speed' : 'Slow start';
+    slowStartBtn.setAttribute('aria-pressed', slowStartOn ? 'true' : 'false');
+    if (slowStartLine) {
+      slowStartLine.textContent = slowStartOn
+        ? `Tempo: ${slowBpm} BPM (60% of the song)`
+        : `Tempo: ${songBpm} BPM`;
+    }
+    if (bpmFactEl) bpmFactEl.dataset.currentTempo = String(slowStartOn ? slowBpm : songBpm);
+@@V658@@  const bpmFactEl = view.querySelector('.song-fact-bpm');
+  const cleanupSongPulse = bindSongPulse(view, metroBpm);
+  let resetTapTempo = () => {};
+  cons

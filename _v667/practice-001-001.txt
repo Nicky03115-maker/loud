@@ -1,0 +1,30 @@
+import { getChartTextSize, markPracticeDay } from '../extras.js';
+import { bindSongToolkit, songToolkitMarkup } from '../song-toolkit.js';
+import {
+  AUTO_ADVANCE_COUNT_IN,
+@@V658@@import { getChartTextSize, markPracticeDay } from '../extras.js';
+import { bindSongToolkit, songToolkitMarkup } from '../song-toolkit.js';
+import { bindSongTapTempo, songTapTempoMarkup, songTapTempoReadoutMarkup } from '../song-practice.js';
+import {
+  AUTO_ADVANCE_COUNT_IN,
+@@V658@@  let selected = showWhole ? -1 : 0;
+  let speedPct = DEFAULT_PRACTICE_SPEED;
+  let autoAdvance = true;
+  let playing = false;
+@@V658@@  let selected = showWhole ? -1 : 0;
+  let speedPct = DEFAULT_PRACTICE_SPEED;
+  let tapTempo = null;
+  let autoAdvance = true;
+  let playing = false;
+@@V658@@  let barEls = [];
+  let beatEls = [];
+  const reduceMotion = typeof window.matchMedia === 'function'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+@@V658@@  let barEls = [];
+  let beatEls = [];
+  const activePracticeBpm = () => (tapTempo !== null ? tapTempo : practiceBpm(songBpm, speedPct));
+  const reduceMotion = typeof window.matchMedia === 'function'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+@@V658@@  const previewMeta = () => {
+    if (selected >= 0) {
+      return `Section ${sele

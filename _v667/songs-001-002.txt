@@ -1,0 +1,25 @@
+a-label="Tap tempo: tap in time to set the metronome tempo">Tap tempo</button>
+      <button type="button" class="song-tap-reset" data-song-tap-reset aria-label="Reset taps">Reset taps</button>
+    </div>
+    <p class="song-tap-readout" aria-live="polite"><strong data-song-tap-bpm>--</strong><span>BPM</span><span class="song-tap-count" data-song-tap-count>0 taps counted</span></p>
+    <p class="song-tap-status" data-song-tap-status role="status" aria-live="polite">Tap in time with the song.</p>
+    <button type="button" class="song-tap-set" data-song-tap-set hidden>Set BPM</button>
+  </div>`;
+}
+
+// Feature 307: visual beat pulse strip on song pages. The strip follows the page
+// tempo with an accumulating performance.now timestamp and timeout deadlines, so
+@@V658@@}
+
+// Feature 307: visual beat pulse strip on song pages. The strip follows the page
+// tempo with an accumulating performance.now timestamp and timeout deadlines, so
+@@V658@@}
+
+function bindSongSpeedTrainer(view) {
+  const row = view.querySelector('[data-song-speed-trainer]');
+  const host = view.querySelector('[data-song-speed-metronome]');
+@@V658@@}
+
+function bindSongSpeedTrainer(view, hooks = {}) {
+  const registry = hooks && hooks.registry ? hooks.registry : null;
+  const row = view.querySelector('[data-song-speed-

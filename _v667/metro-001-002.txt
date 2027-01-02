@@ -1,0 +1,39 @@
+   if (el.range.max !== String(maxBpm)) el.range.max = String(maxBpm);
+    el.range.value = String(bpm);
+    el.range.style.setProperty('--fill', `${((bpm - 40) / (maxBpm - 40)) * 100}%`);
+    el.range.setAttribute('aria-valuetext', `${bpm} beats per minute, ${tempoWord(bpm)}`);
+    el.presets.forEach((button) => {
+@@V658@@
+  function setBpm(value, options = {}) {
+    const next = clampBpm(value);
+    const changed = next !== bpm;
+    bpm = next;
+@@V658@@
+  function setBpm(value, options = {}) {
+    const next = clampTempo(value);
+    const changed = next !== bpm;
+    bpm = next;
+@@V658@@    paintSpeed(Boolean(options.forceInputs));
+    if (changed) resetBarForBpmChange();
+    onChange(bpm);
+  }
+
+@@V658@@    paintSpeed(Boolean(options.forceInputs));
+    if (changed) resetBarForBpmChange();
+    if (options.silent !== true) onChange(bpm);
+  }
+
+@@V658@@    countInUiActive = countInBars > 0;
+    if (speedRoot && speed.enabled && !keepBpm) {
+      bpm = clampBpm(speed.startBpm);
+      paintBpm();
+      paintSpeed();
+@@V658@@    countInUiActive = countInBars > 0;
+    if (speedRoot && speed.enabled && !keepBpm) {
+      bpm = clampTempo(speed.startBpm);
+      paintBpm();
+      paintSpeed();
+@@V658@@    if (speed.enabled) {
+      speedBarsDone = 0;
+      bpm = clampBpm(speed.startBpm);
+  

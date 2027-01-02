@@ -1,0 +1,33 @@
+// Print this chart opens the browser print dialog with a print-only sheet.
+// Nothing changes on screen and no storage is written.
+export function showChartPrint(song, offset = 0, options = {}) {
+  const data = chartPrintDataForSong(song, offset, options.capo, options.sectionIndex);
+@@V658@@// Print this chart opens the browser print dialog with a print-only sheet.
+// Nothing changes on screen and no storage is written.
+function notifySongPrintOpen() {
+  try { window.dispatchEvent(new CustomEvent('loud:song-print-open')); } catch { /* keep print usable */ }
+}
+
+export function showChartPrint(song, offset = 0, options = {}) {
+  const data = chartPrintDataForSong(song, offset, options.capo, options.sectionIndex);
+@@V658@@  };
+  window.addEventListener('afterprint', chartAfterPrintHandler);
+  window.print();
+  return el;
+@@V658@@  };
+  window.addEventListener('afterprint', chartAfterPrintHandler);
+  notifySongPrintOpen();
+  window.print();
+  return el;
+@@V658@@  };
+  window.addEventListener('afterprint', sheetAfterPrintHandler);
+  window.print();
+  return el;
+@@V658@@  };
+  window.addEventListener('afterprint', sheetAfterPrintHandler);
+  notifySongPrintOpen();
+  window.print();
+  return el;
+@@V658@@  }
+  if (closeBtn) {
+    try { closeBtn.focus({ preventScroll: true }); } catch { cl

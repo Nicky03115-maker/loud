@@ -1,0 +1,41 @@
+y.remove(metro);
+    try { metro.destroy(); } catch { /* keep page cleanup safe */ }
+    metro = null;
+  }
+
+  function ensureMetro() {
+    if (metro) return metro;
+@@V658@@    const settings = store.getMetronomeSettings();
+    metro = createMetronome(host, {
+      ...settings,
+      leftHanded: store.getLeftHanded(),
+      onChange: (bpm) => { store.setMetronomeBpm(bpm); }
+    });
+    return metro;
+  }
+
+  function stopTimer() {
+@@V658@@    const settings = store.getMetronomeSettings();
+    metro = createMetronome(host, {
+      ...settings,
+      leftHanded: store.getLeftHanded(),
+      maxBpm: 240,
+      onChange: (bpm) => { store.setMetronomeBpm(bpm); }
+    });
+    if (registry) registry.add(metro);
+    return metro;
+  }
+
+  function stopTimer() {
+@@V658@@}
+
+function bindSongTapTempo(view, metroBtn, hooks = {}) {
+  const root = view.querySelector('[data-song-tap-tempo]');
+  if (!root) return () => {};
+  const pad = root.querySelector('[data-song-tap]');
+  const resetBtn = root.querySelector('[data-song-tap-reset]');
+  const bpmEl = root.querySelector('[data-song-tap-bpm]');
+  const countEl = root.querySelector('[data-song-tap-count]');
+  const statusEl = root.querySelector('[data-song-tap-status]');
+  const setBtn = root.querySelector('[data-song-tap-set]');
+  if (!pad || !status

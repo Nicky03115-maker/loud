@@ -1,0 +1,30 @@
+st button = event.currentTarget;
+    const id = button.dataset.speed || '';
+@@V658@@// leaving the page and a hidden tab also stop the flow and reset the button.
+function bindSongPracticeFlow(view, song, hooks = {}) {
+  const root = view.querySelector('[data-song-practice-flow]');
+  const host = view.querySelector('[data-song-practice-metronome]');
+@@V658@@// leaving the page and a hidden tab also stop the flow and reset the button.
+function bindSongPracticeFlow(view, song, hooks = {}) {
+  const registry = hooks && hooks.registry ? hooks.registry : null;
+  const root = view.querySelector('[data-song-practice-flow]');
+  const host = view.querySelector('[data-song-practice-metronome]');
+@@V658@@    root.dataset.songPracticeActive = active ? 'true' : 'false';
+    if (statusEl && typeof statusText === 'string') statusEl.textContent = statusText;
+  }
+
+  function destroyMetro() {
+    if (!metro) return;
+    try { metro.destroy(); } catch { /* keep page cleanup safe */ }
+    metro = null;
+  }
+
+  function ensureMetro() {
+    if (metro) return metro;
+@@V658@@    root.dataset.songPracticeActive = active ? 'true' : 'false';
+    if (statusEl && typeof statusText === 'string') statusEl.textContent = statusText;
+  }
+
+  function destroyMetro() {
+    if (!metro) return;
+    if (registry) registr
