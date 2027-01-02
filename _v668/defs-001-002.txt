@@ -1,0 +1,6 @@
+0 acts and 100 titles
+// have 0 existing hits and 0 inside-batch duplicates. Every chart is standard tuning, no capo, chords only,
+// no lyrics or word cues, with 11 sections of 8 written bars and chords only from the existing chord library.
+// Difficulty: 50 Easy and 50 Advanced.
+
+const S291 = [["KAS","Kashubian kùpernik and burczybas song","Kashubian kùpernik and burczybas songs from Kartuzy, Kościerzyna, Wejherowo, Puck, Gdynia, Gdańsk, Bytów, Lębork, Sopot and Chojnice, with kùpernik harvest refrains, burczybas bass patterns, diabelskie skrzypce fiddle lines, accordion dance tunes, carol harmonies and wedding procession songs.",[["Kartuzy Kùpernik Group","Kartuzy group known for harbor Kùpernik and morning Burczybas refrains.",[["Kartuzy Harbor Kùpernik",127,2,"G"],["Kartuzy Morning Burczybas",132,3,"D"]]],["Kościerzyna Burczybas Band","Kościerzyna band known for village Burczybas and evening Kùpernik refrains.",[["Kościerzyna Village Burczybas",81,3,"D"],["Kościerzyna Evening Kùpernik",86,2,"C"]]],["Wejherowo Kùpernik Choir","Wejherowo choir known for hill Kùpernik and harvest Burczybas refrains.",[["Wejherowo Hill Kùpernik",88,3,"C"],["Wejherowo Harvest Burczybas",93,2,"Em"]]],["Puck Burczybas Circle","Puck circle known for bay Burczybas and moonlight Kù

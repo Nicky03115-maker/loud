@@ -1,0 +1,6 @@
+ Steppe Kantun",127,3,"Em"],["Neuquén Wedding Tayil",79,2,"Am"]]],["Bariloche Tayil Society","Bariloche society known for mountain Tayil and sunset Kantun refrains.",[["Bariloche Mountain Tayil",81,2,"Am"],["Bariloche Sunset Kantun",86,3,"G"]]],["Junín de los Andes Kantun Club","Junín de los Andes club known for andes Kantun and festival Tayil refrains.",[["Junín de los Andes Andes Kantun",88,3,"G"],["Junín de los Andes Festival Tayil",93,2,"D"]]],["Esquel Tayil Troupe","Esquel troupe known for valley Tayil and dance Kantun refrains.",[["Esquel Valley Tayil",95,3,"D"],["Esquel Dance Kantun",100,2,"C"]]],["Zapala Kantun Orchestra","Zapala orchestra known for plateau Kantun and star Tayil refrains.",[["Zapala Plateau Kantun",102,2,"C"],["Zapala Star Tayil",107,3,"Em"]]]]]];
+export const EXPANSION291_LANES = S291.map(([code, name, blurb]) => ({ code, name, blurb }));
+export const EXPANSION291_ACTS = S291.flatMap(([code, name, blurb, acts]) => acts.map(([artist, note]) => ({ name: artist, lane: name, description: note })));
+export const EXPANSION291_PATTERNS = Object.fromEntries(S291.flatMap(([code]) => Object.keys(BASE_PATTERNS).map((kind) => [code + '_' + kind, BASE_PATTERNS[kind]])));
+const ROWS291 = [];
+for (const [code, , , acts] of S291) for (const [artist, , songs] of act

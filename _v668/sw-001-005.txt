@@ -1,0 +1,4 @@
+ed lanes, 585 lane-name strings and 1021 lane codes. All 50 new acts and 100 new titles have 0 existing hits and 0 inside-batch duplicates, with 50 Easy and 50 Advanced songs, full 11-section chord charts, standard tuning, no capo, library chords only, and no lyrics or word cues. Totals are now 29,186 songs, 12,933 artists, and 535 exported lanes. Cache loud-shell-v668 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v668';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [

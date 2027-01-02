@@ -1,0 +1,7 @@
+ats per bar.
+// All charts are in standard tuning with no capo.
+const NOTES291 = {
+  "KAS_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Kashubian kùpernik and burczybas song often uses voices, burczybas, diabelskie skrzypce, accordion, fiddle and hand claps; these guitar charts outline the chord movement.",
+  "SZE_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Székely verbunk and csűrdöngölő song often uses voices, fiddle, cimbalom, gardon, furulya, accordion and group claps; these guitar charts outline the chord movement.",
+  "KAC_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Kachin manau and hka-li dance song often uses voices, gongs, drums, bamboo flutes, bamboo tube zithers, cymbals and group claps; these guitar charts outline the chord movement.",
+  "DIN_OPEN": "Standard tuning, no capo, for standard guitar. Open chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Dinka ox song and bull dance song often uses voices, ox-horn trumpets, cattle bells, drums, hand claps 

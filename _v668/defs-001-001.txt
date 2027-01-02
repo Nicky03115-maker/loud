@@ -1,0 +1,19 @@
+});
+export const EXPANSION290_KEYS = Object.fromEntries(EXPANSION290_DEFS.map((d) => [d[0], d[10].key]));
+@@V658@@});
+export const EXPANSION290_KEYS = Object.fromEntries(EXPANSION290_DEFS.map((d) => [d[0], d[10].key]));
+
+// === v668 expansion 291 data ===
+// Expansion 291 (song batch 289), stored in this cached module so APP_SHELL stays at 794 entries.
+// Five fresh lanes, 50 acts and 100 songs:
+// Kashubian kùpernik and burczybas song (KAS), Székely verbunk and csűrdöngölő song (SZE),
+// Kachin manau and hka-li dance song (KAC), Dinka ox song and bull dance song (DIN),
+// and Mapuche tayil and kantun song (MAP).
+// Proposed codes POL, MMR, SSD and CHL collided and were swapped to KAS, KAC, DIN and MAP.
+// SZE was free and kept. All five lanes use traditions that did not have a lane and free codes:
+// KAS, SZE, KAC, DIN and MAP. The regions are Kashubia in northern Poland,
+// Székely Land in Transylvania in Romania, Kachin State in Myanmar, South Sudan,
+// and Wallmapu in southern Chile and Argentina.
+// All lane names, codes and aliases were checked against 29,086 songs, 12,883 artists, 530 exported lanes,
+// 585 lane-name strings, 1021 lane codes and every existing expansion file.
+// Final scan has 0 name, code, alias, full-text, act, title and act/title pair hits. All 5
