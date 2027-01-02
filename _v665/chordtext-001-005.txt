@@ -1,0 +1,44 @@
+on the page. */
+.song-view[data-chart-text] .song-wc-section .wc-timeline,
+.song-view[data-chart-text] .song-wc-section .wc-timeline .wc-lines,
+.song-view[data-chart-text] .song-wc-section .wc-timeline .wc-line,
+.song-view[data-chart-text] .song-wc-section .wc-timeline .wc-chords {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.song-view[data-chart-text] .song-wc-section .wc-timeline .wc-chords {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+  row-gap: 4px;
+}
+
+.song-view[data-chart-text] .song-wc-section .wc-timeline .wc-chord,
+.song-view[data-chart-text] .song-wc-section .wc-timeline .wc-chord-name {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+/* Bar by bar names, frets and sounding names follow the five steps. */
+.song-view[data-chart-text='smaller'] .bar-by-bar-cell-name {
+  font-size: clamp(13px, 4vw, 16px);
+}
+
+.song-view[data-chart-text='normal'] .bar-by-bar-cell-name {
+  font-size: clamp(15px, 4.6vw, 19px);
+}
+
+.song-view[data-chart-text='large'] .bar-by-bar-cell-name {
+  font-size: clamp(16px, 5vw, 21px);
+}
+
+.song-view[data-chart-text='xlarge'] .bar-by-bar-cell-name {
+  font-size: clamp(17px, 5.5vw, 23px);
+}
+
+.song-view[data-chart-text='xxlarge'] .bar-by-bar-cell-na

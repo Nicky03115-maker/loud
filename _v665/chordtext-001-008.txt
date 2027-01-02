@@ -1,0 +1,58 @@
+ze: 8px;
+  }
+
+  .song-view[data-chart-text='normal'] .bar-by-bar-cell-frets {
+    font-size: 9px;
+  }
+
+  .song-view[data-chart-text='large'] .bar-by-bar-cell-frets {
+    font-size: 10px;
+  }
+
+  .song-view[data-chart-text='xlarge'] .bar-by-bar-cell-frets {
+    font-size: 11px;
+  }
+
+  .song-view[data-chart-text='xxlarge'] .bar-by-bar-cell-frets {
+    font-size: 12px;
+  }
+
+  .song-view[data-chart-text='smaller'] .bar-by-bar-cell-sound {
+    font-size: 8px;
+  }
+
+  .song-view[data-chart-text='normal'] .bar-by-bar-cell-sound {
+    font-size: 9px;
+  }
+
+  .song-view[data-chart-text='large'] .bar-by-bar-cell-sound {
+    font-size: 10px;
+  }
+
+  .song-view[data-chart-text='xlarge'] .bar-by-bar-cell-sound {
+    font-size: 11px;
+  }
+
+  .song-view[data-chart-text='xxlarge'] .bar-by-bar-cell-sound {
+    font-size: 12px;
+  }
+}
+
+/* Practice views that show chord names follow the same saved step. */
+.pm-chords-card[data-chart-text='smaller'] .pm-chord-name {
+  font-size: calc(19px * 0.85);
+}
+
+.pm-chords-card[data-chart-text='normal'] .pm-chord-name {
+  font-size: 19px;
+}
+
+.pm-chords-card[data-chart-text='large'] .pm-chord-name {
+  font-size: calc(19px * 1.3);
+}
+
+.pm-chords-card[data-chart-text='xlarge'] .pm-chord-name {
+  font-size: calc(19px * 1.6);
+}
+
+.pm-chords-card[data-chart-text='xxlarge'] .

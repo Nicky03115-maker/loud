@@ -1,0 +1,27 @@
+rn;
+    }
+    paintChartTextSize(next, true);
+  }
+  section.addEventListener('click', onChartTextClick);
+  paintChartTextSize(getChartTextSize());
+
+  applyVisibility();
+@@V658@@    if (easyInput) easyInput.removeEventListener('change', onEasyInputChange);
+    section.removeEventListener('click', onChartTextClick);
+    section.removeEventListener('click', onChordSizeClick);
+    section.removeEventListener('click', onPickerClick);
+    view.removeEventListener('loud:song-section-jump', onSectionJump);
+@@V658@@    if (easyInput) easyInput.removeEventListener('change', onEasyInputChange);
+    section.removeEventListener('click', onChartTextClick);
+    section.removeEventListener('click', onPickerClick);
+    view.removeEventListener('loud:song-section-jump', onSectionJump);
+@@V658@@  const bigChords = Boolean(store.getBigChords());
+  const chartTextSize = getChartTextSize();
+  const chordSize = cleanChordSize(sessionChordSize);
+  const savedShapes = store.getChordShapes();
+  const tabText = leftHanded ? mirrorTab(song.riff.tab) : song.riff.tab;
+@@V658@@  const bigChords = Boolean(store.getBigChords());
+  const chartTextSize = getChartTextSize();
+  const savedShapes = store.getChordShapes();
+  const tabText = leftHanded ? mirrorTab(song.riff.tab) : song.riff.tab;
+@@V658@@    ${detailTop

@@ -1,0 +1,65 @@
+ent: center;
+  flex: 0 1 auto;
+  box-sizing: border-box;
+  min-width: 68px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid var(--accent, var(--orange));
+  border-radius: 999px;
+  background: var(--card-3, var(--card-2, var(--card)));
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  box-shadow: inset 0 0 0 1px var(--accent, var(--orange));
+}
+
+.song-chart-text-row[data-handed='left'] .song-chart-text-title,
+.song-chart-text-row[data-handed='left'] .song-chart-text-value {
+  text-align: right;
+}
+
+@media (max-width: 350px) {
+  .song-chart-text-row {
+    gap: 5px;
+  }
+
+  .song-chart-text-controls {
+    gap: 4px;
+  }
+
+  .song-chart-text-buttons {
+    gap: 3px;
+  }
+
+  .song-chart-text-title {
+    font-size: 11px;
+  }
+
+  .song-chart-text-btn {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    font-size: 14.5px;
+  }
+
+  .song-chart-text-value {
+    min-width: 62px;
+    padding: 6px 5px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .song-chart-text-row .song-chart-text-btn {
+    transition: none;
+  }
+
+  .song-chart-text-row .song-chart-text-btn:active {
+    trans

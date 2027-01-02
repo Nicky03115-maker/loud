@@ -1,0 +1,18 @@
+
+const EXTRAS_KEY = 'loud.extras.v1';
+export const CHART_TEXT_SIZES = ['normal', 'large', 'xlarge'];
+
+function cleanChartTextSize(value) {
+@@V658@@
+const EXTRAS_KEY = 'loud.extras.v1';
+// v665 Feature 329: five chart text steps saved in the existing extras record.
+export const CHART_TEXT_SIZES = ['smaller', 'normal', 'large', 'xlarge', 'xxlarge'];
+export const CHART_TEXT_LABELS = {
+  smaller: 'Smaller',
+  normal: 'Normal',
+  large: 'Large',
+  xlarge: 'Extra large',
+  xxlarge: 'Huge'
+};
+
+function cleanChartTextSize(value) {

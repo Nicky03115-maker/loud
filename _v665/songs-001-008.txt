@@ -1,0 +1,19 @@
+ase]');
+  const chartTextValue = section.querySelector('[data-song-chart-text-value]');
+  const songViewEl = view.querySelector('.song-view');
+  const easyInput = section.querySelector('[data-wc-easy]');
+@@V658@@  const followLineEl = section.querySelector('[data-wc-follow-line]');
+  const chordElsByLine = lineEls.map((el) => [...el.querySelectorAll('.wc-chord')]);
+  const chordSizeRow = section.querySelector('[data-song-chord-size-row]');
+  const chordSizeDecrease = section.querySelector('[data-song-chord-size-decrease]');
+  const chordSizeIncrease = section.querySelector('[data-song-chord-size-increase]');
+  const chordSizeValue = section.querySelector('[data-song-chord-size-value]');
+  const picker = section.querySelector('[data-song-section-picker]');
+  const pickerButtons = picker ? [...picker.querySelectorAll('[data-song-section-picker-btn]')] : [];
+@@V658@@  const followLineEl = section.querySelector('[data-wc-follow-line]');
+  const chordElsByLine = lineEls.map((el) => [...el.querySelectorAll('.wc-chord')]);
+  const picker = section.querySelector('[data-song-section-picker]');
+  const pickerButtons = picker ? [...picker.querySelectorAll('[data-song-section-picker-btn]')] : [];
+@@V658@@  section.addEventListener('click', onPickerClick);
+
+  function paintChartTextSize(size)

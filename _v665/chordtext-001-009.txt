@@ -1,0 +1,41 @@
+pm-chord-name {
+  font-size: calc(19px * 1.95);
+}
+
+.pm-chords-card[data-chart-text] .pm-chord-name,
+.pm-chords-card[data-chart-text] .pm-chord-tile,
+.pm-chords-card[data-chart-text] .pm-chord-grid {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.hir-page[data-chart-text='smaller'] {
+  --hir-card-size: 13px;
+  --hir-heading-size: clamp(20px, 5.6vw, 25px);
+  --hir-question-size: 19px;
+  --hir-option-size: 12.5px;
+  --hir-result-size: 12px;
+  --hir-caption-size: 11px;
+}
+
+.hir-page[data-chart-text='xxlarge'] {
+  --hir-card-size: 29px;
+  --hir-heading-size: clamp(43px, 12.2vw, 53px);
+  --hir-question-size: 39px;
+  --hir-option-size: 26px;
+  --hir-result-size: 26px;
+  --hir-caption-size: 22px;
+}
+
+@media print {
+  .song-chart-text-row,
+  .song-chart-text-title,
+  .song-chart-text-controls,
+  .song-chart-text-buttons,
+  .song-chart-text-btn,
+  .song-chart-text-value {
+    display: none !important;
+  }
+}

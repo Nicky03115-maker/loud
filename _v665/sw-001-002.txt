@@ -1,0 +1,6 @@
+75 lane-name strings and 1011 lane codes. All 50 new acts and 100 new titles have 0 existing hits and 0 inside-batch duplicates, with 50 Easy and 50 Advanced songs, full 11-section chord charts, standard tuning, no capo, library chords only, and no lyrics or word cues. Totals are now 28,986 songs, 12,833 artists, and 525 exported lanes. Cache loud-shell-v664 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v664';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [
+@@V658@@// v663 adds feature 328: tap any chord chip on a song chart to hear that chord once. It reuses the existing Web Audio chord engine with the chord library shape notes, plays one short strum of about one second that stops by itself, ignores a second tap while it plays, replaces the sound when another chord is tapped, and respects the existing sound setting in Me. One plain line under the chart header says "Tap a chord to hear it." It keeps 44 by 44 tap targets, left-handed layout, all themes, reduced motion, hides the chord sound and tap line in print, and adds no new storage key, page, route, game, coins, badges or rewards. Cache loud-shell-v663 keeps 794 shell entries and one app-v535.js bundle.
+// v664 adds 100 new songs in song batch 287 (song expansion 2

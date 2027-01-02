@@ -1,0 +1,27 @@
+chartTextValue) {
+      chartTextValue.textContent = label;
+      chartTextValue.dataset.songChartTextState = next;
+      chartTextValue.dataset.songChordSizeState = next;
+    }
+    if (persist) setChartTextSize(next);
+  }
+
+  function onChartTextClick(event) {
+    const target = event.target && typeof event.target.closest === 'function'
+      ? event.target.closest('[data-song-chart-text-decrease], [data-song-chart-text-reset], [data-song-chart-text-increase]')
+      : null;
+    if (!target || !section.contains(target)) return;
+    event.preventDefault();
+    const current = CHART_TEXT_SIZES.indexOf(getChartTextSize());
+    let nextIndex = current;
+    if (target.hasAttribute('data-song-chart-text-decrease')) nextIndex = Math.max(0, current - 1);
+    else if (target.hasAttribute('data-song-chart-text-increase')) nextIndex = Math.min(CHART_TEXT_SIZES.length - 1, current + 1);
+    else if (target.hasAttribute('data-song-chart-text-reset')) nextIndex = CHART_TEXT_SIZES.indexOf('normal');
+    const next = CHART_TEXT_SIZES[nextIndex];
+    if (next === getChartTextSize() && target.hasAttribute('data-song-chart-text-reset')) {
+      paintChartTextSize(next, false);
+      return;
+    }
+    if (nextIndex === current) {
+      paintChartTextSize(CHART_TEXT_SIZES[current], false);
+      retu

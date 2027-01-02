@@ -1,0 +1,19 @@
+ontrols">
+        ${chartTextSizeMarkup(chartTextSize)}
+        <button type="button" class="btn btn-secondary btn-block wc-print-chart-btn" data-wc-print-chart>${icon('print')}<span>Print this chart</span></button>
+        ${oneStringRiffLinkMarkup(song)}
+@@V658@@      </div>
+      <div class="wc-controls">
+        <button type="button" class="btn btn-secondary btn-block wc-print-chart-btn" data-wc-print-chart>${icon('print')}<span>Print this chart</span></button>
+        ${oneStringRiffLinkMarkup(song)}
+@@V658@@  const chordsInput = section.querySelector('[data-wc-chords]');
+  const autoInput = section.querySelector('[data-wc-auto]');
+  const chartTextButtons = [...section.querySelectorAll('[data-wc-text-size-btn]')];
+  const songViewEl = view.querySelector('.song-view');
+  const easyInput = section.querySelector('[data-wc-easy]');
+@@V658@@  const chordsInput = section.querySelector('[data-wc-chords]');
+  const autoInput = section.querySelector('[data-wc-auto]');
+  const chartTextRow = section.querySelector('[data-song-chart-text-row]');
+  const chartTextDecrease = section.querySelector('[data-song-chart-text-decrease]');
+  const chartTextReset = section.querySelector('[data-song-chart-text-reset]');
+  const chartTextIncrease = section.querySelector('[data-song-chart-text-incre

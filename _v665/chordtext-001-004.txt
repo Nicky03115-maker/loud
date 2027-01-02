@@ -1,0 +1,49 @@
+form: none;
+  }
+}
+
+/* Five chord size steps on chart section chords only. */
+.song-view[data-chart-text='smaller'] .wc-chord {
+  font-size: calc(var(--chord-chart-size) * 0.85);
+}
+
+.song-view[data-chart-text='normal'] .wc-chord {
+  font-size: var(--chord-chart-size);
+}
+
+.song-view[data-chart-text='large'] .wc-chord {
+  font-size: calc(var(--chord-chart-size) * 1.3);
+}
+
+.song-view[data-chart-text='xlarge'] .wc-chord {
+  font-size: calc(var(--chord-chart-size) * 1.6);
+}
+
+.song-view[data-chart-text='xxlarge'] .wc-chord {
+  font-size: calc(var(--chord-chart-size) * 1.95);
+}
+
+@media (max-width: 360px) {
+  .song-view[data-chart-text='smaller'] .wc-chord {
+    font-size: calc(var(--chord-chart-size-mobile) * 0.85);
+  }
+
+  .song-view[data-chart-text='normal'] .wc-chord {
+    font-size: var(--chord-chart-size-mobile);
+  }
+
+  .song-view[data-chart-text='large'] .wc-chord {
+    font-size: calc(var(--chord-chart-size-mobile) * 1.3);
+  }
+
+  .song-view[data-chart-text='xlarge'] .wc-chord {
+    font-size: calc(var(--chord-chart-size-mobile) * 1.6);
+  }
+
+  .song-view[data-chart-text='xxlarge'] .wc-chord {
+    font-size: calc(var(--chord-chart-size-mobile) * 1.95);
+  }
+}
+
+/* Keep large chart chords inside the page width. Chords and bar cells may
+   wrap or scroll inside the chart, never sideways 

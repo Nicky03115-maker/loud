@@ -1,0 +1,8 @@
+nst handed = leftHanded ? 'left' : 'right';
+  return `<div class="song-chord-size-row song-chart-text-row" data-song-chord-size-row data-song-chart-text-row data-song-chord-size-current="${size}" data-song-chart-text-current="${size}" data-song-chart-text-state="${size}" data-handed="${handed}" role="group" aria-label="Text size. Current size: ${esc(label)}">
+        <span class="song-chord-size-title song-chart-text-title">Text size</span>
+        <div class="song-chord-size-controls song-chart-text-controls" data-song-chart-text-controls>
+          <div class="song-chart-text-buttons" role="group" aria-label="Chart text size buttons">
+            <button type="button" class="song-chord-size-btn song-chord-size-btn-step song-chart-text-btn" data-song-chord-size-decrease data-song-chart-text-decrease data-song-chart-text-action="smaller" data-at-limit="${atMin ? 'true' : 'false'}" aria-label="Smaller text size. Current size: ${esc(label)}">A-</button>
+            <button type="button" class="song-chord-size-btn song-chord-size-btn-step song-chart-text-btn song-chart-text-reset" data-song-chart-text-reset data-song-chart-text-action="normal" aria-label="Normal text size. Current size: ${esc(label)}">A</button>
+            <button type="button" class="song-chord-size-btn song-chord

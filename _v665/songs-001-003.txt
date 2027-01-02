@@ -1,0 +1,28 @@
+hree distinct speeds. The state
+@@V658@@}
+
+// v649 Feature 321: page auto-scroll control for song charts. Speed steps
+// are fixed small pixel steps on a timer at three distinct speeds. The state
+@@V658@@}
+
+function chartTextSizeMarkup(current) {
+  return `<div class="wc-text-size" data-wc-text-size role="group" aria-labelledby="wc-text-size-label">
+        <span class="wc-text-size-label" id="wc-text-size-label">Chart text size</span>
+        <div class="wc-text-size-picker">
+          ${CHART_TEXT_SIZES.map((id) => {
+            const on = current === id;
+            return `<button type="button" class="wc-text-size-btn${on ? ' is-active' : ''}" data-wc-text-size-btn="${id}" aria-pressed="${on ? 'true' : 'false'}">${CHART_TEXT_LABELS[id]}</button>`;
+          }).join('')}
+        </div>
+      </div>`;
+@@V658@@}
+
+// v665 Feature 329: five-step chart text size control (A-, A, A+) in the
+// chart actions row. The saved choice lives in loud.extras.v1 as chartTextSize.
+function chartTextSizeMarkup(current, leftHanded = false) {
+  const size = CHART_TEXT_SIZES.includes(current) ? current : 'normal';
+  const label = CHART_TEXT_LABELS[size] || 'Normal';
+  const index = CHART_TEXT_SIZES.indexOf(size);
+  const atMin = index <= 0;
+  const atMax = index >= CHART_TEXT_SIZES.length - 1;
+  co

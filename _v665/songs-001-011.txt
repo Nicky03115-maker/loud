@@ -1,0 +1,30 @@
+ick);
+  paintSongChordSize(sessionChordSize);
+
+  applyVisibility();
+@@V658@@  section.addEventListener('click', onPickerClick);
+
+  function paintChartTextSize(size, persist = false) {
+    const next = CHART_TEXT_SIZES.includes(size) ? size : 'normal';
+    const index = CHART_TEXT_SIZES.indexOf(next);
+    const label = CHART_TEXT_LABELS[next] || 'Normal';
+    section.dataset.chartText = next;
+    if (songViewEl) songViewEl.dataset.chartText = next;
+    if (chartTextRow) {
+      chartTextRow.dataset.songChartTextCurrent = next;
+      chartTextRow.dataset.songChartTextState = next;
+      chartTextRow.dataset.songChordSizeCurrent = next;
+      chartTextRow.setAttribute('aria-label', `Text size. Current size: ${label}`);
+    }
+    if (chartTextDecrease) {
+      chartTextDecrease.setAttribute('aria-label', `Smaller text size. Current size: ${label}`);
+      chartTextDecrease.dataset.atLimit = index <= 0 ? 'true' : 'false';
+    }
+    if (chartTextReset) {
+      chartTextReset.setAttribute('aria-label', `Normal text size. Current size: ${label}`);
+    }
+    if (chartTextIncrease) {
+      chartTextIncrease.setAttribute('aria-label', `Larger text size. Current size: ${label}`);
+      chartTextIncrease.dataset.atLimit = index >= CHART_TEXT_SIZES.length - 1 ? 'true' : 'false';
+    }
+    if (

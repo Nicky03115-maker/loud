@@ -1,0 +1,33 @@
+import { showToast } from '../toast.js';
+import { getRecentSongHistory, recordRecentSong } from '../recent-songs.js';
+import { CHART_TEXT_SIZES, getChartTextSize, setChartTextSize } from '../extras.js';
+import { EXPANSION101_DEFS } from '../song-expansion101-defs.js';
+import { EXPANSION104_DEFS } from '../song-expansion104-defs.js';
+@@V658@@import { showToast } from '../toast.js';
+import { getRecentSongHistory, recordRecentSong } from '../recent-songs.js';
+import { CHART_TEXT_SIZES, CHART_TEXT_LABELS, getChartTextSize, setChartTextSize } from '../extras.js';
+import { EXPANSION101_DEFS } from '../song-expansion101-defs.js';
+import { EXPANSION104_DEFS } from '../song-expansion104-defs.js';
+@@V658@@}
+
+const CHART_TEXT_LABELS = {
+  normal: 'Normal',
+  large: 'Large',
+  xlarge: 'Extra large'
+};
+
+// v629 Feature 311: session-only A- / A+ Chord size control on song pages.
+// Kept in memory so it survives route changes while the tab stays open,
+// resets on reload, and writes no storage key.
+const CHORD_SIZE_STEPS = ['normal', 'large', 'xlarge'];
+let sessionChordSize = 'normal';
+
+function cleanChordSize(value) {
+  return CHORD_SIZE_STEPS.includes(value) ? value : 'normal';
+}
+
+function chordSizeLabel(size) {
+  return CHART_TEXT_LABELS[cleanChordSize(size)] || 'Normal';
+}
+
+function chordSi

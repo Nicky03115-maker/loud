@@ -1,0 +1,17 @@
+-size-btn-step song-chart-text-btn" data-song-chord-size-increase data-song-chart-text-increase data-song-chart-text-action="larger" data-at-limit="${atMax ? 'true' : 'false'}" aria-label="Larger text size. Current size: ${esc(label)}">A+</button>
+          </div>
+          <span class="song-chord-size-value song-chart-text-value" data-song-chord-size-value data-song-chart-text-value data-song-chord-size-state="${size}" data-song-chart-text-state="${size}" role="status" aria-live="polite" aria-atomic="true">${esc(label)}</span>
+        </div>
+      </div>`;
+@@V658@@  const sections = full ? song.sections : [];
+  const chartTextSize = getChartTextSize();
+  const chordSize = cleanChordSize(sessionChordSize);
+  const leftHanded = store.getLeftHanded();
+  const settings = store.getChordsSettings(song.id);
+@@V658@@  const sections = full ? song.sections : [];
+  const chartTextSize = getChartTextSize();
+  const leftHanded = store.getLeftHanded();
+  const settings = store.getChordsSettings(song.id);
+@@V658@@    : 'Auto-scroll is a guide at the song tempo, not synced to a recording.';
+  return `
+    <section class="sheet song-section song-wc-section" id="chords-in-order" data-easy-version="${easyOn ? 'on' : 'off'}" data-easy-changed="${easyChanged}" data-chart-text="${chartTextSize}" dat

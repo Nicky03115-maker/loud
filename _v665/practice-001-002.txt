@@ -1,0 +1,22 @@
+ht.`;
+    return `<section class="sheet pm-chords-card" data-pm-chords-card data-pm-chords-mappable="${sequence.mappable ? 'true' : 'false'}" data-pm-chords-bars="${sequence.patternBarCount}" data-chart-text="${getChartTextSize()}" aria-labelledby="pm-chords-title">
+      <div class="section-head">
+        <div>
+@@V658@@  document.addEventListener('visibilitychange', onVisibility);
+  const cleanupSongToolkit = bindSongToolkit(view, song);
+
+  paintAutoCopy();
+@@V658@@  document.addEventListener('visibilitychange', onVisibility);
+  const cleanupSongToolkit = bindSongToolkit(view, song);
+  view.dataset.chartText = getChartTextSize();
+
+  paintAutoCopy();
+@@V658@@    document.removeEventListener('visibilitychange', onVisibility);
+    cleanupSongToolkit();
+  };
+}
+@@V658@@    document.removeEventListener('visibilitychange', onVisibility);
+    cleanupSongToolkit();
+    if (view.dataset) delete view.dataset.chartText;
+  };
+}

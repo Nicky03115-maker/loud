@@ -1,0 +1,17 @@
+import { drumGuideFor, scheduleDrumBeat } from '../drum-beat.js';
+import { scheduleChordBar } from '../chord-backing.js';
+import { markPracticeDay } from '../extras.js';
+import { bindSongToolkit, songToolkitMarkup } from '../song-toolkit.js';
+import {
+@@V658@@import { drumGuideFor, scheduleDrumBeat } from '../drum-beat.js';
+import { scheduleChordBar } from '../chord-backing.js';
+import { getChartTextSize, markPracticeDay } from '../extras.js';
+import { bindSongToolkit, songToolkitMarkup } from '../song-toolkit.js';
+import {
+@@V658@@      ? `Chords for ${esc(section.name)}, in playing order.${repeatNote} The highlight shows the bar that is playing now.`
+      : `Chords for ${esc(section.name)}, in playing order. This chart lists no bar positions, so there is no highlight.`;
+    return `<section class="sheet pm-chords-card" data-pm-chords-card data-pm-chords-mappable="${sequence.mappable ? 'true' : 'false'}" data-pm-chords-bars="${sequence.patternBarCount}" aria-labelledby="pm-chords-title">
+      <div class="section-head">
+        <div>
+@@V658@@      ? `Chords for ${esc(section.name)}, in playing order.${repeatNote} The highlight shows the bar that is playing now.`
+      : `Chords for ${esc(section.name)}, in playing order. This chart lists no bar positions, so there is no highlig

@@ -1,0 +1,34 @@
+ {
+    const next = CHART_TEXT_SIZES.includes(size) ? size : 'normal';
+    section.dataset.chartText = next;
+    if (songViewEl) songViewEl.dataset.chartText = next;
+    chartTextButtons.forEach((button) => {
+      const on = button.dataset.wcTextSizeBtn === next;
+      button.classList.toggle('is-active', on);
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function onChartTextClick(event) {
+    const target = event.target && typeof event.target.closest === 'function'
+      ? event.target.closest('[data-wc-text-size-btn]')
+      : null;
+    if (!target || !section.contains(target)) return;
+    const size = target.dataset.wcTextSizeBtn;
+    if (!CHART_TEXT_SIZES.includes(size)) return;
+    paintChartTextSize(size);
+    setChartTextSize(size);
+  }
+  section.addEventListener('click', onChartTextClick);
+  paintChartTextSize(getChartTextSize());
+
+  function paintSongChordSize(size) {
+    const next = cleanChordSize(size);
+    const index = CHORD_SIZE_STEPS.indexOf(next);
+    const label = chordSizeLabel(next);
+    sessionChordSize = next;
+    section.dataset.chordSize = next;
+    if (songViewEl) songViewEl.dataset.chordSize = next;
+    if (chordSizeRow) {
+      chordSizeRow.dataset.songChordSizeCurrent = next;
+      chordSizeRow.setAttribute('aria-lab

@@ -1,0 +1,4 @@
+as.v1 record as chartTextSize, with no new storage key. Larger steps wrap or scroll inside the chart and never scroll the page sideways at 320px or 390px. It keeps 44 by 44 tap targets, left-handed layout, all themes, reduced motion, print uses the on-screen size and hides the size buttons, carries into practice views that show the chart, and falls back to Normal when the saved value is broken. It adds no new page, route, game, coins, badges or rewards. Cache loud-shell-v665 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v665';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [

@@ -1,0 +1,58 @@
+me {
+  font-size: clamp(19px, 6vw, 25px);
+}
+
+.song-view[data-chart-text='smaller'] .bar-by-bar-cell-frets {
+  font-size: 9px;
+}
+
+.song-view[data-chart-text='normal'] .bar-by-bar-cell-frets {
+  font-size: 10px;
+}
+
+.song-view[data-chart-text='large'] .bar-by-bar-cell-frets {
+  font-size: 11px;
+}
+
+.song-view[data-chart-text='xlarge'] .bar-by-bar-cell-frets {
+  font-size: 12px;
+}
+
+.song-view[data-chart-text='xxlarge'] .bar-by-bar-cell-frets {
+  font-size: 13.5px;
+}
+
+.song-view[data-chart-text='smaller'] .bar-by-bar-cell-sound {
+  font-size: 8.5px;
+}
+
+.song-view[data-chart-text='normal'] .bar-by-bar-cell-sound {
+  font-size: 10px;
+}
+
+.song-view[data-chart-text='large'] .bar-by-bar-cell-sound {
+  font-size: 11px;
+}
+
+.song-view[data-chart-text='xlarge'] .bar-by-bar-cell-sound {
+  font-size: 12px;
+}
+
+.song-view[data-chart-text='xxlarge'] .bar-by-bar-cell-sound {
+  font-size: 13.5px;
+}
+
+.song-view[data-chart-text='smaller'] .bar-by-bar-big-chord {
+  font-size: clamp(34px, 11vw, 56px);
+}
+
+.song-view[data-chart-text='normal'] .bar-by-bar-big-chord {
+  font-size: clamp(40px, 13vw, 66px);
+}
+
+.song-view[data-chart-text='large'] .bar-by-bar-big-chord {
+  font-size: clamp(42px, 13.5vw, 70px);
+}
+
+.song-view[data-chart-text='xlarge'] .bar-by-bar-big-chord {
+  font-size: clamp(45px, 14.5vw, 78px);
