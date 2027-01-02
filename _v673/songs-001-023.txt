@@ -31,3 +31,8 @@ V658@@        : null;
     cleanupBarLoop();
     clearAutoTimer();
     clearFollowVisuals();
+@@V658@@      }
+      const atTop = (window.scrollY || window.pageYOffset || 0) <= 0;
+      if (atTop || tries >= 80) {
+        settled = window.setTimeout(() => {
+          settle
