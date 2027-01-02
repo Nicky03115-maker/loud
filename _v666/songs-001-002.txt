@@ -1,0 +1,6 @@
+8_DEFS,
+@@V658@@// Add each new expansion at the front. Inside a file, later rows were added later.
+const RECENT_ADDED_FILES = [
+  EXPANSION290_DEFS,
+  EXPANSION289_DEFS,
+  EXPANSION288_DEFS,

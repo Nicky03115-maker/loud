@@ -1,0 +1,12 @@
+ chord shapes with a few seventh and barre shapes plus open-chord Easy versions. Syrian qudud and mawal song often uses oud, buzuq, qanun, nay, violin, riq, voices and group claps; these guitar charts outline the chord movement."
+};
+
+export const EXPANSION290_CHARTS = Object.fromEntries(EXPANSION290_DEFS.map((def) => {
+  const bpm = def[7];
+  const options = def[10];
+  return [def[0], makeChart({
+    bpm,
+    note: NOTES290[options.note],
+    pattern: EXPANSION290_PATTERNS[options.pattern]
+  })];
+}));

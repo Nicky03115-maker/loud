@@ -1,0 +1,19 @@
+});
+export const EXPANSION289_KEYS = Object.fromEntries(EXPANSION289_DEFS.map((d) => [d[0], d[10].key]));
+@@V658@@});
+export const EXPANSION289_KEYS = Object.fromEntries(EXPANSION289_DEFS.map((d) => [d[0], d[10].key]));
+
+// === v666 expansion 290 data ===
+// Expansion 290 (song batch 288), stored in this cached module so APP_SHELL stays at 794 entries.
+// Five fresh lanes, 50 acts and 100 songs:
+// Palauan chelitakl and ruk dance song (PAL), Marshallese jebwa and roro song (RMI),
+// Botswana setapa and tsutsube song (BOT), Cantabrian tonada and picayos song (CTB),
+// and Syrian qudud and mawal song (SYR).
+// Proposed codes PLW, MHL and BWA collided and were swapped to PAL, RMI and BOT.
+// All five lanes use traditions that did not have a lane and free codes:
+// PAL, RMI, BOT, CTB and SYR. The regions are Palau and the Marshall Islands in Micronesia,
+// Botswana in Southern Africa, Cantabria in northern Spain, and Syria in the Levant.
+// All lane names, codes and aliases were checked against 28,986 songs, 12,833 artists, 525 exported lanes,
+// 580 lane-name strings, 1016 lane codes and every existing expansion file.
+// Final scan has 0 name, code, alias, full-text, act, title and act/title pair hits. All 50 acts and 100 titles
+// have 0 existing hits and 0 inside-batch duplicates.
