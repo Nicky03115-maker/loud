@@ -1,0 +1,47 @@
+}
+
+@media print {
+  html body #song-print-view .song-print-song[data-chart-text='large'] .song-print-bar {
+    font-size: 13pt;
+  }
+
+  html body #song-print-view .song-print-song[data-chart-text='xlarge'] .song-print-bar {
+    font-size: 16pt;
+  }
+
+  html body #song-print-view .song-print-song[data-chart-text='large'] .song-print-chord,
+  html body #song-print-view .song-print-song[data-chart-text='xlarge'] .song-print-chord {
+    font-size: inherit;
+  }
+}
+
+@media print {
+  .song-more,
+@@V658@@}
+
+/* v665 Feature 329: print follows the five on-screen chart text steps. */
+html body #song-print-view .song-print-song[data-chart-text='smaller'] .song-print-bar {
+  font-size: 9pt;
+}
+
+html body #song-print-view .song-print-song[data-chart-text='normal'] .song-print-bar {
+  font-size: 10.5pt;
+}
+
+html body #song-print-view .song-print-song[data-chart-text='large'] .song-print-bar {
+  font-size: 13pt;
+}
+
+html body #song-print-view .song-print-song[data-chart-text='xlarge'] .song-print-bar {
+  font-size: 16pt;
+}
+
+html body #song-print-view .song-print-song[data-chart-text='xxlarge'] .song-print-bar {
+  font-size: 19pt;
+}
+
+html body #song-print-view .song-print-song[data-chart-text] .song-print-chord {
+  font-size: inherit;
+}
+
+/* v651 Feature 322: the speed trainer is a screen control and ne

@@ -1,0 +1,46 @@
+ver prints. */
+@media print {
+  .song-more,
+@@V658@@  .song-chord-matches,
+  .song-tuner-btn,
+  .song-metronome-btn,
+  .song-sections-nav,
+@@V658@@  .song-chord-matches,
+  .song-tuner-btn,
+  .song-tune-strings-btn,
+  [data-song-tune-strings],
+  .song-metronome-btn,
+  .song-sections-nav,
+@@V658@@  .song-sections-list,
+  .song-sections-link,
+  .wc-section-practice-btn,
+  .section-practice-panel {
+@@V658@@  .song-sections-list,
+  .song-sections-link,
+  .song-speed-trainer,
+  .song-speed-metronome,
+  .wc-section-practice-btn,
+  .section-practice-panel {
+@@V658@@
+@media print {
+  html body .song-export-row,
+  html body .song-export-row *,
+@@V658@@
+@media print {
+  html body [data-song-setlist-toggle],
+  html body [data-song-setlist-toggle] *,
+  html body .song-mark-btn.is-set,
+  html body .song-mark-btn.is-set *,
+  html body .song-export-row,
+  html body .song-export-row *,
+@@V658@@  html body .song-section-steps *,
+  html body [data-song-practice-timer-bar],
+  html body [data-song-chord-size-row],
+  html body [data-song-back-top],
+  html body [data-song-prev-next],
+@@V658@@  html body .song-section-steps *,
+  html body [data-song-practice-timer-bar],
+  html body [data-song-practice-flow],
+  html body [data-song-practice-flow] *,
+  html body .song-practice-flow,
+  html body .song-prac
