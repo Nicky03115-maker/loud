@@ -24,7 +24,6 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          git commit -m 'v671 publish: add feature 332 (chord list at top of song chart)' -m $'🤖 Generated with Freebuff
-Co-Authored-By: Freebuff <noreply@freebuff.com>'
+          git commit -m 'v671 publish: add feature 332 (chord list at top of song chart)' -m $'🤖 Generated with Freebuff\nCo-Authored-By: Freebuff <noreply@freebuff.com>'
           git push origin HEAD:main
           git log -1 --stat --oneline
