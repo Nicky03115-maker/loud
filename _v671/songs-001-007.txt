@@ -1,0 +1,23 @@
+ event.preventDefault();
+    event.stopPropagation();
+    chartPanel.open(summaryBtn);
+  }
+  view.addEventListener('click', onChordOpenClick);
+@@V658@@      ${songKnownChordsMarkup(song)}
+
+      ${chordsInOrderMarkup(song)}
+
+      <div id="song-bar-by-bar-panel" class="song-bar-by-bar-panel" data-song-bar-by-bar-panel hidden></div>
+
+      ${chordSummaryMarkup(song, songChordCheck)}
+
+      ${songsWithChordsMarkup(song)}
+@@V658@@      ${songKnownChordsMarkup(song)}
+
+      ${chordSummaryMarkup(song, songChordCheck)}
+
+      ${chordsInOrderMarkup(song)}
+
+      <div id="song-bar-by-bar-panel" class="song-bar-by-bar-panel" data-song-bar-by-bar-panel hidden></div>
+
+      ${songsWithChordsMarkup(song)}

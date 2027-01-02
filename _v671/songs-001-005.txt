@@ -1,0 +1,31 @@
+D_SUMMARY_VISIBLE_LIMIT}` : `Show all ${entries.length} chords`)
+        : '';
+    }
+    summarySection.dataset.chordSummaryExpanded = summaryExpanded ? 'true' : 'false';
+  }
+
+@@V658@@      summaryTotalEl.textContent = `${entries.length} ${entries.length === 1 ? 'chord' : 'chords'}`;
+    }
+    summaryListEl.innerHTML = entries.slice(0, CHORD_SUMMARY_VISIBLE_LIMIT).map(chordSummaryChipMarkup).join('');
+    let moreEl = summarySection.querySelector('[data-chord-summary-more]');
+    if (!moreEl) {
+      moreEl = document.createElement('p');
+      moreEl.className = 'chord-summary-more';
+      moreEl.setAttribute('data-chord-summary-more', '');
+      summaryListEl.insertAdjacentElement('afterend', moreEl);
+    }
+    const hasMore = entries.length > CHORD_SUMMARY_VISIBLE_LIMIT;
+    moreEl.hidden = !hasMore;
+    moreEl.textContent = hasMore ? 'and more' : '';
+    summarySection.dataset.chordSummaryExpanded = 'false';
+    summarySection.dataset.chordSummaryCount = String(entries.length);
+    summarySection.dataset.handed = store.getLeftHanded() ? 'left' : 'right';
+  }
+
+@@V658@@    return true;
+  }
+  const onChartHanded = (event) => {
+    const next = event && event.detail && typeof event.detail.leftHanded === 'boolean'
+@@V658@@    return true;
+  }
+  const summarySection = view.querySele

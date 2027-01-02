@@ -1,0 +1,6 @@
+ codes and aliases were checked against 29,186 songs, 12,933 artists, 535 exported lanes, 590 lane-name strings and 1026 lane codes. All 50 new acts and 100 new titles have 0 existing hits and 0 inside-batch duplicates, with 50 Easy and 50 Advanced songs, full 11-section chord charts, standard tuning, no capo, library chords only, and no lyrics or word cues. Totals are now 29,286 songs, 12,983 artists, and 540 exported lanes. Cache loud-shell-v670 keeps 794 shell entries and one app-v535.js bundle.
+const CACHE_VERSION = 'loud-shell-v670';
+// Tuner theme tint, highlights and moving arrow.
+const APP_SHELL = [
+@@V658@@// v669 adds feature 331: finger instructions in the chart chord panel under the chord diagram. Each shape shows a read-only list under a How to play it heading, built from the same frets, fingers and barre data as the diagram: one line per finger with T for thumb and 1 to 4 for fingers, one barre line for barre shapes, and open strings last. The list updates with Next shape and stays the same in left-handed mode apart from the mirrored diagram. No new buttons, storage keys, pages, routes, badges, coins or games. Print hides the panel and list. Cache loud-shell-v669 keeps 794 shell entries and one app-v535.js bundle.
+// v670 adds 100 new songs in song batch 290 (song e

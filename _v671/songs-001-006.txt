@@ -1,0 +1,28 @@
+ctor('[data-chord-summary]');
+  const onChartHanded = (event) => {
+    const next = event && event.detail && typeof event.detail.leftHanded === 'boolean'
+@@V658@@      : store.getLeftHanded();
+    section.dataset.handed = next ? 'left' : 'right';
+  };
+  const onChartHandedStorage = (event) => {
+@@V658@@      : store.getLeftHanded();
+    section.dataset.handed = next ? 'left' : 'right';
+    if (summarySection) summarySection.dataset.handed = next ? 'left' : 'right';
+  };
+  const onChartHandedStorage = (event) => {
+@@V658@@  };
+  section.dataset.handed = store.getLeftHanded() ? 'left' : 'right';
+  window.addEventListener('loud:left-handed', onChartHanded);
+  window.addEventListener('storage', onChartHandedStorage);
+@@V658@@  };
+  section.dataset.handed = store.getLeftHanded() ? 'left' : 'right';
+  if (summarySection) summarySection.dataset.handed = store.getLeftHanded() ? 'left' : 'right';
+  window.addEventListener('loud:left-handed', onChartHanded);
+  window.addEventListener('storage', onChartHandedStorage);
+@@V658@@    event.preventDefault();
+    event.stopPropagation();
+    const summaryName = String(summaryBtn.dataset.chordSummaryOpen || '').trim();
+    if (summaryName) modal.openPanel(summaryName, summaryBtn);
+  }
+  view.addEventListener('click', onChordOpenClick);
+@@V658@@   

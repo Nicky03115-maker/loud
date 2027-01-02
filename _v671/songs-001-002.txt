@@ -1,0 +1,24 @@
+  </button>
+  </li>`;
+@@V658@@}
+
+// v671 Feature 332: each chip is a native button that opens the existing
+// compact chart chord panel for its chord. The displayed name is the chart
+// name after the current capo and transpose settings.
+function chordSummaryChipMarkup(entry) {
+  const name = String(entry && entry.name || '').trim();
+  if (!name) return '';
+  const aria = `Open chord shapes for ${name}`;
+  return `<li class="chord-summary-item">
+    <button type="button" class="chord-summary-row song-chord-chip" data-chord-summary-open="${esc(name)}" data-orig-chord="${esc(entry.original || name)}" data-chord-summary-count="${entry.count || 1}" aria-haspopup="dialog" aria-expanded="false" aria-label="${esc(aria)}">
+      <span class="wc-chord-name chord-summary-name">${esc(name)}</span>
+    </button>
+  </li>`;
+@@V658@@  const entries = chartChordSummaryEntries(song);
+  if (!entries.length) return '';
+  const otherTuning = !songUsesStandardTuning(song);
+  const tuningNote = otherTuning
+    ? `<p class="chord-summary-tuning" data-chord-summary-tuning>This song is in another tuning: <strong>${esc(song.tuning.name)}</strong> (${esc(song.tuning.notes)}).</p>`
+    : '';
+  const visible = entries.slice(0, CHORD_SUMMARY_VISIBLE_LIMIT).map(chordSummaryRowMarkup).join('');
+  const toggle =

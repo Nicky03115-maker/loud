@@ -1,0 +1,19 @@
+ entries.length > CHORD_SUMMARY_VISIBLE_LIMIT
+    ? `<button type="button" class="btn btn-secondary chord-summary-toggle" data-chord-summary-toggle aria-expanded="false">Show all ${entries.length} chords</button>`
+    : '';
+  const checkBlock = songChordCheckMarkup(chordCheckData || songChordCheckSteps(song));
+  return `
+    <section class="sheet song-chord-summary" data-chord-summary data-chord-summary-expanded="false" aria-labelledby="chord-summary-title">
+      <div class="chord-summary-head">
+        <div>
+@@V658@@  const entries = chartChordSummaryEntries(song);
+  if (!entries.length) return '';
+  const leftHanded = store.getLeftHanded() ? 'left' : 'right';
+  const otherTuning = !songUsesStandardTuning(song);
+  const tuningNote = otherTuning
+    ? `<p class="chord-summary-tuning" data-chord-summary-tuning>This song is in another tuning: <strong>${esc(song.tuning.name)}</strong> (${esc(song.tuning.notes)}).</p>`
+    : '';
+  const visible = entries.slice(0, CHORD_SUMMARY_VISIBLE_LIMIT).map(chordSummaryChipMarkup).join('');
+  const hasMore = entries.length > CHORD_SUMMARY_VISIBLE_LIMIT;
+  const more = `<p class="chord-summary-more" data-chord-summary-more${hasMore ? '' : ' hidden'}>${hasMore ? 'and more' : ''}</p>`;
+  const checkBlock = songChordCheckMarkup(chordCheckData || so

@@ -1,0 +1,27 @@
+}
+
+const CHORD_SUMMARY_VISIBLE_LIMIT = 8;
+
+// In-memory only: keeps the compact Chords in this song panel open while moving
+@@V658@@}
+
+const CHORD_SUMMARY_VISIBLE_LIMIT = 12;
+
+// In-memory only: keeps the compact Chords in this song panel open while moving
+@@V658@@}
+
+function chordSummaryRowMarkup(entry) {
+  const shapeCount = libraryShapeCountForChord(entry.name);
+  const countText = `${entry.count} ${entry.count === 1 ? 'time' : 'times'}`;
+  const shapeText = shapeCount > 0
+    ? `${shapeCount} ${shapeCount === 1 ? 'shape' : 'shapes'}`
+    : 'No shape yet';
+  const aria = `${entry.name}, ${countText} in the charts, ${shapeCount > 0 ? `${shapeText} in the library` : 'no shape yet'}. Tap to show shapes.`;
+  return `<li class="chord-summary-item">
+    <button type="button" class="chord-summary-row" data-chord-summary-open="${esc(entry.name)}" data-orig-chord="${esc(entry.original)}" data-chord-summary-count="${entry.count}" data-chord-summary-shapes="${shapeCount}" aria-label="${esc(aria)}">
+      <span class="chord-summary-name">${esc(entry.name)}</span>
+      <span class="chord-summary-meta">
+        <span class="chord-summary-times">${esc(countText)}</span>
+        <span class="chord-summary-shapes${shapeCount > 0 ? '' : ' is-missing'}">${esc(shapeText)}</span>
+      </span>
+  

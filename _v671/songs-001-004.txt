@@ -1,0 +1,27 @@
+ngChordCheckSteps(song));
+  return `
+    <section class="sheet song-chord-summary" data-chord-summary data-chord-summary-expanded="false" data-handed="${leftHanded}" aria-labelledby="chord-summary-title">
+      <div class="chord-summary-head">
+        <div>
+@@V658@@      </div>
+      ${tuningNote}
+      <ol class="chord-summary-list" data-chord-summary-list>${visible}</ol>
+      ${toggle}
+      ${songChangeDrillMarkup(song)}
+      ${checkBlock}
+@@V658@@      </div>
+      ${tuningNote}
+      <ol class="chord-summary-list" data-chord-summary-list aria-labelledby="chord-summary-title">${visible}</ol>
+      ${more}
+      ${songChangeDrillMarkup(song)}
+      ${checkBlock}
+@@V658@@      summaryTotalEl.textContent = `${entries.length} ${entries.length === 1 ? 'chord' : 'chords'}`;
+    }
+    const visibleCount = summaryExpanded ? entries.length : CHORD_SUMMARY_VISIBLE_LIMIT;
+    summaryListEl.innerHTML = entries.slice(0, visibleCount).map(chordSummaryRowMarkup).join('');
+    if (summaryToggleEl) {
+      const canExpand = entries.length > CHORD_SUMMARY_VISIBLE_LIMIT;
+      summaryToggleEl.hidden = !canExpand;
+      summaryToggleEl.setAttribute('aria-expanded', summaryExpanded ? 'true' : 'false');
+      summaryToggleEl.textContent = canExpand
+        ? (summaryExpanded ? `Show first ${CHOR

@@ -1,0 +1,62 @@
+amily: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  overflow-wrap: anywhere;
+  transform: none;
+  transition: none;
+  animation: none;
+  touch-action: manipulation;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.song-chord-summary .chord-summary-row:active {
+  transform: none;
+}
+
+.song-chord-summary .chord-summary-name {
+  max-width: none;
+  font: inherit;
+  line-height: inherit;
+  overflow-wrap: anywhere;
+}
+
+.song-chord-summary .chord-summary-more {
+  margin: 0;
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.song-chord-summary[data-handed='left'] .chord-summary-head {
+  flex-direction: row-reverse;
+}
+
+.song-chord-summary[data-handed='left'] .chord-summary-list {
+  justify-content: flex-end;
+}
+
+.song-chord-summary[data-handed='left'] .chord-summary-more {
+  text-align: right;
+}
+
+@media (max-width: 360px) {
+  .song-chord-summary {
+    padding: 12px 10px;
+  }
+
+  .song-chord-summary .chord-summary-row {
+    padding: 8px 10px;
+    font-size: 14px;
+    flex-wrap: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .song-chord-summary .chord-summary-row,
+  .song-chord-summary .chord-summary-row * {
+    animation: none !importa

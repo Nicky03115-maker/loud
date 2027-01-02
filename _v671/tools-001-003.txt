@@ -1,0 +1,8 @@
+nt;
+    transition: none !important;
+  }
+
+  .song-chord-summary .chord-summary-row:active {
+    transform: none;
+  }
+}
