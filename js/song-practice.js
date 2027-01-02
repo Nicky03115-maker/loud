@@ -101,3 +101,141 @@ export function sectionBarLabel(count) {
   const bars = Math.max(0, Math.round(Number(count) || 0));
   return `${bars} ${bars === 1 ? 'bar' : 'bars'}`;
 }
+
+
+// v667 Feature 330: shared song-page Tap tempo control. It uses module memory
+// only, needs 3 taps with no gap over 3 seconds, averages the gaps, rounds and
+// clamps to 40..240 BPM, and updates any existing metronome at that tempo
+// without starting it or saving it. Leaving, printing or hiding resets it.
+export const SONG_TAP_MIN_BPM = 40;
+export const SONG_TAP_MAX_BPM = 240;
+export const SONG_TAP_GAP_MS = 3000;
+export const SONG_TAP_MIN_TAPS = 3;
+
+export function songTapTempoMarkup(leftHanded = false) {
+  const handed = leftHanded ? 'left' : 'right';
+  return `<div class="song-tap" data-song-tap-tempo data-song-tap-state="idle" data-handed="${handed}">
+        <button type="button" class="song-tap-btn" data-song-tap data-no-sound aria-label="Tap tempo: tap in time with the song">Tap tempo</button>
+        <p class="song-tap-count-line"><span class="song-tap-count" data-song-tap-count>0 taps counted</span></p>
+        <p class="song-tap-status" data-song-tap-status role="status" aria-live="polite">Tap 3 times in time with the song.</p>
+      </div>`;
+}
+
+export function songTapTempoReadoutMarkup() {
+  return '<span class="song-tempo-tap" data-song-tap-bpm-line>Tap <strong data-song-tap-bpm>--</strong> BPM</span>';
+}
+
+export function bindSongTapTempo(root, options = {}) {
+  const button = root && typeof root.querySelector === 'function' ? root.querySelector('[data-song-tap]') : null;
+  if (!button) {
+    const noop = () => {};
+    noop.reset = () => {};
+    return noop;
+  }
+  const scope = (root.closest && root.closest('.song-fact-bpm, .pm-tempo-card')) || root.parentElement || root;
+  const bpmEl = scope.querySelector('[data-song-tap-bpm]');
+  const lineEl = scope.querySelector('[data-song-tap-bpm-line]');
+  const countEl = root.querySelector('[data-song-tap-count]');
+  const statusEl = root.querySelector('[data-song-tap-status]');
+  const rawSongBpm = Number(options.songBpm);
+  const songBpm = Number.isFinite(rawSongBpm) && rawSongBpm > 0 ? Math.round(rawSongBpm) : null;
+  const defaultStatus = 'Tap 3 times in time with the song.';
+  let taps = [];
+  let disposed = false;
+
+  function notify(value) {
+    if (typeof options.onTempo === 'function') {
+      try { options.onTempo(value); } catch { /* keep tap tempo usable */ }
+    }
+  }
+
+  function paintReadout(value) {
+    if (bpmEl) bpmEl.textContent = value === null ? '--' : String(value);
+    if (lineEl) {
+      lineEl.dataset.tapBpm = value === null ? '' : String(value);
+      lineEl.dataset.tapActive = value === null ? 'false' : 'true';
+      lineEl.classList.toggle('is-active', value !== null);
+    }
+  }
+
+  function paintCount(count) {
+    if (countEl) countEl.textContent = `${count} ${count === 1 ? 'tap' : 'taps'} counted`;
+  }
+
+  function paintState(state) {
+    root.dataset.songTapState = state;
+  }
+
+  function reset(message) {
+    taps = [];
+    paintReadout(null);
+    paintCount(0);
+    paintState('idle');
+    if (statusEl) statusEl.textContent = message || defaultStatus;
+    notify(null);
+  }
+
+  function tap() {
+    if (disposed) return;
+    const now = performance.now();
+    const last = taps.length ? taps[taps.length - 1] : null;
+    if (last !== null && now - last > SONG_TAP_GAP_MS) {
+      taps = [];
+      paintReadout(null);
+      paintCount(0);
+      notify(null);
+    }
+    taps.push(now);
+    const count = taps.length;
+    paintCount(count);
+    if (count < SONG_TAP_MIN_TAPS) {
+      paintState('counting');
+      if (statusEl) {
+        const left = SONG_TAP_MIN_TAPS - count;
+        statusEl.textContent = left === 1 ? 'Tap 1 more time.' : `Tap ${left} more times.`;
+      }
+      return;
+    }
+    const intervals = [];
+    for (let i = 1; i < taps.length; i += 1) intervals.push(taps[i] - taps[i - 1]);
+    const average = intervals.reduce((sum, value) => sum + value, 0) / intervals.length;
+    const raw = average > 0 ? 60000 / average : NaN;
+    const rounded = Number.isFinite(raw) ? Math.round(raw) : NaN;
+    if (!Number.isFinite(rounded)) {
+      reset(defaultStatus);
+      return;
+    }
+    const bpm = Math.min(SONG_TAP_MAX_BPM, Math.max(SONG_TAP_MIN_BPM, rounded));
+    paintReadout(bpm);
+    paintState('active');
+    if (statusEl) statusEl.textContent = `Tempo in use: Tap ${bpm} BPM.`;
+    notify(bpm);
+  }
+
+  const onVisibility = () => {
+    if (document.hidden || document.visibilityState === 'hidden') reset(defaultStatus);
+  };
+  const onPrintOpen = () => reset(defaultStatus);
+  const onLeave = () => reset(defaultStatus);
+  button.addEventListener('click', tap);
+  document.addEventListener('visibilitychange', onVisibility);
+  window.addEventListener('loud:song-print-open', onPrintOpen);
+  window.addEventListener('pagehide', onLeave);
+  paintReadout(null);
+  paintCount(0);
+  paintState('idle');
+  if (statusEl && !statusEl.textContent.trim()) statusEl.textContent = defaultStatus;
+
+  const cleanup = () => {
+    if (disposed) return;
+    reset(defaultStatus);
+    disposed = true;
+    button.removeEventListener('click', tap);
+    document.removeEventListener('visibilitychange', onVisibility);
+    window.removeEventListener('loud:song-print-open', onPrintOpen);
+    window.removeEventListener('pagehide', onLeave);
+  };
+  cleanup.reset = () => reset(defaultStatus);
+  cleanup.songBpm = songBpm;
+  return cleanup;
+}
